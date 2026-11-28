@@ -364,3 +364,11 @@ class HarnessTest(unittest.TestCase):
             self.assertIn("FAIL: bogus (not understood", r.stdout)
             self.assertIn("2 log check(s) failed", r.stdout)
             self.assertIn("FAIL: b", r.stdout)
+            # An event marked untested may stay unfired, and its options unchosen.
+            (tests / "log_checks.txt").write_text("untested zzh.2   # needs a four-year war\n")
+            r = report(*done[:3], *done[4:], "CK2TEST pass c")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("untested: zzh.2 (needs a four-year war)", r.stdout)
+            (tests / "log_checks.txt").write_text("untested zzh.1\n")
+            r = report(*done[3:], "CK2TEST pass c")
+            self.assertEqual(r.returncode, 0, r.stdout)

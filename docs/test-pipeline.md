@@ -168,7 +168,8 @@ can add values after it (`CK2TEST fail gold moves: [Root.afltest_paid.GetValue]`
 test file names but that never reports fails the run (#38, step 2). `tests/game/<mod>/log_checks.txt`
 adds checks on the counts: `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`, `count chose
 afl.1 EVTOPTB_afl_1 >= 1`, or `count line <text> >= 1` for the mod's own log lines (format in
-`tools/harness.py`). The `log` effect writes to `game.log` under `-debugscripts`
+`tools/harness.py`). An event no test can reach (one that needs years of play) is listed as `untested <id> # reason`:
+the report names it with the reason instead of failing on it, so keep the list short. The `log` effect writes to `game.log` under `-debugscripts`
 (`vanilla/ChangeLog.txt`). `tools/harness.py report` turns those lines into `harness.txt`: how
 often each event fired and each option was chosen, for how many characters, from what date; each
 decision and scripted effect; and each check. A failed check fails the run. For a mod with tests,
