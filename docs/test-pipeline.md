@@ -254,7 +254,8 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
 - **Time.** `character_event = { id = ... days = N }` checks something later (the lent fleet five
   days after peace). The run plays one year.
 - **What the run can't show:** a decision's button and tooltips, since the run has no player
-  (a UI test on the box can: "UI tests on the box" below), multiplayer and DLC. Those stay in
+  (a UI test on the box can: "UI tests on the box" below), multiplayer and DLC (no runner has
+  active DLC yet; plan and the DLC probe every run reports: `docs/dlc-testing.md`). Those stay in
   the owner's `test-round` checklist.
 
 ### Trying effects by hand
