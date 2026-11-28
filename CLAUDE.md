@@ -11,6 +11,7 @@ Workspace for Crusader Kings II mods. Each mod is `mods/<folder>/` plus its laun
 ## Design
 
 - Historical immersion drives every mod (owner, 2026-11-14). Design from history first (sources cited), then CK2's rules and limits, then balance for single player and multiplayer; README.md, "Design principles". Bring the owner options, questions and pushback before building.
+- Document every mod and mod proposal (README, design issue) in our own words, never quoting the owner: what it does, why, how it works in plain terms, balance choices, caveats (owner, 2026-11-28); README.md, "Documenting a mod".
 
 ## Syntax sources, most authoritative first
 
