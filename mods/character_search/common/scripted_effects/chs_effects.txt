@@ -1,24 +1,9 @@
 # Character Search scripted effects. Scope: the player searching, unless said otherwise. Each
-# search clears the old marks, marks what it finds, and shows how many (chs.5). Log lines (`chs:`)
+# search clears the player's old marks, marks what it finds, and shows how many (chs.5). Marking,
+# clearing and the saved searches are in chs_gen_effects.txt (generated). Log lines (`chs:`)
 # reach game.log only with -debugscripts or -scriptlog, so players see nothing.
 # Constructs: any_character as an effect (vanilla/events/HFP_crusade_events.txt), add_trait and
 # remove_trait, set_variable and change_variable (mods/allied_fleets), character_event.
-
-# chs_clear_marks_effect: remove every mark. A single sweep over all living characters.
-chs_clear_marks_effect = {
-	any_character = {
-		limit = { trait = chs_sought }
-		remove_trait = chs_sought
-	}
-	clr_character_flag = chs_marked
-	set_variable = { which = chs_found value = 0 }
-}
-
-# chs_mark_effect: mark a character found. Scope: the candidate; ROOT = the searcher.
-chs_mark_effect = {
-	add_trait = chs_sought
-	ROOT = { change_variable = { which = chs_found value = 1 } }
-}
 
 # chs_after_search_effect: note the marks and show the result.
 chs_after_search_effect = {

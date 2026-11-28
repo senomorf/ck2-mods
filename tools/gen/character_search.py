@@ -10,6 +10,10 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2] / "mods" / "character_search"
 SLOTS = (1, 2, 3)
+# Marks: one trait per player searching, shown only to its owner, so that in multiplayer each
+# player sees and clears only their own marks. Find Characters' search box only finds a trait its
+# viewer may see (box probe, issue #72; docs/ck2-notes.md). A dead owner's mark frees its slot.
+MARKS = range(1, 9)
 
 # Trait keys from vanilla/common/traits/, with the names the game shows
 # (vanilla/localisation/*.csv); defensive_leader shows as "Defender", experimenter as
@@ -99,6 +103,18 @@ chs_councillor_trigger = {
 """, ors(COUNCIL_TRAITS, 2), """	}
 }
 
+# chs_has_mark_trigger: the candidate has the searcher's mark.
+chs_has_mark_trigger = {
+	OR = {
+""" + "".join(f"\t\tAND = {{ ROOT = {{ has_character_flag = chs_owner_{n} }} trait = chs_sought_{n} }}\n" for n in MARKS) + """	}
+}
+
+# chs_has_own_mark_trigger: the searcher owns a mark. Scope: the searcher.
+chs_has_own_mark_trigger = {
+	OR = {
+""" + "".join(f"\t\thas_character_flag = chs_owner_{n}\n" for n in MARKS) + """	}
+}
+
 # chs_kin_trigger: the searcher's dynasty, outside the searcher's realm.
 chs_kin_trigger = {
 	ROOT = { NOT = { dynasty = none } }
@@ -148,7 +164,7 @@ chs_slot{k}_match_trigger = {{
 
 
 def slot_effects():
-    s = [HEADER]
+    s = [HEADER, mark_effects()]
     for k in SLOTS:
         s.append(f"""
 # chs_run_slot{k}_effect: run saved search {k}. Scope: the searcher.
@@ -162,6 +178,94 @@ chs_run_slot{k}_effect = {{
 	chs_after_search_effect = yes
 }}
 """)
+    return "".join(s)
+
+
+def marks_traits():
+    s = [HEADER, """
+# Character Search's marks, one per player searching (chs_owner_<n> on that player). A search gives
+# its player's mark to everyone it finds, so typing its name, "Sought", in Find Characters' search
+# box lists them. The box only finds a trait its viewer may see (box probe, issue #72), and
+# is_visible (ROOT = the viewer, FROM = the holder; vanilla/common/traits/traits.info) shows each
+# mark to its owner only. No modifiers: a mark changes nothing in play.
+"""]
+    for n in MARKS:
+        s.append(f"""
+chs_sought_{n} = {{
+	is_visible = {{ has_character_flag = chs_owner_{n} }}
+}}
+""")
+    return "".join(s)
+
+
+def marks_gfx():
+    s = [HEADER, """# The marks' icon: a vanilla texture (the Scholar trait's), so the mod ships no image.
+# Pattern: vanilla/interface/traits.gfx, GFX_trait_<trait key>.
+spriteTypes = {
+"""]
+    for n in MARKS:
+        s.append(f"""	spriteType = {{
+		name = "GFX_trait_chs_sought_{n}"
+		texturefile = "gfx/traits/scholar.tga"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate_linear.lua"
+	}}
+""")
+    s.append("}\n")
+    return "".join(s)
+
+
+def mark_effects():
+    owns = " ".join(f"has_character_flag = chs_owner_{n}" for n in MARKS)
+    s = [f"""
+# chs_claim_mark_effect: give the searcher a mark of their own, the first that no living character
+# owns, unless they have one. Constructs: if, else_if (vanilla/events/HF_sainthood_events.txt).
+chs_claim_mark_effect = {{
+	if = {{
+		limit = {{ NOR = {{ {owns} }} }}
+"""]
+    for i, n in enumerate(MARKS):
+        kw = "if" if i == 0 else "else_if"
+        s.append(f"""		{kw} = {{
+			limit = {{ NOT = {{ any_character = {{ has_character_flag = chs_owner_{n} }} }} }}
+			set_character_flag = chs_owner_{n}
+			log = "chs: [Root.GetBestName] ([Root.GetID]) takes mark {n}"
+		}}
+""")
+    s.append("""	}
+}
+
+# chs_clear_marks_effect: remove the searcher's own marks, from everyone. One sweep over all living
+# characters.
+chs_clear_marks_effect = {
+	chs_claim_mark_effect = yes
+""")
+    for n in MARKS:
+        s.append(f"""	if = {{
+		limit = {{ has_character_flag = chs_owner_{n} }}
+		any_character = {{
+			limit = {{ trait = chs_sought_{n} }}
+			remove_trait = chs_sought_{n}
+		}}
+	}}
+""")
+    s.append("""	clr_character_flag = chs_marked
+	set_variable = { which = chs_found value = 0 }
+}
+
+# chs_mark_effect: give a character found the searcher's mark. Scope: the candidate; ROOT = the
+# searcher.
+chs_mark_effect = {
+""")
+    for n in MARKS:
+        s.append(f"""	if = {{
+		limit = {{ ROOT = {{ has_character_flag = chs_owner_{n} }} }}
+		add_trait = chs_sought_{n}
+		ROOT = {{ change_variable = {{ which = chs_found value = 1 }} }}
+	}}
+""")
+    s.append("}\n")
     return "".join(s)
 
 
@@ -213,7 +317,11 @@ decisions = {
 
 
 def localisation():
-    rows = [("chs_done_picking", "Finish Choosing Traits"),
+    rows = []
+    for n in MARKS:
+        rows.append((f"chs_sought_{n}", "Sought"))
+        rows.append((f"chs_sought_{n}_desc", "Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it."))
+    rows += [("chs_done_picking", "Finish Choosing Traits"),
             ("chs_done_picking_desc", "Stop choosing traits and go back to the saved search.")]
     for k in SLOTS:
         for c, name, _ in all_choices():
@@ -227,8 +335,10 @@ def localisation():
 def main():
     out = {
         "common/scripted_triggers/chs_triggers.txt": triggers(),
-        "common/scripted_effects/chs_slot_effects.txt": slot_effects(),
+        "common/scripted_effects/chs_gen_effects.txt": slot_effects(),
         "decisions/chs_trait_decisions.txt": trait_decisions(),
+        "common/traits/chs_traits.txt": marks_traits(),
+        "interface/chs_traits.gfx": marks_gfx(),
         "localisation/chs_traits.csv": "#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x\n" + localisation(),
     }
     for rel, text in out.items():

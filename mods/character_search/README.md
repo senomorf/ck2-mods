@@ -2,7 +2,7 @@
 
 Finds every character who has any of several traits, such as Genius, Quick or Attractive, and lists them in the game's own Find Characters window. Comes with four ready searches (spouses, commanders, councillors, kin abroad) and three searches of your own, saved in your game.
 
-**Status:** v0.1, built for issue #72. Nothing below has been tested in game by a player. The in-game tests run every menu option and check every search on an AI ruler; a box probe confirmed the step it all rests on, that Find Characters' search box finds a mod trait by its name (below).
+**Status:** v0.1, built for issue #72. Nothing below has been tested in game by a player. The in-game tests run every menu option and check every search on an AI ruler. Box probes confirmed what it rests on: Find Characters' search box finds a mod trait by its shown name, or part of it, and only where the viewer is allowed to see that trait (`docs/ck2-notes.md`).
 
 ## What it does
 
@@ -24,7 +24,7 @@ There is no historical model to follow here: this is a convenience mod, and it c
 ## How it works
 
 1. Take the decision **Find Characters by Traits**. A short menu offers the ready searches and your saved ones.
-2. Choose a search. Everyone alive who fits it gets a mark, a trait named **Sought**, and a window says how many were found.
+2. Choose a search. Everyone alive who fits it gets a mark, a trait named **Sought** that only you can see, and a window says how many were found.
 3. Open Find Characters (the `.` key), choose **Search All**, and type `sought` in its search box. Only the marked characters are listed. Narrow them with the window's own filters and sort them as usual.
 4. The next search replaces the marks. The decision **Clear Search Marks** removes them.
 
@@ -34,8 +34,8 @@ Why the Decisions list: an event window shows only four options, so picking amon
 
 ## Balance
 
-- No effect on play. The Sought mark has no modifiers, no opinion effects, and nothing in the game reacts to it. Searches cost nothing.
-- Searches only look; they don't change whether anyone would marry you or join your court. The window's *Join Court* filter is the game's own answer to who would accept an invitation now.
+- No effect on play. The Sought mark has no modifiers, no opinion effects, and nothing in the game reacts to it. Searches cost nothing. Other players never see your marks.
+- Searches only look; they don't change whether anyone would marry you or join your court. The window's *Join Court* filter is the game's own answer to who would accept an invitation now [Inference: from its name, not tested].
 - AI rulers never use the mod (its decisions are for players only).
 
 ## Caveats
@@ -43,9 +43,9 @@ Why the Decisions list: an event window shows only four options, so picking amon
 - **Typing `sought` each time.** The mod cannot open Find Characters or fill its search box for you [Inference: no effect or GUI hook for either found in `.cwtools/` or `vanilla/interface/`]. Whether the window's *Save Filters* keeps the search text is not yet known.
 - **Search All.** The window opens on *Search Realm*, which hides marked characters outside your realm until you press *Search All*.
 - **"Would join after a gift"** (a character who refuses an invitation now but would accept after you send gold) is not covered. The game decides invitations in code that script cannot read [Inference]. Options are in issue #72.
-- **Multiplayer:** all players share one mark, so one player's search replaces another's, and everyone can see the marks. Per-player marks are possible in a later version.
+- **Multiplayer:** each player who searches gets a mark of their own, shown only to them, so players don't see or replace each other's results. There are eight marks; a ninth player searching at the same time is told that none is free. A mark is tied to the character, so after succession the heir takes a new one on their first search.
 - **Speed:** each search checks every living character once [Inference: a few seconds at most even late in a game; to confirm in play].
-- **Removing the mod:** a save stores traits by number, so a save that still holds Sought marks may load wrongly without the mod. Take *Clear Search Marks* before removing it.
+- **Removing the mod:** a save stores traits by number (seen in a 1067 save), so a save that still holds Sought marks may load wrongly without the mod [Inference]. Take *Clear Search Marks* before removing it.
 - **Other trait mods:** the mark's number depends on load order, so adding or removing another mod that adds traits mid-game can scramble traits in a save. This is true of every mod that adds traits.
 
 ## Files
@@ -55,10 +55,10 @@ Why the Decisions list: an event window shows only four options, so picking amon
 | `decisions/chs_decisions.txt` | Find Characters by Traits, Clear Search Marks |
 | `decisions/chs_trait_decisions.txt` | The Add and Remove decisions for saved searches (generated) |
 | `events/chs_events.txt` | The menu (chs.1 to chs.4) and the result (chs.5) |
-| `common/scripted_effects/chs_effects.txt` | Marking, clearing, the ready searches |
-| `common/scripted_effects/chs_slot_effects.txt` | The saved searches (generated) |
+| `common/scripted_effects/chs_effects.txt` | The ready searches, the result |
+| `common/scripted_effects/chs_gen_effects.txt` | Marking, clearing, the saved searches (generated) |
 | `common/scripted_triggers/chs_triggers.txt` | What each search looks for (generated) |
-| `common/traits/chs_traits.txt`, `interface/chs_traits.gfx` | The Sought mark and its icon (vanilla's Scholar icon) |
+| `common/traits/chs_traits.txt`, `interface/chs_traits.gfx` | The eight Sought marks and their icon (vanilla's Scholar icon; generated) |
 
 The generated files come from `tools/gen/character_search.py`; edit its trait tables and run it. It overrides no vanilla file.
 

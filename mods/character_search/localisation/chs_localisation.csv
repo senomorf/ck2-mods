@@ -3,10 +3,8 @@ chs_find_characters;Find Characters by Traits;;;;;;;;;;;;;x
 chs_find_characters_desc;Search the known world for characters with any of several traits, then list them in Find Characters.;;;;;;;;;;;;;x
 chs_find_characters_tt;Opens the search menu.;;;;;;;;;;;;;x
 chs_clear_marks;Clear Search Marks;;;;;;;;;;;;;x
-chs_clear_marks_desc;Remove the Sought mark from everyone your last search found.;;;;;;;;;;;;;x
-chs_clear_marks_tt;Everyone marked Sought loses the mark.;;;;;;;;;;;;;x
-chs_sought;Sought;;;;;;;;;;;;;x
-chs_sought_desc;Found by your last character search. This mark has no effect; the next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_clear_marks_desc;Remove your Sought mark from everyone your last search found.;;;;;;;;;;;;;x
+chs_clear_marks_tt;Everyone you marked Sought loses the mark.;;;;;;;;;;;;;x
 EVTDESC_chs_1;Whom do we seek? A search marks every living character who fits it as Sought. Then open Find Characters (the . key), choose Search All, and type "sought" in its search box: the list shows only them, and its own filters and sort buttons still work.;;;;;;;;;;;;;x
 EVTOPTA_chs_1;Spouses: unmarried, with a trait children can inherit;;;;;;;;;;;;;x
 EVTOPTB_chs_1;Commanders, councillors, kin...;;;;;;;;;;;;;x
@@ -34,5 +32,6 @@ EVTOPTD_chs_4;Back;;;;;;;;;;;;;x
 chs_picking_tt;Your Decisions list shows an Add or Remove decision for each trait this search can look for. Take Finish Choosing Traits when done.;;;;;;;;;;;;;x
 EVTDESC_chs_5;[Root.chs_found.GetValue] characters are now marked Sought. Open Find Characters (the . key), choose Search All, and type "sought" in its search box.;;;;;;;;;;;;;x
 EVTDESC_chs_5_none;Nobody alive fits this search.;;;;;;;;;;;;;x
+EVTDESC_chs_5_full;All eight search marks belong to other players, so nobody could be marked.;;;;;;;;;;;;;x
 EVTOPTA_chs_5;Good;;;;;;;;;;;;;x
 EVTOPTB_chs_5;Another search...;;;;;;;;;;;;;x
