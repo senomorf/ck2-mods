@@ -59,6 +59,34 @@ chs_councillor_trigger = {
 	}
 }
 
+# chs_has_mark_trigger: the candidate has the searcher's mark.
+chs_has_mark_trigger = {
+	OR = {
+		AND = { ROOT = { has_character_flag = chs_owner_1 } trait = chs_sought_1 }
+		AND = { ROOT = { has_character_flag = chs_owner_2 } trait = chs_sought_2 }
+		AND = { ROOT = { has_character_flag = chs_owner_3 } trait = chs_sought_3 }
+		AND = { ROOT = { has_character_flag = chs_owner_4 } trait = chs_sought_4 }
+		AND = { ROOT = { has_character_flag = chs_owner_5 } trait = chs_sought_5 }
+		AND = { ROOT = { has_character_flag = chs_owner_6 } trait = chs_sought_6 }
+		AND = { ROOT = { has_character_flag = chs_owner_7 } trait = chs_sought_7 }
+		AND = { ROOT = { has_character_flag = chs_owner_8 } trait = chs_sought_8 }
+	}
+}
+
+# chs_has_own_mark_trigger: the searcher owns a mark. Scope: the searcher.
+chs_has_own_mark_trigger = {
+	OR = {
+		has_character_flag = chs_owner_1
+		has_character_flag = chs_owner_2
+		has_character_flag = chs_owner_3
+		has_character_flag = chs_owner_4
+		has_character_flag = chs_owner_5
+		has_character_flag = chs_owner_6
+		has_character_flag = chs_owner_7
+		has_character_flag = chs_owner_8
+	}
+}
+
 # chs_kin_trigger: the searcher's dynasty, outside the searcher's realm.
 chs_kin_trigger = {
 	ROOT = { NOT = { dynasty = none } }

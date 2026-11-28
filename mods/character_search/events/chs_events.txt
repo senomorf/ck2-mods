@@ -4,7 +4,7 @@ namespace = chs
 # window shows four options (docs/ck2-notes.md), so the menu is in pages. Options with a trigger
 # show only when it holds (vanilla/events/on_action_events.txt); text and pictures as
 # mods/allied_fleets/events/afl_events.txt. Searches are scripted effects
-# (common/scripted_effects/chs_effects.txt, chs_slot_effects.txt); the trait choices are decisions
+# (common/scripted_effects/chs_effects.txt, chs_gen_effects.txt); the trait choices are decisions
 # (decisions/chs_trait_decisions.txt).
 # Only players take the decision, so an AI gets these events only in the in-game tests
 # (tests/game/character_search/): there the AI takes the option whose place in the event
@@ -220,7 +220,11 @@ character_event = {
 	}
 	desc = {
 		text = EVTDESC_chs_5_none
-		trigger = { NOT = { check_variable = { which = chs_found value = 1 } } }
+		trigger = { chs_has_own_mark_trigger = yes NOT = { check_variable = { which = chs_found value = 1 } } }
+	}
+	desc = {
+		text = EVTDESC_chs_5_full
+		trigger = { NOT = { chs_has_own_mark_trigger = yes } }
 	}
 	picture = GFX_evt_council
 	is_triggered_only = yes

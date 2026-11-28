@@ -1,9 +1,13 @@
 # Checks on the campaign run's game.log for character_search (tools/harness.py report; format there).
-count ran chs_run_spouse_effect == 2                # each built-in search ran twice (menu, then the check)
+# Each built-in search runs twice (menu, then the check); spouses and councillors once more
+# (marks per player).
+count ran chs_run_spouse_effect == 3
 count ran chs_run_commander_effect == 2
-count ran chs_run_councillor_effect == 2
+count ran chs_run_councillor_effect == 3
 count ran chs_run_kin_effect == 2
 count ran chs_run_slot1_effect == 2                 # and each saved search
 count ran chs_run_slot2_effect == 2
 count ran chs_run_slot3_effect == 2
-count fired chs.5 == 14                             # a result after each search
+count fired chs.5 == 16                             # a result after each search
+count line takes mark 1 == 1                        # the first searcher took mark 1, once
+count line takes mark 2 == 1                        # the second, mark 2

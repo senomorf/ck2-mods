@@ -8,7 +8,8 @@ namespace = chstest
 # step below sets chs_test_pick and fires one menu event. Two days later the next step runs the
 # same search again directly and checks it at once, since who fits a search changes daily.
 # Every option of every menu event is taken once, and every search is checked: everyone it marks
-# fits its trigger, everyone who fits is marked, and it counted what it found.
+# fits its trigger, everyone who fits is marked, and it counted what it found. Last, a second
+# ruler searches, to check that each searcher has marks of its own.
 # Constructs: on_startup, character_event with days, set_variable, is_variable_equal (vanilla
 # 3.3.5.1 and mods/allied_fleets' tests).
 
@@ -56,16 +57,16 @@ character_event = {
 		chs_run_spouse_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_spouse_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_spouse_trigger = yes } }
 			}
 			log = "CK2TEST pass spouse search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_spouse_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_spouse_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail spouse search marks its matches: [Root.chs_found.GetValue] found"
@@ -135,16 +136,16 @@ character_event = {
 		chs_run_commander_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_commander_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_commander_trigger = yes } }
 			}
 			log = "CK2TEST pass commander search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_commander_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_commander_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail commander search marks its matches: [Root.chs_found.GetValue] found"
@@ -175,16 +176,16 @@ character_event = {
 		chs_run_councillor_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_councillor_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_councillor_trigger = yes } }
 			}
 			log = "CK2TEST pass councillor search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_councillor_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_councillor_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail councillor search marks its matches: [Root.chs_found.GetValue] found"
@@ -215,16 +216,16 @@ character_event = {
 		chs_run_kin_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_kin_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_kin_trigger = yes } }
 			}
 			log = "CK2TEST pass kin search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_kin_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_kin_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail kin search marks its matches: [Root.chs_found.GetValue] found"
@@ -333,16 +334,16 @@ character_event = {
 		chs_run_slot1_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot1_match_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_slot1_match_trigger = yes } }
 			}
 			log = "CK2TEST pass slot1 search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot1_match_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_slot1_match_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail slot1 search marks its matches: [Root.chs_found.GetValue] found"
@@ -418,16 +419,16 @@ character_event = {
 		chs_run_slot2_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot2_match_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_slot2_match_trigger = yes } }
 			}
 			log = "CK2TEST pass slot2 search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot2_match_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_slot2_match_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail slot2 search marks its matches: [Root.chs_found.GetValue] found"
@@ -527,16 +528,16 @@ character_event = {
 		chs_run_slot3_effect = yes
 		if = {
 			limit = {
-				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } } }
-				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot3_match_trigger = yes } }
+				NOT = { any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } } }
+				NOT = { any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_slot3_match_trigger = yes } }
 			}
 			log = "CK2TEST pass slot3 search marks its matches: [Root.chs_found.GetValue] found"
 		}
 		if = {
 			limit = {
 				OR = {
-					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } }
-					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot3_match_trigger = yes }
+					any_character = { chs_has_mark_trigger = yes NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } }
+					any_character = { NOT = { chs_has_mark_trigger = yes } chs_candidate_trigger = yes chs_slot3_match_trigger = yes }
 				}
 			}
 			log = "CK2TEST fail slot3 search marks its matches: [Root.chs_found.GetValue] found"
@@ -591,9 +592,32 @@ character_event = {
 		if = { limit = { NOT = { has_character_flag = chs_s3_kin } } log = "CK2TEST pass search 3 kin off" }
 		if = { limit = { has_character_flag = chs_s3_kin } log = "CK2TEST fail search 3 kin off" }
 		chs_clear_marks_effect = yes
-		if = { limit = { NOT = { any_character = { trait = chs_sought } } } log = "CK2TEST pass clearing removes every mark" }
-		if = { limit = { any_character = { trait = chs_sought } } log = "CK2TEST fail clearing removes every mark" }
+		if = { limit = { NOT = { any_character = { chs_has_mark_trigger = yes } } } log = "CK2TEST pass clearing removes every mark" }
+		if = { limit = { any_character = { chs_has_mark_trigger = yes } } log = "CK2TEST fail clearing removes every mark" }
 		chs_clear_edit_effect = yes
+		# Marks are per player: search again, then let another ruler search.
+		chs_run_spouse_effect = yes
+		random_independent_ruler = {
+			limit = { NOT = { character = ROOT } }
+			character_event = { id = chstest.90 }
+		}
+	}
+}
+
+# chstest.90: a second searcher (ROOT) gets a mark of its own, and its search leaves the first
+# searcher's marks (chs_sought_1, taken by the first search above) in place.
+character_event = {
+	id = chstest.90
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 1 }
+		chs_run_councillor_effect = yes
+		if = { limit = { has_character_flag = chs_owner_2 } log = "CK2TEST pass a second searcher gets a mark of its own" }
+		if = { limit = { NOT = { has_character_flag = chs_owner_2 } } log = "CK2TEST fail a second searcher gets a mark of its own: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { any_character = { trait = chs_sought_1 } } log = "CK2TEST pass a second search keeps the first searcher's marks" }
+		if = { limit = { NOT = { any_character = { trait = chs_sought_1 } } } log = "CK2TEST fail a second search keeps the first searcher's marks" }
 		log = "CK2TEST done"
 	}
 }

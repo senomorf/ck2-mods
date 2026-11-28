@@ -1,4 +1,20 @@
 #CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+chs_sought_1;Sought;;;;;;;;;;;;;x
+chs_sought_1_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_2;Sought;;;;;;;;;;;;;x
+chs_sought_2_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_3;Sought;;;;;;;;;;;;;x
+chs_sought_3_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_4;Sought;;;;;;;;;;;;;x
+chs_sought_4_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_5;Sought;;;;;;;;;;;;;x
+chs_sought_5_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_6;Sought;;;;;;;;;;;;;x
+chs_sought_6_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_7;Sought;;;;;;;;;;;;;x
+chs_sought_7_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+chs_sought_8;Sought;;;;;;;;;;;;;x
+chs_sought_8_desc;Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
 chs_done_picking;Finish Choosing Traits;;;;;;;;;;;;;x
 chs_done_picking_desc;Stop choosing traits and go back to the saved search.;;;;;;;;;;;;;x
 chs_s1_add_genius;Search 1: Add Genius;;;;;;;;;;;;;x
