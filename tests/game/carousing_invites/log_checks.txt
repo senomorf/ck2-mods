@@ -1,0 +1,5 @@
+# Checks on the campaign run's game.log for carousing_invites (tools/harness.py report; format there).
+count ran cinv_invite_everyone_effect == 1           # the tests invited everyone once
+count chose cinv.1 EVTOPTA_cinv_1 == 1               # and the host closed the summary
+count line cinv: WoL.4000 to == 1                    # one guest got vanilla's letter, through cinv.2
+count line cinv: will hold a party in 120 days == 1  # one party set up

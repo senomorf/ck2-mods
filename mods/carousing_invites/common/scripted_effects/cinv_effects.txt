@@ -1,0 +1,279 @@
+# Carousing Invitations scripted effects. The decision and the in-game tests
+# (tests/game/carousing_invites/) call these, so the tests run the code players do. Each step logs a
+# `cinv:` line, which reaches game.log only with -debugscripts or -scriptlog.
+#
+# ROOT is always the host. Vanilla's one-guest-at-a-time version is invite_to_party
+# (vanilla/decisions/way_of_life_decisions.txt) with its letters WoL.4000-4003
+# (vanilla/events/wol_carousing_events.txt); these effects do what those do.
+
+# cinv_invite_everyone_effect: invite every guest cinv_guest_trigger allows, answer for the AI ones,
+# send vanilla's letter to the human ones, then show the host the summary cinv.1. Scope: the host
+# (ROOT).
+cinv_invite_everyone_effect = {
+	set_variable = { which = cinv_invited value = 0 }
+	set_variable = { which = cinv_yes value = 0 }
+	set_variable = { which = cinv_no value = 0 }
+	set_variable = { which = cinv_letters value = 0 }
+	set_variable = { which = cinv_prestige value = 0 }
+	cinv_start_party_effect = yes
+	top_liege = {
+		any_realm_character = {
+			# answers left over from a summary that was never closed
+			limit = {
+				OR = {
+					has_character_flag = cinv_said_yes
+					has_character_flag = cinv_said_no
+					has_character_flag = cinv_letter
+				}
+			}
+			cinv_clear_answer_effect = yes
+		}
+		any_realm_character = {
+			limit = { cinv_guest_trigger = yes }
+			ROOT = { change_variable = { which = cinv_invited value = 1 } }
+			if = {
+				limit = { ai = no }
+				cinv_send_letter_effect = yes
+			}
+			if = {
+				limit = { ai = yes }
+				cinv_ai_answer_effect = yes
+			}
+		}
+	}
+	log = "cinv: [This.GetBestName] ([This.GetID]) invited [This.cinv_invited.GetValue]: [This.cinv_yes.GetValue] yes, [This.cinv_no.GetValue] no, [This.cinv_letters.GetValue] letters"
+	character_event = { id = cinv.1 }
+}
+
+# cinv_start_party_effect: what invite_to_party does to the host: unless a party is already being
+# organised, the organizing_party modifier, the 90-day invitation flag and WoL.4010, which holds
+# the party in 120 days. Scope: the host.
+cinv_start_party_effect = {
+	if = {
+		limit = { NOT = { has_character_modifier = organizing_party } }
+		add_character_modifier = {
+			modifier = organizing_party
+			duration = 120
+		}
+		character_event = { id = WoL.4010 days = 120 }
+		set_character_flag = inviting_guests_to_party_timer
+		log = "cinv: [This.GetBestName] ([This.GetID]) will hold a party in 120 days"
+	}
+	set_character_flag = do_not_disturb
+}
+
+# cinv_send_letter_effect: a human guest gets vanilla's invitation letter WoL.4000 in 7 days and
+# answers it. WoL.4000 reads the host as FROMFROM, so it is sent from cinv.2, an event that runs on
+# the guest with the host as FROM, as invite_to_party sends it. Scope: the guest.
+cinv_send_letter_effect = {
+	set_character_flag = carousing_invite
+	set_character_flag = cinv_letter
+	ROOT = { change_variable = { which = cinv_letters value = 1 } }
+	character_event = { id = cinv.2 }
+	log = "cinv: letter to [This.GetBestName] ([This.GetID])"
+}
+
+# cinv_ai_answer_effect: an AI guest answers at once, with WoL.4000's ai_chance weights and the
+# results of WoL.4000's options and of the host's letters WoL.4001-4003. Scope: the guest.
+cinv_ai_answer_effect = {
+	random_list = {
+		100 = {
+			# Accept: WoL.4000 option A's ai_chance, FROMFROM (the host) read as ROOT
+			modifier = {
+				factor = 0
+				religion_group = muslim
+				NOR = {
+					trait = decadent
+					trait = hedonist
+					trait = drunkard
+				}
+			}
+			modifier = {
+				factor = 0
+				is_rival = ROOT
+			}
+			modifier = {
+				factor = 0
+				war = yes
+			}
+			modifier = {
+				factor = 0.1
+				NOT = { opinion = { who = ROOT value = -25 } }
+			}
+			modifier = {
+				factor = 5
+				liege = { character = ROOT }
+				is_ruler = no
+			}
+			modifier = {
+				factor = 2
+				liege = { character = ROOT }
+				is_ruler = yes
+			}
+			modifier = {
+				factor = 0.5
+				trait = stressed
+			}
+			modifier = {
+				factor = 0.1
+				trait = depressed
+			}
+			modifier = {
+				factor = 10
+				trait = drunkard
+			}
+			modifier = {
+				factor = 0.1
+				OR = {
+					trait = leper
+					trait = has_bubonic_plague
+					trait = has_typhoid_fever
+					trait = has_typhus
+					trait = has_measles
+					trait = has_small_pox
+				}
+			}
+			modifier = {
+				factor = 0.5
+				trait = celibate
+			}
+			modifier = {
+				factor = 0.5
+				trait = chaste
+			}
+			modifier = {
+				factor = 2.0
+				trait = lustful
+			}
+			modifier = {
+				factor = 10
+				trait = hedonist
+			}
+			modifier = {
+				factor = 0.2
+				trait = temperate
+			}
+			modifier = {
+				factor = 2
+				trait = gluttonous
+			}
+			modifier = {
+				factor = 2
+				trait = gregarious
+			}
+			modifier = {
+				factor = 0.3
+				trait = shy
+			}
+			modifier = {
+				factor = 0.5
+				trait = paranoid
+			}
+			modifier = {
+				factor = 10
+				trait = decadent
+			}
+			modifier = {
+				factor = 10
+				has_character_flag = fake_guru
+			}
+			cinv_accept_effect = yes
+		}
+		100 = {
+			# Decline: WoL.4000 option B, ai_chance factor 1
+			cinv_decline_effect = yes
+		}
+		100 = {
+			# Decline and condemn: WoL.4000 option C, only for those its trigger allows. Vanilla's
+			# factor 5 reads the guest's opinion of ROOT, which in WoL.4000 is the guest; here it is
+			# the host.
+			modifier = {
+				factor = 0
+				NOT = { cinv_may_condemn_trigger = yes }
+			}
+			modifier = {
+				factor = 5
+				OR = {
+					trait = brave
+					opinion = { who = ROOT value = -50 }
+				}
+			}
+			cinv_condemn_effect = yes
+		}
+	}
+}
+
+# cinv_accept_effect: the guest accepts: busy until the party (WoL.4000 option A), and +5 opinion
+# of the host for a year, the modifier WoL.4010 and WoL.4030 count as the party's guests (WoL.4001).
+# Scope: the guest.
+cinv_accept_effect = {
+	set_character_flag = do_not_disturb
+	opinion = {
+		modifier = opinion_carousing
+		who = ROOT
+		years = 1
+	}
+	set_character_flag = cinv_said_yes
+	ROOT = { change_variable = { which = cinv_yes value = 1 } }
+	log = "cinv: [This.GetBestName] ([This.GetID]) accepts"
+}
+
+# cinv_decline_effect: the guest declines: the host can't invite them again for two years
+# (WoL.4000 option B) and loses 3 prestige (WoL.4002). Scope: the guest.
+cinv_decline_effect = {
+	save_event_target_as = cinv_guest
+	ROOT = {
+		opinion = {
+			modifier = opinion_declined_party
+			who = event_target:cinv_guest
+			years = 2
+		}
+		prestige = -3
+		change_variable = { which = cinv_no value = 1 }
+		change_variable = { which = cinv_prestige value = 3 }
+	}
+	set_character_flag = cinv_said_no
+	log = "cinv: [This.GetBestName] ([This.GetID]) declines"
+}
+
+# cinv_condemn_effect: the guest declines and condemns the host's decadence: 30 piety and 30
+# prestige for the guest, the host angry with them for two years (WoL.4000 option C), the host
+# loses 10 prestige and the guest thinks less of the host for two years (WoL.4003). Scope: the
+# guest.
+cinv_condemn_effect = {
+	save_event_target_as = cinv_guest
+	piety = 30
+	prestige = 30
+	ROOT = {
+		opinion = {
+			modifier = opinion_declined_party
+			who = event_target:cinv_guest
+			years = 2
+		}
+		opinion = {
+			modifier = opinion_angry
+			who = event_target:cinv_guest
+			years = 2
+		}
+		prestige = -10
+		change_variable = { which = cinv_no value = 1 }
+		change_variable = { which = cinv_prestige value = 10 }
+	}
+	opinion = {
+		modifier = opinion_condemned_decadence
+		who = ROOT
+		years = 2
+	}
+	set_character_flag = cinv_said_no
+	set_character_flag = cinv_condemned
+	log = "cinv: [This.GetBestName] ([This.GetID]) declines and condemns"
+}
+
+# cinv_clear_answer_effect: forget the guest's answer once the summary has listed it. Scope: the
+# guest.
+cinv_clear_answer_effect = {
+	clr_character_flag = cinv_said_yes
+	clr_character_flag = cinv_said_no
+	clr_character_flag = cinv_condemned
+	clr_character_flag = cinv_letter
+}

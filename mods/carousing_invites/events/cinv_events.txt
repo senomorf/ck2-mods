@@ -1,0 +1,65 @@
+namespace = cinv
+
+# Carousing Invitations events. The decision cinv_invite_everyone (decisions/cinv_decisions.txt)
+# runs cinv_invite_everyone_effect (common/scripted_effects/cinv_effects.txt), which fires these.
+
+# cinv.1: the host's summary of the answers. Its option's tooltip names each guest. ROOT: the host.
+character_event = {
+	id = cinv.1
+	desc = EVTDESC_cinv_1
+	picture = GFX_evt_feast
+	border = GFX_event_normal_frame_diplomacy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cinv_1
+		top_liege = {
+			any_realm_character = {
+				limit = { has_character_flag = cinv_said_yes }
+				custom_tooltip = { text = cinv_coming_tt }
+			}
+			any_realm_character = {
+				limit = {
+					has_character_flag = cinv_said_no
+					NOT = { has_character_flag = cinv_condemned }
+				}
+				custom_tooltip = { text = cinv_declined_tt }
+			}
+			any_realm_character = {
+				limit = { has_character_flag = cinv_condemned }
+				custom_tooltip = { text = cinv_condemned_tt }
+			}
+			any_realm_character = {
+				limit = { has_character_flag = cinv_letter }
+				custom_tooltip = { text = cinv_letter_tt }
+			}
+			hidden_tooltip = {
+				any_realm_character = {
+					limit = {
+						OR = {
+							has_character_flag = cinv_said_yes
+							has_character_flag = cinv_said_no
+							has_character_flag = cinv_letter
+						}
+					}
+					cinv_clear_answer_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# cinv.2: sends vanilla's invitation letter WoL.4000 to a human guest. WoL.4000 reads the host as
+# FROMFROM, so it must come from an event on the guest whose FROM is the host, as invite_to_party
+# sends it; this is that event. ROOT: the guest, FROM: the host (an event's FROM is the ROOT of the
+# script that fired it, docs/ck2-notes.md).
+character_event = {
+	id = cinv.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		letter_event = { id = WoL.4000 days = 7 }
+		log = "cinv: WoL.4000 to [Root.GetBestName] ([Root.GetID]) from [From.GetBestName] ([From.GetID])"
+	}
+}

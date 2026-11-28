@@ -1,0 +1,54 @@
+# Carousing Invitations
+
+One decision invites every eligible guest to your carouse. Needs the Way of Life DLC. Design and vanilla findings: issue #71.
+
+**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played in game; the in-game tests in `tests/game/carousing_invites/` run its effects on AI rulers, without DLC.
+
+## What it does
+
+Adds the decision **Invite Everyone to a Carouse** for a player whose focus is Carousing. One click sends an invitation to everyone the game would let you invite one at a time. AI guests answer at once, and one window sums up who is coming and who refused. The party itself is the game's own.
+
+## Why
+
+In the base game you invite a guest from their diplomacy menu, one guest per click, and every answer comes back as a separate letter. Nothing stops you from inviting a whole realm; only the clicking does, which can run to hundreds. A focus is meant to be a choice that pays off, not a chore, so this mod removes the clicking and leaves the rules on who may come, and what an answer costs, as they are.
+
+History plays little part: the mod changes how invitations are sent, not what a carouse is.
+
+## How it works
+
+1. While you have the Carousing focus, the decision shows in the Decisions menu. It can be taken when you are at peace and at least one guest can be invited.
+2. It picks out everyone in your top liege's realm who passes the game's own invitation rules: an adult within diplomatic range, free, not at war, not busy with another event, not already carousing or invited, and not someone who refused you in the past two years.
+3. Each AI guest answers on the spot, with the same odds the AI uses for the game's invitation letter (drunkards and hedonists say yes, rivals and the depressed say no, and so on).
+4. The answers have the game's usual results. A guest who accepts likes you a little more (+5) for a year, which is what makes them a guest of the party. A refusal costs you 3 prestige, and you can't invite that guest again for two years. A zealous Muslim or a guru may refuse and condemn your decadence: they gain piety and prestige, you lose 10 prestige, and you both think less of each other.
+5. A guest played by a person, such as a friend's ruler in multiplayer, gets the game's usual letter a week later and answers it themselves.
+6. A window lists how many were invited, accepted and refused, and what the refusals cost. Hovering its button names each guest and their answer.
+7. Four months after the first invitation the game holds the party with everyone who accepted, as it does for invitations sent by hand. If you had already invited some guests by hand, the party keeps that date.
+
+## Balance
+
+- **No cap and no fee** (owner's choice, 2026-11-28). The mod adds nothing the base game doesn't already allow; it only saves the clicks.
+- **Refusals still cost prestige.** At the AI's usual odds about half of the guests with no reason to come refuse, so a large realm can cost tens or hundreds of prestige in one go [Inference from WoL.4000's weights: accept 1, decline 1, before traits and liege bonuses]. The summary shows the total. This is the price the base game charges for the same invitations; whether to soften it is an open question for the owner.
+- **AI hosts are unchanged.** They still invite one guest at a time, so the mod doesn't make AI parties larger.
+- **The game's timers stay:** invitations close 90 days after the first one, and a guest who has just caroused can't come again yet.
+
+## Caveats
+
+- **Needs Way of Life**, which gives the Carousing focus. The test box runs without active DLC, so the decision and the party can only be confirmed in the owner's game.
+- **Who counts as invitable** copies the game's `invite_to_party` decision. That decision also says `only_playable = yes`. [Unverified] If that limits its targets to landed rulers, vanilla never lets you invite courtiers, and this mod, which invites courtiers too, would invite more people than vanilla does. To check in game: whether "Invite to Carouse" shows in an unlanded courtier's diplomacy menu.
+- [Unverified] A party with hundreds of guests may slow the game, or crowd the party's random events.
+- If you close the game before closing the summary, its list of names is lost; the answers themselves have already taken effect.
+- Two players hosting in the same realm on the same day could see each other's guests in their summaries' name lists. The answers are right either way.
+- A later version may invite groups (court, vassals, council, friends) instead of everyone.
+
+## Save and multiplayer
+
+New decision, events and scripted triggers and effects only; no vanilla file is overridden. Existing saves should load with it [Inference: nothing is renamed or removed]. It changes the multiplayer checksum, so every player needs the same version.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `decisions/cinv_decisions.txt` | The decision |
+| `common/scripted_triggers/cinv_triggers.txt` | Who may host and who may be invited, copied from vanilla's `invite_to_party` |
+| `common/scripted_effects/cinv_effects.txt` | Sending the invitations, the AI answers and their results |
+| `events/cinv_events.txt` | The summary (`cinv.1`) and the relay that sends a human guest the vanilla letter (`cinv.2`) |

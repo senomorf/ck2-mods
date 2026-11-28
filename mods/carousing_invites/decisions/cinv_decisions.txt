@@ -1,0 +1,34 @@
+# Carousing Invitations decisions.
+
+decisions = {
+
+	# cinv_invite_everyone: invite every guest vanilla's invite_to_party would let us invite
+	# (vanilla/decisions/way_of_life_decisions.txt), in one go. For human hosts only: AI hosts keep
+	# vanilla's one guest at a time.
+	cinv_invite_everyone = {
+		is_high_prio = yes
+
+		potential = {
+			cinv_host_potential_trigger = yes
+		}
+		allow = {
+			cinv_host_allow_trigger = yes
+			custom_tooltip = {
+				text = cinv_has_guests_tt
+				top_liege = {
+					any_realm_character = { cinv_guest_trigger = yes }
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = { text = cinv_invite_everyone_tt }
+			hidden_tooltip = { cinv_invite_everyone_effect = yes }
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

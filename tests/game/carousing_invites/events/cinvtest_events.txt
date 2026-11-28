@@ -1,0 +1,277 @@
+namespace = cinvtest
+
+# In-game tests for carousing_invites, run by tools/campaign.sh through tools/harness.py
+# (docs/test-pipeline.md, "Writing testable mods"). The run loads a 1067 save in observe mode, so
+# every character is AI and the decision (ai = no) never shows; the tests run its effect instead.
+# cinvtest.1 picks a king at peace with someone to invite and fires cinvtest.2 on him, so ROOT is
+# the host there, as in the decision. cinvtest.2 answers for three chosen guests (accept, decline,
+# condemn), sends vanilla's letter to a fourth as for a human guest, then invites everyone else.
+# cinvtest.3 checks, three weeks on, that the fourth answered vanilla's letter and that the
+# summary was closed; cinvtest.4 that vanilla's party began 120 days after the invitations.
+# Constructs: random_independent_ruler with save_event_target_as (allied_fleets' tests),
+# higher_tier_than (vanilla/events, e.g. 30 lines in), is_variable_equal and change_variable with
+# two variables (tests/game/allied_fleets, vanilla/events), has_opinion_modifier
+# (vanilla/events/wol_carousing_events.txt).
+# The box has no active DLC (docs/ck2-notes.md), so the tests never set or check the focus.
+
+# cinvtest.1: the first ruler on_startup reaches picks the host, once. A check that never reports
+# fails the run, so if no king is found, cinvtest.2's checks show it.
+character_event = {
+	id = cinvtest.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		NOT = { has_global_flag = cinv_test_started }
+	}
+
+	immediate = {
+		set_global_flag = cinv_test_started
+		random_independent_ruler = {
+			limit = {
+				higher_tier_than = DUKE
+				cinv_host_allow_trigger = yes
+				any_realm_character = {
+					count = 20
+					is_adult = yes
+					war = no
+				}
+			}
+			save_event_target_as = cinvtest_host
+		}
+		event_target:cinvtest_host = { character_event = { id = cinvtest.2 } }
+	}
+}
+
+# cinvtest.2: ROOT is the host. Each answer effect on a chosen guest, the letter to a guest as if
+# human, then the decision's effect for everyone else.
+character_event = {
+	id = cinvtest.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = cinvtest_host
+		log = "cinvtest: host [This.GetBestName] ([This.GetID])"
+		top_liege = {
+			random_realm_character = {
+				limit = { cinv_guest_trigger = yes }
+				save_event_target_as = cinvtest_yes
+				set_character_flag = cinvtest_picked
+			}
+			random_realm_character = {
+				limit = { cinv_guest_trigger = yes NOT = { has_character_flag = cinvtest_picked } }
+				save_event_target_as = cinvtest_no
+				set_character_flag = cinvtest_picked
+			}
+			random_realm_character = {
+				limit = { cinv_guest_trigger = yes NOT = { has_character_flag = cinvtest_picked } }
+				save_event_target_as = cinvtest_condemn
+				set_character_flag = cinvtest_picked
+			}
+			random_realm_character = {
+				limit = { cinv_guest_trigger = yes NOT = { has_character_flag = cinvtest_picked } }
+				save_event_target_as = cinvtest_letter
+				set_character_flag = cinvtest_picked
+			}
+		}
+
+		# accept: +5 opinion of the host for a year, which makes them a guest of the party, and busy
+		event_target:cinvtest_yes = { cinv_accept_effect = yes }
+		if = {
+			limit = {
+				event_target:cinvtest_yes = {
+					has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+					has_character_flag = do_not_disturb
+				}
+			}
+			log = "CK2TEST pass a guest who accepts counts as a party guest"
+		}
+		if = {
+			limit = {
+				NOT = {
+					event_target:cinvtest_yes = {
+						has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+						has_character_flag = do_not_disturb
+					}
+				}
+			}
+			log = "CK2TEST fail a guest who accepts counts as a party guest: [cinvtest_yes.GetBestName] ([cinvtest_yes.GetID])"
+		}
+
+		# decline: the host can't invite them again for two years
+		event_target:cinvtest_no = { cinv_decline_effect = yes }
+		if = {
+			limit = { has_opinion_modifier = { modifier = opinion_declined_party who = event_target:cinvtest_no } }
+			log = "CK2TEST pass a guest who declines can't be invited again"
+		}
+		if = {
+			limit = { NOT = { has_opinion_modifier = { modifier = opinion_declined_party who = event_target:cinvtest_no } } }
+			log = "CK2TEST fail a guest who declines can't be invited again: [cinvtest_no.GetBestName] ([cinvtest_no.GetID])"
+		}
+
+		# condemn: the host is angry with them, and they think less of the host
+		event_target:cinvtest_condemn = { cinv_condemn_effect = yes }
+		if = {
+			limit = {
+				has_opinion_modifier = { modifier = opinion_angry who = event_target:cinvtest_condemn }
+				event_target:cinvtest_condemn = { has_opinion_modifier = { modifier = opinion_condemned_decadence who = ROOT } }
+			}
+			log = "CK2TEST pass a guest who condemns the host angers them"
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_opinion_modifier = { modifier = opinion_angry who = event_target:cinvtest_condemn }
+					event_target:cinvtest_condemn = { has_opinion_modifier = { modifier = opinion_condemned_decadence who = ROOT } }
+				}
+			}
+			log = "CK2TEST fail a guest who condemns the host angers them: [cinvtest_condemn.GetBestName] ([cinvtest_condemn.GetID])"
+		}
+
+		# a human guest's path: vanilla's letter, sent through cinv.2; checked in cinvtest.3
+		event_target:cinvtest_letter = { cinv_send_letter_effect = yes }
+
+		# everyone else
+		cinv_invite_everyone_effect = yes
+		set_variable = { which = cinvtest_sum which = cinv_yes }
+		change_variable = { which = cinvtest_sum which = cinv_no }
+		change_variable = { which = cinvtest_sum which = cinv_letters }
+		if = {
+			limit = { check_variable = { which = cinv_invited value = 1 } }
+			log = "CK2TEST pass the decision invites the rest: [Root.cinv_invited.GetValue]"
+		}
+		if = {
+			limit = { NOT = { check_variable = { which = cinv_invited value = 1 } } }
+			log = "CK2TEST fail the decision invites the rest: [Root.cinv_invited.GetValue]"
+		}
+		if = {
+			limit = { is_variable_equal = { which = cinvtest_sum which = cinv_invited } }
+			log = "CK2TEST pass every invitation gets an answer or a letter: [Root.cinv_yes.GetValue] yes, [Root.cinv_no.GetValue] no, [Root.cinv_letters.GetValue] letters"
+		}
+		if = {
+			limit = { NOT = { is_variable_equal = { which = cinvtest_sum which = cinv_invited } } }
+			log = "CK2TEST fail every invitation gets an answer or a letter: [Root.cinv_invited.GetValue] invited, [Root.cinv_yes.GetValue] yes, [Root.cinv_no.GetValue] no, [Root.cinv_letters.GetValue] letters"
+		}
+		if = {
+			limit = {
+				has_character_modifier = organizing_party
+				has_character_flag = inviting_guests_to_party_timer
+			}
+			log = "CK2TEST pass the host is organising a party"
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_character_modifier = organizing_party
+					has_character_flag = inviting_guests_to_party_timer
+				}
+			}
+			log = "CK2TEST fail the host is organising a party"
+		}
+		if = {
+			limit = { top_liege = { any_realm_character = { cinv_guest_trigger = yes } } }
+			log = "CK2TEST fail nobody is left to invite"
+		}
+		if = {
+			limit = { NOT = { top_liege = { any_realm_character = { cinv_guest_trigger = yes } } } }
+			log = "CK2TEST pass nobody is left to invite"
+		}
+		character_event = { id = cinvtest.3 days = 21 }
+		character_event = { id = cinvtest.4 days = 125 }
+	}
+}
+
+# cinvtest.3: three weeks on, the letter guest answered vanilla's WoL.4000 and the host's answer
+# letter (WoL.4001 or 4002) ran; the summary cinv.1 was closed and cleared the answers. ROOT: host.
+character_event = {
+	id = cinvtest.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				event_target:cinvtest_letter = { NOT = { has_character_flag = carousing_invite } }
+				OR = {
+					event_target:cinvtest_letter = { has_opinion_modifier = { modifier = opinion_carousing who = ROOT } }
+					has_opinion_modifier = { modifier = opinion_declined_party who = event_target:cinvtest_letter }
+				}
+			}
+			log = "CK2TEST pass a guest sent vanilla's letter answers it"
+		}
+		if = {
+			limit = {
+				NOT = {
+					event_target:cinvtest_letter = { NOT = { has_character_flag = carousing_invite } }
+					OR = {
+						event_target:cinvtest_letter = { has_opinion_modifier = { modifier = opinion_carousing who = ROOT } }
+						has_opinion_modifier = { modifier = opinion_declined_party who = event_target:cinvtest_letter }
+					}
+				}
+			}
+			log = "CK2TEST fail a guest sent vanilla's letter answers it: [cinvtest_letter.GetBestName] ([cinvtest_letter.GetID])"
+		}
+		if = {
+			limit = {
+				top_liege = {
+					any_realm_character = {
+						OR = {
+							has_character_flag = cinv_said_yes
+							has_character_flag = cinv_said_no
+							has_character_flag = cinv_letter
+						}
+					}
+				}
+			}
+			log = "CK2TEST fail the summary clears the answers"
+		}
+		if = {
+			limit = {
+				NOT = {
+					top_liege = {
+						any_realm_character = {
+							OR = {
+								has_character_flag = cinv_said_yes
+								has_character_flag = cinv_said_no
+								has_character_flag = cinv_letter
+							}
+						}
+					}
+				}
+			}
+			log = "CK2TEST pass the summary clears the answers"
+		}
+	}
+}
+
+# cinvtest.4: 125 days on, vanilla's WoL.4010 has started the party (WoL.4030 sets party_host), or
+# cancelled it for a war (WoL.4011), which the test can't prevent. ROOT: host.
+character_event = {
+	id = cinvtest.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = party_host }
+			log = "CK2TEST pass vanilla's party begins with the guests"
+		}
+		if = {
+			limit = {
+				NOT = { has_character_flag = party_host }
+				war = yes
+			}
+			log = "CK2TEST pass vanilla's party begins with the guests: cancelled, the host is at war"
+		}
+		if = {
+			limit = {
+				NOT = { has_character_flag = party_host }
+				war = no
+			}
+			log = "CK2TEST fail vanilla's party begins with the guests: [Root.GetBestName] ([Root.GetID]), no party_host flag"
+		}
+		log = "CK2TEST done"
+	}
+}

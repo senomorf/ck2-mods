@@ -1,0 +1,11 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+cinv_invite_everyone;Invite Everyone to a Carouse;;;;;;;;;;;;;x
+cinv_invite_everyone_desc;Send word across the realm: everyone who may come to our carouse is invited. Those who accept will join the party when it begins.;;;;;;;;;;;;;x
+cinv_has_guests_tt;Someone in the realm can be invited;;;;;;;;;;;;;x
+cinv_invite_everyone_tt;Every character we could invite to a carouse gets an invitation. Each answers as they would a single invitation: those who accept will think better of us for a year, and each refusal costs us prestige, as usual. Rulers played by people get the usual letter and answer it themselves.;;;;;;;;;;;;;x
+EVTDESC_cinv_1;Our invitations went out to [Root.cinv_invited.GetValue] guests. [Root.cinv_yes.GetValue] accepted and [Root.cinv_no.GetValue] declined; the refusals cost us [Root.cinv_prestige.GetValue] prestige. [Root.cinv_letters.GetValue] of them will answer by letter.;;;;;;;;;;;;;x
+EVTOPTA_cinv_1;Let the wine flow!;;;;;;;;;;;;;x
+cinv_coming_tt;is coming;;;;;;;;;;;;;x
+cinv_declined_tt;declined;;;;;;;;;;;;;x
+cinv_condemned_tt;declined and condemned our decadence;;;;;;;;;;;;;x
+cinv_letter_tt;will answer by letter;;;;;;;;;;;;;x
