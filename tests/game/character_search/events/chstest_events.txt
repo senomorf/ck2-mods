@@ -5,7 +5,8 @@ namespace = chstest
 # every character is AI. Each check logs `CK2TEST pass <name>` or `CK2TEST fail <name>: <values>`.
 # The menu events (events/chs_events.txt) let an AI take the option at the place given by its
 # variable chs_test_pick, and do nothing more after an option that opens another event, so each
-# step below sets chs_test_pick, fires one menu event, and checks the result two days later.
+# step below sets chs_test_pick and fires one menu event. Two days later the next step runs the
+# same search again directly and checks it at once, since who fits a search changes daily.
 # Every option of every menu event is taken once, and every search is checked: everyone it marks
 # fits its trigger, everyone who fits is marked, and it counted what it found.
 # Constructs: on_startup, character_event with days, set_variable, is_variable_equal (vanilla
@@ -50,7 +51,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the spouse search marked exactly the characters its trigger finds
+		# The spouse search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_spouse_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } } }
@@ -127,7 +130,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the commander search marked exactly the characters its trigger finds
+		# The commander search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_commander_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } } }
@@ -165,7 +170,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the councillor search marked exactly the characters its trigger finds
+		# The councillor search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_councillor_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } } }
@@ -203,7 +210,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the kin search marked exactly the characters its trigger finds
+		# The kin search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_kin_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } } }
@@ -319,7 +328,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the slot1 search marked exactly the characters its trigger finds
+		# The slot1 search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_slot1_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } } }
@@ -402,7 +413,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the slot2 search marked exactly the characters its trigger finds
+		# The slot2 search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_slot2_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } } }
@@ -509,7 +522,9 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# the slot3 search marked exactly the characters its trigger finds
+		# The slot3 search, again: the characters it fits change from day to day (birthdays,
+		# marriages), so run it here and check at once that it marked exactly those its trigger finds.
+		chs_run_slot3_effect = yes
 		if = {
 			limit = {
 				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } } }
