@@ -27,7 +27,7 @@ History plays little part: the mod changes how invitations are sent, not what a 
 ## Balance
 
 - **No cap and no fee** (owner's choice, 2026-11-28). The mod adds nothing the base game doesn't already allow; it only saves the clicks.
-- **Refusals still cost prestige.** At the AI's usual odds about half of the guests with no reason to come refuse, so a large realm can cost tens or hundreds of prestige in one go [Inference from WoL.4000's weights: accept 1, decline 1, before traits and liege bonuses]. The summary shows the total. This is the price the base game charges for the same invitations; whether to soften it is an open question for the owner.
+- **Refusals still cost prestige.** At the AI's usual odds about half of the guests with no reason to come refuse, so a large realm can cost tens or hundreds of prestige in one go [Inference from WoL.4000's weights: accept 1, decline 1, before traits and liege bonuses]. In the campaign test an AI king invited 182 guests and 101 refused, about 300 prestige. The summary shows the total. The owner chose to keep this cost (2026-11-28): it is what the base game charges for the same invitations, and the mod is meant to remove clicks, not costs.
 - **AI hosts are unchanged.** They still invite one guest at a time, so the mod doesn't make AI parties larger.
 - **The game's timers stay:** invitations close 90 days after the first one, and a guest who has just caroused can't come again yet.
 
