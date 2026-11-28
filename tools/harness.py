@@ -38,6 +38,9 @@ or after a space starts a comment):
   count KIND NAME OP N                    KIND is fired, chose, took, ran, pass or fail, NAME as
   count KIND NAME OP count KIND NAME      the trace or check writes it; OP is == != >= <= > <
   count line TEXT OP N                    game.log lines that contain TEXT (a mod's own log)
+  untested EVENT_ID # REASON              the tests can't reach this event: its never firing, or
+                                          its options never being chosen, does not fail the run
+                                          (the report lists it with the reason)
 e.g. `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`.
 
 The report lists the DLC the probe saw. With env CK2_EXPECT_DLC set (a comma-separated list of
@@ -344,6 +347,19 @@ def declared_checks(tests: Path) -> set[str]:
     return names
 
 
+def untested(path: Path) -> dict[str, str]:
+    """Event ids a log_checks.txt marks `untested`, with the reason in the line's comment."""
+    out: dict[str, str] = {}
+    if not path.is_file():
+        return out
+    for raw in path.read_text(encoding="latin-1").splitlines():
+        line, _, reason = raw.partition("#")
+        words = line.split()
+        if len(words) == 2 and words[0] == "untested":
+            out[words[1]] = reason.strip()
+    return out
+
+
 def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]) -> list[tuple[bool, str, str]]:
     """(passed, check, what was counted) for each line of a log_checks.txt."""
     out = []
@@ -361,6 +377,8 @@ def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]
         if not line:
             continue
         words = line.split()
+        if words[0] == "untested" and len(words) == 2:
+            continue
         op = next((i for i, w in enumerate(words) if w in OPS), None)
         left = value(words[1:op]) if words[0] == "count" and op else None
         right_words = words[op + 1:] if op else []
@@ -421,8 +439,9 @@ def report(mod: str, log: Path) -> int:
         extra = ", ".join(x for x in (f"{len(who)} character(s)" if who else "", f"first {when}" if when else "") if x)
         return f"{n}" + (f" ({extra})" if extra else "")
 
-    unfired = [i for i in inv["events"] if i not in seen["fired"]]
-    unchosen = [o for o in inv["options"] if o not in seen["chose"]]
+    skip = untested(tests / LOG_CHECKS)
+    unfired = [i for i in inv["events"] if i not in seen["fired"] and i not in skip]
+    unchosen = [o for o in inv["options"] if o not in seen["chose"] and o.split(" ", 1)[0] not in skip]
     unrun = [e for e in inv["effects"] if e not in seen["ran"]]
     print(f"In-game tests: {mod} ({'tests in tests/game/' + mod if has_tests else 'no tests; traces only counted'})")
     print(f"events fired: {len(inv['events']) - len(unfired)} of {len(inv['events'])}; "
@@ -431,6 +450,8 @@ def report(mod: str, log: Path) -> int:
         print(f"  {i}: {count('fired', i)}")
         for o in (o for o in inv["options"] if o.startswith(i + " ")):
             print(f"    {o[len(i) + 1:]}: {count('chose', o)}")
+    for i, reason in skip.items():
+        print(f"untested: {i}" + (f" ({reason})" if reason else ""))
     if inv["decisions"]:
         print(f"decisions taken: {sum(1 for d in inv['decisions'] if d in seen['took'])} of {len(inv['decisions'])} "
               "(counted, never failed: tests cannot take a decision)")
