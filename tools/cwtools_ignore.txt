@@ -38,3 +38,5 @@
 # count = N in an any_playable_ruler trigger: vanilla/events/jd_chinese_invasion_events.txt (count = 4 and 9,
 # China's tributaries); Allied Fleets' in-game test "the cap holds at 5" checks it (afl_ai_cap_trigger)
 ^count is unexpected in any_playable_ruler$
+# days_since_last_hostile_action inside any_war: vanilla/events/ze_alliance_events_2.txt (ZE.9000, ROOT = { any_war = { ... } })
+^days_since_last_hostile_action is unexpected in any_war$

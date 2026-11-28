@@ -1,0 +1,75 @@
+# Rival Corsairs
+
+Replaces vanilla's "Pirates!" alliance event. Corsairs no longer strike because you have an ally; they come when a rival, or a ruler who dislikes you, pays them to raid your coast. The damage is small and short, and you can end it early.
+
+**Status:** v0.1, built from issue #74. No player has tried it yet. The campaign test's in-game tests run every corsair step on AI rulers and pass; the owner's game is the only place the old event can be confirmed gone (the test runner has no DLC). Every behaviour claim below is unverified until then.
+
+## What it does
+
+- Removes vanilla's yearly event that blamed an ally or pact partner for pirates and cut tax in every port county by 20% for five years.
+- Adds a short chain of events in its place: a ruler with a motive is offered corsairs for gold; if it pays, your coastal provinces lose 5% of their tax for a year; you choose how to answer.
+- Lifts vanilla's old penalty from realms that already have it when a save loads.
+
+## Why
+
+**The problem.** In vanilla (Conclave), any independent ruler at peace with a port can get the event once a year if an ally or pact partner of theirs also has a port. Good relations and shared goals don't prevent it, and the partner did nothing to cause it. The only answer offered is an accusing letter that can end the alliance. In play it follows nearly every alliance, and the penalty, a fifth of all port tax for five years, is far out of scale for a rumour (issue #74, owner's report 2026-11-28).
+
+**The history.** Rulers did pay or shelter raiders against their enemies, not their friends:
+
+- King John of England employed Eustace the Monk on and off from 1205 to 1212 against Philip II of France; Eustace raided the Normandy coast. He later raided English coasts too, was briefly outlawed by John, and was pardoned because John needed him. He was captured and executed after the Battle of Sandwich in 1217, and the Treaty of Lambeth that year made Louis remove Eustace's brothers from the Channel Islands. ([Eustace the Monk](https://en.wikipedia.org/wiki/Eustace_the_Monk))
+- In 1392 the Dukes of Mecklenburg hired the Victual Brothers against Queen Margaret I of Denmark. They turned to open piracy, sacked Bergen in 1393 and nearly brought Baltic trade to a halt. Margaret sought to charter English ships against them; the Teutonic Order took their base on Gotland in 1398, and a Hamburg warship caught their best-known captain in 1401. ([Victual Brothers](https://en.wikipedia.org/wiki/Victual_Brothers))
+- Licensed reprisals at sea are recorded in England from the 13th century, and a 1324 treaty between England and France renounced privateering, though it came back in every later war between them. ([Letter of marque](https://en.wikipedia.org/wiki/Letter_of_marque); read as a summary, not checked line by line)
+
+So the mod keeps the backer an enemy or rival, makes it pay, and offers the remedies these cases show: ships to hunt the raiders, finding who pays them, and pressing the backer to call them off. A backer paying damages is a game choice: neither medieval case above records one.
+
+## How it works
+
+1. Each year a ruler at peace with a coast may be targeted, about as often as vanilla's event came (the same weights, 300 against 5,000, in a yearly draw of the mod's own). If some ruler has a motive and the means, a corsair captain offers that ruler his services. A motive is being your rival, or an opinion of you below −25. The means are a port and 40 gold. Allies, pact partners and rulers tied to you by tribute never get the offer; rivals are asked first.
+2. The backer pays 40 gold or sends him away. AI rulers pay more often when deceitful, ambitious or envious, or when you are their rival; seldom when honest or just.
+3. If paid, every coastal province of your realm yields 5% less tax for one year. You are told corsairs are raiding and that someone pays them, but not who. You choose one answer:
+   - **Hunt them down:** 25 gold; in 30 days they are driven off and the penalty ends.
+   - **Find out who pays them:** your spymaster tries for 60 days: 40% chance, 60% with intrigue 12 or more, 80% with 18 or more. If the backer is found you may demand they recall the corsairs and pay you 40 gold, denounce them in public (they lose 50 prestige and you think 25 worse of them for five years), or keep quiet. A backer faced with a demand pays and recalls them, or denies it (you think 25 worse of them for five years, and the raids go on).
+   - **Let the steward guard the harbours:** free; in 90 days the corsairs may give up: 40%, 60% with stewardship 12 or more, 80% with 18 or more.
+   - **Wait them out:** the penalty lasts the year.
+4. While corsairs raid you, no one else can send more.
+
+## Balance
+
+- **Only enemies of a kind.** Allies who like you never raid you. Rivals and rulers who dislike you can, at a price.
+- **The backer pays.** [Inference: from typical county tax, not measured] 40 gold is more than the raid takes from most realms in a year, so the AI does it out of spite or rivalry, not profit; a player who backs corsairs pays the same and risks being found out.
+- **Mild damage.** −5% tax in coastal provinces for one year (the owner's figure), against vanilla's −20% for five years.
+- **Every answer costs something:** gold, time with the raids still on, or a chance that fails. Hunting is the sure, paid way; the steward is free but slow and unsure; the spymaster turns it into a diplomatic matter with the backer.
+- **Same rules for players and AI.** Players get the captain's offer as an event, as AI rulers do; there is no decision to start raids on demand.
+
+## Changes to vanilla
+
+- **Overrides one vanilla file:** `events/ze_alliance_events_2.txt`. A mod can't replace one vanilla event by reusing its id (box probe, `docs/ck2-notes.md`), and removing the event from the yearly list would mean overriding `common/on_actions/00_on_actions.txt`, which most mods touch. So this file is replaced whole, and it defines every event vanilla's did, written for this mod:
+  - ZE.9000 and ZE.9001, where an AI war leader whose ally sat out a war for four years may end the alliance, behave as in vanilla and use vanilla's text. One small fix: vanilla's check for a war leader who pays tribute to that ally could never match [Inference: it compares the war leader's suzerain with the war leader]; this mod checks it directly.
+  - ZE.9100 does nothing. The mod's chain starts from its own yearly event (crs.0) instead, which needs no DLC, unlike vanilla's, and doesn't depend on the ZE event group (below).
+  - ZE.9101 to ZE.9132, vanilla's accusation letters, do nothing: they are kept only so that a letter already on its way in an old save has an event to arrive as.
+- **Conflicts** with any other mod that replaces the same file. CK2 3.3.5.1 is the final version, so no game update will change the file under it.
+
+## Caveats
+
+- **The file replacement works on the test runner:** the game's load log lists `events/ze_alliance_events_2.txt` once, with this mod's event count, and a test event placed in it ran. But none of the mod's events in the ZE group (vanilla's Conclave events) ran there when fired, in this file or in another, with no error. [Inference: the runner has no DLC, and the ZE group needs Conclave.] So ZE.9000, ZE.9001 and the stubs are untested; in the owner's game, with Conclave, they should behave as described. If they did not run there either, ZE.9000 (allies leaving idle allies) would simply never happen, and nothing else in this mod depends on them.
+- **DLC:** none needed for the corsairs. Only the owner's game, with Conclave, can show that vanilla's "Pirates!" no longer happens.
+- **Old saves** should load [Inference]: the mod adds events and modifiers and keeps every event id vanilla's file had. On load, vanilla's "Marauding Pirates" is removed from every independent realm that has it (crs.100). Accusation letters in flight are dropped silently.
+- **Multiplayer:** every player needs the same version; it changes the checksum.
+- **Corsairs follow the realm, not the coast:** the penalty is on the coastal provinces in your realm when the raid starts, your vassals' included, as vanilla's was.
+- **The investigation's result** comes even if the raid has already ended; the steward's and the hunters' do not.
+
+## Files
+
+- `events/ze_alliance_events_2.txt`: the replaced vanilla file (above).
+- `events/crs_events.txt`: crs.0 (the yearly start), crs.1 (the offer), crs.2 (the raid), crs.3 (hunted down), crs.4 and crs.5 (the spymaster's findings), crs.6 to crs.8 (the demand and its answers), crs.9 and crs.10 (the steward's watch), crs.100 (load-time cleanup).
+- `common/scripted_triggers/crs_triggers.txt`, `common/scripted_effects/crs_effects.txt`: the conditions and steps, shared with the tests.
+- `common/event_modifiers/crs_modifiers.txt`: `crs_corsair_raids` (−5% local tax) and the hidden `crs_corsairs_at_large`.
+- `common/opinion_modifiers/crs_opinion_modifiers.txt`: `crs_opinion_backed_corsairs` (−25).
+- `common/on_actions/crs_on_actions.txt`: crs.100 on load; crs.0 in a yearly draw of its own.
+- AI chances also react to the flags `crs_test_option_a` to `_d`, set only by the test hooks `crs_test_pick_*_effect`, which only the in-game tests call (`tests/game/rival_corsairs/`).
+
+## Open questions for the owner
+
+1. ZE.9000, an AI ally ending the alliance when you haven't fought in its war for four years: kept as vanilla for now. Soften it later, for example to count troops sent with the army-sharing mod (#73)?
+2. Should a backer who is found out give the raided ruler a reason for war? Not in v0.1.
+3. Are the prices right: 40 gold to back corsairs, 25 to hunt them, 40 in damages?

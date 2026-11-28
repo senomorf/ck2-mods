@@ -1,0 +1,405 @@
+namespace = crs
+
+# Rival Corsairs events (README.md). The chain starts in crs.0, which saves the ruler raided as
+# crs_victim; crs_offer_corsairs_effect saves the backer as crs_backer. Event targets travel with the chain, delayed events included (docs/ck2-notes.md).
+# Options run their effects inside hidden_tooltip with a custom_tooltip saying what happens, as
+# allied_fleets does (vanilla/events/HFP_crusade_events.txt).
+#
+# AI chances: each option also has a factor of 1000 when its ruler holds the flag
+# crs_test_option_a (first option), _b, _c or _d, set only by the test hooks crs_test_pick_*_effect
+# (common/scripted_effects/crs_effects.txt), which only the in-game tests call.
+
+# crs.0: once a year (the mod's own random list on on_yearly_pulse, common/on_actions/
+# crs_on_actions.txt), hidden. ROOT = an independent ruler at peace with
+# a coast and no corsairs raiding it (crs_can_be_raided). If some ruler has the means and a motive
+# (crs_can_back_corsairs: a rival of ROOT, or one whose opinion of ROOT is below -25, and never an
+# ally or pact partner), a corsair captain offers it his services (crs.1), a rival first.
+# It replaces vanilla's ZE.9100, which was gated on Conclave (has_dlc = "Zeus"); this needs no DLC.
+character_event = {
+	id = crs.0
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	only_independent = yes
+	only_capable = yes
+	prisoner = no
+
+	trigger = {
+		crs_can_be_raided = yes
+		any_independent_ruler = {
+			crs_can_back_corsairs = yes
+		}
+	}
+
+	immediate = {
+		save_event_target_as = crs_victim
+		random_independent_ruler = {
+			limit = {
+				crs_can_back_corsairs = yes
+			}
+			preferred_limit = {
+				is_rival = ROOT
+			}
+			crs_offer_corsairs_effect = yes
+		}
+	}
+}
+
+# crs.1: a corsair captain offers the backer to raid crs_victim's coast for 40 gold.
+# ROOT = the backer. AI rulers take it more often when deceitful, ambitious or envious, or when
+# crs_victim is their rival; seldom when honest or just.
+character_event = {
+	id = crs.1
+	desc = EVTDESC_crs_1
+	picture = GFX_evt_bribe_accepted
+	border = GFX_event_normal_frame_intrigue
+
+	is_triggered_only = yes
+
+	# Pay them
+	option = {
+		name = EVTOPTA_crs_1
+		trigger = {
+			wealth = 40
+		}
+		custom_tooltip = {
+			text = crs_tt_hire_corsairs
+			hidden_tooltip = {
+				crs_hire_corsairs_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 trait = deceitful }
+			modifier = { factor = 1.5 trait = ambitious }
+			modifier = { factor = 1.5 trait = envious }
+			modifier = { factor = 2 is_rival = event_target:crs_victim }
+			modifier = { factor = 0.25 trait = honest }
+			modifier = { factor = 0.25 trait = just }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
+		}
+	}
+
+	# Send him away
+	option = {
+		name = EVTOPTB_crs_1
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
+		}
+	}
+}
+
+# crs.2: corsairs raid crs_victim's coast: -5% tax in every coastal province for one year. The
+# ruler raided does not know who pays them, and chooses how to answer. ROOT = the ruler raided.
+character_event = {
+	id = crs.2
+	desc = EVTDESC_crs_2
+	picture = GFX_evt_large_army
+	border = GFX_event_normal_frame_war
+
+	is_triggered_only = yes
+
+	immediate = {
+		crs_start_raids_effect = yes
+	}
+
+	# Hunt them down: 25 gold, done in 30 days
+	option = {
+		name = EVTOPTA_crs_2
+		trigger = {
+			wealth = 25
+		}
+		custom_tooltip = {
+			text = crs_tt_hunt
+			hidden_tooltip = {
+				crs_hunt_corsairs_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 wealth = 150 }
+			modifier = { factor = 0.5 trait = greedy }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
+		}
+	}
+
+	# Find out who pays them
+	option = {
+		name = EVTOPTB_crs_2
+		custom_tooltip = {
+			text = crs_tt_investigate
+			hidden_tooltip = {
+				crs_investigate_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 job_spymaster = { intrigue = 12 } }
+			modifier = { factor = 1.5 trait = paranoid }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
+		}
+	}
+
+	# Set the steward to guard the harbours
+	option = {
+		name = EVTOPTC_crs_2
+		custom_tooltip = {
+			text = crs_tt_harbour_watch
+			hidden_tooltip = {
+				crs_harbour_watch_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 job_treasurer = { stewardship = 12 } }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_c }
+		}
+	}
+
+	# Wait for them to leave
+	option = {
+		name = EVTOPTD_crs_2
+		custom_tooltip = {
+			text = crs_tt_endure
+		}
+		ai_chance = {
+			factor = 0.5
+			modifier = { factor = 2 trait = slothful }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_d }
+		}
+	}
+}
+
+# crs.3: the hunters drove the corsairs off. ROOT = the ruler raided. Not sent if the raid already
+# ended.
+character_event = {
+	id = crs.3
+	desc = EVTDESC_crs_3
+	picture = GFX_evt_large_army
+	border = GFX_event_normal_frame_war
+
+	is_triggered_only = yes
+
+	trigger = {
+		has_character_modifier = crs_corsairs_at_large
+	}
+
+	immediate = {
+		crs_end_raids_effect = yes
+	}
+
+	option = {
+		name = EVTOPTA_crs_3
+	}
+}
+
+# crs.4: the spymaster names the backer. ROOT = the ruler raided. Not sent if the backer died.
+character_event = {
+	id = crs.4
+	desc = EVTDESC_crs_4
+	picture = GFX_evt_eavesdropping
+	border = GFX_event_normal_frame_intrigue
+
+	is_triggered_only = yes
+
+	trigger = {
+		event_target:crs_backer = {
+			is_alive = yes
+		}
+	}
+
+	# Demand they call the corsairs off and pay for the damage
+	option = {
+		name = EVTOPTA_crs_4
+		custom_tooltip = {
+			text = crs_tt_demand
+			hidden_tooltip = {
+				crs_demand_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
+		}
+	}
+
+	# Name them in public
+	option = {
+		name = EVTOPTB_crs_4
+		custom_tooltip = {
+			text = crs_tt_denounce
+			hidden_tooltip = {
+				crs_denounce_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 trait = proud }
+			modifier = { factor = 2 trait = wroth }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
+		}
+	}
+
+	# Keep it to ourselves
+	option = {
+		name = EVTOPTC_crs_4
+		ai_chance = {
+			factor = 0.5
+			modifier = { factor = 1000 has_character_flag = crs_test_option_c }
+		}
+	}
+}
+
+# crs.5: the trail goes cold. ROOT = the ruler raided.
+character_event = {
+	id = crs.5
+	desc = EVTDESC_crs_5
+	picture = GFX_evt_eavesdropping
+	border = GFX_event_normal_frame_intrigue
+
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_crs_5
+	}
+}
+
+# crs.6: the backer reads the demand. ROOT = the backer, FROM = the ruler raided. AI rulers give in
+# more often when craven, less when proud or when the ruler raided is their rival.
+letter_event = {
+	id = crs.6
+	desc = EVTDESC_crs_6
+	border = GFX_event_letter_frame_diplomacy
+
+	is_triggered_only = yes
+
+	# Pay and recall them
+	option = {
+		name = EVTOPTA_crs_6
+		trigger = {
+			wealth = 40
+		}
+		custom_tooltip = {
+			text = crs_tt_pay_off
+			hidden_tooltip = {
+				crs_pay_off_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 trait = craven }
+			modifier = { factor = 0.5 trait = proud }
+			modifier = { factor = 0.5 is_rival = event_target:crs_victim }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
+		}
+	}
+
+	# Deny everything
+	option = {
+		name = EVTOPTB_crs_6
+		custom_tooltip = {
+			text = crs_tt_deny
+			hidden_tooltip = {
+				crs_deny_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 2 trait = deceitful }
+			modifier = { factor = 2 trait = proud }
+			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
+		}
+	}
+}
+
+# crs.7: the backer paid and recalled the corsairs. ROOT = the ruler raided, FROM = the backer.
+letter_event = {
+	id = crs.7
+	desc = EVTDESC_crs_7
+	border = GFX_event_letter_frame_diplomacy
+
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_crs_7
+	}
+}
+
+# crs.8: the backer denied it. ROOT = the ruler raided, FROM = the backer.
+letter_event = {
+	id = crs.8
+	desc = EVTDESC_crs_8
+	border = GFX_event_letter_frame_diplomacy
+
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_crs_8
+	}
+}
+
+# crs.9: the harbour watch worked and the corsairs gave up. ROOT = the ruler raided. Not sent if
+# the raid already ended.
+character_event = {
+	id = crs.9
+	desc = EVTDESC_crs_9
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+
+	is_triggered_only = yes
+
+	trigger = {
+		has_character_modifier = crs_corsairs_at_large
+	}
+
+	immediate = {
+		crs_end_raids_effect = yes
+	}
+
+	option = {
+		name = EVTOPTA_crs_9
+	}
+}
+
+# crs.10: the harbour watch did not stop them. ROOT = the ruler raided. Not sent if the raid
+# already ended.
+character_event = {
+	id = crs.10
+	desc = EVTDESC_crs_10
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+
+	is_triggered_only = yes
+
+	trigger = {
+		has_character_modifier = crs_corsairs_at_large
+	}
+
+	option = {
+		name = EVTOPTA_crs_10
+	}
+}
+
+# crs.100: on load (on_startup, common/on_actions/crs_on_actions.txt), lift vanilla's 5-year
+# "Marauding Pirates" penalty from the realm, since the event that gave it is gone.
+# ROOT = an independent ruler whose realm has it.
+character_event = {
+	id = crs.100
+	hide_window = yes
+
+	is_triggered_only = yes
+
+	only_independent = yes
+
+	trigger = {
+		any_realm_province = {
+			has_province_modifier = marauding_pirates
+		}
+	}
+
+	immediate = {
+		crs_lift_vanilla_pirates_effect = yes
+	}
+}

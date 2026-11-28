@@ -1,0 +1,15 @@
+# Rival Corsairs modifiers. Format as vanilla/common/event_modifiers/00_event_modifiers.txt
+# (marauding_pirates: icon 62 and local_tax_modifier).
+
+# On each coastal province of a realm raided by backed corsairs, for one year or until they are
+# driven off: 5% less tax.
+crs_corsair_raids = {
+	icon = 62
+	local_tax_modifier = -0.05
+}
+
+# On the ruler raided, for the same year: marks that corsairs are at large, so the raid is not
+# started twice and its remedies can end it. Added hidden.
+crs_corsairs_at_large = {
+	icon = 62
+}

@@ -1,0 +1,7 @@
+# Rival Corsairs opinion modifiers. Format as vanilla/common/opinion_modifiers/00_opinion_modifiers.txt
+# (opinion_disappointed). Durations are set where they are given (years = N).
+
+# The raided ruler's opinion of a ruler found paying the corsairs.
+crs_opinion_backed_corsairs = {
+	opinion = -25
+}

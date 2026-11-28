@@ -1,0 +1,275 @@
+namespace = crstest
+
+# In-game tests for rival_corsairs, run by tools/campaign.sh through tools/harness.py
+# (docs/test-pipeline.md, "Writing testable mods"). The run loads a 1067 save in observe mode, so
+# every ruler is AI; the tests steer each answer with the mod's test hooks (crs_test_pick_a_effect
+# to _d and _none: the first to fourth option; mods/rival_corsairs/common/scripted_effects/crs_effects.txt).
+#
+# Two cases, each a ruler with a coast (crs_test_used marks the rulers the tests use):
+# - V, raided by B, walks the whole chain over about 110 days (crstest.2 to crstest.13): hire,
+#   raid, hunt (crs.3), investigate, both answers to a demand (crs.6, crs.7, crs.8), denounce,
+#   keep quiet, the steward's watch (crs.9, crs.10) and enduring; each step checks the raid's
+#   modifiers. crstest.13 logs CK2TEST done.
+# - V2, with B2 its rival, runs the yearly start (crs.0) and the backer's refusal, lifts a
+#   planted vanilla "Marauding Pirates" on load's event (crs.100), and fires the retired letters
+#   (ZE.9101 to ZE.9132) and ZE.9001 (crstest.20, crstest.21, in zz_crstest_ze_events.txt).
+# ZE.9000 needs an ally idle in a war for four years, so it is marked untested in log_checks.txt.
+# Constructs: add_rival (vanilla/events/HFP_crusade_events.txt), has_opinion_modifier
+# (.cwtools/triggers.cwt; vanilla/events), capital_scope with add_province_modifier
+# (docs/ck2-notes.md), clr_character_flag, set_global_flag (tests/game/_template).
+
+# crstest.1: the first ruler on_startup reaches picks V and V2 and starts both cases, once.
+character_event = {
+	id = crstest.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		NOT = { has_global_flag = crs_test_started }
+	}
+
+	immediate = {
+		set_global_flag = crs_test_started
+		random_independent_ruler = {
+			limit = {
+			is_landed = yes
+				war = no
+				is_tributary = no
+				crs_has_port = yes
+				NOT = { has_character_flag = crs_test_used }
+			}
+			set_character_flag = crs_test_used
+			save_event_target_as = crstest_v
+		}
+		random_independent_ruler = {
+			limit = {
+			is_landed = yes
+				war = no
+				is_tributary = no
+				crs_has_port = yes
+				NOT = { has_character_flag = crs_test_used }
+			}
+			set_character_flag = crs_test_used
+			save_event_target_as = crstest_v2
+		}
+		event_target:crstest_v = { character_event = { id = crstest.2 } }
+		event_target:crstest_v2 = { character_event = { id = crstest.20 } }
+		log = "crstest: V [crstest_v.GetBestName] ([crstest_v.GetID]), V2 [crstest_v2.GetBestName] ([crstest_v2.GetID])"
+	}
+}
+
+# crstest.2 (day 0, ROOT = V): B, V's new rival, takes the captain's offer (crs.1, first option), and V
+# hunts the corsairs (crs.2, first option).
+character_event = {
+	id = crstest.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+			NOT = { character = ROOT }
+				NOT = { has_character_flag = crs_test_used }
+				is_within_diplo_range = ROOT
+				crs_has_port = yes
+				NOT = { is_allied_with = ROOT }
+				NOT = { has_non_aggression_pact_with = ROOT }
+				NOT = { crs_tributary_tie = yes }
+				NOT = { any_current_enemy = { character = ROOT } }
+			}
+			set_character_flag = crs_test_used
+			save_event_target_as = crstest_b
+		}
+		event_target:crstest_b = {
+			wealth = 300
+			add_rival = ROOT
+		}
+		add_rival = event_target:crstest_b
+		wealth = 300
+		if = { limit = { event_target:crstest_b = { crs_can_back_corsairs = yes } } log = "CK2TEST pass a rival with a port and gold can back corsairs" }
+		if = { limit = { NAND = { event_target:crstest_b = { crs_can_back_corsairs = yes } } } log = "CK2TEST fail a rival with a port and gold can back corsairs: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { NOT = { crs_can_back_corsairs = yes } } log = "CK2TEST pass no ruler can back corsairs against itself" }
+		if = { limit = { NAND = { NOT = { crs_can_back_corsairs = yes } } } log = "CK2TEST fail no ruler can back corsairs against itself: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { crs_can_be_raided = yes } log = "CK2TEST pass a ruler at peace with a coast can be raided" }
+		if = { limit = { NAND = { crs_can_be_raided = yes } } log = "CK2TEST fail a ruler at peace with a coast can be raided: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { NOT = { event_target:crstest_b = { crs_tributary_tie = yes } } } log = "CK2TEST pass a new rival is not tied by tribute" }
+		if = { limit = { NAND = { NOT = { event_target:crstest_b = { crs_tributary_tie = yes } } } } log = "CK2TEST fail a new rival is not tied by tribute: [Root.GetBestName] ([Root.GetID])" }
+		event_target:crstest_b = { crs_test_pick_a_effect = yes }
+		crs_test_pick_a_effect = yes
+		save_event_target_as = crs_victim
+		event_target:crstest_b = { crs_offer_corsairs_effect = yes }
+		character_event = { id = crstest.3 days = 2 }
+	}
+}
+
+# crstest.3 (day 2): the raid started; hunting was paid for (crs.3 ends it on day 30).
+character_event = {
+	id = crstest.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } log = "CK2TEST pass paid corsairs raid the coast" }
+		if = { limit = { NAND = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST fail paid corsairs raid the coast: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { NOT = { crs_can_be_raided = yes } } log = "CK2TEST pass a raided ruler can't be raided again" }
+		if = { limit = { NAND = { NOT = { crs_can_be_raided = yes } } } log = "CK2TEST fail a raided ruler can't be raided again: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = crstest.4 days = 38 }
+	}
+}
+
+# crstest.4 (day 40): the hunt ended the raid. A new raid (crs.2) is answered by investigating (second
+# option); its result comes on day 100.
+character_event = {
+	id = crstest.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST pass hunting ends the raid" }
+		if = { limit = { NAND = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } } log = "CK2TEST fail hunting ends the raid: [Root.GetBestName] ([Root.GetID])" }
+		crs_test_pick_b_effect = yes
+		character_event = { id = crs.2 }
+		character_event = { id = crstest.5 days = 5 }
+	}
+}
+
+# crstest.5 (day 45): the second raid runs. The trail goes cold once (crs.5); then the spymaster names B
+# (crs.4) and V demands (first option); B pays and recalls them (crs.6, first option; crs.7).
+character_event = {
+	id = crstest.5
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } log = "CK2TEST pass a raid answered by investigating goes on" }
+		if = { limit = { NAND = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST fail a raid answered by investigating goes on: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = crs.5 }
+		crs_test_pick_a_effect = yes
+		event_target:crstest_b = { crs_test_pick_a_effect = yes wealth = 100 } # AI rulers spend their gold
+		character_event = { id = crs.4 }
+		character_event = { id = crstest.6 days = 25 }
+	}
+}
+
+# crstest.6 (day 70): B's payment ended the raid. A new raid; V demands again, and B denies it (crs.6,
+# second option; crs.8).
+character_event = {
+	id = crstest.6
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST pass a backer who pays off the demand ends the raid" }
+		if = { limit = { NAND = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } } log = "CK2TEST fail a backer who pays off the demand ends the raid: [Root.GetBestName] ([Root.GetID])" }
+		crs_start_raids_effect = yes
+		event_target:crstest_b = { crs_test_pick_b_effect = yes }
+		character_event = { id = crs.4 }
+		character_event = { id = crstest.7 days = 25 }
+	}
+}
+
+# crstest.7 (day 95): B's denial left V thinking worse of B, and the raid on. V now denounces B (crs.4,
+# second option).
+character_event = {
+	id = crstest.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_opinion_modifier = { who = event_target:crstest_b modifier = crs_opinion_backed_corsairs } } log = "CK2TEST pass a denial costs the backer the raided ruler's opinion" }
+		if = { limit = { NAND = { has_opinion_modifier = { who = event_target:crstest_b modifier = crs_opinion_backed_corsairs } } } log = "CK2TEST fail a denial costs the backer the raided ruler's opinion: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } log = "CK2TEST pass a denial leaves the raid on" }
+		if = { limit = { NAND = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST fail a denial leaves the raid on: [Root.GetBestName] ([Root.GetID])" }
+		crs_test_pick_b_effect = yes
+		character_event = { id = crs.4 }
+		character_event = { id = crstest.8 days = 2 }
+	}
+}
+
+# crstest.8 (day 97): denouncing leaves the raid on. V keeps the next finding quiet (crs.4, third option).
+character_event = {
+	id = crstest.8
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } log = "CK2TEST pass denouncing leaves the raid on" }
+		if = { limit = { NAND = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST fail denouncing leaves the raid on: [Root.GetBestName] ([Root.GetID])" }
+		crs_test_pick_c_effect = yes
+		character_event = { id = crs.4 }
+		character_event = { id = crstest.9 days = 2 }
+	}
+}
+
+# crstest.9 (day 99): a raid answered by the steward's watch (crs.2, third option); the watch fails once
+# (crs.10).
+character_event = {
+	id = crstest.9
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		character_event = { id = crs.2 }
+		character_event = { id = crs.10 }
+		character_event = { id = crstest.10 days = 3 }
+	}
+}
+
+# crstest.10 (day 102): a failed watch leaves the raid on; then the watch works (crs.9).
+character_event = {
+	id = crstest.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } log = "CK2TEST pass a failed harbour watch leaves the raid on" }
+		if = { limit = { NAND = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST fail a failed harbour watch leaves the raid on: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = crs.9 }
+		character_event = { id = crstest.11 days = 3 }
+	}
+}
+
+# crstest.11 (day 105): the watch ended the raid. A new raid is endured (crs.2, fourth option).
+character_event = {
+	id = crstest.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST pass a working harbour watch ends the raid" }
+		if = { limit = { NAND = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } } log = "CK2TEST fail a working harbour watch ends the raid: [Root.GetBestName] ([Root.GetID])" }
+		crs_test_pick_d_effect = yes
+		character_event = { id = crs.2 }
+		character_event = { id = crstest.12 days = 3 }
+	}
+}
+
+# crstest.12 (day 108): enduring leaves the raid on; the tests end it (crs_end_raids_effect).
+character_event = {
+	id = crstest.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } log = "CK2TEST pass an endured raid goes on" }
+		if = { limit = { NAND = { has_character_modifier = crs_corsairs_at_large any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST fail an endured raid goes on: [Root.GetBestName] ([Root.GetID])" }
+		crs_end_raids_effect = yes
+		if = { limit = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST pass ending the raid lifts its modifiers" }
+		if = { limit = { NAND = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } } log = "CK2TEST fail ending the raid lifts its modifiers: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = crstest.13 days = 2 }
+	}
+}
+
+# crstest.13 (day 110): clean up and finish.
+character_event = {
+	id = crstest.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		crs_test_pick_none_effect = yes
+		event_target:crstest_b = { crs_test_pick_none_effect = yes }
+		log = "CK2TEST done"
+	}
+}

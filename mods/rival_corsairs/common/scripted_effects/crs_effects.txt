@@ -1,0 +1,230 @@
+# Rival Corsairs scripted effects. Each step of the mod is one effect, called from the events and
+# from the in-game tests (tests/game/rival_corsairs/), so the tests run the code players run. Each
+# logs a `crs:` line, which reaches game.log only with -debugscripts or -scriptlog (players see
+# nothing). The two rulers are passed as event targets: crs_victim (the ruler raided) and
+# crs_backer (the ruler paying the corsairs).
+# Constructs: wealth, prestige and opinion effects, add_province_modifier with years and
+# add_character_modifier with duration and hidden (vanilla/events/ze_alliance_events_2.txt,
+# vanilla/events/ze_ambition_events.txt); remove_province_modifier
+# (vanilla/events/HFP_crusade_events.txt); random_list with modifier blocks and job_spymaster /
+# job_treasurer (vanilla/events/ze_spymaster_events.txt, vanilla/events/wol_business_events.txt);
+# delayed character_event and letter_event with days (vanilla/events/HF_sainthood_events.txt).
+
+# crs_offer_corsairs_effect: a corsair captain offers the scoped ruler to raid crs_victim's coast.
+# Scope: the backer.
+crs_offer_corsairs_effect = {
+	save_event_target_as = crs_backer
+	log = "crs: corsairs offered to [This.GetBestName] ([This.GetID]) against [crs_victim.GetBestName] ([crs_victim.GetID])"
+	character_event = { id = crs.1 }
+}
+
+# crs_hire_corsairs_effect: the backer pays 40 gold and the corsairs sail for crs_victim's coast.
+# crs.2 tells crs_victim, with the backer as FROM.
+# Scope: the backer.
+crs_hire_corsairs_effect = {
+	wealth = -40
+	log = "crs: [This.GetBestName] ([This.GetID]) paid corsairs to raid [crs_victim.GetBestName] ([crs_victim.GetID])"
+	event_target:crs_victim = {
+		character_event = { id = crs.2 }
+	}
+}
+
+# crs_start_raids_effect: every coastal province of the scoped ruler's realm loses 5% of its tax
+# for one year, and the ruler is marked as raided for that year.
+# Scope: the ruler raided.
+crs_start_raids_effect = {
+	any_realm_province = {
+		limit = {
+			port = yes
+		}
+		add_province_modifier = {
+			name = crs_corsair_raids
+			years = 1
+		}
+	}
+	add_character_modifier = {
+		name = crs_corsairs_at_large
+		duration = 365
+		hidden = yes
+	}
+	log = "crs: corsairs raid the coast of [This.GetBestName] ([This.GetID])"
+}
+
+# crs_end_raids_effect: the corsairs are gone: the tax penalty and the mark are lifted.
+# Scope: the ruler raided.
+crs_end_raids_effect = {
+	any_realm_province = {
+		limit = {
+			has_province_modifier = crs_corsair_raids
+		}
+		remove_province_modifier = crs_corsair_raids
+	}
+	remove_character_modifier = crs_corsairs_at_large
+	log = "crs: corsairs gone from the coast of [This.GetBestName] ([This.GetID])"
+}
+
+# crs_hunt_corsairs_effect: the ruler raided pays 25 gold to fit out ships and men; in 30 days the
+# corsairs are driven off (crs.3).
+# Scope: the ruler raided.
+crs_hunt_corsairs_effect = {
+	wealth = -25
+	log = "crs: [This.GetBestName] ([This.GetID]) paid to hunt the corsairs"
+	character_event = { id = crs.3 days = 30 }
+}
+
+# crs_investigate_effect: the spymaster looks for whoever pays the corsairs. In 60 days the
+# backer is found (crs.4) or the trail goes cold (crs.5). Chance 40 in 100, or 60 with a
+# spymaster of intrigue 12 or more, or 80 with intrigue 18 or more.
+# Scope: the ruler raided.
+crs_investigate_effect = {
+	log = "crs: [This.GetBestName] ([This.GetID]) sent the spymaster after the corsairs' paymaster"
+	random_list = {
+		40 = {
+			modifier = {
+				factor = 1.5
+				job_spymaster = { intrigue = 12 }
+			}
+			modifier = {
+				factor = 1.33
+				job_spymaster = { intrigue = 18 }
+			}
+			character_event = { id = crs.4 days = 60 }
+		}
+		60 = {
+			modifier = {
+				factor = 0.67
+				job_spymaster = { intrigue = 12 }
+			}
+			modifier = {
+				factor = 0.5
+				job_spymaster = { intrigue = 18 }
+			}
+			character_event = { id = crs.5 days = 60 }
+		}
+	}
+}
+
+# crs_harbour_watch_effect: the steward arms the harbours and pays informers out of the ports'
+# own dues. In 90 days the corsairs give up (crs.9) or keep raiding (crs.10). Chance 40 in 100,
+# or 60 with a steward of stewardship 12 or more, or 80 with 18 or more.
+# Scope: the ruler raided.
+crs_harbour_watch_effect = {
+	log = "crs: [This.GetBestName] ([This.GetID]) set the steward to guard the harbours"
+	random_list = {
+		40 = {
+			modifier = {
+				factor = 1.5
+				job_treasurer = { stewardship = 12 }
+			}
+			modifier = {
+				factor = 1.33
+				job_treasurer = { stewardship = 18 }
+			}
+			character_event = { id = crs.9 days = 90 }
+		}
+		60 = {
+			modifier = {
+				factor = 0.67
+				job_treasurer = { stewardship = 12 }
+			}
+			modifier = {
+				factor = 0.5
+				job_treasurer = { stewardship = 18 }
+			}
+			character_event = { id = crs.10 days = 90 }
+		}
+	}
+}
+
+# crs_demand_effect: the ruler raided, now knowing the backer, demands it call off its corsairs
+# and pay 40 gold for the damage (crs.6, with the ruler raided as FROM).
+# Scope: the ruler raided.
+crs_demand_effect = {
+	log = "crs: [This.GetBestName] ([This.GetID]) demands that [crs_backer.GetBestName] ([crs_backer.GetID]) call off the corsairs"
+	event_target:crs_backer = {
+		letter_event = { id = crs.6 days = 10 }
+	}
+}
+
+# crs_denounce_effect: the ruler raided names the backer in public. The backer loses 50 prestige;
+# the ruler raided thinks 25 worse of it for 5 years. The corsairs stay.
+# Scope: the ruler raided.
+crs_denounce_effect = {
+	event_target:crs_backer = {
+		prestige = -50
+	}
+	opinion = {
+		who = event_target:crs_backer
+		modifier = crs_opinion_backed_corsairs
+		years = 5
+	}
+	log = "crs: [This.GetBestName] ([This.GetID]) denounced [crs_backer.GetBestName] ([crs_backer.GetID])"
+}
+
+# crs_pay_off_effect: the backer gives in: it pays crs_victim 40 gold and recalls the corsairs.
+# crs.7 tells crs_victim.
+# Scope: the backer.
+crs_pay_off_effect = {
+	wealth = -40
+	event_target:crs_victim = {
+		wealth = 40
+		crs_end_raids_effect = yes
+		letter_event = { id = crs.7 days = 10 }
+	}
+	log = "crs: [This.GetBestName] ([This.GetID]) paid [crs_victim.GetBestName] ([crs_victim.GetID]) and recalled the corsairs"
+}
+
+# crs_deny_effect: the backer denies everything. crs_victim thinks 25 worse of it for 5 years, and
+# crs.8 tells crs_victim. The corsairs stay.
+# Scope: the backer.
+crs_deny_effect = {
+	event_target:crs_victim = {
+		opinion = {
+			who = event_target:crs_backer
+			modifier = crs_opinion_backed_corsairs
+			years = 5
+		}
+		letter_event = { id = crs.8 days = 10 }
+	}
+	log = "crs: [This.GetBestName] ([This.GetID]) denied backing the corsairs against [crs_victim.GetBestName] ([crs_victim.GetID])"
+}
+
+# crs_lift_vanilla_pirates_effect: lifts vanilla's marauding_pirates (-20% tax, 5 years, from its
+# old "Pirates!" event, which this mod replaces) from the scoped ruler's realm.
+# Scope: an independent ruler.
+crs_lift_vanilla_pirates_effect = {
+	any_realm_province = {
+		limit = {
+			has_province_modifier = marauding_pirates
+		}
+		remove_province_modifier = marauding_pirates
+	}
+	log = "crs: lifted vanilla's marauding pirates from the realm of [This.GetBestName] ([This.GetID])"
+}
+
+# Test hooks. The events' AI chances favour an option by 1000 when its ruler holds
+# crs_test_option_a (first option), _b, _c or _d. Only the in-game tests (tests/game/rival_corsairs/)
+# call these, to take each option on purpose; nothing in play does.
+# Scope: the ruler who will answer.
+crs_test_pick_a_effect = {
+	crs_test_pick_none_effect = yes
+	set_character_flag = crs_test_option_a
+}
+crs_test_pick_b_effect = {
+	crs_test_pick_none_effect = yes
+	set_character_flag = crs_test_option_b
+}
+crs_test_pick_c_effect = {
+	crs_test_pick_none_effect = yes
+	set_character_flag = crs_test_option_c
+}
+crs_test_pick_d_effect = {
+	crs_test_pick_none_effect = yes
+	set_character_flag = crs_test_option_d
+}
+crs_test_pick_none_effect = {
+	clr_character_flag = crs_test_option_a
+	clr_character_flag = crs_test_option_b
+	clr_character_flag = crs_test_option_c
+	clr_character_flag = crs_test_option_d
+}

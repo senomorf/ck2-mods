@@ -1,0 +1,27 @@
+# Rival Corsairs on_actions. Several files may add to one on_action
+# (vanilla/common/on_actions/_on_actions.info).
+
+# When a save loads, crs.100 lifts vanilla's 5-year "Marauding Pirates" penalty from the coast of
+# any realm that already has it. on_startup fires for every character on load
+# (.cwtools/on_actions.cwt; docs/ck2-notes.md), so crs.100's trigger keeps it to independent
+# rulers whose realm has the penalty.
+on_startup = {
+	events = {
+		crs.100
+	}
+}
+
+# Once a year each character may draw crs.0, the start of backed corsairs, from the mod's own
+# named random list: a named list is drawn on its own, beside vanilla's
+# (vanilla/common/on_actions/_on_actions.info). Weight 300 against 5000 for nothing, the weights
+# vanilla's "Pirates!" had in its list (vanilla/common/on_actions/00_on_actions.txt), so a ruler who
+# meets crs.0's trigger draws it about one year in 18 [Inference: if this list's draw works as that
+# file describes].
+on_yearly_pulse = {
+	random_events = {
+		crs_corsairs = {
+			300 = crs.0
+			5000 = 0
+		}
+	}
+}
