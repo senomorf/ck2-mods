@@ -1,0 +1,584 @@
+namespace = chstest
+
+# In-game tests for character_search, run by tools/campaign.sh through tools/harness.py (see
+# docs/test-pipeline.md, "Writing testable mods"). The run loads a 1067 save in observe mode, so
+# every character is AI. Each check logs `CK2TEST pass <name>` or `CK2TEST fail <name>: <values>`.
+# The menu events (events/chs_events.txt) let an AI take the option at the place given by its
+# variable chs_test_pick, and do nothing more after an option that opens another event, so each
+# step below sets chs_test_pick, fires one menu event, and checks the result two days later.
+# Every option of every menu event is taken once, and every search is checked: everyone it marks
+# fits its trigger, everyone who fits is marked, and it counted what it found.
+# Constructs: on_startup, character_event with days, set_variable, is_variable_equal (vanilla
+# 3.3.5.1 and mods/allied_fleets' tests).
+
+# chstest.1: the first ruler with a dynasty that on_startup reaches runs the tests, once.
+character_event = {
+	id = chstest.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		NOT = { dynasty = none }
+		NOT = { has_global_flag = chs_test_started }
+	}
+
+	immediate = {
+		set_global_flag = chs_test_started
+		log = "chstest: searcher [Root.GetBestName] ([Root.GetID])"
+		character_event = { id = chstest.10 days = 1 }
+	}
+}
+
+# chstest.10: spouse search from the menu (chs.1, option 1).
+character_event = {
+	id = chstest.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 1 }
+		character_event = { id = chs.1 }
+		character_event = { id = chstest.11 days = 2 }
+	}
+}
+
+# chstest.11: the menu's More option (chs.1, option 2).
+character_event = {
+	id = chstest.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the spouse search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_spouse_trigger = yes } }
+			}
+			log = "CK2TEST pass spouse search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_spouse_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail spouse search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_spouse_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail spouse search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_spouse_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass spouse search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 2 }
+		character_event = { id = chs.1 }
+		character_event = { id = chstest.12 days = 2 }
+	}
+}
+
+# chstest.12: the menu's saved-searches option (chs.1, option 3).
+character_event = {
+	id = chstest.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 3 }
+		character_event = { id = chs.1 }
+		character_event = { id = chstest.13 days = 2 }
+	}
+}
+
+# chstest.13: the menu's Never mind (chs.1, option 4).
+character_event = {
+	id = chstest.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 4 }
+		character_event = { id = chs.1 }
+		character_event = { id = chstest.14 days = 2 }
+	}
+}
+
+# chstest.14: commander search (chs.2, option 1).
+character_event = {
+	id = chstest.14
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 1 }
+		character_event = { id = chs.2 }
+		character_event = { id = chstest.15 days = 2 }
+	}
+}
+
+# chstest.15: councillor search; its result takes Another search (chs.2, option 2).
+character_event = {
+	id = chstest.15
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the commander search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_commander_trigger = yes } }
+			}
+			log = "CK2TEST pass commander search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_commander_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_commander_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail commander search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_commander_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail commander search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_commander_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass commander search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 2 }
+		character_event = { id = chs.2 }
+		character_event = { id = chstest.16 days = 2 }
+	}
+}
+
+# chstest.16: kin search (chs.2, option 3).
+character_event = {
+	id = chstest.16
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the councillor search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_councillor_trigger = yes } }
+			}
+			log = "CK2TEST pass councillor search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_councillor_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail councillor search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_councillor_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail councillor search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_councillor_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass councillor search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 3 }
+		character_event = { id = chs.2 }
+		character_event = { id = chstest.17 days = 2 }
+	}
+}
+
+# chstest.17: chs.2's Back (chs.2, option 4).
+character_event = {
+	id = chstest.17
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the kin search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_kin_trigger = yes } }
+			}
+			log = "CK2TEST pass kin search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_kin_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_kin_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail kin search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_kin_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail kin search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_kin_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass kin search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 4 }
+		character_event = { id = chs.2 }
+		character_event = { id = chstest.18 days = 2 }
+	}
+}
+
+# chstest.18: open empty saved search 1 (chs.3, option 2).
+character_event = {
+	id = chstest.18
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 2 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.19 days = 2 }
+	}
+}
+
+# chstest.19: choose traits for search 1 (chs.4, option 4).
+character_event = {
+	id = chstest.19
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_edit_1 } log = "CK2TEST pass saved search 1 opens" }
+		if = { limit = { NOT = { has_character_flag = chs_edit_1 } } log = "CK2TEST fail saved search 1 opens" }
+		set_variable = { which = chs_test_pick value = 4 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.20 days = 2 }
+	}
+}
+
+# chstest.20: search 1: only my dynasty on (chs.4, option 5).
+character_event = {
+	id = chstest.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_picking } log = "CK2TEST pass choosing traits starts" }
+		if = { limit = { NOT = { has_character_flag = chs_picking } } log = "CK2TEST fail choosing traits starts" }
+		# the trait decisions players take: set two choices by hand, as chs_s1_add_genius and
+		# chs_s1_add_martial do
+		set_character_flag = chs_s1_genius
+		set_character_flag = chs_s1_martial
+		clr_character_flag = chs_picking
+		set_variable = { which = chs_test_pick value = 5 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.21 days = 2 }
+	}
+}
+
+# chstest.21: search 1: only my dynasty off (chs.4, option 6).
+character_event = {
+	id = chstest.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_s1_kin } log = "CK2TEST pass search 1 kin on" }
+		if = { limit = { NOT = { has_character_flag = chs_s1_kin } } log = "CK2TEST fail search 1 kin on" }
+		set_variable = { which = chs_test_pick value = 6 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.22 days = 2 }
+	}
+}
+
+# chstest.22: run saved search 1 (chs.4, option 1).
+character_event = {
+	id = chstest.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_flag = chs_s1_kin } } log = "CK2TEST pass search 1 kin off" }
+		if = { limit = { has_character_flag = chs_s1_kin } log = "CK2TEST fail search 1 kin off" }
+		set_variable = { which = chs_test_pick value = 1 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.23 days = 2 }
+	}
+}
+
+# chstest.23: open saved search 1, now set (chs.3, option 1).
+character_event = {
+	id = chstest.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the slot1 search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot1_match_trigger = yes } }
+			}
+			log = "CK2TEST pass slot1 search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot1_match_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail slot1 search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail slot1 search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass slot1 search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 1 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.24 days = 2 }
+	}
+}
+
+# chstest.24: open empty saved search 2 (chs.3, option 4).
+character_event = {
+	id = chstest.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_edit_1 } log = "CK2TEST pass saved search 1 opens again" }
+		if = { limit = { NOT = { has_character_flag = chs_edit_1 } } log = "CK2TEST fail saved search 1 opens again" }
+		set_variable = { which = chs_test_pick value = 4 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.25 days = 2 }
+	}
+}
+
+# chstest.25: search 2: only my dynasty on (chs.4, option 7).
+character_event = {
+	id = chstest.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_edit_2 } log = "CK2TEST pass saved search 2 opens" }
+		if = { limit = { NOT = { has_character_flag = chs_edit_2 } } log = "CK2TEST fail saved search 2 opens" }
+		set_variable = { which = chs_test_pick value = 7 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.26 days = 2 }
+	}
+}
+
+# chstest.26: run saved search 2 (kin only) (chs.4, option 2).
+character_event = {
+	id = chstest.26
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_s2_kin } log = "CK2TEST pass search 2 kin on" }
+		if = { limit = { NOT = { has_character_flag = chs_s2_kin } } log = "CK2TEST fail search 2 kin on" }
+		set_variable = { which = chs_test_pick value = 2 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.27 days = 2 }
+	}
+}
+
+# chstest.27: open saved search 2, now set (chs.3, option 3).
+character_event = {
+	id = chstest.27
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the slot2 search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot2_match_trigger = yes } }
+			}
+			log = "CK2TEST pass slot2 search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot2_match_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail slot2 search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail slot2 search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_slot2_match_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass slot2 search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 3 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.28 days = 2 }
+	}
+}
+
+# chstest.28: search 2: only my dynasty off (chs.4, option 8).
+character_event = {
+	id = chstest.28
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 8 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.29 days = 2 }
+	}
+}
+
+# chstest.29: open empty saved search 3 (chs.3, option 6).
+character_event = {
+	id = chstest.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_flag = chs_s2_kin } } log = "CK2TEST pass search 2 kin off" }
+		if = { limit = { has_character_flag = chs_s2_kin } log = "CK2TEST fail search 2 kin off" }
+		set_variable = { which = chs_test_pick value = 6 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.30 days = 2 }
+	}
+}
+
+# chstest.30: search 3: only my dynasty on (chs.4, option 9).
+character_event = {
+	id = chstest.30
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_flag = chs_edit_3 } log = "CK2TEST pass saved search 3 opens" }
+		if = { limit = { NOT = { has_character_flag = chs_edit_3 } } log = "CK2TEST fail saved search 3 opens" }
+		set_variable = { which = chs_test_pick value = 9 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.31 days = 2 }
+	}
+}
+
+# chstest.31: open saved search 3, now set (chs.3, option 5).
+character_event = {
+	id = chstest.31
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 5 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.32 days = 2 }
+	}
+}
+
+# chstest.32: run saved search 3 (kin only) (chs.4, option 3).
+character_event = {
+	id = chstest.32
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 3 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.33 days = 2 }
+	}
+}
+
+# chstest.33: search 3: only my dynasty off (chs.4, option 10).
+character_event = {
+	id = chstest.33
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# the slot3 search marked exactly the characters its trigger finds
+		if = {
+			limit = {
+				NOT = { any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } } }
+				NOT = { any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot3_match_trigger = yes } }
+			}
+			log = "CK2TEST pass slot3 search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = {
+				OR = {
+					any_character = { trait = chs_sought NOT = { AND = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } }
+					any_character = { NOT = { trait = chs_sought } chs_candidate_trigger = yes chs_slot3_match_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail slot3 search marks its matches: [Root.chs_found.GetValue] found"
+		}
+		if = {
+			limit = { any_character = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } NOT = { check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST fail slot3 search counts what it finds: none counted"
+		}
+		if = {
+			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_slot3_match_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
+			log = "CK2TEST pass slot3 search counts what it finds"
+		}
+		set_variable = { which = chs_test_pick value = 10 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.34 days = 2 }
+	}
+}
+
+# chstest.34: chs.4's Back (chs.4, option 11).
+character_event = {
+	id = chstest.34
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 11 }
+		character_event = { id = chs.4 }
+		character_event = { id = chstest.35 days = 2 }
+	}
+}
+
+# chstest.35: chs.3's Back (chs.3, option 7).
+character_event = {
+	id = chstest.35
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = chs_test_pick value = 7 }
+		character_event = { id = chs.3 }
+		character_event = { id = chstest.36 days = 2 }
+	}
+}
+
+# chstest.36: the last checks, then the end.
+character_event = {
+	id = chstest.36
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_flag = chs_s3_kin } } log = "CK2TEST pass search 3 kin off" }
+		if = { limit = { has_character_flag = chs_s3_kin } log = "CK2TEST fail search 3 kin off" }
+		chs_clear_marks_effect = yes
+		if = { limit = { NOT = { any_character = { trait = chs_sought } } } log = "CK2TEST pass clearing removes every mark" }
+		if = { limit = { any_character = { trait = chs_sought } } log = "CK2TEST fail clearing removes every mark" }
+		chs_clear_edit_effect = yes
+		log = "CK2TEST done"
+	}
+}

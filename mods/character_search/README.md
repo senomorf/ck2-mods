@@ -1,0 +1,68 @@
+# Character Search
+
+Finds every character who has any of several traits, such as Genius, Quick or Attractive, and lists them in the game's own Find Characters window. Comes with four ready searches (spouses, commanders, councillors, kin abroad) and three searches of your own, saved in your game.
+
+**Status:** v0.1, built for issue #72. Nothing below has been tested in game by a player. The in-game tests run every menu option and check every search on an AI ruler; a box probe confirmed the step it all rests on, that Find Characters' search box finds a mod trait by its name (below).
+
+## What it does
+
+- **Searches by several traits at once.** A search finds characters with *any* of its traits. Vanilla's Find Characters matches one trait name at a time.
+- **Ready searches:**
+  - *Spouses:* unmarried and not betrothed, with a trait children can inherit (Genius, Quick, Attractive, Strong).
+  - *Commanders:* any leadership trait (Inspiring Leader, Organizer, Defender, and so on), the top two tiers of a martial education, or the Strategist lifestyle.
+  - *Councillors:* the top two tiers of any education.
+  - *Kin abroad:* members of your dynasty outside your realm, to marry off or invite.
+- **Three saved searches of your own.** Pick their traits from about forty, in six groups (inherited, education, leadership, virtues, personality, lifestyle), and limit them to your dynasty if you want. They stay in your save.
+- **Keeps the vanilla window's tools.** Its scope buttons (Search All, Realm, Vassals, Court), its filters (gender, married, adult, diplomatic range, would join your court, religion, culture) and its sort buttons all work on the results.
+
+## Why
+
+Finding a spouse, a general or a new courtier means hunting through Find Characters one trait at a time and remembering who turned up in each search. Players do this many times a game. The window's filters are built into the game engine, so a mod cannot add a filter button to it; but it can give the characters it wants a trait, and the window's search box finds traits by name.
+
+There is no historical model to follow here: this is a convenience mod, and it changes nothing about how the game plays (see Balance).
+
+## How it works
+
+1. Take the decision **Find Characters by Traits**. A short menu offers the ready searches and your saved ones.
+2. Choose a search. Everyone alive who fits it gets a mark, a trait named **Sought**, and a window says how many were found.
+3. Open Find Characters (the `.` key), choose **Search All**, and type `sought` in its search box. Only the marked characters are listed. Narrow them with the window's own filters and sort them as usual.
+4. The next search replaces the marks. The decision **Clear Search Marks** removes them.
+
+To set up a saved search: in the menu, choose *My saved searches*, a search, then *Choose traits in the Decisions list*. While you choose, your Decisions list shows an *Add* decision for each trait that search does not look for yet and a *Remove* decision for each one it does. Take *Finish Choosing Traits* to go back to the search and run it.
+
+Why the Decisions list: an event window shows only four options, so picking among forty traits there would take a dozen pages. The Decisions list shows them all at once, each taken with a click.
+
+## Balance
+
+- No effect on play. The Sought mark has no modifiers, no opinion effects, and nothing in the game reacts to it. Searches cost nothing.
+- Searches only look; they don't change whether anyone would marry you or join your court. The window's *Join Court* filter is the game's own answer to who would accept an invitation now.
+- AI rulers never use the mod (its decisions are for players only).
+
+## Caveats
+
+- **Typing `sought` each time.** The mod cannot open Find Characters or fill its search box for you [Inference: no effect or GUI hook for either found in `.cwtools/` or `vanilla/interface/`]. Whether the window's *Save Filters* keeps the search text is not yet known.
+- **Search All.** The window opens on *Search Realm*, which hides marked characters outside your realm until you press *Search All*.
+- **"Would join after a gift"** (a character who refuses an invitation now but would accept after you send gold) is not covered. The game decides invitations in code that script cannot read [Inference]. Options are in issue #72.
+- **Multiplayer:** all players share one mark, so one player's search replaces another's, and everyone can see the marks. Per-player marks are possible in a later version.
+- **Speed:** each search checks every living character once [Inference: a few seconds at most even late in a game; to confirm in play].
+- **Removing the mod:** a save stores traits by number, so a save that still holds Sought marks may load wrongly without the mod. Take *Clear Search Marks* before removing it.
+- **Other trait mods:** the mark's number depends on load order, so adding or removing another mod that adds traits mid-game can scramble traits in a save. This is true of every mod that adds traits.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `decisions/chs_decisions.txt` | Find Characters by Traits, Clear Search Marks |
+| `decisions/chs_trait_decisions.txt` | The Add and Remove decisions for saved searches (generated) |
+| `events/chs_events.txt` | The menu (chs.1 to chs.4) and the result (chs.5) |
+| `common/scripted_effects/chs_effects.txt` | Marking, clearing, the ready searches |
+| `common/scripted_effects/chs_slot_effects.txt` | The saved searches (generated) |
+| `common/scripted_triggers/chs_triggers.txt` | What each search looks for (generated) |
+| `common/traits/chs_traits.txt`, `interface/chs_traits.gfx` | The Sought mark and its icon (vanilla's Scholar icon) |
+
+The generated files come from `tools/gen/character_search.py`; edit its trait tables and run it. It overrides no vanilla file.
+
+## Save and multiplayer impact
+
+- Loads into an existing save: it only adds a trait, decisions and events [Inference].
+- All multiplayer players need the same version; it changes the checksum.

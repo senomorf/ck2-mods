@@ -1,0 +1,2 @@
+# Checks on the save the campaign test's character_search run ends with (tools/ck2save.py check).
+present chs_test_started                            # the tests ran

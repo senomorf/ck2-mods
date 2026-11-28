@@ -1,0 +1,48 @@
+# Character Search decisions, for players only (ai = no, as conscript_merchant_ships in
+# vanilla/decisions/unit_decisions.txt). Pattern: a `decisions` block, as mods/allied_fleets.
+# chs_find_characters opens the search menu (chs.1); chs_clear_marks removes the marks.
+
+decisions = {
+
+	chs_find_characters = {
+		potential = {
+			ai = no
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			custom_tooltip = { text = chs_find_characters_tt }
+			hidden_tooltip = { character_event = { id = chs.1 } }
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_clear_marks = {
+		potential = {
+			ai = no
+			has_character_flag = chs_marked
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			custom_tooltip = { text = chs_clear_marks_tt }
+			hidden_tooltip = {
+				chs_clear_marks_effect = yes
+				log = "chs: [Root.GetBestName] ([Root.GetID]) cleared the marks"
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

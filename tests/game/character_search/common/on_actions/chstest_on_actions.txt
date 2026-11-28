@@ -1,0 +1,7 @@
+# Starts the character_search in-game tests on load (tests/game/character_search/events/chstest_events.txt).
+# on_startup fires for every character when a save loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		chstest.1
+	}
+}

@@ -1,0 +1,11 @@
+# The marker trait's icon: a vanilla texture (the Scholar trait's), so the mod ships no image.
+# Pattern: vanilla/interface/traits.gfx, GFX_trait_<trait key>.
+spriteTypes = {
+	spriteType = {
+		name = "GFX_trait_chs_sought"
+		texturefile = "gfx/traits/scholar.tga"
+		noOfFrames = 1
+		norefcount = yes
+		effectFile = "gfx/FX/buttonstate_linear.lua"
+	}
+}

@@ -1,0 +1,519 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+chs_done_picking;Finish Choosing Traits;;;;;;;;;;;;;x
+chs_done_picking_desc;Stop choosing traits and go back to the saved search.;;;;;;;;;;;;;x
+chs_s1_add_genius;Search 1: Add Genius;;;;;;;;;;;;;x
+chs_s1_add_genius_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_genius;Search 1: Remove Genius;;;;;;;;;;;;;x
+chs_s1_del_genius_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_quick;Search 1: Add Quick;;;;;;;;;;;;;x
+chs_s1_add_quick_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_quick;Search 1: Remove Quick;;;;;;;;;;;;;x
+chs_s1_del_quick_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_fair;Search 1: Add Attractive;;;;;;;;;;;;;x
+chs_s1_add_fair_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_fair;Search 1: Remove Attractive;;;;;;;;;;;;;x
+chs_s1_del_fair_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_strong;Search 1: Add Strong;;;;;;;;;;;;;x
+chs_s1_add_strong_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_strong;Search 1: Remove Strong;;;;;;;;;;;;;x
+chs_s1_del_strong_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_diplomacy;Search 1: Add Diplomacy education;;;;;;;;;;;;;x
+chs_s1_add_diplomacy_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_diplomacy;Search 1: Remove Diplomacy education;;;;;;;;;;;;;x
+chs_s1_del_diplomacy_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_martial;Search 1: Add Martial education;;;;;;;;;;;;;x
+chs_s1_add_martial_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_martial;Search 1: Remove Martial education;;;;;;;;;;;;;x
+chs_s1_del_martial_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_stewardship;Search 1: Add Stewardship education;;;;;;;;;;;;;x
+chs_s1_add_stewardship_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_stewardship;Search 1: Remove Stewardship education;;;;;;;;;;;;;x
+chs_s1_del_stewardship_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_intrigue;Search 1: Add Intrigue education;;;;;;;;;;;;;x
+chs_s1_add_intrigue_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_intrigue;Search 1: Remove Intrigue education;;;;;;;;;;;;;x
+chs_s1_del_intrigue_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_learning;Search 1: Add Learning education;;;;;;;;;;;;;x
+chs_s1_add_learning_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_learning;Search 1: Remove Learning education;;;;;;;;;;;;;x
+chs_s1_del_learning_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_inspiring_leader;Search 1: Add Inspiring Leader;;;;;;;;;;;;;x
+chs_s1_add_inspiring_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_inspiring_leader;Search 1: Remove Inspiring Leader;;;;;;;;;;;;;x
+chs_s1_del_inspiring_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_organizer;Search 1: Add Organizer;;;;;;;;;;;;;x
+chs_s1_add_organizer_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_organizer;Search 1: Remove Organizer;;;;;;;;;;;;;x
+chs_s1_del_organizer_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_trickster;Search 1: Add Trickster;;;;;;;;;;;;;x
+chs_s1_add_trickster_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_trickster;Search 1: Remove Trickster;;;;;;;;;;;;;x
+chs_s1_del_trickster_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_defensive_leader;Search 1: Add Defender;;;;;;;;;;;;;x
+chs_s1_add_defensive_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_defensive_leader;Search 1: Remove Defender;;;;;;;;;;;;;x
+chs_s1_del_defensive_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_experimenter;Search 1: Add Direct Leader;;;;;;;;;;;;;x
+chs_s1_add_experimenter_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_experimenter;Search 1: Remove Direct Leader;;;;;;;;;;;;;x
+chs_s1_del_experimenter_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_flanker;Search 1: Add Flanker;;;;;;;;;;;;;x
+chs_s1_add_flanker_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_flanker;Search 1: Remove Flanker;;;;;;;;;;;;;x
+chs_s1_del_flanker_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_aggressive_leader;Search 1: Add Aggressive Leader;;;;;;;;;;;;;x
+chs_s1_add_aggressive_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_aggressive_leader;Search 1: Remove Aggressive Leader;;;;;;;;;;;;;x
+chs_s1_del_aggressive_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_siege_leader;Search 1: Add Siege Leader;;;;;;;;;;;;;x
+chs_s1_add_siege_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_siege_leader;Search 1: Remove Siege Leader;;;;;;;;;;;;;x
+chs_s1_del_siege_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_cavalry_leader;Search 1: Add Cavalry Leader;;;;;;;;;;;;;x
+chs_s1_add_cavalry_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_cavalry_leader;Search 1: Remove Cavalry Leader;;;;;;;;;;;;;x
+chs_s1_del_cavalry_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_heavy_infantry_leader;Search 1: Add Heavy Infantry Leader;;;;;;;;;;;;;x
+chs_s1_add_heavy_infantry_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_heavy_infantry_leader;Search 1: Remove Heavy Infantry Leader;;;;;;;;;;;;;x
+chs_s1_del_heavy_infantry_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_light_foot_leader;Search 1: Add Light Foot Leader;;;;;;;;;;;;;x
+chs_s1_add_light_foot_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_light_foot_leader;Search 1: Remove Light Foot Leader;;;;;;;;;;;;;x
+chs_s1_del_light_foot_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_unyielding_leader;Search 1: Add Unyielding;;;;;;;;;;;;;x
+chs_s1_add_unyielding_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_unyielding_leader;Search 1: Remove Unyielding;;;;;;;;;;;;;x
+chs_s1_del_unyielding_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_chaste;Search 1: Add Chaste;;;;;;;;;;;;;x
+chs_s1_add_chaste_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_chaste;Search 1: Remove Chaste;;;;;;;;;;;;;x
+chs_s1_del_chaste_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_temperate;Search 1: Add Temperate;;;;;;;;;;;;;x
+chs_s1_add_temperate_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_temperate;Search 1: Remove Temperate;;;;;;;;;;;;;x
+chs_s1_del_temperate_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_charitable;Search 1: Add Charitable;;;;;;;;;;;;;x
+chs_s1_add_charitable_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_charitable;Search 1: Remove Charitable;;;;;;;;;;;;;x
+chs_s1_del_charitable_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_diligent;Search 1: Add Diligent;;;;;;;;;;;;;x
+chs_s1_add_diligent_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_diligent;Search 1: Remove Diligent;;;;;;;;;;;;;x
+chs_s1_del_diligent_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_kind;Search 1: Add Kind;;;;;;;;;;;;;x
+chs_s1_add_kind_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_kind;Search 1: Remove Kind;;;;;;;;;;;;;x
+chs_s1_del_kind_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_patient;Search 1: Add Patient;;;;;;;;;;;;;x
+chs_s1_add_patient_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_patient;Search 1: Remove Patient;;;;;;;;;;;;;x
+chs_s1_del_patient_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_humble;Search 1: Add Humble;;;;;;;;;;;;;x
+chs_s1_add_humble_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_humble;Search 1: Remove Humble;;;;;;;;;;;;;x
+chs_s1_del_humble_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_brave;Search 1: Add Brave;;;;;;;;;;;;;x
+chs_s1_add_brave_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_brave;Search 1: Remove Brave;;;;;;;;;;;;;x
+chs_s1_del_brave_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_honest;Search 1: Add Honest;;;;;;;;;;;;;x
+chs_s1_add_honest_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_honest;Search 1: Remove Honest;;;;;;;;;;;;;x
+chs_s1_del_honest_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_just;Search 1: Add Just;;;;;;;;;;;;;x
+chs_s1_add_just_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_just;Search 1: Remove Just;;;;;;;;;;;;;x
+chs_s1_del_just_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_content;Search 1: Add Content;;;;;;;;;;;;;x
+chs_s1_add_content_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_content;Search 1: Remove Content;;;;;;;;;;;;;x
+chs_s1_del_content_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_gregarious;Search 1: Add Gregarious;;;;;;;;;;;;;x
+chs_s1_add_gregarious_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_gregarious;Search 1: Remove Gregarious;;;;;;;;;;;;;x
+chs_s1_del_gregarious_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_ambitious;Search 1: Add Ambitious;;;;;;;;;;;;;x
+chs_s1_add_ambitious_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_ambitious;Search 1: Remove Ambitious;;;;;;;;;;;;;x
+chs_s1_del_ambitious_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_administrator;Search 1: Add Administrator;;;;;;;;;;;;;x
+chs_s1_add_administrator_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_administrator;Search 1: Remove Administrator;;;;;;;;;;;;;x
+chs_s1_del_administrator_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_architect;Search 1: Add Architect;;;;;;;;;;;;;x
+chs_s1_add_architect_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_architect;Search 1: Remove Architect;;;;;;;;;;;;;x
+chs_s1_del_architect_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_strategist;Search 1: Add Strategist;;;;;;;;;;;;;x
+chs_s1_add_strategist_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_strategist;Search 1: Remove Strategist;;;;;;;;;;;;;x
+chs_s1_del_strategist_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_socializer;Search 1: Add Socializer;;;;;;;;;;;;;x
+chs_s1_add_socializer_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_socializer;Search 1: Remove Socializer;;;;;;;;;;;;;x
+chs_s1_del_socializer_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_schemer;Search 1: Add Master Schemer;;;;;;;;;;;;;x
+chs_s1_add_schemer_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_schemer;Search 1: Remove Master Schemer;;;;;;;;;;;;;x
+chs_s1_del_schemer_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_theologian;Search 1: Add Theologian;;;;;;;;;;;;;x
+chs_s1_add_theologian_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_theologian;Search 1: Remove Theologian;;;;;;;;;;;;;x
+chs_s1_del_theologian_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_scholar;Search 1: Add Scholar;;;;;;;;;;;;;x
+chs_s1_add_scholar_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_scholar;Search 1: Remove Scholar;;;;;;;;;;;;;x
+chs_s1_del_scholar_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_duelist;Search 1: Add Duelist;;;;;;;;;;;;;x
+chs_s1_add_duelist_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_duelist;Search 1: Remove Duelist;;;;;;;;;;;;;x
+chs_s1_del_duelist_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_hunter;Search 1: Add Hunter;;;;;;;;;;;;;x
+chs_s1_add_hunter_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_hunter;Search 1: Remove Hunter;;;;;;;;;;;;;x
+chs_s1_del_hunter_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_genius;Search 2: Add Genius;;;;;;;;;;;;;x
+chs_s2_add_genius_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_genius;Search 2: Remove Genius;;;;;;;;;;;;;x
+chs_s2_del_genius_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_quick;Search 2: Add Quick;;;;;;;;;;;;;x
+chs_s2_add_quick_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_quick;Search 2: Remove Quick;;;;;;;;;;;;;x
+chs_s2_del_quick_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_fair;Search 2: Add Attractive;;;;;;;;;;;;;x
+chs_s2_add_fair_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_fair;Search 2: Remove Attractive;;;;;;;;;;;;;x
+chs_s2_del_fair_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_strong;Search 2: Add Strong;;;;;;;;;;;;;x
+chs_s2_add_strong_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_strong;Search 2: Remove Strong;;;;;;;;;;;;;x
+chs_s2_del_strong_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_diplomacy;Search 2: Add Diplomacy education;;;;;;;;;;;;;x
+chs_s2_add_diplomacy_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_diplomacy;Search 2: Remove Diplomacy education;;;;;;;;;;;;;x
+chs_s2_del_diplomacy_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_martial;Search 2: Add Martial education;;;;;;;;;;;;;x
+chs_s2_add_martial_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_martial;Search 2: Remove Martial education;;;;;;;;;;;;;x
+chs_s2_del_martial_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_stewardship;Search 2: Add Stewardship education;;;;;;;;;;;;;x
+chs_s2_add_stewardship_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_stewardship;Search 2: Remove Stewardship education;;;;;;;;;;;;;x
+chs_s2_del_stewardship_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_intrigue;Search 2: Add Intrigue education;;;;;;;;;;;;;x
+chs_s2_add_intrigue_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_intrigue;Search 2: Remove Intrigue education;;;;;;;;;;;;;x
+chs_s2_del_intrigue_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_learning;Search 2: Add Learning education;;;;;;;;;;;;;x
+chs_s2_add_learning_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_learning;Search 2: Remove Learning education;;;;;;;;;;;;;x
+chs_s2_del_learning_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_inspiring_leader;Search 2: Add Inspiring Leader;;;;;;;;;;;;;x
+chs_s2_add_inspiring_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_inspiring_leader;Search 2: Remove Inspiring Leader;;;;;;;;;;;;;x
+chs_s2_del_inspiring_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_organizer;Search 2: Add Organizer;;;;;;;;;;;;;x
+chs_s2_add_organizer_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_organizer;Search 2: Remove Organizer;;;;;;;;;;;;;x
+chs_s2_del_organizer_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_trickster;Search 2: Add Trickster;;;;;;;;;;;;;x
+chs_s2_add_trickster_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_trickster;Search 2: Remove Trickster;;;;;;;;;;;;;x
+chs_s2_del_trickster_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_defensive_leader;Search 2: Add Defender;;;;;;;;;;;;;x
+chs_s2_add_defensive_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_defensive_leader;Search 2: Remove Defender;;;;;;;;;;;;;x
+chs_s2_del_defensive_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_experimenter;Search 2: Add Direct Leader;;;;;;;;;;;;;x
+chs_s2_add_experimenter_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_experimenter;Search 2: Remove Direct Leader;;;;;;;;;;;;;x
+chs_s2_del_experimenter_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_flanker;Search 2: Add Flanker;;;;;;;;;;;;;x
+chs_s2_add_flanker_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_flanker;Search 2: Remove Flanker;;;;;;;;;;;;;x
+chs_s2_del_flanker_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_aggressive_leader;Search 2: Add Aggressive Leader;;;;;;;;;;;;;x
+chs_s2_add_aggressive_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_aggressive_leader;Search 2: Remove Aggressive Leader;;;;;;;;;;;;;x
+chs_s2_del_aggressive_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_siege_leader;Search 2: Add Siege Leader;;;;;;;;;;;;;x
+chs_s2_add_siege_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_siege_leader;Search 2: Remove Siege Leader;;;;;;;;;;;;;x
+chs_s2_del_siege_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_cavalry_leader;Search 2: Add Cavalry Leader;;;;;;;;;;;;;x
+chs_s2_add_cavalry_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_cavalry_leader;Search 2: Remove Cavalry Leader;;;;;;;;;;;;;x
+chs_s2_del_cavalry_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_heavy_infantry_leader;Search 2: Add Heavy Infantry Leader;;;;;;;;;;;;;x
+chs_s2_add_heavy_infantry_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_heavy_infantry_leader;Search 2: Remove Heavy Infantry Leader;;;;;;;;;;;;;x
+chs_s2_del_heavy_infantry_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_light_foot_leader;Search 2: Add Light Foot Leader;;;;;;;;;;;;;x
+chs_s2_add_light_foot_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_light_foot_leader;Search 2: Remove Light Foot Leader;;;;;;;;;;;;;x
+chs_s2_del_light_foot_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_unyielding_leader;Search 2: Add Unyielding;;;;;;;;;;;;;x
+chs_s2_add_unyielding_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_unyielding_leader;Search 2: Remove Unyielding;;;;;;;;;;;;;x
+chs_s2_del_unyielding_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_chaste;Search 2: Add Chaste;;;;;;;;;;;;;x
+chs_s2_add_chaste_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_chaste;Search 2: Remove Chaste;;;;;;;;;;;;;x
+chs_s2_del_chaste_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_temperate;Search 2: Add Temperate;;;;;;;;;;;;;x
+chs_s2_add_temperate_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_temperate;Search 2: Remove Temperate;;;;;;;;;;;;;x
+chs_s2_del_temperate_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_charitable;Search 2: Add Charitable;;;;;;;;;;;;;x
+chs_s2_add_charitable_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_charitable;Search 2: Remove Charitable;;;;;;;;;;;;;x
+chs_s2_del_charitable_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_diligent;Search 2: Add Diligent;;;;;;;;;;;;;x
+chs_s2_add_diligent_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_diligent;Search 2: Remove Diligent;;;;;;;;;;;;;x
+chs_s2_del_diligent_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_kind;Search 2: Add Kind;;;;;;;;;;;;;x
+chs_s2_add_kind_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_kind;Search 2: Remove Kind;;;;;;;;;;;;;x
+chs_s2_del_kind_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_patient;Search 2: Add Patient;;;;;;;;;;;;;x
+chs_s2_add_patient_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_patient;Search 2: Remove Patient;;;;;;;;;;;;;x
+chs_s2_del_patient_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_humble;Search 2: Add Humble;;;;;;;;;;;;;x
+chs_s2_add_humble_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_humble;Search 2: Remove Humble;;;;;;;;;;;;;x
+chs_s2_del_humble_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_brave;Search 2: Add Brave;;;;;;;;;;;;;x
+chs_s2_add_brave_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_brave;Search 2: Remove Brave;;;;;;;;;;;;;x
+chs_s2_del_brave_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_honest;Search 2: Add Honest;;;;;;;;;;;;;x
+chs_s2_add_honest_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_honest;Search 2: Remove Honest;;;;;;;;;;;;;x
+chs_s2_del_honest_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_just;Search 2: Add Just;;;;;;;;;;;;;x
+chs_s2_add_just_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_just;Search 2: Remove Just;;;;;;;;;;;;;x
+chs_s2_del_just_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_content;Search 2: Add Content;;;;;;;;;;;;;x
+chs_s2_add_content_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_content;Search 2: Remove Content;;;;;;;;;;;;;x
+chs_s2_del_content_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_gregarious;Search 2: Add Gregarious;;;;;;;;;;;;;x
+chs_s2_add_gregarious_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_gregarious;Search 2: Remove Gregarious;;;;;;;;;;;;;x
+chs_s2_del_gregarious_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_ambitious;Search 2: Add Ambitious;;;;;;;;;;;;;x
+chs_s2_add_ambitious_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_ambitious;Search 2: Remove Ambitious;;;;;;;;;;;;;x
+chs_s2_del_ambitious_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_administrator;Search 2: Add Administrator;;;;;;;;;;;;;x
+chs_s2_add_administrator_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_administrator;Search 2: Remove Administrator;;;;;;;;;;;;;x
+chs_s2_del_administrator_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_architect;Search 2: Add Architect;;;;;;;;;;;;;x
+chs_s2_add_architect_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_architect;Search 2: Remove Architect;;;;;;;;;;;;;x
+chs_s2_del_architect_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_strategist;Search 2: Add Strategist;;;;;;;;;;;;;x
+chs_s2_add_strategist_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_strategist;Search 2: Remove Strategist;;;;;;;;;;;;;x
+chs_s2_del_strategist_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_socializer;Search 2: Add Socializer;;;;;;;;;;;;;x
+chs_s2_add_socializer_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_socializer;Search 2: Remove Socializer;;;;;;;;;;;;;x
+chs_s2_del_socializer_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_schemer;Search 2: Add Master Schemer;;;;;;;;;;;;;x
+chs_s2_add_schemer_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_schemer;Search 2: Remove Master Schemer;;;;;;;;;;;;;x
+chs_s2_del_schemer_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_theologian;Search 2: Add Theologian;;;;;;;;;;;;;x
+chs_s2_add_theologian_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_theologian;Search 2: Remove Theologian;;;;;;;;;;;;;x
+chs_s2_del_theologian_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_scholar;Search 2: Add Scholar;;;;;;;;;;;;;x
+chs_s2_add_scholar_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_scholar;Search 2: Remove Scholar;;;;;;;;;;;;;x
+chs_s2_del_scholar_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_duelist;Search 2: Add Duelist;;;;;;;;;;;;;x
+chs_s2_add_duelist_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_duelist;Search 2: Remove Duelist;;;;;;;;;;;;;x
+chs_s2_del_duelist_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_hunter;Search 2: Add Hunter;;;;;;;;;;;;;x
+chs_s2_add_hunter_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_hunter;Search 2: Remove Hunter;;;;;;;;;;;;;x
+chs_s2_del_hunter_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_genius;Search 3: Add Genius;;;;;;;;;;;;;x
+chs_s3_add_genius_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_genius;Search 3: Remove Genius;;;;;;;;;;;;;x
+chs_s3_del_genius_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_quick;Search 3: Add Quick;;;;;;;;;;;;;x
+chs_s3_add_quick_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_quick;Search 3: Remove Quick;;;;;;;;;;;;;x
+chs_s3_del_quick_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_fair;Search 3: Add Attractive;;;;;;;;;;;;;x
+chs_s3_add_fair_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_fair;Search 3: Remove Attractive;;;;;;;;;;;;;x
+chs_s3_del_fair_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_strong;Search 3: Add Strong;;;;;;;;;;;;;x
+chs_s3_add_strong_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_strong;Search 3: Remove Strong;;;;;;;;;;;;;x
+chs_s3_del_strong_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_diplomacy;Search 3: Add Diplomacy education;;;;;;;;;;;;;x
+chs_s3_add_diplomacy_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_diplomacy;Search 3: Remove Diplomacy education;;;;;;;;;;;;;x
+chs_s3_del_diplomacy_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_martial;Search 3: Add Martial education;;;;;;;;;;;;;x
+chs_s3_add_martial_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_martial;Search 3: Remove Martial education;;;;;;;;;;;;;x
+chs_s3_del_martial_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_stewardship;Search 3: Add Stewardship education;;;;;;;;;;;;;x
+chs_s3_add_stewardship_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_stewardship;Search 3: Remove Stewardship education;;;;;;;;;;;;;x
+chs_s3_del_stewardship_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_intrigue;Search 3: Add Intrigue education;;;;;;;;;;;;;x
+chs_s3_add_intrigue_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_intrigue;Search 3: Remove Intrigue education;;;;;;;;;;;;;x
+chs_s3_del_intrigue_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_learning;Search 3: Add Learning education;;;;;;;;;;;;;x
+chs_s3_add_learning_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_learning;Search 3: Remove Learning education;;;;;;;;;;;;;x
+chs_s3_del_learning_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_inspiring_leader;Search 3: Add Inspiring Leader;;;;;;;;;;;;;x
+chs_s3_add_inspiring_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_inspiring_leader;Search 3: Remove Inspiring Leader;;;;;;;;;;;;;x
+chs_s3_del_inspiring_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_organizer;Search 3: Add Organizer;;;;;;;;;;;;;x
+chs_s3_add_organizer_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_organizer;Search 3: Remove Organizer;;;;;;;;;;;;;x
+chs_s3_del_organizer_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_trickster;Search 3: Add Trickster;;;;;;;;;;;;;x
+chs_s3_add_trickster_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_trickster;Search 3: Remove Trickster;;;;;;;;;;;;;x
+chs_s3_del_trickster_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_defensive_leader;Search 3: Add Defender;;;;;;;;;;;;;x
+chs_s3_add_defensive_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_defensive_leader;Search 3: Remove Defender;;;;;;;;;;;;;x
+chs_s3_del_defensive_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_experimenter;Search 3: Add Direct Leader;;;;;;;;;;;;;x
+chs_s3_add_experimenter_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_experimenter;Search 3: Remove Direct Leader;;;;;;;;;;;;;x
+chs_s3_del_experimenter_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_flanker;Search 3: Add Flanker;;;;;;;;;;;;;x
+chs_s3_add_flanker_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_flanker;Search 3: Remove Flanker;;;;;;;;;;;;;x
+chs_s3_del_flanker_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_aggressive_leader;Search 3: Add Aggressive Leader;;;;;;;;;;;;;x
+chs_s3_add_aggressive_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_aggressive_leader;Search 3: Remove Aggressive Leader;;;;;;;;;;;;;x
+chs_s3_del_aggressive_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_siege_leader;Search 3: Add Siege Leader;;;;;;;;;;;;;x
+chs_s3_add_siege_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_siege_leader;Search 3: Remove Siege Leader;;;;;;;;;;;;;x
+chs_s3_del_siege_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_cavalry_leader;Search 3: Add Cavalry Leader;;;;;;;;;;;;;x
+chs_s3_add_cavalry_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_cavalry_leader;Search 3: Remove Cavalry Leader;;;;;;;;;;;;;x
+chs_s3_del_cavalry_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_heavy_infantry_leader;Search 3: Add Heavy Infantry Leader;;;;;;;;;;;;;x
+chs_s3_add_heavy_infantry_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_heavy_infantry_leader;Search 3: Remove Heavy Infantry Leader;;;;;;;;;;;;;x
+chs_s3_del_heavy_infantry_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_light_foot_leader;Search 3: Add Light Foot Leader;;;;;;;;;;;;;x
+chs_s3_add_light_foot_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_light_foot_leader;Search 3: Remove Light Foot Leader;;;;;;;;;;;;;x
+chs_s3_del_light_foot_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_unyielding_leader;Search 3: Add Unyielding;;;;;;;;;;;;;x
+chs_s3_add_unyielding_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_unyielding_leader;Search 3: Remove Unyielding;;;;;;;;;;;;;x
+chs_s3_del_unyielding_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_chaste;Search 3: Add Chaste;;;;;;;;;;;;;x
+chs_s3_add_chaste_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_chaste;Search 3: Remove Chaste;;;;;;;;;;;;;x
+chs_s3_del_chaste_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_temperate;Search 3: Add Temperate;;;;;;;;;;;;;x
+chs_s3_add_temperate_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_temperate;Search 3: Remove Temperate;;;;;;;;;;;;;x
+chs_s3_del_temperate_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_charitable;Search 3: Add Charitable;;;;;;;;;;;;;x
+chs_s3_add_charitable_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_charitable;Search 3: Remove Charitable;;;;;;;;;;;;;x
+chs_s3_del_charitable_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_diligent;Search 3: Add Diligent;;;;;;;;;;;;;x
+chs_s3_add_diligent_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_diligent;Search 3: Remove Diligent;;;;;;;;;;;;;x
+chs_s3_del_diligent_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_kind;Search 3: Add Kind;;;;;;;;;;;;;x
+chs_s3_add_kind_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_kind;Search 3: Remove Kind;;;;;;;;;;;;;x
+chs_s3_del_kind_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_patient;Search 3: Add Patient;;;;;;;;;;;;;x
+chs_s3_add_patient_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_patient;Search 3: Remove Patient;;;;;;;;;;;;;x
+chs_s3_del_patient_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_humble;Search 3: Add Humble;;;;;;;;;;;;;x
+chs_s3_add_humble_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_humble;Search 3: Remove Humble;;;;;;;;;;;;;x
+chs_s3_del_humble_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_brave;Search 3: Add Brave;;;;;;;;;;;;;x
+chs_s3_add_brave_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_brave;Search 3: Remove Brave;;;;;;;;;;;;;x
+chs_s3_del_brave_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_honest;Search 3: Add Honest;;;;;;;;;;;;;x
+chs_s3_add_honest_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_honest;Search 3: Remove Honest;;;;;;;;;;;;;x
+chs_s3_del_honest_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_just;Search 3: Add Just;;;;;;;;;;;;;x
+chs_s3_add_just_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_just;Search 3: Remove Just;;;;;;;;;;;;;x
+chs_s3_del_just_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_content;Search 3: Add Content;;;;;;;;;;;;;x
+chs_s3_add_content_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_content;Search 3: Remove Content;;;;;;;;;;;;;x
+chs_s3_del_content_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_gregarious;Search 3: Add Gregarious;;;;;;;;;;;;;x
+chs_s3_add_gregarious_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_gregarious;Search 3: Remove Gregarious;;;;;;;;;;;;;x
+chs_s3_del_gregarious_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_ambitious;Search 3: Add Ambitious;;;;;;;;;;;;;x
+chs_s3_add_ambitious_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_ambitious;Search 3: Remove Ambitious;;;;;;;;;;;;;x
+chs_s3_del_ambitious_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_administrator;Search 3: Add Administrator;;;;;;;;;;;;;x
+chs_s3_add_administrator_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_administrator;Search 3: Remove Administrator;;;;;;;;;;;;;x
+chs_s3_del_administrator_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_architect;Search 3: Add Architect;;;;;;;;;;;;;x
+chs_s3_add_architect_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_architect;Search 3: Remove Architect;;;;;;;;;;;;;x
+chs_s3_del_architect_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_strategist;Search 3: Add Strategist;;;;;;;;;;;;;x
+chs_s3_add_strategist_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_strategist;Search 3: Remove Strategist;;;;;;;;;;;;;x
+chs_s3_del_strategist_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_socializer;Search 3: Add Socializer;;;;;;;;;;;;;x
+chs_s3_add_socializer_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_socializer;Search 3: Remove Socializer;;;;;;;;;;;;;x
+chs_s3_del_socializer_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_schemer;Search 3: Add Master Schemer;;;;;;;;;;;;;x
+chs_s3_add_schemer_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_schemer;Search 3: Remove Master Schemer;;;;;;;;;;;;;x
+chs_s3_del_schemer_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_theologian;Search 3: Add Theologian;;;;;;;;;;;;;x
+chs_s3_add_theologian_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_theologian;Search 3: Remove Theologian;;;;;;;;;;;;;x
+chs_s3_del_theologian_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_scholar;Search 3: Add Scholar;;;;;;;;;;;;;x
+chs_s3_add_scholar_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_scholar;Search 3: Remove Scholar;;;;;;;;;;;;;x
+chs_s3_del_scholar_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_duelist;Search 3: Add Duelist;;;;;;;;;;;;;x
+chs_s3_add_duelist_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_duelist;Search 3: Remove Duelist;;;;;;;;;;;;;x
+chs_s3_del_duelist_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_hunter;Search 3: Add Hunter;;;;;;;;;;;;;x
+chs_s3_add_hunter_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_hunter;Search 3: Remove Hunter;;;;;;;;;;;;;x
+chs_s3_del_hunter_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
