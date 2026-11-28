@@ -12,6 +12,16 @@ Historical immersion is the main reason these mods exist (owner, 2026-11-14). Ev
 
 Where realism and play pull apart, the mod's README says which way it went and why. A design starts in the mod's README (or its tracking issue) before any script.
 
+### Documenting a mod
+
+Each mod's README, and the issue that proposes it, is the record later work and the mod's public description are built from (owner, 2026-11-28). It is written in our own words: requests are paraphrased and thought through, never pasted in. It covers:
+
+- **What it does:** what the mod adds, fixes or improves.
+- **Why:** the problem it solves and the history behind it.
+- **How it works:** a few plain sentences that a player who doesn't know CK2's internals can follow.
+- **Balance:** the choices made and the reasons for them.
+- **Caveats:** limits, known gaps, DLC needed, and the effect on saves and multiplayer.
+
 ## Layout
 
 | Path | What |

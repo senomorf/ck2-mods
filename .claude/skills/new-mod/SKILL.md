@@ -7,8 +7,10 @@ description: Start a new CK2 mod in this repo: pick folder and prefix, scaffold 
 
 1. Agree the folder name (lowercase, underscores) and a 2-8 character prefix not used by any `mods/*/PREFIX` or by vanilla (`grep -rl "namespace = <prefix>$" vanilla/events` should find nothing).
 2. Run `python3 tools/new_mod.py <folder> --prefix <prefix> --name "<Display Name>"`.
-3. Write `mods/<folder>/README.md`:
-   - What the mod adds, in player terms.
+3. Write `mods/<folder>/README.md` in your own words (README.md, "Documenting a mod"; never paste the owner's messages):
+   - What the mod adds, fixes or improves, in player terms, and why: the problem and the history behind it.
+   - How it works, in a few plain sentences for a player who doesn't know CK2's internals.
+   - Balance choices and their reasons; caveats, limits and DLC needed.
    - Files it adds and any vanilla file it overrides (ideally none).
    - Save compatibility: does it load into an existing save? Why.
    - Multiplayer: all players need the same version; checksum changes.
