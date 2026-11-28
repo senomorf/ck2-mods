@@ -28,6 +28,9 @@ Test events write their own lines:
   CK2TEST pass <name>[: <details>]            one check; the name is the text before the first
   CK2TEST fail <name>[: <details>]            ': ', so details (values, ids) can follow it
   CK2TEST done                                 the tests finished
+  CK2TEST dlc <name> on|off                    which DLC the game counts as active, logged once
+                                               per load by a probe every install adds
+                                               (DLC_NAMES; docs/dlc-testing.md)
 A check that a file under tests/game/MOD/ names but that never reports fails the run (#38, step 2).
 
 tests/game/MOD/log_checks.txt holds checks on the counts above, one per line ('#' at the start
@@ -36,10 +39,15 @@ or after a space starts a comment):
   count KIND NAME OP count KIND NAME      the trace or check writes it; OP is == != >= <= > <
   count line TEXT OP N                    game.log lines that contain TEXT (a mod's own log)
 e.g. `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`.
+
+The report lists the DLC the probe saw. With env CK2_EXPECT_DLC set (a comma-separated list of
+DLC_NAMES, or `all`), it also fails when one of them is off or the probe never reported, so a run
+on a runner meant to have DLC can't pass on one that lost it. Unset, DLC never fails a run.
 Files keep their bytes: CK2 script is Windows-1252, read and written as latin-1.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import sys
@@ -58,6 +66,15 @@ MARK = "CK2TEST"
 SAVE_CHECKS = Path("save_checks.txt")
 LOG_CHECKS = Path("log_checks.txt")
 NOT_COPIED = {SAVE_CHECKS, LOG_CHECKS}  # read by the tools, not by the game
+# The has_dlc names vanilla's own script checks (grep -rhoE 'has_dlc = "[^"]+"' vanilla/), the
+# expansions and content packs that gate gameplay. "Zeus", "Reapers" and "Mystics" are the
+# names vanilla uses for those DLC; vanilla also checks "Monks and Mystics" once.
+DLC_NAMES = (
+    "The Sword of Islam", "Legacy of Rome", "Sunset Invasion", "The Republic", "The Old Gods",
+    "Sons of Abraham", "Rajas of India", "Charlemagne", "Way of Life", "Horse Lords", "Conclave",
+    "Reapers", "Mystics", "Jade Dragon", "Holy Fury", "Zeus",
+)
+DLC_PROBE = "ck2test_dlc"
 UI_DIR = "ui"  # tests/game/<mod>/ui/: UI tests, steps for tools/campaign.sh --steps (#38, step 7)
 
 
@@ -233,6 +250,31 @@ def mod_events(mod: str) -> list[str]:
     return inventory(mod)["events"]
 
 
+def dlc_probe_files() -> dict[str, str]:
+    """The DLC probe every install adds: on load, the first character on_startup reaches logs
+    `CK2TEST dlc <name> on|off` for each of DLC_NAMES. Its flag is cleared a day later, so a
+    save that carries on (the campaign's save upgrade run) reports again when it loads."""
+    p = DLC_PROBE
+    checks = "".join(
+        f'\t\tif = {{ limit = {{ has_dlc = "{n}" }} log = "{MARK} dlc {n} on" }}\n'
+        f'\t\tif = {{ limit = {{ NOT = {{ has_dlc = "{n}" }} }} log = "{MARK} dlc {n} off" }}\n'
+        for n in DLC_NAMES)
+    events = (
+        f"namespace = {p}\n\n"
+        "# Added by tools/harness.py install, never in a mod: which DLC the game counts as active\n"
+        "# (docs/dlc-testing.md). Fired by on_startup, which reaches every character on load.\n\n"
+        f"character_event = {{\n\tid = {p}.1\n\thide_window = yes\n\tis_triggered_only = yes\n\n"
+        f"\ttrigger = {{ NOT = {{ has_global_flag = {p}_reported }} }}\n\n"
+        f"\timmediate = {{\n\t\tset_global_flag = {p}_reported\n{checks}"
+        f"\t\tcharacter_event = {{ id = {p}.2 days = 1 }}\n\t}}\n}}\n\n"
+        f"character_event = {{\n\tid = {p}.2\n\thide_window = yes\n\tis_triggered_only = yes\n\n"
+        f"\timmediate = {{ clr_global_flag = {p}_reported }}\n}}\n")
+    on_actions = (
+        "# Added by tools/harness.py install: starts the DLC probe on load.\n"
+        f"on_startup = {{\n\tevents = {{\n\t\t{p}.1\n\t}}\n}}\n")
+    return {f"events/{p}_events.txt": events, f"common/on_actions/{p}_on_actions.txt": on_actions}
+
+
 def install(mod: str, dest: Path, with_tests: bool = True) -> int:
     src = REPO / "mods" / mod
     if not src.is_dir():
@@ -264,12 +306,20 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, target)
             added += 1
+    for rel, text in dlc_probe_files().items():
+        target = dest / rel
+        if target.exists():
+            print(f"harness: mods/{mod} already has {rel}", file=sys.stderr)
+            return 2
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="latin-1", newline="")
     traced = ", ".join(f"{n} {what}" for what, n in count.items())
     print(f"harness: {mod} copied to {dest}, traced {traced}, {added} test file(s) added")
     return 0
 
 
-LINE = re.compile(r"(?:EVENT \[([0-9.]+)\]:)?" + re.escape(MARK) + r" (fired|chose|took|ran|pass|fail|done)\b ?(.*)")
+LINE = re.compile(r"(?:EVENT \[([0-9.]+)\]:)?" + re.escape(MARK) + r" (fired|chose|took|ran|pass|fail|done|dlc)\b ?(.*)")
+DLC_LINE = re.compile(r"(.+) (on|off)$")
 
 
 def _split(rest: str) -> tuple[str, dict[str, str]]:
@@ -334,6 +384,7 @@ def report(mod: str, log: Path) -> int:
     first: dict[str, str] = {}
     fail_details: dict[str, list[str]] = {}
     done = False
+    dlc: dict[str, str] = {}
     for line in lines:
         m = LINE.search(line)
         if not m:
@@ -341,6 +392,11 @@ def report(mod: str, log: Path) -> int:
         date, kind, rest = m.group(1), m.group(2), m.group(3).strip()
         if kind == "done":
             done = True
+            continue
+        if kind == "dlc":
+            d = DLC_LINE.match(rest.strip())
+            if d:
+                dlc[d.group(1)] = d.group(2)
             continue
         if kind in ("pass", "fail"):
             name, details = check_name(rest)
@@ -402,7 +458,7 @@ def report(mod: str, log: Path) -> int:
         print(f"log checks ({LOG_CHECKS}):")
         for ok, check, got in results:
             print(f"  {'pass' if ok else 'FAIL'}: {check} ({got})")
-    problems = []
+    problems = dlc_report(dlc, os.environ.get("CK2_EXPECT_DLC", ""))
     if seen["fail"]:
         problems.append(f"{len(seen['fail'])} check(s) failed")
     if unreported:
@@ -419,6 +475,25 @@ def report(mod: str, log: Path) -> int:
         problems.append("never ran: " + ", ".join(unrun))
     print("result: " + ("; ".join(problems) if problems else "ok"))
     return 1 if problems else 0
+
+
+def dlc_report(dlc: dict[str, str], expect: str) -> list[str]:
+    """Print the DLC the probe saw; return problems for the expected DLC (CK2_EXPECT_DLC)."""
+    on = [n for n in DLC_NAMES if dlc.get(n) == "on"]
+    if dlc:
+        print(f"DLC active: {len(on)} of {len(DLC_NAMES)}" + (": " + ", ".join(on) if on else ""))
+    else:
+        print("DLC active: not reported (the probe did not run)")
+    want = [n.strip() for n in expect.split(",") if n.strip()]
+    if want == ["all"]:
+        want = list(DLC_NAMES)
+    unknown = [n for n in want if n not in DLC_NAMES]
+    if unknown:
+        return ["CK2_EXPECT_DLC names unknown DLC: " + ", ".join(unknown)]
+    if want and not dlc:
+        return ["DLC expected (CK2_EXPECT_DLC) but the probe did not report"]
+    off = [n for n in want if dlc.get(n) != "on"]
+    return ["expected DLC not active: " + ", ".join(off)] if off else []
 
 
 def main(argv: list[str]) -> int:

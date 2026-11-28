@@ -62,6 +62,47 @@ class ToolsTest(unittest.TestCase):
             r = run("tools/harness.py", "report", self.folder, str(log))
             self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_dlc_probe(self) -> None:
+        """Every install adds the DLC probe; CK2_EXPECT_DLC decides whether DLC can fail a run."""
+        import harness
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / self.folder
+            r = run("tools/harness.py", "install", self.folder, str(dest))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            events = (dest / "events" / "ck2test_dlc_events.txt").read_text(encoding="latin-1")
+            self.assertEqual(events.count("{"), events.count("}"))
+            self.assertIn('if = { limit = { has_dlc = "Way of Life" } log = "CK2TEST dlc Way of Life on" }', events)
+            self.assertIn("ck2test_dlc.1", (dest / "common" / "on_actions" / "ck2test_dlc_on_actions.txt").read_text())
+            self.assertFalse((self.mod / "events" / "ck2test_dlc_events.txt").exists())
+            log = Path(tmp) / "game.log"
+            base = ["CK2TEST pass the example trigger holds for a ruler", "CK2TEST ran zzt_example_effect",
+                    "zzt: example effect for Someone (12)", "CK2TEST fired zzt.1 root=12",
+                    "CK2TEST chose zzt.1 EVTOPTA_zzt_1 root=12", "CK2TEST done"]
+            dlc = [f"CK2TEST dlc {n} {'on' if n == 'Way of Life' else 'off'}" for n in harness.DLC_NAMES]
+            env = {k: v for k, v in os.environ.items() if k != "CK2_EXPECT_DLC"}
+
+            def report(lines: list[str], expect: str | None) -> subprocess.CompletedProcess:
+                log.write_text("".join(f"[effectimplementation.cpp:1]: EVENT [1067.1.1]:{x}\n" for x in lines))
+                e = dict(env, **({"CK2_EXPECT_DLC": expect} if expect is not None else {}))
+                return subprocess.run([sys.executable, "tools/harness.py", "report", self.folder, str(log)],
+                                      cwd=ROOT, capture_output=True, text=True, env=e)
+
+            r = report(base, None)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("DLC active: not reported", r.stdout)
+            r = report(base + dlc, None)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn(f"DLC active: 1 of {len(harness.DLC_NAMES)}: Way of Life", r.stdout)
+            self.assertEqual(report(base + dlc, "Way of Life").returncode, 0)
+            r = report(base + dlc, "all")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("expected DLC not active: The Sword of Islam", r.stdout)
+            r = report(base, "Way of Life")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("the probe did not report", r.stdout)
+            self.assertIn("unknown DLC", report(base + dlc, "Way of Lyfe").stdout)
+
     def test_template_lints_clean(self) -> None:
         code, out = self.lint()
         self.assertEqual(code, 0, out)
