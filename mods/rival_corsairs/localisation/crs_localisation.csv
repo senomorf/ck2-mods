@@ -1,0 +1,39 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+EVTDESC_crs_1;A sea captain with a scarred face and no flag asks for a private word. For 40 gold he and his crews will make the coast of [crs_victim.GetTitledName] a misery for a year: burned fishing boats, ransomed merchants, empty harbour dues. No one need know who paid him.;;;;;;;;;;;;;x
+EVTOPTA_crs_1;Here is your gold. Sail.;;;;;;;;;;;;;x
+EVTOPTB_crs_1;Get out of my hall.;;;;;;;;;;;;;x
+crs_tt_hire_corsairs;Pay §Y40§! gold. For a year every coastal province of [crs_victim.GetTitledName] yields §R5%§! less tax.\nIf [crs_victim.GetTitledName] finds out who paid, expect demands or public shame.\n;;;;;;;;;;;;;x
+EVTDESC_crs_2;Corsairs are preying on ships and fishing villages along the coast of [Root.PrimaryTitle.GetName]. Merchants stay in port and the harbour dues fall off. These are no common pirates: they are well armed, well informed, and seem to have money behind them. Someone is paying for this.;;;;;;;;;;;;;x
+EVTOPTA_crs_2;Fit out ships and hunt them down.;;;;;;;;;;;;;x
+EVTOPTB_crs_2;Find out who pays them.;;;;;;;;;;;;;x
+EVTOPTC_crs_2;Let the steward guard the harbours.;;;;;;;;;;;;;x
+EVTOPTD_crs_2;They will tire of it.;;;;;;;;;;;;;x
+crs_tt_hunt;Pay §Y25§! gold. In 30 days the corsairs are driven off and the tax penalty ends.\n;;;;;;;;;;;;;x
+crs_tt_investigate;The spymaster looks for the paymaster. A better spymaster gives better odds (§Y40%§!, §Y60%§! at 12 intrigue, §Y80%§! at 18). Results in 60 days. The raids go on meanwhile.\n;;;;;;;;;;;;;x
+crs_tt_harbour_watch;The steward arms the harbours and pays informers. A better steward gives better odds (§Y40%§!, §Y60%§! at 12 stewardship, §Y80%§! at 18). In 90 days the corsairs may give up.\n;;;;;;;;;;;;;x
+crs_tt_endure;Coastal provinces yield §R5%§! less tax until the year is out.\n;;;;;;;;;;;;;x
+EVTDESC_crs_3;Our ships caught the corsairs off a headland and burned two of their vessels. The rest fled. The coast of [Root.PrimaryTitle.GetName] is quiet again.;;;;;;;;;;;;;x
+EVTOPTA_crs_3;Good riddance.;;;;;;;;;;;;;x
+EVTDESC_crs_4;My spymaster has followed the silver. A captured corsair, a ledger and a talkative moneylender all point the same way: [crs_backer.GetTitledName] pays the corsairs raiding our coast.;;;;;;;;;;;;;x
+EVTOPTA_crs_4;Demand that [crs_backer.GetSheHe] call them off and pay for the damage.;;;;;;;;;;;;;x
+EVTOPTB_crs_4;Let every court know what [crs_backer.GetSheHe] has done.;;;;;;;;;;;;;x
+EVTOPTC_crs_4;Say nothing, and remember.;;;;;;;;;;;;;x
+crs_tt_demand;Send [crs_backer.GetTitledName] a letter: recall the corsairs and pay §Y40§! gold, or be known as their paymaster.\n;;;;;;;;;;;;;x
+crs_tt_denounce;[crs_backer.GetTitledName] loses §R50§! prestige. You think worse of [crs_backer.GetHerHim] (§R-25§! opinion, 5 years). The corsairs stay.\n;;;;;;;;;;;;;x
+EVTDESC_crs_5;My spymaster has nothing. Whoever pays the corsairs pays them well enough to keep their mouths shut.;;;;;;;;;;;;;x
+EVTOPTA_crs_5;A pity.;;;;;;;;;;;;;x
+EVTDESC_crs_6;[Root.GetTitledFirstName],\n\nI know that you pay the corsairs who raid my coast, and I have the proof. Recall them and pay me 40 gold for what they have burned, and the matter ends between us. Refuse, and I will not forget it.\n\n[From.GetTitledName];;;;;;;;;;;;;x
+EVTOPTA_crs_6;Pay, and recall them.;;;;;;;;;;;;;x
+EVTOPTB_crs_6;I know nothing of any corsairs.;;;;;;;;;;;;;x
+crs_tt_pay_off;Pay [From.GetTitledName] §Y40§! gold. The corsairs leave [From.GetHerHis] coast.\n;;;;;;;;;;;;;x
+crs_tt_deny;[From.GetTitledName] thinks worse of you (§R-25§! opinion, 5 years). The corsairs stay.\n;;;;;;;;;;;;;x
+EVTDESC_crs_7;[Root.GetTitledFirstName],\n\nThe men you complained of have been recalled, and the enclosed gold should cover your losses. Let us speak no more of it.\n\n[From.GetTitledName];;;;;;;;;;;;;x
+EVTOPTA_crs_7;So it ends.;;;;;;;;;;;;;x
+EVTDESC_crs_8;[Root.GetTitledFirstName],\n\nI am astonished by your letter. I have no dealings with corsairs, and I resent the suggestion.\n\n[From.GetTitledName];;;;;;;;;;;;;x
+EVTOPTA_crs_8;Liar.;;;;;;;;;;;;;x
+EVTDESC_crs_9;The steward's harbour watch has paid off: informers in the ports warned of every raid, and armed crews met the corsairs at sea. They have gone looking for easier prey.;;;;;;;;;;;;;x
+EVTOPTA_crs_9;Well done.;;;;;;;;;;;;;x
+EVTDESC_crs_10;Despite the steward's efforts, the corsairs still raid our coast. They will go when their paymaster's money runs out, or the year does.;;;;;;;;;;;;;x
+EVTOPTA_crs_10;We wait, then.;;;;;;;;;;;;;x
+crs_corsair_raids;Corsair Raids;;;;;;;;;;;;;x
+crs_corsairs_at_large;Corsairs at Large;;;;;;;;;;;;;x

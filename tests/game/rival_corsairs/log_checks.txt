@@ -1,0 +1,21 @@
+# Checks on the campaign run's game.log for rival_corsairs (tools/harness.py report; format there).
+untested ZE.9000    # needs an ally idle in a war for four years (kept as vanilla); and the ZE namespace below
+untested ZE.9001    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9100    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9101    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9110    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9111    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9120    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9121    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9122    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9123    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9130    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9131    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+untested ZE.9132    # no mod event in the ZE namespace ran on the DLC-less runner (zz_crstest_ze_events.txt)
+count fired crs.2 >= 4                                 # the tests sent V four raids by event (a fifth by effect)
+count fired crs.6 == count ran crs_demand_effect       # every demand reaches the backer
+count fired crs.7 == count chose crs.6 EVTOPTA_crs_6  # every payment is answered with a letter
+count fired crs.8 == count chose crs.6 EVTOPTB_crs_6  # and every denial
+count line crs: corsairs gone from the coast >= 4      # the hunt, the payment, the watch and the tests' end
+count line crs: lifted vanilla's marauding pirates >= 1
+count fired crs.0 >= 1                                 # the yearly start ran (the tests fire it once)

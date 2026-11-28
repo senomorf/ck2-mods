@@ -1,0 +1,76 @@
+namespace = crstest
+
+# The V2 case of the rival_corsairs tests (crstest_events.txt explains both). It fires the mod's
+# ZE events, but on the test runner none of them runs: mod events in the ZE namespace, in this
+# mod's copy of ze_alliance_events_2.txt or in a file of its own, did nothing when fired, with no
+# error, while a crs event in the same file ran (campaign probes on PR #82, 2026-11-28).
+# [Inference: the ZE namespace is Conclave's, and the runner has no DLC.] So log_checks.txt marks
+# them untested; with Conclave they would run here.
+
+# crstest.20 (day 0, ROOT = V2): B2, V2's new rival, sends the captain away (crs.1, second option).
+# Then the mod's yearly start (crs.0) and vanilla's old slot (ZE.9100), the load-time cleanup (crs.100) on a planted vanilla
+# penalty, the retired letters and ZE.9001.
+character_event = {
+	id = crstest.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+			NOT = { character = ROOT }
+				NOT = { has_character_flag = crs_test_used }
+				is_within_diplo_range = ROOT
+				crs_has_port = yes
+				NOT = { is_allied_with = ROOT }
+				NOT = { has_non_aggression_pact_with = ROOT }
+				NOT = { crs_tributary_tie = yes }
+				NOT = { any_current_enemy = { character = ROOT } }
+			}
+			set_character_flag = crs_test_used
+			save_event_target_as = crstest_b2
+		}
+		event_target:crstest_b2 = {
+			wealth = 300
+			add_rival = ROOT
+		}
+		add_rival = event_target:crstest_b2
+		wealth = 300
+		if = { limit = { event_target:crstest_b2 = { crs_can_back_corsairs = yes } } log = "CK2TEST pass a rival can back corsairs against a second ruler" }
+		if = { limit = { NAND = { event_target:crstest_b2 = { crs_can_back_corsairs = yes } } } log = "CK2TEST fail a rival can back corsairs against a second ruler: [Root.GetBestName] ([Root.GetID])" }
+		event_target:crstest_b2 = { crs_test_pick_b_effect = yes }
+		save_event_target_as = crs_victim
+		event_target:crstest_b2 = { character_event = { id = crs.1 } }
+		character_event = { id = crs.0 }
+		character_event = { id = ZE.9100 }
+		capital_scope = { add_province_modifier = { name = marauding_pirates years = 5 } }
+		if = { limit = { capital_scope = { has_province_modifier = marauding_pirates } } log = "CK2TEST pass the planted vanilla penalty is there" }
+		if = { limit = { NAND = { capital_scope = { has_province_modifier = marauding_pirates } } } log = "CK2TEST fail the planted vanilla penalty is there: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = crs.100 }
+		character_event = { id = ZE.9101 }
+		character_event = { id = ZE.9110 }
+		character_event = { id = ZE.9111 }
+		character_event = { id = ZE.9120 }
+		character_event = { id = ZE.9121 }
+		character_event = { id = ZE.9122 }
+		character_event = { id = ZE.9123 }
+		character_event = { id = ZE.9130 }
+		character_event = { id = ZE.9131 }
+		character_event = { id = ZE.9132 }
+		event_target:crstest_b2 = { letter_event = { id = ZE.9001 } }
+		character_event = { id = crstest.21 days = 3 }
+	}
+}
+
+# crstest.21 (day 3): crs.100 lifted vanilla's penalty.
+character_event = {
+	id = crstest.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { capital_scope = { has_province_modifier = marauding_pirates } } } log = "CK2TEST pass vanilla's marauding pirates are lifted" }
+		if = { limit = { NAND = { NOT = { capital_scope = { has_province_modifier = marauding_pirates } } } } log = "CK2TEST fail vanilla's marauding pirates are lifted: [Root.GetBestName] ([Root.GetID])" }
+		event_target:crstest_b2 = { crs_test_pick_none_effect = yes }
+	}
+}

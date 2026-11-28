@@ -1,0 +1,222 @@
+###########################################
+# Rival Corsairs: replaces vanilla's      #
+# events/ze_alliance_events_2.txt         #
+###########################################
+
+# This file has the same path as vanilla's, so the game loads it instead of vanilla's (README.md,
+# "Changes to vanilla"). A mod event can't take a vanilla event's id while vanilla's file still
+# defines it (docs/ck2-notes.md, box probe for issue #74), so replacing the whole file is the only
+# way to change vanilla's "Pirates!" event (ZE.9100) without overriding the yearly on_action list
+# that fires it (vanilla/common/on_actions/00_on_actions.txt: on_yearly_pulse fires ZE.9000, and
+# its random_events list ZE.9100 at weight 300).
+#
+# The game still expects every event vanilla's file defined (ZE.9000 to ZE.9132), so all are here,
+# written for this mod:
+# - ZE.9000 and ZE.9001: an AI war leader whose ally sat out the war for four years may end the
+#   alliance. Kept as vanilla behaves, and with vanilla's localisation keys.
+# - ZE.9100: does nothing; Rival Corsairs starts from its own yearly event, crs.0
+#   (events/crs_events.txt).
+# - ZE.9101 to ZE.9132: vanilla's accusation letters. Nothing sends them any more; a letter
+#   already on its way in an old save arrives as a hidden event that does nothing.
+
+namespace = ZE
+
+###########################################
+# Ally in war fails to contribute         #
+###########################################
+
+# ZE.9000: as vanilla. ROOT = a war leader; an ally who has not fought in any of ROOT's wars for
+# four years (crs_idle_ally) is saved as ally_not_active_in_war, the name vanilla's localisation
+# uses. One difference: vanilla's check that ROOT pays tribute to the ally reads ROOT's suzerain
+# against itself [Inference: PREV inside suzerain = { } is ROOT], so it never matched;
+# crs_tributary_tie checks it directly.
+character_event = {
+	id = ZE.9000
+	desc = EVTDESC_ZE_9000
+	picture = GFX_evt_large_army
+	border = GFX_event_normal_frame_war
+
+	is_triggered_only = yes
+
+	only_playable = yes
+	only_capable = yes
+	prisoner = no
+	has_dlc = "Zeus"
+	war = yes
+
+	trigger = {
+		OR = {
+			is_primary_war_attacker = yes
+			is_primary_war_defender = yes
+		}
+		any_allied_character = {
+			crs_idle_ally = yes
+		}
+	}
+
+	immediate = {
+		random_allied_character = {
+			limit = {
+				crs_idle_ally = yes
+			}
+			save_event_target_as = ally_not_active_in_war
+		}
+	}
+
+	# End the alliance, with an angry letter
+	option = {
+		name = EVTOPTA_ZE_9000
+		event_target:ally_not_active_in_war = {
+			reverse_opinion = {
+				who = ROOT
+				modifier = ally_inactive_in_war
+				years = 5
+			}
+			ROOT = {
+				if = {
+					limit = {
+						is_allied_with = PREV
+					}
+					break_alliance = PREV
+				}
+			}
+			custom_tooltip = { text = ze_9000_letter_sent }
+			hidden_tooltip = { letter_event = { id = ZE.9001 } }
+		}
+	}
+
+	# Let it pass
+	option = {
+		name = EVTOPTB_ZE_9000
+		event_target:ally_not_active_in_war = {
+			reverse_opinion = {
+				who = ROOT
+				modifier = opinion_disappointed
+				years = 3
+			}
+		}
+	}
+}
+
+# ZE.9001: as vanilla. The idle ally reads the letter ending the alliance. FROM = the war leader.
+letter_event = {
+	id = ZE.9001
+	desc = EVTDESC_ZE_9001
+	border = GFX_event_letter_frame_war
+
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_ZE_9001
+		tooltip = { break_alliance = FROM }
+	}
+}
+
+###########################################
+# Backed corsairs (was "Pirates!")        #
+###########################################
+
+# ZE.9100: vanilla's yearly random slot for "Pirates!" (weight 300 in on_yearly_pulse), now a
+# hidden event that does nothing. Backed corsairs start from crs.0 instead, in the mod's own
+# yearly list (common/on_actions/crs_on_actions.txt), so they don't depend on this namespace: on the
+# DLC-less test runner no mod event in the ZE namespace ran (tests/game/rival_corsairs/).
+character_event = {
+	id = ZE.9100
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: vanilla's pirate slot ZE.9100 reached [Root.GetBestName] ([Root.GetID]); it does nothing now"
+	}
+}
+
+# ZE.9101 to ZE.9132: vanilla's accusation letters, kept only so that a letter already queued in a
+# save has an event to arrive as. Hidden, and they do nothing.
+character_event = {
+	id = ZE.9101
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9101 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9110
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9110 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9111
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9111 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9120
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9120 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9121
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9121 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9122
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9122 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9123
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9123 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9130
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9130 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9131
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9131 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+character_event = {
+	id = ZE.9132
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		log = "crs: retired letter ZE.9132 reached [Root.GetBestName] ([Root.GetID])"
+	}
+}

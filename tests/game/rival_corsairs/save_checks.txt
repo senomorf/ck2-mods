@@ -1,0 +1,2 @@
+# Checks on the save the campaign test's rival_corsairs run ends with (tools/ck2save.py check).
+present crs_test_started                            # the tests ran

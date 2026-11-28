@@ -1,0 +1,116 @@
+# Rival Corsairs scripted triggers. Conditions live here so the events and the in-game tests
+# (tests/game/rival_corsairs/) check the same ones. Syntax sources are named beside each block.
+
+# crs_has_port: the scoped ruler's realm has a coastal province.
+# Scope: a character. any_realm_province with port = yes, as vanilla's ZE.9100
+# (vanilla/events/ze_alliance_events_2.txt).
+crs_has_port = {
+	any_realm_province = {
+		port = yes
+	}
+}
+
+# crs_tributary_tie: the scoped ruler and ROOT are bound by tribute: the scoped ruler pays tribute
+# to ROOT or to a vassal of ROOT, or ROOT pays tribute to the scoped ruler.
+# Scope: a character; ROOT = the other ruler. suzerain/any_liege as vanilla's ZE.9100;
+# is_tributary = { suzerain = ... } from vanilla/events/jd_chinese_diplomacy_events.txt; inside
+# ROOT = { }, PREV is the scope outside it (vanilla/events/hf_warrior_lodge_legends_events.txt,
+# combat_rating_diff = { who = PREV }).
+crs_tributary_tie = {
+	OR = {
+		AND = {
+			is_tributary = yes
+			suzerain = {
+				OR = {
+					character = ROOT
+					any_liege = {
+						character = ROOT
+					}
+				}
+			}
+		}
+		ROOT = {
+			is_tributary = {
+				suzerain = PREV
+			}
+		}
+	}
+}
+
+# crs_can_back_corsairs: the scoped ruler has the means and a motive to pay corsairs to raid ROOT's
+# coast: a port to sail from, 40 gold, no alliance, pact or tribute tie with ROOT, not already at
+# war with ROOT (then it can raid openly), and either ROOT is its rival or its opinion of ROOT is
+# below -25.
+# Scope: an independent ruler; ROOT = the ruler raided. is_rival and opinion from
+# vanilla/events/ze_ambition_events.txt; any_current_enemy = { character = ... } sees current
+# enemies where war_with = event_target does not (docs/ck2-notes.md).
+crs_can_back_corsairs = {
+	NOT = { character = ROOT }
+	is_within_diplo_range = ROOT
+	crs_has_port = yes
+	wealth = 40
+	NOT = { is_allied_with = ROOT }
+	NOT = { has_non_aggression_pact_with = ROOT }
+	NOT = { crs_tributary_tie = yes }
+	NOT = {
+		any_current_enemy = {
+			character = ROOT
+		}
+	}
+	OR = {
+		is_rival = ROOT
+		NOT = {
+			opinion = {
+				who = ROOT
+				value = -25
+			}
+		}
+	}
+}
+
+# crs_can_be_raided: the scoped ruler can be the target of backed corsairs: it has a coast, is not
+# at war, and corsairs are not already raiding it (crs_corsairs_at_large, one year).
+# Scope: an independent ruler. war = no as vanilla's ZE.9100.
+crs_can_be_raided = {
+	war = no
+	is_tributary = no
+	crs_has_port = yes
+	NOT = { has_character_modifier = crs_corsairs_at_large }
+}
+
+# crs_ally_exempt_from_reproach: ZE.9000 never blames ROOT's ally for sitting out a war when the
+# two are bound by tribute, or are tribal or nomadic rulers of the same realm. The same exemptions
+# as vanilla's ZE.9000, written here once instead of twice.
+# Scope: ROOT's ally; ROOT = the war leader.
+crs_ally_exempt_from_reproach = {
+	OR = {
+		crs_tributary_tie = yes
+		AND = {
+			is_tribal = yes
+			same_realm = ROOT
+			ROOT = { is_tribal = yes }
+		}
+		AND = {
+			is_nomadic = yes
+			same_realm = ROOT
+			ROOT = { is_nomadic = yes }
+		}
+	}
+}
+
+# crs_idle_ally: ROOT's ally, at war, has not fought or besieged in any of ROOT's wars for four
+# years (1460 days). Vanilla's ZE.9000 test, unchanged: days_since_last_hostile_action with
+# who = PREVPREV, the ally, two scopes out (ROOT, then the war).
+# Scope: ROOT's ally; ROOT = the war leader.
+crs_idle_ally = {
+	NOT = { crs_ally_exempt_from_reproach = yes }
+	war = yes
+	ROOT = {
+		any_war = {
+			days_since_last_hostile_action = {
+				who = PREVPREV
+				days = 1460
+			}
+		}
+	}
+}
