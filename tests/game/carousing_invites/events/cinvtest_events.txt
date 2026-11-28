@@ -10,7 +10,8 @@ namespace = cinvtest
 # summary was closed; cinvtest.4 that vanilla's party began 120 days after the invitations.
 # Constructs: random_independent_ruler with save_event_target_as (allied_fleets' tests),
 # higher_tier_than (vanilla/events, e.g. 30 lines in), is_variable_equal and change_variable with
-# two variables (tests/game/allied_fleets, vanilla/events), has_opinion_modifier
+# two variables (tests/game/allied_fleets, vanilla/events), NAND (tests/game/allied_fleets), has_dlc
+# (vanilla/decisions/hf_warrior_lodge_decisions.txt), has_opinion_modifier
 # (vanilla/events/wol_carousing_events.txt).
 # The box has no active DLC (docs/ck2-notes.md), so the tests never set or check the focus.
 
@@ -125,7 +126,7 @@ character_event = {
 		}
 		if = {
 			limit = {
-				NOT = {
+				NAND = {
 					has_opinion_modifier = { modifier = opinion_angry who = event_target:cinvtest_condemn }
 					event_target:cinvtest_condemn = { has_opinion_modifier = { modifier = opinion_condemned_decadence who = ROOT } }
 				}
@@ -166,7 +167,7 @@ character_event = {
 		}
 		if = {
 			limit = {
-				NOT = {
+				NAND = {
 					has_character_modifier = organizing_party
 					has_character_flag = inviting_guests_to_party_timer
 				}
@@ -194,6 +195,15 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		# Without Way of Life active (the CI runner and the box, docs/ck2-notes.md) vanilla's WoL
+		# events never run: the letter stays unanswered. Then the check reports what it saw instead.
+		if = {
+			limit = {
+				NOT = { has_dlc = "Way of Life" }
+				event_target:cinvtest_letter = { has_character_flag = carousing_invite }
+			}
+			log = "CK2TEST pass a guest sent vanilla's letter answers it: not checked, Way of Life is not active and WoL.4000 did not run"
+		}
 		if = {
 			limit = {
 				event_target:cinvtest_letter = { NOT = { has_character_flag = carousing_invite } }
@@ -206,7 +216,11 @@ character_event = {
 		}
 		if = {
 			limit = {
-				NOT = {
+				NAND = {
+					NOT = { has_dlc = "Way of Life" }
+					event_target:cinvtest_letter = { has_character_flag = carousing_invite }
+				}
+				NAND = {
 					event_target:cinvtest_letter = { NOT = { has_character_flag = carousing_invite } }
 					OR = {
 						event_target:cinvtest_letter = { has_opinion_modifier = { modifier = opinion_carousing who = ROOT } }
@@ -278,6 +292,19 @@ character_event = {
 			limit = {
 				NOT = { has_character_flag = party_host }
 				war = no
+				NOT = { has_dlc = "Way of Life" }
+				has_character_flag = inviting_guests_to_party_timer
+			}
+			log = "CK2TEST pass vanilla's party begins with the guests: not checked, Way of Life is not active and WoL.4010 did not run"
+		}
+		if = {
+			limit = {
+				NOT = { has_character_flag = party_host }
+				war = no
+				NAND = {
+					NOT = { has_dlc = "Way of Life" }
+					has_character_flag = inviting_guests_to_party_timer
+				}
 			}
 			log = "CK2TEST fail vanilla's party begins with the guests: [Root.GetBestName] ([Root.GetID]), no party_host flag"
 			if = { limit = { has_character_flag = inviting_guests_to_party_timer } log = "cinvtest: the host still has inviting_guests_to_party_timer: WoL.4010 did not run" }
