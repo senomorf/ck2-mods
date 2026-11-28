@@ -32,6 +32,9 @@ character_event = {
 			limit = {
 				higher_tier_than = DUKE
 				cinv_host_allow_trigger = yes
+				NOT = { has_character_modifier = organizing_party }
+				NOT = { has_character_flag = inviting_guests_to_party_timer }
+				NOT = { has_character_flag = party_host }
 				any_realm_character = {
 					count = 20
 					is_adult = yes
@@ -212,6 +215,12 @@ character_event = {
 				}
 			}
 			log = "CK2TEST fail a guest sent vanilla's letter answers it: [cinvtest_letter.GetBestName] ([cinvtest_letter.GetID])"
+			event_target:cinvtest_letter = {
+				if = { limit = { has_character_flag = carousing_invite } log = "cinvtest: the letter guest still has carousing_invite: WoL.4000 not answered" }
+				if = { limit = { has_character_flag = do_not_disturb } log = "cinvtest: the letter guest has do_not_disturb" }
+				if = { limit = { has_opinion_modifier = { modifier = opinion_carousing who = ROOT } } log = "cinvtest: the letter guest has opinion_carousing" }
+			}
+			if = { limit = { has_opinion_modifier = { modifier = opinion_declined_party who = event_target:cinvtest_letter } } log = "cinvtest: the host has opinion_declined_party towards the letter guest" }
 		}
 		if = {
 			limit = {
@@ -271,6 +280,9 @@ character_event = {
 				war = no
 			}
 			log = "CK2TEST fail vanilla's party begins with the guests: [Root.GetBestName] ([Root.GetID]), no party_host flag"
+			if = { limit = { has_character_flag = inviting_guests_to_party_timer } log = "cinvtest: the host still has inviting_guests_to_party_timer: WoL.4010 did not run" }
+			if = { limit = { has_character_modifier = organizing_party } log = "cinvtest: the host still has organizing_party" }
+			if = { limit = { has_character_modifier = party_carousing } log = "cinvtest: the host has party_carousing" }
 		}
 		log = "CK2TEST done"
 	}
