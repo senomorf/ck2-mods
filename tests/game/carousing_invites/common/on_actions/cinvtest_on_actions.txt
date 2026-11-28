@@ -1,0 +1,7 @@
+# Starts the carousing_invites in-game tests on load (tests/game/carousing_invites/events/cinvtest_events.txt).
+# on_startup fires for every character when a save loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		cinvtest.1
+	}
+}

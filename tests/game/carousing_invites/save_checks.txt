@@ -1,0 +1,2 @@
+# Checks on the save the campaign test's carousing_invites run ends with (tools/ck2save.py check).
+present cinv_test_started                            # the tests ran

@@ -1,0 +1,70 @@
+# Carousing Invitations scripted triggers. The decision, the effects and the in-game tests
+# (tests/game/carousing_invites/) call these, so the tests check the conditions players meet.
+#
+# Each repeats vanilla's targeted decision invite_to_party (vanilla/decisions/way_of_life_decisions.txt):
+# its from_potential and FROM checks for the host, its potential and allow for the guest. Keep
+# them in step with that decision.
+
+# cinv_host_potential_trigger: the host could send invitations now (invite_to_party's
+# from_potential, with ai = no: AI hosts keep inviting one guest at a time). Scope: the host.
+cinv_host_potential_trigger = {
+	ai = no
+	is_playable = yes
+	is_adult = yes
+	has_focus = focus_carousing
+	prisoner = no
+	NOT = { trait = incapable }
+	NOT = { is_inaccessible_trigger = yes }
+	NOT = { had_character_flag = { flag = inviting_guests_to_party_timer days = 90 } }
+	NOT = { has_character_flag = party_host }
+}
+
+# cinv_host_allow_trigger: invite_to_party's checks on FROM, the host. Scope: the host.
+cinv_host_allow_trigger = {
+	war = no
+	NOT = { has_character_modifier = party_timer }
+	OR = {
+		NOT = { religion_group = muslim }
+		trait = decadent
+		trait = hedonist
+		trait = drunkard
+	}
+}
+
+# cinv_guest_trigger: vanilla would let the host, ROOT, invite this character. Scope: the
+# guest.
+cinv_guest_trigger = {
+	NOT = { character = ROOT }
+	is_adult = yes
+	prisoner = no
+	NOT = { is_inaccessible_trigger = yes }
+	NOT = { trait = incapable }
+	is_within_diplo_range = ROOT
+	NOT = { has_character_flag = carousing_invite }
+	same_realm = ROOT
+	NOT = { has_character_modifier = organizing_party }
+	NOT = { has_character_modifier = party_carousing }
+	war = no
+	NOT = {
+		reverse_has_opinion_modifier = {
+			modifier = opinion_declined_party
+			who = ROOT
+		}
+	}
+	NOT = { has_character_flag = do_not_disturb }
+}
+
+# cinv_may_condemn_trigger: the guest may decline and condemn the host's decadence (WoL.4000's
+# third option, vanilla/events/wol_carousing_events.txt). Scope: the guest.
+cinv_may_condemn_trigger = {
+	OR = {
+		AND = {
+			religion_group = muslim
+			trait = zealous
+		}
+		AND = {
+			has_minor_title = title_guru
+			NOT = { has_character_flag = fake_guru }
+		}
+	}
+}
