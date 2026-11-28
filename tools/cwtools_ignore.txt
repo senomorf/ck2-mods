@@ -40,3 +40,6 @@
 ^count is unexpected in any_playable_ruler$
 # days_since_last_hostile_action inside any_war: vanilla/events/ze_alliance_events_2.txt (ZE.9000, ROOT = { any_war = { ... } })
 ^days_since_last_hostile_action is unexpected in any_war$
+# gfx/... texture paths: the cached game files hold script folders only, no gfx/ (game-files skill);
+# vanilla/interface/traits.gfx names the same gfx/traits/*.tga files
+^File gfx/.* not found, this is case sensitive$

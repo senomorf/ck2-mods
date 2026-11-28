@@ -1,0 +1,38 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+chs_find_characters;Find Characters by Traits;;;;;;;;;;;;;x
+chs_find_characters_desc;Search the known world for characters with any of several traits, then list them in Find Characters.;;;;;;;;;;;;;x
+chs_find_characters_tt;Opens the search menu.;;;;;;;;;;;;;x
+chs_clear_marks;Clear Search Marks;;;;;;;;;;;;;x
+chs_clear_marks_desc;Remove the Sought mark from everyone your last search found.;;;;;;;;;;;;;x
+chs_clear_marks_tt;Everyone marked Sought loses the mark.;;;;;;;;;;;;;x
+chs_sought;Sought;;;;;;;;;;;;;x
+chs_sought_desc;Found by your last character search. This mark has no effect; the next search or the Clear Search Marks decision removes it.;;;;;;;;;;;;;x
+EVTDESC_chs_1;Whom do we seek? A search marks every living character who fits it as Sought. Then open Find Characters (the . key), choose Search All, and type "sought" in its search box: the list shows only them, and its own filters and sort buttons still work.;;;;;;;;;;;;;x
+EVTOPTA_chs_1;Spouses: unmarried, with a trait children can inherit;;;;;;;;;;;;;x
+EVTOPTB_chs_1;Commanders, councillors, kin...;;;;;;;;;;;;;x
+EVTOPTC_chs_1;My saved searches...;;;;;;;;;;;;;x
+EVTOPTD_chs_1;Never mind;;;;;;;;;;;;;x
+EVTDESC_chs_2;More searches. Each one replaces the marks of the last.;;;;;;;;;;;;;x
+EVTOPTA_chs_2;Commanders: a leadership trait or martial schooling;;;;;;;;;;;;;x
+EVTOPTB_chs_2;Councillors: the best two tiers of any education;;;;;;;;;;;;;x
+EVTOPTC_chs_2;Kin abroad: my dynasty outside my realm;;;;;;;;;;;;;x
+EVTOPTD_chs_2;Back;;;;;;;;;;;;;x
+EVTDESC_chs_3;Three searches of your own, kept in this game. Each finds characters with any of the traits you choose for it.;;;;;;;;;;;;;x
+chs_slot1_set;Saved search 1;;;;;;;;;;;;;x
+chs_slot1_empty;Saved search 1 (empty);;;;;;;;;;;;;x
+chs_slot2_set;Saved search 2;;;;;;;;;;;;;x
+chs_slot2_empty;Saved search 2 (empty);;;;;;;;;;;;;x
+chs_slot3_set;Saved search 3;;;;;;;;;;;;;x
+chs_slot3_empty;Saved search 3 (empty);;;;;;;;;;;;;x
+EVTOPTD_chs_3;Back;;;;;;;;;;;;;x
+EVTDESC_chs_4;This search finds characters with any of the traits chosen for it, and only members of your own dynasty if you ask for that.;;;;;;;;;;;;;x
+EVTOPTA_chs_4;Run this search;;;;;;;;;;;;;x
+EVTOPTB_chs_4;Choose traits in the Decisions list;;;;;;;;;;;;;x
+chs_kin_add;Only my dynasty: off (turn on);;;;;;;;;;;;;x
+chs_kin_del;Only my dynasty: on (turn off);;;;;;;;;;;;;x
+EVTOPTD_chs_4;Back;;;;;;;;;;;;;x
+chs_picking_tt;Your Decisions list shows an Add or Remove decision for each trait this search can look for. Take Finish Choosing Traits when done.;;;;;;;;;;;;;x
+EVTDESC_chs_5;[Root.chs_found.GetValue] characters are now marked Sought. Open Find Characters (the . key), choose Search All, and type "sought" in its search box.;;;;;;;;;;;;;x
+EVTDESC_chs_5_none;Nobody alive fits this search.;;;;;;;;;;;;;x
+EVTOPTA_chs_5;Good;;;;;;;;;;;;;x
+EVTOPTB_chs_5;Another search...;;;;;;;;;;;;;x

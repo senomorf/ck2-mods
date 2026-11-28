@@ -1,0 +1,237 @@
+namespace = chs
+
+# Character Search's menu. ROOT = the player, who took the decision chs_find_characters. An event
+# window shows four options (docs/ck2-notes.md), so the menu is in pages. Options with a trigger
+# show only when it holds (vanilla/events/on_action_events.txt); text and pictures as
+# mods/allied_fleets/events/afl_events.txt. Searches are scripted effects
+# (common/scripted_effects/chs_effects.txt, chs_slot_effects.txt); the trait choices are decisions
+# (decisions/chs_trait_decisions.txt).
+# Only players take the decision, so an AI gets these events only in the in-game tests
+# (tests/game/character_search/): there the AI takes the option whose place in the event
+# (counting every option, shown or not, from 1) equals its variable chs_test_pick, and an option
+# that opens another event does nothing more for an AI, so a test checks one option at a time.
+
+# chs.1: the menu.
+character_event = {
+	id = chs.1
+	desc = EVTDESC_chs_1
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 1 } } } }
+		name = EVTOPTA_chs_1 # spouses
+		chs_run_spouse_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 2 } } } }
+		name = EVTOPTB_chs_1 # more built-in searches
+		if = { limit = { ai = no } character_event = { id = chs.2 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 3 } } } }
+		name = EVTOPTC_chs_1 # my searches
+		if = { limit = { ai = no } character_event = { id = chs.3 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 4 } } } }
+		name = EVTOPTD_chs_1 # close
+	}
+}
+
+# chs.2: the other built-in searches.
+character_event = {
+	id = chs.2
+	desc = EVTDESC_chs_2
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 1 } } } }
+		name = EVTOPTA_chs_2 # commanders
+		chs_run_commander_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 2 } } } }
+		name = EVTOPTB_chs_2 # councillors
+		chs_run_councillor_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 3 } } } }
+		name = EVTOPTC_chs_2 # kin abroad
+		chs_run_kin_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 4 } } } }
+		name = EVTOPTD_chs_2 # back
+		if = { limit = { ai = no } character_event = { id = chs.1 } } # an AI (only in the tests) stops here
+	}
+}
+
+# chs.3: the three saved searches; each opens chs.4 for that search.
+character_event = {
+	id = chs.3
+	desc = EVTDESC_chs_3
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 1 } } } }
+		name = chs_slot1_set
+		trigger = { chs_slot1_set_trigger = yes }
+		chs_clear_edit_effect = yes
+		set_character_flag = chs_edit_1
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 2 } } } }
+		name = chs_slot1_empty
+		trigger = { NOT = { chs_slot1_set_trigger = yes } }
+		chs_clear_edit_effect = yes
+		set_character_flag = chs_edit_1
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 3 } } } }
+		name = chs_slot2_set
+		trigger = { chs_slot2_set_trigger = yes }
+		chs_clear_edit_effect = yes
+		set_character_flag = chs_edit_2
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 4 } } } }
+		name = chs_slot2_empty
+		trigger = { NOT = { chs_slot2_set_trigger = yes } }
+		chs_clear_edit_effect = yes
+		set_character_flag = chs_edit_2
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 5 } } } }
+		name = chs_slot3_set
+		trigger = { chs_slot3_set_trigger = yes }
+		chs_clear_edit_effect = yes
+		set_character_flag = chs_edit_3
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 6 } } } }
+		name = chs_slot3_empty
+		trigger = { NOT = { chs_slot3_set_trigger = yes } }
+		chs_clear_edit_effect = yes
+		set_character_flag = chs_edit_3
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 7 } } } }
+		name = EVTOPTD_chs_3 # back
+		if = { limit = { ai = no } character_event = { id = chs.1 } } # an AI (only in the tests) stops here
+	}
+}
+
+# chs.4: one saved search (chs_edit_<k>): run it, choose its traits (in the Decisions list), ask
+# for kin only, or go back.
+character_event = {
+	id = chs.4
+	desc = EVTDESC_chs_4
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 1 } } } }
+		name = EVTOPTA_chs_4 # run
+		trigger = { has_character_flag = chs_edit_1 chs_slot1_set_trigger = yes }
+		chs_run_slot1_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 2 } } } }
+		name = EVTOPTA_chs_4 # run
+		trigger = { has_character_flag = chs_edit_2 chs_slot2_set_trigger = yes }
+		chs_run_slot2_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 3 } } } }
+		name = EVTOPTA_chs_4 # run
+		trigger = { has_character_flag = chs_edit_3 chs_slot3_set_trigger = yes }
+		chs_run_slot3_effect = yes
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 4 } } } }
+		name = EVTOPTB_chs_4 # choose traits, in the Decisions list (decisions/chs_trait_decisions.txt)
+		set_character_flag = chs_picking
+		custom_tooltip = { text = chs_picking_tt }
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 5 } } } }
+		name = chs_kin_add
+		trigger = { has_character_flag = chs_edit_1 NOT = { has_character_flag = chs_s1_kin } }
+		set_character_flag = chs_s1_kin
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 6 } } } }
+		name = chs_kin_del
+		trigger = { has_character_flag = chs_edit_1 has_character_flag = chs_s1_kin }
+		clr_character_flag = chs_s1_kin
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 7 } } } }
+		name = chs_kin_add
+		trigger = { has_character_flag = chs_edit_2 NOT = { has_character_flag = chs_s2_kin } }
+		set_character_flag = chs_s2_kin
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 8 } } } }
+		name = chs_kin_del
+		trigger = { has_character_flag = chs_edit_2 has_character_flag = chs_s2_kin }
+		clr_character_flag = chs_s2_kin
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 9 } } } }
+		name = chs_kin_add
+		trigger = { has_character_flag = chs_edit_3 NOT = { has_character_flag = chs_s3_kin } }
+		set_character_flag = chs_s3_kin
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 10 } } } }
+		name = chs_kin_del
+		trigger = { has_character_flag = chs_edit_3 has_character_flag = chs_s3_kin }
+		clr_character_flag = chs_s3_kin
+		if = { limit = { ai = no } character_event = { id = chs.4 } } # an AI (only in the tests) stops here
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 11 } } } }
+		name = EVTOPTD_chs_4 # back
+		if = { limit = { ai = no } character_event = { id = chs.3 } } # an AI (only in the tests) stops here
+	}
+}
+
+# chs.5: the result, after any search.
+character_event = {
+	id = chs.5
+	desc = {
+		text = EVTDESC_chs_5
+		trigger = { check_variable = { which = chs_found value = 1 } }
+	}
+	desc = {
+		text = EVTDESC_chs_5_none
+		trigger = { NOT = { check_variable = { which = chs_found value = 1 } } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 1 } } } }
+		name = EVTOPTA_chs_5 # done
+	}
+	option = {
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = chs_test_pick value = 2 } } } }
+		name = EVTOPTB_chs_5 # back to the menu
+		if = { limit = { ai = no } character_event = { id = chs.1 } } # an AI (only in the tests) stops here
+	}
+}

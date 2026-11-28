@@ -1,0 +1,7 @@
+# Character Search's marker trait. A search gives it to every character it finds, so that typing
+# its name, "Sought", in Find Characters' search box lists them (box probe, issue #72: the box
+# matches a mod trait's shown name, and part of it). It has no modifiers, so it changes nothing in
+# play, and the next search or the Clear decision removes it.
+# Pattern: a trait block with no modifiers (vanilla/common/traits/traits.info lists the keys).
+chs_sought = {
+}
