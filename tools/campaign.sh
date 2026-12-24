@@ -10,6 +10,8 @@
 #        tools/campaign.sh [--together] --ui MOD [TEST...]
 #                                        only MOD's UI tests (flow, 5), all or the named ones, with MOD
 #                                        alone or with every mod loaded
+#        tools/campaign.sh --together --ui all
+#                                        only the UI tests, every mod's (or those in CAMPAIGN_UI)
 #
 # Flow:
 #  1. vanilla: start a new game through the menus (tools/campaign/new_game.txt), run it at full
@@ -48,6 +50,8 @@
 #     After a mod's year they run with that mod alone; with --together, with all the mods loaded. A
 #     failed step fails the run, and so does an error.log line that names the mod. Screenshots:
 #     <report>/<mod>.ui.<test>/.
+#     Each result is printed as soon as it is known, a mod's checks before its UI tests: a runner that
+#     stops takes the reports with it.
 #  6. with --soak YEARS: a long game from vanilla's save with all the mods and without their tests, so
 #     only what happens in play runs them. Then the game starts again from the save it ended with and
 #     plays one more year. Fails on a crash, a run that stops short, or an error.log line that names a
@@ -163,7 +167,11 @@ if [ "${1:-}" = --ui ]; then
   for t in "${ui_names[@]}"; do
     [ -f "$repo/tests/game/$ui_only/ui/$t.txt" ] || { echo "campaign: no tests/game/$ui_only/ui/$t.txt" >&2; exit 2; }
   done
-  compgen -G "$repo/tests/game/$ui_only/ui/*.txt" >/dev/null || { echo "campaign: $ui_only has no UI tests" >&2; exit 2; }
+  if [ "$ui_only" = all ]; then
+    [ -n "$together" ] && [ "${#ui_names[@]}" -eq 0 ] || { echo "usage: tools/campaign.sh --together --ui all" >&2; exit 2; }
+  else
+    compgen -G "$repo/tests/game/$ui_only/ui/*.txt" >/dev/null || { echo "campaign: $ui_only has no UI tests" >&2; exit 2; }
+  fi
   if [ -n "$together" ]; then set --; else set -- "$ui_only"; fi
 fi
 if [ "$#" -gt 0 ]; then
@@ -758,21 +766,21 @@ dlc_expected() {
 }
 
 # ui_tests MOD [TEST...]: run MOD's UI tests, all or the named ones, with MOD alone or, with --together,
-# with every mod in $mods loaded; a line for each in <report>/MOD.ui-tests.txt; 1 when one fails. Keeps
-# the caller's $result and $dest. CAMPAIGN_UI can leave MOD's tests out.
+# with every mod in $mods loaded; a line for each in <report>/MOD.ui-tests.txt, printed as the test ends;
+# 1 when one fails. Keeps the caller's $result and $dest. CAMPAIGN_UI can leave MOD's tests out.
 ui_tests() {
   local m=$1 f t t0 step errors x bad=0 kept=$result keptd=$dest summary="$out/$1.ui-tests.txt" with=("$1") loads; shift
   [ -z "$together" ] || with=("${mods[@]}")
-  : > "$summary"
   if [ -n "${CAMPAIGN_UI:-}" ] && [[ " $CAMPAIGN_UI " != *" $m "* ]]; then
     echo "UI tests: left out of this run (CAMPAIGN_UI)" > "$summary"; return 0
   fi
+  : > "$summary"; echo "== $m: UI tests"
   for f in "$repo/tests/game/$m/ui"/*.txt; do
     [ -f "$f" ] && [[ $f != *_effects.txt ]] || continue
     t=${f##*/}; t=${t%.txt}
     [ "$#" -eq 0 ] || [[ " $* " == *" $t "* ]] || continue
     if ! day_one; then
-      echo "UI tests: not run, vanilla's first day could not be saved ($result; see _vanilla.day-one)" >> "$summary"
+      echo "UI tests: not run, vanilla's first day could not be saved ($result; see _vanilla.day-one)" | tee -a "$summary"
       bad=1; break
     fi
     rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/ui/day-one.ck2" "$saves/"
@@ -793,25 +801,26 @@ ui_tests() {
     norm "$dest/error.log" 2>/dev/null | grep -iF -f "$dest/names.txt" | sort | uniq -c > "$dest/mod-errors.txt" || true
     errors=$(grep -c . "$dest/mod-errors.txt" || true)
     if [[ $result == 'not run: needs '* ]] && ! dlc_expected "$result"; then
-      echo "UI test $t: $result" >> "$summary"
+      echo "UI test $t: $result" | tee -a "$summary"
     elif [ "$result" = ok ] && [ "$errors" -eq 0 ]; then
-      echo "UI test $t: ok ($((SECONDS - t0))s)" >> "$summary"
+      echo "UI test $t: ok ($((SECONDS - t0))s)" | tee -a "$summary"
     else
       bad=1
       step=$(sed -nE "s/^ *[0-9]+s step ${result##* }: //p" "$dest/steps.log" | head -n 1)
-      echo "UI test $t: FAILED, ${result/#ok/steps passed}${step:+ ($step)}, $errors error.log line(s) that name the mod; see $m.ui.$t/$(disk_note)" >> "$summary"
-      cat "$dest/mod-errors.txt" >> "$summary"
+      echo "UI test $t: FAILED, ${result/#ok/steps passed}${step:+ ($step)}, $errors error.log line(s) that name the mod; see $m.ui.$t/$(disk_note)" | tee -a "$summary"
+      tee -a "$summary" < "$dest/mod-errors.txt"
     fi
   done
-  [ -s "$summary" ] || echo "no UI tests (tests/game/$m/ui/)" > "$summary"
+  [ -s "$summary" ] || echo "no UI tests (tests/game/$m/ui/)" | tee "$summary"
   result=$kept dest=$keptd
   return "$bad"
 }
 
 if [ -n "$ui_only" ]; then
-  us=0; ui_tests "$ui_only" "${ui_names[@]}" || us=1
-  cat "$out/$ui_only.ui-tests.txt"
-  exit "$us"
+  bad=(); if [ "$ui_only" = all ]; then clicked=("${mods[@]}"); else clicked=("$ui_only"); fi
+  for m in "${clicked[@]}"; do ui_tests "$m" "${ui_names[@]}" || bad+=("$m"); done
+  [ "${#bad[@]}" -eq 0 ] || { echo "failed UI tests: ${bad[*]}"; exit 1; }
+  exit
 fi
 
 # 1. vanilla, from a new game, or from CAMPAIGN_CACHE when an earlier run left it there. The game
@@ -1028,14 +1037,12 @@ if [ -n "$together" ]; then
   done
   rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
   play _together "${mods[@]}" "${joints[@]}" ck2tick
-  speed_report "all mods together"
   new_errors
+  echo "all mods in one game: $result$(disk_note)"
   for m in "${mods[@]}" "${joints[@]}"; do
-    ok=ok; check_mod "$m" "$dest/$m" || ok=FAILED
-    if [ -d "$repo/mods/$m" ]; then ui_tests "$m" || ok=FAILED; else echo "a joint test" > "$out/$m.ui-tests.txt"; fi
-    [ "$ok" = ok ] || bad+=("$m")
+    ok=ok; check_mod "$m" "$dest/$m" || { ok=FAILED; bad+=("$m"); }
     {
-      echo "== $m, loaded with the others: $ok"
+      echo "== $m, loaded with the others: checks $ok"
       echo "mod named in logs: $seen"
       echo "new error.log lines that name the mod: $nm"
       cat "$dest/$m/mod-errors.txt"
@@ -1044,11 +1051,13 @@ if [ -n "$together" ]; then
       echo
       cat "$dest/$m/save-checks.txt"
       echo
-      cat "$out/$m.ui-tests.txt"
-      echo
-    } > "$dest/$m/report.txt"
+    } | tee "$dest/$m/report.txt"
   done
   rm -f "$work/last.ck2"
+  # For the workflow, which then plays these mods alone. None when the game itself failed: that is no
+  # check of theirs, and eight years alone take hours.
+  if [ "$result" = ok ]; then for m in "${mods[@]}"; do [[ " ${bad[*]} " != *" $m "* ]] || echo "$m"; done; fi > "$dest/failed.txt"
+  speed_report "all mods together"
   sort -u "$dest"/*/names.txt > "$dest/names.txt"
   grep -viF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
   {
@@ -1059,13 +1068,17 @@ if [ -n "$together" ]; then
     echo "new error.log lines that name no mod (warnings): $(grep -c . "$dest/other-errors.txt" || true)"
     head -n 50 "$dest/other-errors.txt"
     echo
-    for m in "${mods[@]}" "${joints[@]}"; do cat "$dest/$m/report.txt"; done
-  } > "$dest/report.txt"
-  cat "$dest/report.txt"
-  # For the workflow, which then plays these mods alone: every mod when the game itself failed.
-  for m in "${mods[@]}"; do [ "$result" = ok ] && [[ " ${bad[*]} " != *" $m "* ]] || echo "$m"; done > "$dest/failed.txt"
+  } | tee "$dest/report.txt"
+  badui=()
+  for m in "${mods[@]}"; do
+    ui_tests "$m" || badui+=("$m")
+    { cat "$out/$m.ui-tests.txt"; echo; } >> "$dest/$m/report.txt"
+  done
+  for m in "${mods[@]}" "${joints[@]}"; do cat "$dest/$m/report.txt"; done >> "$dest/report.txt"
+  [ "${#badui[@]}" -eq 0 ] || echo "failed UI tests: ${badui[*]}"
   if [ "$result" != ok ]; then echo "failed together: the run itself ($result), so no mod's checks above count"; exit 1; fi
-  [ "${#bad[@]}" -eq 0 ] || { echo "failed together: ${bad[*]}"; exit 1; }
+  [ "${#bad[@]}" -eq 0 ] || echo "failed together: ${bad[*]}"
+  [ $((${#bad[@]} + ${#badui[@]})) -eq 0 ] || exit 1
   echo "all mods clean together: ${mods[*]}; joint tests: ${joints[*]:-none}"
   exit
 fi
@@ -1218,19 +1231,15 @@ for m in "${mods[@]}"; do
   cp -R "$ticks"/. "$ud/mod/$m/"   # the game-day clock; the harness neither traces nor counts it
   cp "$repo/mods/$m.mod" "$ud/mod/"
   play "$m" "$m"
-  speed_report "$m"
   # 3. the run's new error lines, split by whether they name the mod, and its checks
   new_errors
   ok=yes; check_mod "$m" "$dest" || ok=''
   rm -f "$work/last.ck2"
   grep -viF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
-  # 5. the mod's UI tests
-  us=0; ui_tests "$m" || us=1
   {
     echo "CK2 campaign test: $m"
     echo "result: $result ($from loaded with this version, run to $to)$(disk_note)"
     echo "mod named in logs: $seen"
-    echo "speed: $speed"
     echo "new error.log lines that name the mod: $nm"
     cat "$dest/mod-errors.txt"
     echo "other new error.log lines (warnings; the game's own runtime errors vary between runs): $(grep -c . "$dest/other-errors.txt" || true)"
@@ -1240,9 +1249,12 @@ for m in "${mods[@]}"; do
     echo
     cat "$dest/save-checks.txt"
     echo
-    cat "$out/$m.ui-tests.txt"
-  } > "$dest/report.txt"
-  cat "$dest/report.txt"
+  } | tee "$dest/report.txt"
+  speed_report "$m"
+  echo "speed: $speed" | tee -a "$dest/report.txt"
+  # 5. the mod's UI tests
+  us=0; ui_tests "$m" || us=1
+  { echo; cat "$out/$m.ui-tests.txt"; } >> "$dest/report.txt"
   if [ "$result" != ok ] || [ -z "$ok" ] || [ "$us" -ne 0 ]; then failed+=("$m"); fi
 done
 [ "${#failed[@]}" -eq 0 ] || { echo "failed: ${failed[*]}"; exit 1; }

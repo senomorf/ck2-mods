@@ -125,20 +125,34 @@ jobs:
         run: |
           read -ra ui <<<"$UI"
           CAMPAIGN_CACHE=$PWD/.campaign-cache tools/campaign.sh --together --ui "${ui[@]}"
-      # First, since it tests everything at once (#97): each mod's in-game tests, the joint tests and the
-      # UI tests, in the game players will have.
+      # First, since it tests everything at once (#97): each mod's in-game tests and the joint tests, in
+      # the game players will have.
       - name: Play a year with every mod at once
         id: together
         if: ${{ steps.choose.outputs.ran == 'true' && !inputs.mods && !inputs.ui }}
+        run: |
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods CAMPAIGN_UI=none
+          tools/campaign.sh --together
+      # The year's reports leave the machine at once: when its runner stopped in the middle of run
+      # 51674997576, they and the job's whole log were gone.
+      - name: Keep the year's reports
+        if: ${{ !cancelled() && steps.together.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: campaign-linux-year
+          path: campaign-reports/
+          if-no-files-found: warn
+      - name: Click through the mods' menus (UI tests)
+        if: ${{ !cancelled() && steps.together.outcome != 'skipped' && steps.choose.outputs.ui != 'none' }}
         env:
           CAMPAIGN_UI: ${{ steps.choose.outputs.ui }}   # empty: every mod's
         run: |
-          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
-          tools/campaign.sh --together
-      # Each mod without the others: only the mods that failed above, to tell whether they fail on their
-      # own or because of another; the mods named by hand; and on main all the changed ones, where one that
-      # the base commit already has plays a year in that version first, whose save this version then loads
-      # (tools/campaign.sh, CAMPAIGN_BASE).
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/ui
+          tools/campaign.sh --together --ui all
+      # Each mod without the others: only the mods whose checks failed in the all-mods year, to tell
+      # whether they fail on their own or because of another; the mods named by hand; and on main all the
+      # changed ones, where one that the base commit already has plays a year in that version first, whose
+      # save this version then loads (tools/campaign.sh, CAMPAIGN_BASE).
       - name: Play a year with each mod alone
         if: >-
           ${{ !cancelled() && steps.choose.outputs.ran == 'true' && !inputs.ui &&

@@ -139,9 +139,17 @@ Two machines serve every pull request and the live test box, so the game runs (`
   that (owner, 2026-12-24: joint testing first). One run tests them all, each thread gets its mod's
   failures, and one merge brings them in.
 
-The campaign job plays the game with every mod first, then alone only the mods that failed there, which
-tells a mod's own fault from one that another mod brings. On `main` it
-plays every changed mod alone too, from a save made with its previous version as well.
+The campaign job plays the game with every mod first, then clicks through the UI tests. It then plays
+alone only the mods whose checks failed in that year, which tells a mod's own fault from one that
+another mod brings; none when the game itself died, since that is no mod's check (to look for a
+culprit, run the job by hand with `mods`). On `main` it plays every changed mod alone
+too, from a save made with its previous version as well.
+
+**When a runner stops.** It takes the reports with it, and the job's log: GitHub had neither for run
+51674997576, whose machine stopped in the middle (2026-12-24). So the job uploads the year's reports
+before the UI tests start (artifact `campaign-linux-year`), and prints each mod's checks as soon as the
+year is over and each UI test's result as it ends, for whoever watches the job on GitHub meanwhile. The
+artifact `campaign-linux`, uploaded at the end, holds everything.
 
 CI goes before the test box, which pauses while a job runs on its host.
 
@@ -384,12 +392,13 @@ what a year in observe mode cannot: that a decision shows in the right menu, wit
 that a click takes it (#38, step 7). It is a steps file, `tests/game/<mod>/ui/<test>.txt`. The
 harness never copies `ui/` into the mod.
 
-**When they run (#49).** After the all-mods year, with every mod loaded, since that is how the mods
-are played: the changed mods' tests on a pull request, every mod's in a run by hand that names no
-mods, and none on `main`, where the pull request has just run them. A run by hand that names mods runs their tests with each mod alone. The job's log and
-the mod's report get a line for each, such as `UI test request_ships: ok (95s)`. A failed step fails
+**When they run (#49).** After the all-mods year, in a step of their own (`tools/campaign.sh --together
+--ui all`), with every mod loaded, since that is how the mods are played: the changed mods' tests on a pull request, every mod's in a run by hand that names no
+mods, and none on `main`, where the pull request has just run them. A run by hand that names mods runs their tests with each mod alone. The job's log gets
+a line for each as it ends, such as `UI test request_ships: ok (95s)`, and so does
+`ui/<mod>.ui-tests.txt` in the artifact. A failed step fails
 the run, and so does an `error.log` line that names the mod. Screenshots are in the artifact,
-`<mod>.ui.<test>/`.
+`ui/<mod>.ui.<test>/`.
 
 **What each starts from.** The game anew, from the same save: vanilla's first day, 1066.9.15, paused
 in observe mode. `tools/campaign/day_one.txt` makes it from a new game once, and the campaign cache
