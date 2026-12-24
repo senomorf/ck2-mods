@@ -101,7 +101,7 @@ What `tools/smoke.sh` relies on, measured on that runner (#10, 2026-11-13):
 - **Language dialog**: an empty user folder stops at "Choose language" and waits for a click.
   `settings.txt` with `gui = { language=l_english has_set_language=yes }` skips it;
   `language="l_english"` alone does not. The script writes that file when it lacks `has_set_language`.
-- **No Steam client, no network**: the game logs `SteamAPI_Init() failed` and carries on, but only
+- **No Steam client, no network** (the runner with Steam: `docs/dlc-testing.md`): the game logs `SteamAPI_Init() failed` and carries on, but only
   without a network. With one it prints "Please start Crusader Kings II through steam for your
   first time start-up" and exits 1 after about 16 s. So the game runs in its own network namespace
   (`unshare -rn`, only a downed loopback), while the job keeps its network for GitHub.
@@ -338,9 +338,9 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
 - **Time.** `character_event = { id = ... days = N }` checks something later (the lent fleet five
   days after peace). The run plays one year.
 - **What the run can't show:** a decision's button and tooltips, since the run has no player
-  (a UI test can: "UI tests" below), multiplayer and DLC (no runner has
-  active DLC yet; plan and the DLC probe every run reports: `docs/dlc-testing.md`). Those stay in
-  the owner's `test-round` checklist.
+  (a UI test can: "UI tests" below), and multiplayer. Those stay in
+  the owner's `test-round` checklist. DLC content runs only when the job lands on the runner with
+  Steam, so a check on it needs a "not checked" branch for the other (`docs/dlc-testing.md`).
 
 ### Trying effects by hand
 
