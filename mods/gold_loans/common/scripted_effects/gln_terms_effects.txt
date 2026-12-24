@@ -1,0 +1,482 @@
+# Gold Loans: settling the terms of a loan, before any gold moves. One ruler, the proposer, fills in the
+# contract over a few event pages (gln.1 to gln.6) and sends it; the other answers (gln.10, gln.11).
+# Event targets, carried by every event of the chain:
+#   gln_lender, gln_borrower  the two rulers
+#   gln_other                 the ruler who answers: the lender or the borrower
+#   gln_c1, gln_c2, gln_c3    the counties offered as a pledge on gln.6
+#   gln_county, gln_treasure  the county or the artifact pledged
+# Variables of the draft, on the proposer and copied to gln_other:
+#   gln_d_lent      gold lent: 40, 100, 200, 500, 1000 or 2000
+#   gln_d_years     term: 2, 5 or 10 years
+#   gln_d_rate      interest a year, in hundredths of the sum lent: 0, 5 or 10
+#   gln_d_interest  interest for the whole term, gln_d_due the sum to repay
+#   gln_d_pledge    0 none, 1 a county, 2 an artifact
+#   gln_o1, gln_o2  the sums to repay at 5 and at 10 a year, for the option texts of gln.4
+# Variables of an AI ruler's judgement, on gln_other (README.md, "How the AI answers"); 0 or more is a yes:
+#   gln_score       the terms without a pledge; after sending, with the pledge chosen
+#   gln_s_county, gln_s_treasure  the same with a county or an artifact pledged
+# Flags on the proposer: gln_has_county, gln_has_treasure (the borrower has something to pledge),
+# gln_has_c1 to gln_has_c3 (gln.6 has that many counties). On gln_other: gln_answering.
+# Constructs: set_variable with which = PREV (docs/ck2-notes.md), multiply_variable and divide_variable
+# (vanilla/events/HFP_crusade_events.txt), export_to_variable monthly_income times 12 (same file),
+# random_ effects with preferred_limit (vanilla/ChangeLog.txt), else (vanilla/ChangeLog.txt).
+
+# gln_start_offer_effect: a lender offers a loan. Scope: the lender; event_target:gln_borrower saved.
+gln_start_offer_effect = {
+	save_event_target_as = gln_lender
+	event_target:gln_borrower = { save_event_target_as = gln_other }
+	log = "gln: [gln_lender.GetBestName] ([gln_lender.GetID]) offers a loan to [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+	character_event = { id = gln.1 }
+}
+
+# gln_start_request_effect: a borrower asks for a loan. Scope: the borrower; event_target:gln_lender saved.
+gln_start_request_effect = {
+	save_event_target_as = gln_borrower
+	event_target:gln_lender = { save_event_target_as = gln_other }
+	log = "gln: [gln_borrower.GetBestName] ([gln_borrower.GetID]) asks [gln_lender.GetBestName] ([gln_lender.GetID]) for a loan"
+	character_event = { id = gln.1 }
+}
+
+# gln_price_effect: the sums to repay at 5 and at 10 hundredths a year, for the option texts of gln.4.
+# Scope: the proposer, with gln_d_lent and gln_d_years set.
+gln_price_effect = {
+	set_variable = { which = gln_o1 which = gln_d_lent }
+	multiply_variable = { which = gln_o1 which = gln_d_years }
+	multiply_variable = { which = gln_o1 value = 0.05 }
+	set_variable = { which = gln_o2 which = gln_o1 }
+	multiply_variable = { which = gln_o2 value = 2 }
+	change_variable = { which = gln_o1 which = gln_d_lent }
+	change_variable = { which = gln_o2 which = gln_d_lent }
+}
+
+# gln_total_effect: the interest for the whole term and the sum to repay. The sum is fixed at signing:
+# repaying early costs the same. Scope: the proposer, with gln_d_lent, gln_d_years and gln_d_rate set.
+gln_total_effect = {
+	set_variable = { which = gln_d_interest which = gln_d_lent }
+	multiply_variable = { which = gln_d_interest which = gln_d_years }
+	multiply_variable = { which = gln_d_interest which = gln_d_rate }
+	divide_variable = { which = gln_d_interest value = 100 }
+	set_variable = { which = gln_d_due which = gln_d_lent }
+	change_variable = { which = gln_d_due which = gln_d_interest }
+	set_variable = { which = gln_d_pledge value = 0 }
+}
+
+# gln_weigh_terms_effect: before the pledge page (gln.5): what the borrower could pledge, and what an AI
+# ruler would answer without a pledge, with a county and with an artifact, so the page can say so.
+# Scope: the proposer, with the terms set.
+gln_weigh_terms_effect = {
+	gln_total_effect = yes
+	clr_character_flag = gln_has_county
+	clr_character_flag = gln_has_treasure
+	if = {
+		limit = { event_target:gln_borrower = { gln_can_pledge_county = yes } }
+		set_character_flag = gln_has_county
+	}
+	if = {
+		limit = { event_target:gln_borrower = { any_artifact = { gln_pledgeable_treasure = yes } } }
+		set_character_flag = gln_has_treasure
+		event_target:gln_borrower = {
+			random_artifact = {
+				limit = { gln_pledgeable_treasure = yes }
+				preferred_limit = { quality >= 5 }
+				preferred_limit = { quality >= 4 }
+				preferred_limit = { quality >= 3 }
+				save_event_target_as = gln_treasure
+			}
+		}
+	}
+	event_target:gln_other = {
+		set_variable = { which = gln_d_lent which = PREV }
+		set_variable = { which = gln_d_years which = PREV }
+		set_variable = { which = gln_d_rate which = PREV }
+		set_variable = { which = gln_d_interest which = PREV }
+		set_variable = { which = gln_d_due which = PREV }
+		set_variable = { which = gln_d_pledge which = PREV }
+		gln_score_effect = yes
+	}
+}
+
+# gln_list_counties_effect: up to three counties of the borrower to choose from on gln.6: first those that
+# border the lender's realm, then any other. gln_listed marks them only while this runs.
+# Scope: the proposer.
+gln_list_counties_effect = {
+	clr_character_flag = gln_has_c1
+	clr_character_flag = gln_has_c2
+	clr_character_flag = gln_has_c3
+	event_target:gln_borrower = {
+		random_demesne_province = {
+			limit = { gln_pledgeable_province = yes }
+			preferred_limit = {
+				any_neighbor_province = {
+					owner = {
+						OR = {
+							character = event_target:gln_lender
+							is_liege_or_above = event_target:gln_lender
+						}
+					}
+				}
+			}
+			set_province_flag = gln_listed
+			save_event_target_as = gln_c1
+		}
+	}
+	set_character_flag = gln_has_c1
+	if = {
+		limit = {
+			event_target:gln_borrower = {
+				any_demesne_province = { gln_pledgeable_province = yes NOT = { has_province_flag = gln_listed } }
+			}
+		}
+		event_target:gln_borrower = {
+			random_demesne_province = {
+				limit = { gln_pledgeable_province = yes NOT = { has_province_flag = gln_listed } }
+				set_province_flag = gln_listed
+				save_event_target_as = gln_c2
+			}
+		}
+		set_character_flag = gln_has_c2
+	}
+	if = {
+		limit = {
+			event_target:gln_borrower = {
+				any_demesne_province = { gln_pledgeable_province = yes NOT = { has_province_flag = gln_listed } }
+			}
+		}
+		event_target:gln_borrower = {
+			random_demesne_province = {
+				limit = { gln_pledgeable_province = yes NOT = { has_province_flag = gln_listed } }
+				set_province_flag = gln_listed
+				save_event_target_as = gln_c3
+			}
+		}
+		set_character_flag = gln_has_c3
+	}
+	event_target:gln_borrower = {
+		any_demesne_province = {
+			limit = { has_province_flag = gln_listed }
+			clr_province_flag = gln_listed
+		}
+	}
+}
+
+# gln_send_effect: the proposer sends the contract. The other ruler learns the pledge and answers: the
+# borrower on gln.10, the lender on gln.11. An AI ruler answers by gln_score.
+# Scope: the proposer, with gln_d_pledge set.
+gln_send_effect = {
+	event_target:gln_other = {
+		set_variable = { which = gln_d_pledge which = PREV }
+		if = {
+			limit = { is_variable_equal = { which = gln_d_pledge value = 1 } }
+			set_variable = { which = gln_score which = gln_s_county }
+		}
+		else_if = {
+			limit = { is_variable_equal = { which = gln_d_pledge value = 2 } }
+			set_variable = { which = gln_score which = gln_s_treasure }
+		}
+		set_character_flag = gln_answering
+		log = "gln: terms sent to [gln_other.GetBestName] ([gln_other.GetID]): [This.gln_d_lent.GetValue] gold, [This.gln_d_due.GetValue] back in [This.gln_d_years.GetValue] years, pledge [This.gln_d_pledge.GetValue], score [This.gln_score.GetValue]"
+		if = {
+			limit = { character = event_target:gln_borrower }
+			letter_event = { id = gln.10 }
+		}
+		else = {
+			letter_event = { id = gln.11 }
+		}
+	}
+}
+
+# gln_accept_effect: the ruler asked agrees: the loan is signed (gln_sign_effect) and the proposer told
+# (gln.12). Scope: event_target:gln_other.
+gln_accept_effect = {
+	clr_character_flag = gln_answering
+	if = {
+		limit = { character = event_target:gln_lender }
+		event_target:gln_borrower = {
+			set_variable = { which = gln_d_lent which = PREV }
+			set_variable = { which = gln_d_years which = PREV }
+			set_variable = { which = gln_d_interest which = PREV }
+			set_variable = { which = gln_d_due which = PREV }
+			set_variable = { which = gln_d_pledge which = PREV }
+			gln_sign_effect = yes
+			character_event = { id = gln.12 }
+		}
+	}
+	else = {
+		gln_sign_effect = yes
+		event_target:gln_lender = { character_event = { id = gln.12 } }
+	}
+}
+
+# gln_decline_effect: the ruler asked refuses; the proposer is told (gln.13). Nothing else changes.
+# Scope: event_target:gln_other.
+gln_decline_effect = {
+	clr_character_flag = gln_answering
+	log = "gln: [gln_other.GetBestName] ([gln_other.GetID]) refused the loan"
+	if = {
+		limit = { character = event_target:gln_lender }
+		event_target:gln_borrower = { character_event = { id = gln.13 } }
+	}
+	else = {
+		event_target:gln_lender = { character_event = { id = gln.13 } }
+	}
+}
+
+# gln_own_terms_effect: a lender who was asked keeps the sum and names its own terms: it becomes the
+# proposer, from the page on years (gln.3). Scope: the lender.
+gln_own_terms_effect = {
+	clr_character_flag = gln_answering
+	event_target:gln_borrower = { save_event_target_as = gln_other }
+	character_event = { id = gln.3 }
+}
+
+# gln_ai_request_effect: an AI ruler asks a player for a loan: the largest sum not above a year of its
+# income nor half the player's gold, five years, 5 hundredths a year, no pledge. The player answers on
+# gln.11, and may name other terms. Scope: the AI ruler; event_target:gln_lender = the player.
+gln_ai_request_effect = {
+	save_event_target_as = gln_borrower
+	event_target:gln_lender = { save_event_target_as = gln_other }
+	set_variable = { which = gln_d_lent value = 40 }
+	if = {
+		limit = { yearly_income = 1000 event_target:gln_lender = { wealth = 2000 } }
+		set_variable = { which = gln_d_lent value = 1000 }
+	}
+	else_if = {
+		limit = { yearly_income = 500 event_target:gln_lender = { wealth = 1000 } }
+		set_variable = { which = gln_d_lent value = 500 }
+	}
+	else_if = {
+		limit = { yearly_income = 200 event_target:gln_lender = { wealth = 400 } }
+		set_variable = { which = gln_d_lent value = 200 }
+	}
+	else_if = {
+		limit = { yearly_income = 100 event_target:gln_lender = { wealth = 200 } }
+		set_variable = { which = gln_d_lent value = 100 }
+	}
+	set_variable = { which = gln_d_years value = 5 }
+	set_variable = { which = gln_d_rate value = 5 }
+	gln_weigh_terms_effect = yes
+	gln_send_effect = yes
+}
+
+# gln_burden_effect: what the sum to repay means to the borrower, on the scoped ruler's score: 10 when it
+# is a year of the borrower's income or less, -15 above two years, -100 above four.
+# monthly_income is last month's figure, which a war can sink, so rank sets a floor: 20 gold a year for a
+# count, 40 for a duke, 100 for a king, 250 for an emperor. Scope: event_target:gln_other.
+gln_burden_effect = {
+	event_target:gln_borrower = {
+		export_to_variable = { which = gln_income value = monthly_income }
+		multiply_variable = { which = gln_income value = 12 }
+		if = {
+			limit = { NOT = { check_variable = { which = gln_income value = 20 } } }
+			set_variable = { which = gln_income value = 20 }
+		}
+		if = {
+			limit = { higher_tier_than = COUNT NOT = { check_variable = { which = gln_income value = 40 } } }
+			set_variable = { which = gln_income value = 40 }
+		}
+		if = {
+			limit = { higher_tier_than = DUKE NOT = { check_variable = { which = gln_income value = 100 } } }
+			set_variable = { which = gln_income value = 100 }
+		}
+		if = {
+			limit = { higher_tier_than = KING NOT = { check_variable = { which = gln_income value = 250 } } }
+			set_variable = { which = gln_income value = 250 }
+		}
+		event_target:gln_other = { set_variable = { which = gln_income which = PREV } }
+	}
+	if = {
+		limit = { check_variable = { which = gln_income which = gln_d_due } }
+		change_variable = { which = gln_score value = 10 }
+	}
+	else = {
+		multiply_variable = { which = gln_income value = 2 }
+		if = {
+			limit = { NOT = { check_variable = { which = gln_income which = gln_d_due } } }
+			change_variable = { which = gln_score value = -15 }
+			multiply_variable = { which = gln_income value = 2 }
+			if = {
+				limit = { NOT = { check_variable = { which = gln_income which = gln_d_due } } }
+				change_variable = { which = gln_score value = -85 }
+				set_character_flag = gln_why_burden
+			}
+		}
+	}
+}
+
+# gln_score_effect: how a ruler judges the terms it is offered, without a pledge (gln_score), with a
+# county (gln_s_county) and with an artifact (gln_s_treasure). The numbers are in README.md, "How the
+# AI answers". The gln_why_ flags name the main reasons for a no, which gln.5 shows.
+# Scope: event_target:gln_other, with the terms copied to it.
+gln_score_effect = {
+	clr_character_flag = gln_why_burden
+	clr_character_flag = gln_why_poor
+	clr_character_flag = gln_why_opinion
+	clr_character_flag = gln_why_broke_word
+	clr_character_flag = gln_why_no_need
+	if = {
+		limit = { character = event_target:gln_borrower }
+		gln_borrower_score_effect = yes
+	}
+	else = {
+		gln_lender_score_effect = yes
+	}
+	log = "gln: [gln_other.GetBestName] ([gln_other.GetID]) weighs [This.gln_d_lent.GetValue] gold for [This.gln_d_due.GetValue]: [This.gln_score.GetValue], [This.gln_s_county.GetValue] with a county, [This.gln_s_treasure.GetValue] with a treasure"
+}
+
+# gln_borrower_score_effect: a borrower weighs an offer: need, the lender, the price and the pledge.
+# Scope: the borrower.
+gln_borrower_score_effect = {
+	set_variable = { which = gln_score value = -20 }
+	# need
+	if = { limit = { war = yes } change_variable = { which = gln_score value = 15 } }
+	if = {
+		limit = { NOT = { wealth = 0 } }
+		change_variable = { which = gln_score value = 40 }
+	}
+	else_if = {
+		limit = { NOT = { scaled_wealth = 0.5 } }
+		change_variable = { which = gln_score value = 20 }
+	}
+	else_if = {
+		limit = { scaled_wealth = 2 }
+		change_variable = { which = gln_score value = -30 }
+		set_character_flag = gln_why_no_need
+	}
+	# the lender
+	if = { limit = { opinion = { who = event_target:gln_lender value = 50 } } change_variable = { which = gln_score value = 15 } }
+	else_if = { limit = { opinion = { who = event_target:gln_lender value = 0 } } change_variable = { which = gln_score value = 5 } }
+	else_if = {
+		limit = { opinion = { who = event_target:gln_lender value = -50 } }
+		change_variable = { which = gln_score value = -20 }
+		set_character_flag = gln_why_opinion
+	}
+	else = {
+		change_variable = { which = gln_score value = -60 }
+		set_character_flag = gln_why_opinion
+	}
+	if = { limit = { is_rival = event_target:gln_lender } change_variable = { which = gln_score value = -100 } set_character_flag = gln_why_opinion }
+	# the price
+	if = { limit = { is_variable_equal = { which = gln_d_rate value = 0 } } change_variable = { which = gln_score value = 25 } }
+	if = { limit = { is_variable_equal = { which = gln_d_rate value = 10 } } change_variable = { which = gln_score value = -20 } }
+	if = { limit = { is_variable_equal = { which = gln_d_years value = 10 } } change_variable = { which = gln_score value = 5 } }
+	if = { limit = { is_variable_equal = { which = gln_d_years value = 2 } } change_variable = { which = gln_score value = -5 } }
+	if = { limit = { trait = greedy } change_variable = { which = gln_score value = 5 } }
+	if = { limit = { trait = proud } change_variable = { which = gln_score value = -10 } }
+	gln_burden_effect = yes
+	# the pledge
+	set_variable = { which = gln_s_treasure which = gln_score }
+	change_variable = { which = gln_s_treasure value = -10 }
+	set_variable = { which = gln_s_county which = gln_score }
+	change_variable = { which = gln_s_county value = -25 }
+	if = {
+		limit = { NOT = { check_variable = { which = gln_d_lent value = 200 } } }
+		change_variable = { which = gln_s_county value = -200 }
+	}
+}
+
+# gln_lender_score_effect: a lender weighs a request: gold to spare, the borrower, the return and the
+# pledge. Scope: the lender.
+gln_lender_score_effect = {
+	set_variable = { which = gln_score value = -20 }
+	# gold to spare: it keeps as much as it lends
+	set_variable = { which = gln_spare which = gln_d_lent }
+	multiply_variable = { which = gln_spare value = 2 }
+	if = {
+		limit = { NOT = { wealth = gln_spare } }
+		change_variable = { which = gln_score value = -200 }
+		set_character_flag = gln_why_poor
+	}
+	else = {
+		multiply_variable = { which = gln_spare value = 2 }
+		if = { limit = { wealth = gln_spare } change_variable = { which = gln_score value = 10 } }
+	}
+	if = { limit = { war = yes } change_variable = { which = gln_score value = -20 } }
+	# the borrower
+	if = { limit = { opinion = { who = event_target:gln_borrower value = 50 } } change_variable = { which = gln_score value = 20 } }
+	else_if = { limit = { opinion = { who = event_target:gln_borrower value = 0 } } change_variable = { which = gln_score value = 5 } }
+	else_if = {
+		limit = { opinion = { who = event_target:gln_borrower value = -50 } }
+		change_variable = { which = gln_score value = -20 }
+		set_character_flag = gln_why_opinion
+	}
+	else = {
+		change_variable = { which = gln_score value = -60 }
+		set_character_flag = gln_why_opinion
+	}
+	if = { limit = { is_rival = event_target:gln_borrower } change_variable = { which = gln_score value = -100 } set_character_flag = gln_why_opinion }
+	if = { limit = { is_allied_with = event_target:gln_borrower } change_variable = { which = gln_score value = 15 } }
+	if = {
+		limit = { event_target:gln_borrower = { has_character_modifier = gln_defaulter } }
+		change_variable = { which = gln_score value = -100 }
+		set_character_flag = gln_why_broke_word
+	}
+	# the return
+	if = { limit = { is_variable_equal = { which = gln_d_rate value = 0 } } change_variable = { which = gln_score value = -20 } }
+	if = { limit = { is_variable_equal = { which = gln_d_rate value = 5 } } change_variable = { which = gln_score value = 10 } }
+	if = { limit = { is_variable_equal = { which = gln_d_rate value = 10 } } change_variable = { which = gln_score value = 20 } }
+	if = { limit = { is_variable_equal = { which = gln_d_years value = 10 } } change_variable = { which = gln_score value = -5 } }
+	if = { limit = { trait = greedy } change_variable = { which = gln_score value = 5 } }
+	if = { limit = { trait = charitable } change_variable = { which = gln_score value = 10 } }
+	gln_burden_effect = yes
+	# the pledge
+	set_variable = { which = gln_s_treasure which = gln_score }
+	change_variable = { which = gln_s_treasure value = 15 }
+	set_variable = { which = gln_s_county which = gln_score }
+	change_variable = { which = gln_s_county value = 30 }
+}
+
+# gln_tell_answer_effect, gln_tell_answer_county_effect, gln_tell_answer_treasure_effect: tooltip lines on
+# the pledge pages (gln.5, gln.6): would the other ruler take the terms without a pledge, with a county or
+# with the artifact? A player answers for themselves. They change nothing. Scope: the proposer.
+gln_tell_answer_effect = {
+	if = {
+		limit = { event_target:gln_other = { ai = no } }
+		custom_tooltip = { text = gln_tt_player_answers }
+	}
+	else_if = {
+		limit = { event_target:gln_other = { check_variable = { which = gln_score value = 0 } } }
+		custom_tooltip = { text = gln_tt_would_accept }
+	}
+	else = {
+		custom_tooltip = { text = gln_tt_would_refuse }
+		gln_tell_reasons_effect = yes
+	}
+}
+gln_tell_answer_county_effect = {
+	if = {
+		limit = { event_target:gln_other = { ai = no } }
+		custom_tooltip = { text = gln_tt_player_answers }
+	}
+	else_if = {
+		limit = { event_target:gln_other = { check_variable = { which = gln_s_county value = 0 } } }
+		custom_tooltip = { text = gln_tt_would_accept }
+	}
+	else = {
+		custom_tooltip = { text = gln_tt_would_refuse }
+		gln_tell_reasons_effect = yes
+	}
+}
+gln_tell_answer_treasure_effect = {
+	if = {
+		limit = { event_target:gln_other = { ai = no } }
+		custom_tooltip = { text = gln_tt_player_answers }
+	}
+	else_if = {
+		limit = { event_target:gln_other = { check_variable = { which = gln_s_treasure value = 0 } } }
+		custom_tooltip = { text = gln_tt_would_accept }
+	}
+	else = {
+		custom_tooltip = { text = gln_tt_would_refuse }
+		gln_tell_reasons_effect = yes
+	}
+}
+
+# gln_tell_reasons_effect: the main reasons for a no, one tooltip line each (gln_score_effect sets the
+# flags). Scope: the proposer.
+gln_tell_reasons_effect = {
+	if = { limit = { event_target:gln_other = { has_character_flag = gln_why_poor } } custom_tooltip = { text = gln_tt_why_poor } }
+	if = { limit = { event_target:gln_other = { has_character_flag = gln_why_burden } } custom_tooltip = { text = gln_tt_why_burden } }
+	if = { limit = { event_target:gln_other = { has_character_flag = gln_why_opinion } } custom_tooltip = { text = gln_tt_why_opinion } }
+	if = { limit = { event_target:gln_other = { has_character_flag = gln_why_broke_word } } custom_tooltip = { text = gln_tt_why_broke_word } }
+	if = { limit = { event_target:gln_other = { has_character_flag = gln_why_no_need } } custom_tooltip = { text = gln_tt_why_no_need } }
+}

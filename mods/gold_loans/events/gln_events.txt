@@ -1,0 +1,952 @@
+namespace = gln
+
+# Gold Loans events (README.md, "How it works"). Event targets as in
+# common/scripted_effects/gln_terms_effects.txt and gln_effects.txt: gln_lender, gln_borrower, gln_other
+# (the ruler who answers an offer or a request), gln_county, gln_treasure, gln_c1 to gln_c3.
+# Options run their effects in hidden_tooltip, with a custom_tooltip saying what happens, as
+# allied_fleets and rival_corsairs do (vanilla/events/HFP_crusade_events.txt).
+# An event window shows at most four options (docs/ck2-notes.md), so the terms take a page each.
+#
+# AI chances: gln.1 to gln.6 are only ever seen by players, so theirs serve the in-game tests alone. The
+# tests steer every answer with the flags gln_test_option_a to _d, set only by the test hooks
+# gln_test_pick_a_effect to _d (common/scripted_effects/gln_effects.txt): a flag leaves its option as the
+# only one with a chance above 0 (gln_may_pick_a to _d), since an AI can pass over the heaviest option
+# (docs/ck2-notes.md). Without a flag they change nothing.
+
+##########################################################################
+# The terms: gln.1 to gln.6. ROOT = the proposer (the lender for an offer, the borrower for a request).
+##########################################################################
+
+# gln.1: how much? 40, 100 or 200 gold, or a larger sum (gln.2). A sum shows if the lender has it.
+character_event = {
+	id = gln.1
+	desc = {
+		text = EVTDESC_gln_1_offer
+		trigger = { character = event_target:gln_lender }
+	}
+	desc = {
+		text = EVTDESC_gln_1_request
+		trigger = { character = event_target:gln_borrower }
+	}
+	picture = GFX_evt_treasure_chamber
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_1 # 40 gold
+		trigger = { event_target:gln_lender = { wealth = 40 } }
+		hidden_tooltip = {
+			set_variable = { which = gln_d_lent value = 40 }
+			character_event = { id = gln.3 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_a = yes } } }
+	}
+	option = {
+		name = EVTOPTB_gln_1 # 100 gold
+		trigger = { event_target:gln_lender = { wealth = 100 } }
+		hidden_tooltip = {
+			set_variable = { which = gln_d_lent value = 100 }
+			character_event = { id = gln.3 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_b = yes } } }
+	}
+	option = {
+		name = EVTOPTC_gln_1 # 200 gold
+		trigger = { event_target:gln_lender = { wealth = 200 } }
+		hidden_tooltip = {
+			set_variable = { which = gln_d_lent value = 200 }
+			character_event = { id = gln.3 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_c = yes } } }
+	}
+	option = {
+		name = EVTOPTD_gln_1 # a larger sum
+		trigger = { event_target:gln_lender = { wealth = 500 } }
+		hidden_tooltip = { character_event = { id = gln.2 } }
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_d = yes } } }
+	}
+	option = {
+		name = EVTOPTE_gln_1 # never mind: shown when the lender can't lend 500, since a window has four options
+		trigger = { event_target:gln_lender = { NOT = { wealth = 500 } } }
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_d = yes } } }
+	}
+}
+
+# gln.2: a larger sum: 500, 1000 or 2000 gold.
+character_event = {
+	id = gln.2
+	desc = EVTDESC_gln_2
+	picture = GFX_evt_treasure_chamber
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_2 # 500 gold
+		hidden_tooltip = {
+			set_variable = { which = gln_d_lent value = 500 }
+			character_event = { id = gln.3 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_a = yes } } }
+	}
+	option = {
+		name = EVTOPTB_gln_2 # 1000 gold
+		trigger = { event_target:gln_lender = { wealth = 1000 } }
+		hidden_tooltip = {
+			set_variable = { which = gln_d_lent value = 1000 }
+			character_event = { id = gln.3 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_b = yes } } }
+	}
+	option = {
+		name = EVTOPTC_gln_2 # 2000 gold
+		trigger = { event_target:gln_lender = { wealth = 2000 } }
+		hidden_tooltip = {
+			set_variable = { which = gln_d_lent value = 2000 }
+			character_event = { id = gln.3 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_c = yes } } }
+	}
+	option = {
+		name = EVTOPTD_gln_2 # never mind
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_d = yes } } }
+	}
+}
+
+# gln.3: for how long? 2, 5 or 10 years. gln_price_effect works out what the interest would come to.
+character_event = {
+	id = gln.3
+	desc = EVTDESC_gln_3
+	picture = GFX_evt_treasure_chamber
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_3 # 2 years
+		hidden_tooltip = {
+			set_variable = { which = gln_d_years value = 2 }
+			gln_price_effect = yes
+			character_event = { id = gln.4 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_a = yes } } }
+	}
+	option = {
+		name = EVTOPTB_gln_3 # 5 years
+		hidden_tooltip = {
+			set_variable = { which = gln_d_years value = 5 }
+			gln_price_effect = yes
+			character_event = { id = gln.4 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_b = yes } } }
+	}
+	option = {
+		name = EVTOPTC_gln_3 # 10 years
+		hidden_tooltip = {
+			set_variable = { which = gln_d_years value = 10 }
+			gln_price_effect = yes
+			character_event = { id = gln.4 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_c = yes } } }
+	}
+	option = {
+		name = EVTOPTD_gln_3 # never mind
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_d = yes } } }
+	}
+}
+
+# gln.4: at what interest? None, 5 or 10 hundredths of the sum a year. The option texts name the sum to
+# repay (gln_o1, gln_o2). gln_weigh_terms_effect then works out what the borrower could pledge and what an
+# AI ruler would answer.
+character_event = {
+	id = gln.4
+	desc = {
+		text = EVTDESC_gln_4_sin
+		trigger = { event_target:gln_lender = { gln_bound_by_faith = yes } }
+	}
+	desc = {
+		text = EVTDESC_gln_4
+		trigger = { event_target:gln_lender = { NOT = { gln_bound_by_faith = yes } } }
+	}
+	picture = GFX_evt_treasure_chamber
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_4 # no interest
+		hidden_tooltip = {
+			set_variable = { which = gln_d_rate value = 0 }
+			gln_weigh_terms_effect = yes
+			character_event = { id = gln.5 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_a = yes } } }
+	}
+	option = {
+		name = EVTOPTB_gln_4 # 5 a year
+		hidden_tooltip = {
+			set_variable = { which = gln_d_rate value = 5 }
+			gln_weigh_terms_effect = yes
+			character_event = { id = gln.5 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_b = yes } } }
+	}
+	option = {
+		name = EVTOPTC_gln_4 # 10 a year
+		hidden_tooltip = {
+			set_variable = { which = gln_d_rate value = 10 }
+			gln_weigh_terms_effect = yes
+			character_event = { id = gln.5 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_c = yes } } }
+	}
+	option = {
+		name = EVTOPTD_gln_4 # never mind
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_d = yes } } }
+	}
+}
+
+# gln.5: against what pledge? None, a county (chosen on gln.6) or the borrower's finest artifact. The page
+# sums the contract up, and each option's tooltip says whether the other ruler would take it so.
+character_event = {
+	id = gln.5
+	desc = {
+		text = EVTDESC_gln_5_offer
+		trigger = { character = event_target:gln_lender }
+	}
+	desc = {
+		text = EVTDESC_gln_5_request
+		trigger = { character = event_target:gln_borrower }
+	}
+	picture = GFX_evt_council_agreement
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_5 # no pledge
+		gln_tell_answer_effect = yes
+		hidden_tooltip = {
+			set_variable = { which = gln_d_pledge value = 0 }
+			gln_send_effect = yes
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_a = yes } } }
+	}
+	option = {
+		name = EVTOPTB_gln_5 # a county
+		trigger = { has_character_flag = gln_has_county }
+		gln_tell_answer_county_effect = yes
+		hidden_tooltip = {
+			gln_list_counties_effect = yes
+			character_event = { id = gln.6 }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_b = yes } } }
+	}
+	option = {
+		name = EVTOPTC_gln_5 # the finest artifact
+		trigger = { has_character_flag = gln_has_treasure }
+		gln_tell_answer_treasure_effect = yes
+		hidden_tooltip = {
+			set_variable = { which = gln_d_pledge value = 2 }
+			gln_send_effect = yes
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_c = yes } } }
+	}
+	option = {
+		name = EVTOPTD_gln_5 # never mind
+		ai_chance = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOT = { gln_may_pick_d = yes }
+				NAND = { has_character_flag = gln_test_option_b NOT = { has_character_flag = gln_has_county } }
+				NAND = { has_character_flag = gln_test_option_c NOT = { has_character_flag = gln_has_treasure } }
+			}
+		}
+	}
+}
+
+# gln.6: which county? Up to three of the borrower's (gln_list_counties_effect), or a pledge of another
+# kind (back to gln.5).
+character_event = {
+	id = gln.6
+	desc = EVTDESC_gln_6
+	picture = GFX_evt_council_agreement
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_6
+		trigger = { has_character_flag = gln_has_c1 }
+		gln_tell_answer_county_effect = yes
+		hidden_tooltip = {
+			event_target:gln_c1 = { save_event_target_as = gln_county }
+			set_variable = { which = gln_d_pledge value = 1 }
+			gln_send_effect = yes
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_a = yes } } }
+	}
+	option = {
+		name = EVTOPTB_gln_6
+		trigger = { has_character_flag = gln_has_c2 }
+		gln_tell_answer_county_effect = yes
+		hidden_tooltip = {
+			event_target:gln_c2 = { save_event_target_as = gln_county }
+			set_variable = { which = gln_d_pledge value = 1 }
+			gln_send_effect = yes
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_b = yes } } }
+	}
+	option = {
+		name = EVTOPTC_gln_6
+		trigger = { has_character_flag = gln_has_c3 }
+		gln_tell_answer_county_effect = yes
+		hidden_tooltip = {
+			event_target:gln_c3 = { save_event_target_as = gln_county }
+			set_variable = { which = gln_d_pledge value = 1 }
+			gln_send_effect = yes
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_c = yes } } }
+	}
+	option = {
+		name = EVTOPTD_gln_6 # another pledge
+		hidden_tooltip = { character_event = { id = gln.5 } }
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { gln_may_pick_d = yes } } }
+	}
+}
+
+##########################################################################
+# The answer: gln.10 to gln.13
+##########################################################################
+
+# gln.10: a lender offers a loan. ROOT = the borrower. An AI takes it when its score is 0 or more
+# (gln_borrower_score_effect; README.md, "How the AI answers").
+letter_event = {
+	id = gln.10
+	desc = EVTDESC_gln_10
+	border = GFX_event_letter_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_10 # agree
+		trigger = {
+			NOT = { has_character_flag = gln_in_debt }
+			event_target:gln_lender = { wealth = gln_d_lent }
+		}
+		custom_tooltip = { text = gln_tt_borrow }
+		hidden_tooltip = { gln_accept_effect = yes }
+		ai_chance = {
+			factor = 100
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { which = gln_score value = 0 } }
+				NOT = { has_character_flag = gln_test_option_a }
+			}
+			modifier = { factor = 0 NOT = { gln_may_pick_a = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTB_gln_10 # refuse
+		hidden_tooltip = { gln_decline_effect = yes }
+		ai_chance = {
+			factor = 100
+			modifier = {
+				factor = 0
+				check_variable = { which = gln_score value = 0 }
+				NOT = { has_character_flag = gln_test_option_b }
+			}
+			modifier = { factor = 0 NOT = { gln_may_pick_b = yes } }
+		}
+	}
+}
+
+# gln.11: a borrower asks for a loan. ROOT = the lender. An AI lends when its score is 0 or more
+# (gln_lender_score_effect). A player may instead name terms of its own (gln.3), or refuse and hear no
+# more such letters from AI rulers (gln_no_requests; the decision gln_hear_requests lifts it).
+letter_event = {
+	id = gln.11
+	desc = EVTDESC_gln_11
+	border = GFX_event_letter_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_11 # agree
+		trigger = {
+			wealth = gln_d_lent
+			event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } }
+		}
+		custom_tooltip = { text = gln_tt_lend }
+		hidden_tooltip = { gln_accept_effect = yes }
+		ai_chance = {
+			factor = 100
+			modifier = {
+				factor = 0
+				NOT = { check_variable = { which = gln_score value = 0 } }
+				NOT = { has_character_flag = gln_test_option_a }
+			}
+			modifier = { factor = 0 NOT = { gln_may_pick_a = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTB_gln_11 # name our own terms
+		trigger = {
+			OR = {
+				ai = no
+				has_character_flag = gln_test_option_b
+			}
+			event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } }
+		}
+		custom_tooltip = { text = gln_tt_own_terms }
+		hidden_tooltip = { gln_own_terms_effect = yes }
+		ai_chance = { factor = 10000 }
+	}
+	option = {
+		name = EVTOPTC_gln_11 # refuse
+		hidden_tooltip = { gln_decline_effect = yes }
+		ai_chance = {
+			factor = 100
+			modifier = {
+				factor = 0
+				check_variable = { which = gln_score value = 0 }
+				NOT = { has_character_flag = gln_test_option_c }
+			}
+			modifier = { factor = 0 NOT = { gln_may_pick_c = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTD_gln_11 # refuse, and no more such letters
+		trigger = {
+			OR = {
+				ai = no
+				has_character_flag = gln_test_option_d
+			}
+			event_target:gln_borrower = { ai = yes }
+		}
+		custom_tooltip = { text = gln_tt_no_requests }
+		hidden_tooltip = {
+			set_character_flag = gln_no_requests
+			gln_decline_effect = yes
+		}
+		ai_chance = { factor = 10000 }
+	}
+}
+
+# gln.12: they agreed, and the gold has moved. ROOT = the proposer.
+character_event = {
+	id = gln.12
+	desc = {
+		text = EVTDESC_gln_12_lender
+		trigger = { character = event_target:gln_lender }
+	}
+	desc = {
+		text = EVTDESC_gln_12_borrower
+		trigger = { character = event_target:gln_borrower }
+	}
+	picture = GFX_evt_bribe_accepted
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_12
+	}
+}
+
+# gln.13: they refused. ROOT = the proposer.
+character_event = {
+	id = gln.13
+	desc = {
+		text = EVTDESC_gln_13_lender
+		trigger = { character = event_target:gln_lender }
+	}
+	desc = {
+		text = EVTDESC_gln_13_borrower
+		trigger = { character = event_target:gln_borrower }
+	}
+	picture = GFX_evt_bribe_declined
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_13
+	}
+}
+
+##########################################################################
+# The debt runs and falls due: gln.20 to gln.37
+##########################################################################
+
+# gln.20: the monthly count, hidden; it sends itself again in 30 days while the loan runs.
+# ROOT = the borrower.
+character_event = {
+	id = gln.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = gln_in_debt }
+
+	immediate = { gln_tick_effect = yes }
+}
+
+# gln.21: three months to go. ROOT = the borrower.
+character_event = {
+	id = gln.21
+	desc = EVTDESC_gln_21
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_21
+	}
+}
+
+# gln.30: the debt is due. ROOT = the borrower: pay, give up the pledge, ask for more time (once per term),
+# or refuse. An AI that can pay nearly always does, less often to a rival or when deceitful.
+character_event = {
+	id = gln.30
+	desc = {
+		text = EVTDESC_gln_30
+		trigger = { NOT = { has_character_flag = gln_no_more_time } }
+	}
+	desc = {
+		text = EVTDESC_gln_30_final
+		trigger = { has_character_flag = gln_no_more_time }
+	}
+	picture = GFX_evt_treasure_chamber
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	trigger = { gln_debt_is_due = yes }
+
+	option = {
+		name = EVTOPTA_gln_30 # pay
+		trigger = { gln_can_repay = yes }
+		custom_tooltip = { text = gln_tt_repay }
+		hidden_tooltip = {
+			if = {
+				limit = { gln_debt_is_due = yes }
+				gln_repay_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 100
+			modifier = { factor = 0.2 trait = deceitful }
+			modifier = { factor = 0.2 is_rival = event_target:gln_lender }
+			modifier = { factor = 0.5 NOT = { opinion = { who = event_target:gln_lender value = -50 } } }
+			modifier = { factor = 0 NOT = { gln_may_pick_a = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTB_gln_30 # give up the pledge
+		trigger = { gln_pledge_in_hand = yes }
+		custom_tooltip = { text = gln_tt_hand_over }
+		hidden_tooltip = {
+			if = {
+				limit = { gln_debt_is_due = yes }
+				gln_hand_over_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0.1 gln_can_repay = yes }
+			modifier = { factor = 10 has_character_flag = gln_no_more_time NOT = { gln_can_repay = yes } }
+			modifier = { factor = 0 NOT = { gln_may_pick_b = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTC_gln_30 # ask for more time
+		trigger = { NOT = { has_character_flag = gln_no_more_time } }
+		custom_tooltip = { text = gln_tt_ask_time }
+		hidden_tooltip = {
+			if = {
+				limit = { gln_debt_is_due = yes }
+				gln_ask_time_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0.05 gln_can_repay = yes }
+			modifier = { factor = 0 NOT = { gln_may_pick_c = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTD_gln_30 # refuse
+		custom_tooltip = { text = gln_tt_default }
+		hidden_tooltip = {
+			if = {
+				limit = { gln_debt_is_due = yes }
+				gln_default_effect = yes
+			}
+		}
+		ai_chance = {
+			factor = 3
+			modifier = { factor = 5 trait = deceitful }
+			modifier = { factor = 5 is_rival = event_target:gln_lender }
+			modifier = { factor = 0.1 trait = honest }
+			modifier = { factor = 0.1 trait = just }
+			modifier = {
+				factor = 0
+				NOT = { gln_may_pick_d = yes }
+				NAND = { has_character_flag = gln_test_option_c has_character_flag = gln_no_more_time }
+			}
+		}
+	}
+}
+
+# gln.31: the borrower asks for more time. ROOT = the lender: two more years for a tenth more, no, or
+# forgive the debt. An AI seldom gives more time a third time.
+letter_event = {
+	id = gln.31
+	desc = EVTDESC_gln_31
+	border = GFX_event_letter_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_31 # two more years
+		custom_tooltip = { text = gln_tt_grant_time }
+		hidden_tooltip = {
+			event_target:gln_borrower = {
+				if = {
+					limit = { gln_owes_root = yes }
+					gln_grant_time_effect = yes
+				}
+			}
+		}
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0.1 event_target:gln_borrower = { check_variable = { which = gln_ext value = 2 } } }
+			modifier = { factor = 0.3 NOT = { opinion = { who = event_target:gln_borrower value = -25 } } }
+			modifier = { factor = 1.5 trait = patient }
+			modifier = { factor = 1.5 trait = kind }
+			modifier = { factor = 0 NOT = { gln_may_pick_a = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTB_gln_31 # no
+		custom_tooltip = { text = gln_tt_refuse_time }
+		hidden_tooltip = {
+			event_target:gln_borrower = {
+				if = {
+					limit = { gln_owes_root = yes }
+					gln_refuse_time_effect = yes
+				}
+			}
+		}
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 1.5 trait = wroth }
+			modifier = { factor = 1.5 trait = greedy }
+			modifier = { factor = 0 NOT = { gln_may_pick_b = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTC_gln_31 # forgive
+		custom_tooltip = { text = gln_tt_forgive }
+		hidden_tooltip = {
+			event_target:gln_borrower = {
+				if = {
+					limit = { gln_owes_root = yes }
+					gln_forgive_effect = yes
+				}
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 5 trait = charitable }
+			modifier = { factor = 10 is_friend = event_target:gln_borrower }
+			modifier = { factor = 0 trait = greedy NOT = { has_character_flag = gln_test_option_c } }
+			modifier = { factor = 0 NOT = { gln_may_pick_c = yes } }
+		}
+	}
+}
+
+# gln.32: two more years. ROOT = the borrower.
+letter_event = {
+	id = gln.32
+	desc = EVTDESC_gln_32
+	border = GFX_event_letter_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_32
+	}
+}
+
+# gln.34: repaid in full. ROOT = the lender; its gln_x is the sum.
+character_event = {
+	id = gln.34
+	desc = EVTDESC_gln_34
+	picture = GFX_evt_treasure_chamber
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_34
+	}
+}
+
+# gln.35: the borrower gave up the pledge. ROOT = the lender.
+character_event = {
+	id = gln.35
+	desc = EVTDESC_gln_35
+	picture = GFX_evt_council_agreement
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_35
+	}
+}
+
+# gln.36: the borrower refuses to repay. ROOT = the lender: collect it (the debt stands, with a reason for
+# war, or for a liege a lawful cause to imprison or revoke), give two more years, or forgive.
+# Here and on gln.31 and gln.60 an answer given after the debt ended changes nothing (gln_owes_root).
+letter_event = {
+	id = gln.36
+	desc = EVTDESC_gln_36
+	border = GFX_event_letter_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_36 # collect
+		if = {
+			limit = { event_target:gln_borrower = { is_liege_or_above = ROOT } }
+			custom_tooltip = { text = gln_tt_collect_liege }
+		}
+		else_if = {
+			limit = { is_liege_or_above = event_target:gln_borrower }
+			custom_tooltip = { text = gln_tt_collect_vassal }
+		}
+		else_if = {
+			limit = {
+				event_target:gln_borrower = {
+					OR = {
+						independent = yes
+						same_realm = ROOT
+					}
+				}
+			}
+			custom_tooltip = { text = gln_tt_collect_war }
+		}
+		else = {
+			custom_tooltip = { text = gln_tt_collect_later }
+		}
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0 NOT = { gln_may_pick_a = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTB_gln_36 # two more years
+		custom_tooltip = { text = gln_tt_grant_time }
+		hidden_tooltip = {
+			event_target:gln_borrower = {
+				if = {
+					limit = { gln_owes_root = yes }
+					gln_grant_time_effect = yes
+				}
+			}
+		}
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 2 trait = craven }
+			modifier = { factor = 2 trait = patient }
+			modifier = { factor = 0 NOT = { gln_may_pick_b = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTC_gln_36 # forgive
+		custom_tooltip = { text = gln_tt_forgive }
+		hidden_tooltip = {
+			event_target:gln_borrower = {
+				if = {
+					limit = { gln_owes_root = yes }
+					gln_forgive_effect = yes
+				}
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 5 trait = charitable }
+			modifier = { factor = 0 NOT = { gln_may_pick_c = yes } }
+		}
+	}
+}
+
+# gln.37: the debt is forgiven. ROOT = the borrower.
+letter_event = {
+	id = gln.37
+	desc = EVTDESC_gln_37
+	border = GFX_event_letter_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_37
+	}
+}
+
+##########################################################################
+# Deaths: gln.40 to gln.44
+##########################################################################
+
+# gln.40: a borrower dies (on_death, common/on_actions/gln_on_actions.txt). Hidden. ROOT = the dead ruler.
+character_event = {
+	id = gln.40
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = gln_in_debt }
+
+	immediate = { gln_borrower_died_effect = yes }
+}
+
+# gln.41: a lender dies (on_death). Hidden. ROOT = the dead ruler.
+character_event = {
+	id = gln.41
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = gln_lending }
+
+	immediate = { gln_lender_died_effect = yes }
+}
+
+# gln.42: the heir learns of the debt it takes over. ROOT = the heir.
+character_event = {
+	id = gln.42
+	desc = EVTDESC_gln_42
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = gln_in_debt }
+
+	option = {
+		name = EVTOPTA_gln_42
+	}
+}
+
+# gln.43: the heir learns that others owe it gold. ROOT = the heir. Not sent if every borrower was the heir
+# itself.
+character_event = {
+	id = gln.43
+	desc = EVTDESC_gln_43
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = gln_lending }
+
+	option = {
+		name = EVTOPTA_gln_43
+	}
+}
+
+# gln.44: the debt lapsed: the borrower lost its land or left no heir, or the lender is that heir.
+# ROOT = the lender.
+character_event = {
+	id = gln.44
+	desc = EVTDESC_gln_44
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_44
+	}
+}
+
+##########################################################################
+# AI rulers ask players; a lender goes over its loans: gln.50 to gln.61
+##########################################################################
+
+# gln.50: once a year (on_yearly_pulse), for a player with 200 gold who hasn't refused such letters: one
+# year in three, an AI ruler short of gold (gln_ai_needs_loan) asks for a loan (gln.11), vassals and allies
+# first. Hidden. ROOT = the player. The flag gln_test_player stands in for a player in the in-game tests,
+# and skips the draw.
+character_event = {
+	id = gln.50
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			ai = no
+			has_character_flag = gln_test_player
+		}
+		gln_fit_ruler = yes
+		wealth = 200
+		NOT = { has_character_flag = gln_no_requests }
+		NOT = { has_character_flag = gln_answering }
+		any_playable_ruler = { gln_ai_needs_loan = yes }
+	}
+
+	immediate = {
+		random_list = {
+			33 = {
+				modifier = { factor = 1000 has_character_flag = gln_test_player }
+				save_event_target_as = gln_lender
+				random_playable_ruler = {
+					limit = { gln_ai_needs_loan = yes }
+					preferred_limit = { is_vassal_or_below = ROOT }
+					preferred_limit = { is_allied_with = ROOT }
+					gln_ai_request_effect = yes
+				}
+			}
+			67 = { }
+		}
+	}
+}
+
+# gln.60: a lender goes over one of its loans (the decision gln_review_loans, one page per borrower, sent by
+# gln.61). ROOT = the lender; the borrower's own variables hold the sums. Players only in play.
+character_event = {
+	id = gln.60
+	desc = {
+		text = EVTDESC_gln_60
+		trigger = { event_target:gln_borrower = { NOT = { has_character_flag = gln_defaulted } } }
+	}
+	desc = {
+		text = EVTDESC_gln_60_default
+		trigger = { event_target:gln_borrower = { has_character_flag = gln_defaulted } }
+	}
+	picture = GFX_evt_council
+	border = GFX_event_normal_frame_economy
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_gln_60 # let it run
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 0 NOT = { gln_may_pick_a = yes } }
+		}
+	}
+	option = {
+		name = EVTOPTB_gln_60 # forgive it
+		trigger = { event_target:gln_borrower = { gln_owes_root = yes } }
+		custom_tooltip = { text = gln_tt_forgive }
+		hidden_tooltip = {
+			event_target:gln_borrower = {
+				if = {
+					limit = { gln_owes_root = yes }
+					gln_forgive_effect = yes
+				}
+			}
+		}
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 0 NOT = { gln_may_pick_b = yes } }
+		}
+	}
+}
+
+# gln.61: sends gln.60 to the lender with this borrower saved, so that each page keeps its own borrower.
+# Hidden. ROOT = the borrower.
+character_event = {
+	id = gln.61
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = gln_in_debt }
+
+	immediate = {
+		gln_targets_effect = yes
+		event_target:gln_lender = { character_event = { id = gln.60 } }
+	}
+}

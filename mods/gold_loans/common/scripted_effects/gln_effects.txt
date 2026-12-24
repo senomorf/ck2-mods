@@ -1,0 +1,538 @@
+# Gold Loans: the life of a loan, from signing to its end. Each step is one effect, called from the
+# events, the decisions, the reason for war and the in-game tests (tests/game/gold_loans/), so the tests
+# run the code players run. Each logs a `gln:` line, which reaches game.log only with -debugscripts or
+# -scriptlog (players see nothing). common/scripted_effects/gln_terms_effects.txt has the steps before.
+#
+# The debt is kept on the borrower, one at a time, so that no pair of rulers needs its own variables:
+#   gln_creditor (persistent event target)          the lender
+#   gln_pledged_county (persistent event target)    the county pledged, if any (a province)
+#   gln_lent, gln_due                               gold lent, gold owed
+#   gln_months                                      months left before the debt is due
+#   gln_ext                                         times the lender gave more time
+#   gln_in_debt (flag)                              a loan runs
+#   gln_county_pledge, gln_treasure_pledge (flags)  what is pledged; the artifact has the flag gln_pledged
+#   gln_called (flag)                               the debt fell due and the borrower was asked (gln.30)
+#   gln_no_more_time (flag)                         the lender refused more time
+#   gln_defaulted (flag)                            the borrower refused to repay
+# Scratch: gln_x (a sum, also shown in event texts), gln_out (the same, negative), gln_sin, gln_spare.
+# Event targets: gln_borrower, gln_lender, gln_county, gln_treasure (gln_targets_effect), gln_heir.
+# Constructs: wealth and piety with a variable (vanilla/events/HFP_crusade_events.txt,
+# small_contribution_cost); save_persistent_event_target and clear_persistent_event_target
+# (vanilla/events/HF_antagonize_events.txt, vanilla/ChangeLog.txt); add_province_modifier and
+# add_character_modifier with duration = -1 (vanilla/events/mnm_assassins_events.txt); opinion with years
+# and remove_opinion (vanilla/common/cb_types/00_cb_types.txt, rivalry_cb); clear_delayed_event
+# (vanilla/events/hl_horse_events_2.txt); transfer_artifact (vanilla/common/artifacts/artifacts_script.info);
+# usurp_title_plus_barony_if_unlanded with type = claim, for the county and the baronies under it
+# (vanilla/common/cb_types/00_cb_types.txt, dejure_county_claim); county of a province
+# (vanilla/events/adventurers_negotiation.txt); current_heir on death (vanilla/events/mnm_assassins_events.txt,
+# MNM.6012).
+
+# gln_targets_effect: names the two rulers, and the county or the artifact pledged, for everything that
+# follows, texts included. Scope: the borrower.
+gln_targets_effect = {
+	save_event_target_as = gln_borrower
+	persistent_event_target:gln_creditor = { save_event_target_as = gln_lender }
+	if = {
+		limit = { has_character_flag = gln_county_pledge }
+		persistent_event_target:gln_pledged_county = { save_event_target_as = gln_county }
+	}
+	if = {
+		limit = { has_character_flag = gln_treasure_pledge }
+		any_artifact = {
+			limit = { has_artifact_flag = gln_pledged }
+			save_event_target_as = gln_treasure
+		}
+	}
+}
+
+# gln_pay_lender_effect: the borrower pays the lender gln_x gold. Scope: the borrower, gln_x set.
+gln_pay_lender_effect = {
+	set_variable = { which = gln_out which = gln_x }
+	multiply_variable = { which = gln_out value = -1 }
+	wealth = gln_out
+	event_target:gln_lender = {
+		set_variable = { which = gln_x which = PREV }
+		wealth = gln_x
+	}
+}
+
+# gln_sign_effect: the loan is signed: the gold moves, the debt is written down, the pledge marked, and
+# the monthly count (gln.20) starts. Interest costs a Christian or Muslim lender a point of piety for
+# every 5 gold of it. Scope: the borrower, with the draft's variables and gln_borrower, gln_lender,
+# gln_county and gln_treasure saved.
+gln_sign_effect = {
+	set_variable = { which = gln_lent which = gln_d_lent }
+	set_variable = { which = gln_due which = gln_d_due }
+	set_variable = { which = gln_months which = gln_d_years }
+	multiply_variable = { which = gln_months value = 12 }
+	set_variable = { which = gln_ext value = 0 }
+	set_character_flag = gln_in_debt
+	save_persistent_event_target = { name = gln_creditor scope = event_target:gln_lender }
+	if = {
+		limit = { is_variable_equal = { which = gln_d_pledge value = 1 } }
+		set_character_flag = gln_county_pledge
+		save_persistent_event_target = { name = gln_pledged_county scope = event_target:gln_county }
+		event_target:gln_county = {
+			add_province_modifier = { name = gln_pledged_land duration = -1 }
+		}
+	}
+	else_if = {
+		limit = { is_variable_equal = { which = gln_d_pledge value = 2 } }
+		set_character_flag = gln_treasure_pledge
+		event_target:gln_treasure = { set_artifact_flag = gln_pledged }
+	}
+	# the gold
+	set_variable = { which = gln_x which = gln_lent }
+	wealth = gln_x
+	event_target:gln_lender = {
+		set_variable = { which = gln_x which = PREV }
+		set_variable = { which = gln_out which = gln_x }
+		multiply_variable = { which = gln_out value = -1 }
+		wealth = gln_out
+	}
+	# the sin of usury
+	if = {
+		limit = {
+			check_variable = { which = gln_d_interest value = 1 }
+			event_target:gln_lender = { gln_bound_by_faith = yes }
+		}
+		set_variable = { which = gln_sin which = gln_d_interest }
+		multiply_variable = { which = gln_sin value = -0.2 }
+		event_target:gln_lender = {
+			set_variable = { which = gln_sin which = PREV }
+			piety = gln_sin
+		}
+	}
+	add_character_modifier = { name = gln_debtor duration = -1 }
+	event_target:gln_lender = { add_character_modifier = { name = gln_lending duration = -1 } }
+	gln_bonds_effect = yes
+	character_event = { id = gln.20 days = 30 }
+	log = "gln: signed: [gln_lender.GetBestName] ([gln_lender.GetID]) lent [This.gln_lent.GetValue] to [gln_borrower.GetBestName] ([gln_borrower.GetID]), who owes [This.gln_due.GetValue] in [This.gln_months.GetValue] months, pledge [This.gln_d_pledge.GetValue]"
+}
+
+# gln_bonds_effect: what the two think of each other over the loan. The borrower thinks 10 better of the
+# lender; after a default the lender thinks 30 worse of the borrower, and a liege may imprison or revoke
+# for it. Lifted by gln_close_effect. Scope: the borrower; both targets saved.
+gln_bonds_effect = {
+	opinion = { who = event_target:gln_lender modifier = gln_opinion_lent_gold years = 50 }
+	if = {
+		limit = { has_character_flag = gln_defaulted }
+		event_target:gln_lender = {
+			opinion = { who = event_target:gln_borrower modifier = gln_opinion_unpaid_debt years = 50 }
+		}
+	}
+}
+
+# gln_tick_effect: once a month while a loan runs (gln.20). A borrower without land, or a dead lender
+# whose heir took nothing over, ends it. An AI borrower repays early when it can (gln_ai_repays_early).
+# Three months before the day the borrower is reminded (gln.21); on the day it is asked to pay (gln.30).
+# An AI lender who was refused may go to war (gln_ai_war_effect). The next count is set first: an AI answers
+# gln.30 at once, inside this effect, and an answer that ends the loan must find the count to clear it.
+# Scope: the borrower.
+gln_tick_effect = {
+	gln_targets_effect = yes
+	change_variable = { which = gln_months value = -1 }
+	set_variable = { which = gln_spare which = gln_due }
+	multiply_variable = { which = gln_spare value = 1.5 }
+	if = {
+		limit = {
+			OR = {
+				is_landed = no
+				event_target:gln_lender = { is_alive = no }
+			}
+		}
+		gln_lapse_effect = yes
+	}
+	else_if = {
+		limit = { gln_ai_repays_early = yes }
+		gln_repay_effect = yes
+	}
+	else = {
+		character_event = { id = gln.20 days = 30 }
+		gln_ai_war_effect = yes
+		if = {
+			limit = { is_variable_equal = { which = gln_months value = 3 } }
+			character_event = { id = gln.21 }
+		}
+		if = {
+			limit = {
+				NOT = { check_variable = { which = gln_months value = 1 } }
+				NOT = { has_character_flag = gln_called }
+				NOT = { has_character_flag = gln_defaulted }
+			}
+			set_character_flag = gln_called
+			character_event = { id = gln.30 }
+		}
+	}
+}
+
+# gln_ai_war_effect: a month in ten, an AI lender who was refused, is at peace and is clearly the stronger
+# (gln_ai_presses_debt) goes to war for the debt. A player decides for themselves.
+# Scope: the borrower; both targets saved.
+gln_ai_war_effect = {
+	if = {
+		limit = {
+			has_character_flag = gln_defaulted
+			event_target:gln_lender = { gln_ai_presses_debt = yes }
+		}
+		random = {
+			chance = 10
+			modifier = {
+				factor = 10
+				event_target:gln_lender = { has_character_flag = gln_test_option_a }
+			}
+			log = "gln: [gln_lender.GetBestName] ([gln_lender.GetID]) goes to war for the debt of [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+			event_target:gln_lender = {
+				war = {
+					target = event_target:gln_borrower
+					casus_belli = gln_debt_collection
+				}
+			}
+		}
+	}
+}
+
+# gln_repay_effect: the borrower repays the whole sum, whenever it likes: the lender is told (gln.34) and
+# thinks 10 better of it for 5 years, and a broken word is mended. Scope: the borrower.
+gln_repay_effect = {
+	gln_targets_effect = yes
+	set_variable = { which = gln_x which = gln_due }
+	gln_pay_lender_effect = yes
+	remove_character_modifier = gln_defaulter
+	log = "gln: repaid: [gln_borrower.GetBestName] ([gln_borrower.GetID]) paid [This.gln_x.GetValue] to [gln_lender.GetBestName] ([gln_lender.GetID])"
+	gln_close_effect = yes
+	event_target:gln_lender = {
+		opinion = { who = event_target:gln_borrower modifier = gln_opinion_kept_word years = 5 }
+		character_event = { id = gln.34 }
+	}
+}
+
+# gln_hand_over_effect: the borrower gives up the pledge in peace, and the debt is settled (gln.35 tells
+# the lender). Scope: the borrower, with gln_pledge_in_hand true.
+gln_hand_over_effect = {
+	gln_targets_effect = yes
+	log = "gln: pledge handed over by [gln_borrower.GetBestName] ([gln_borrower.GetID]) to [gln_lender.GetBestName] ([gln_lender.GetID])"
+	gln_take_pledge_effect = yes
+	gln_close_effect = yes
+	event_target:gln_lender = { character_event = { id = gln.35 } }
+}
+
+# gln_take_pledge_effect: the pledged county, with the baronies under it, or the pledged artifact passes to
+# the lender; the borrower thinks 15 worse of it for 10 years. Scope: the borrower; both targets saved.
+gln_take_pledge_effect = {
+	if = {
+		limit = { has_character_flag = gln_county_pledge }
+		persistent_event_target:gln_pledged_county = {
+			save_event_target_as = gln_county
+			county = {
+				usurp_title_plus_barony_if_unlanded = { target = event_target:gln_lender type = claim }
+				any_de_jure_vassal_title = {
+					limit = {
+						has_holder = yes
+						NOT = { de_facto_liege = PREV }
+						holder_scope = {
+							OR = {
+								character = event_target:gln_borrower
+								is_liege_or_above = event_target:gln_borrower
+							}
+						}
+					}
+					usurp_title_plus_barony_if_unlanded = { target = event_target:gln_lender type = claim }
+				}
+			}
+		}
+	}
+	else = {
+		any_artifact = {
+			limit = { has_artifact_flag = gln_pledged }
+			transfer_artifact = { from = event_target:gln_borrower to = event_target:gln_lender }
+			clr_artifact_flag = gln_pledged
+		}
+	}
+	opinion = { who = event_target:gln_lender modifier = gln_opinion_took_pledge years = 10 }
+}
+
+# gln_ask_time_effect: the borrower asks for two more years (gln.31). Scope: the borrower.
+gln_ask_time_effect = {
+	gln_targets_effect = yes
+	log = "gln: [gln_borrower.GetBestName] ([gln_borrower.GetID]) asks [gln_lender.GetBestName] ([gln_lender.GetID]) for more time"
+	event_target:gln_lender = { letter_event = { id = gln.31 } }
+}
+
+# gln_grant_time_effect: two more years, for a tenth more, rounded down to whole gold; also after a
+# default, which it undoes (the broken word stays until the debt is paid). gln.32 tells the borrower.
+# Scope: the borrower; both targets saved.
+gln_grant_time_effect = {
+	set_variable = { which = gln_months value = 24 }
+	change_variable = { which = gln_ext value = 1 }
+	multiply_variable = { which = gln_due value = 1.1 }
+	set_variable = { which = gln_x which = gln_due }
+	modulo_variable = { which = gln_x value = 1 }
+	subtract_variable = { which = gln_due which = gln_x }
+	clr_character_flag = gln_called
+	clr_character_flag = gln_no_more_time
+	clr_character_flag = gln_defaulted
+	event_target:gln_lender = {
+		remove_opinion = { who = event_target:gln_borrower modifier = gln_opinion_unpaid_debt }
+	}
+	log = "gln: two more years: [gln_borrower.GetBestName] ([gln_borrower.GetID]) now owes [This.gln_due.GetValue]"
+	letter_event = { id = gln.32 }
+}
+
+# gln_refuse_time_effect: the lender wants its gold now: the borrower is asked again, without the choice of
+# more time (gln.30). Scope: the borrower; both targets saved.
+gln_refuse_time_effect = {
+	set_character_flag = gln_no_more_time
+	log = "gln: no more time for [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+	character_event = { id = gln.30 }
+}
+
+# gln_default_effect: the borrower refuses to repay or to give up the pledge. It loses 100 prestige and
+# carries a broken word (gln_defaulter); the lender may go to war for the debt (gln_debt_collection,
+# common/cb_types/), and chooses what to do a day later (gln.36): an AI answers at once, and the opinion
+# given here did not go away when it was taken back in the same event (the in-game tests, 2026-12-24).
+# The debt stands. Scope: the borrower.
+gln_default_effect = {
+	gln_targets_effect = yes
+	set_character_flag = gln_defaulted
+	prestige = -100
+	add_character_modifier = { name = gln_defaulter years = 10 }
+	gln_bonds_effect = yes
+	log = "gln: defaulted: [gln_borrower.GetBestName] ([gln_borrower.GetID]) refuses [This.gln_due.GetValue] to [gln_lender.GetBestName] ([gln_lender.GetID])"
+	event_target:gln_lender = { letter_event = { id = gln.36 days = 1 } }
+}
+
+# gln_forgive_effect: the lender forgives the debt; the borrower is told (gln.37) and thinks 25 better of
+# it for 10 years. Scope: the borrower.
+gln_forgive_effect = {
+	gln_targets_effect = yes
+	log = "gln: forgiven: [gln_lender.GetBestName] ([gln_lender.GetID]) asks nothing more of [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+	gln_close_effect = yes
+	opinion = { who = event_target:gln_lender modifier = gln_opinion_forgave_debt years = 10 }
+	letter_event = { id = gln.37 }
+}
+
+# gln_lapse_effect: the debt ends unpaid: the borrower lost its land, or one side died without an heir. A
+# living lender is told (gln.44). Scope: the borrower; both targets saved.
+gln_lapse_effect = {
+	log = "gln: lapsed: the debt of [gln_borrower.GetBestName] ([gln_borrower.GetID]) to [gln_lender.GetBestName] ([gln_lender.GetID])"
+	gln_close_effect = yes
+	if = {
+		limit = { event_target:gln_lender = { is_alive = yes } }
+		event_target:gln_lender = { character_event = { id = gln.44 } }
+	}
+}
+
+# gln_war_won_effect: the lender won the war for the debt: it takes the pledge if the war can reach it
+# (gln_pledge_in_reach), else the sum owed and a quarter more for its costs, even if that puts the borrower
+# in debt, as vanilla's own war indemnities do (hostages_cb). The debt is settled.
+# Scope: the borrower.
+gln_war_won_effect = {
+	gln_targets_effect = yes
+	if = {
+		limit = { gln_pledge_in_reach = yes }
+		log = "gln: war won: [gln_lender.GetBestName] ([gln_lender.GetID]) takes the pledge of [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+		gln_take_pledge_effect = yes
+	}
+	else = {
+		set_variable = { which = gln_x which = gln_due }
+		multiply_variable = { which = gln_x value = 1.25 }
+		gln_pay_lender_effect = yes
+		log = "gln: war won: [gln_borrower.GetBestName] ([gln_borrower.GetID]) pays [This.gln_x.GetValue] to [gln_lender.GetBestName] ([gln_lender.GetID])"
+	}
+	remove_character_modifier = gln_defaulter
+	gln_close_effect = yes
+}
+
+# gln_war_lost_effect: the lender lost the war for the debt: nothing is owed any more.
+# Scope: the borrower.
+gln_war_lost_effect = {
+	gln_targets_effect = yes
+	log = "gln: war lost: [gln_lender.GetBestName] ([gln_lender.GetID]) has no claim on [gln_borrower.GetBestName] ([gln_borrower.GetID]) any more"
+	remove_character_modifier = gln_defaulter
+	gln_close_effect = yes
+}
+
+# gln_close_effect: the debt is over, however it ended: everything it left on the two rulers, the county
+# and the artifact is lifted. Scope: the borrower; both targets saved.
+gln_close_effect = {
+	if = {
+		limit = { has_character_flag = gln_county_pledge }
+		persistent_event_target:gln_pledged_county = { remove_province_modifier = gln_pledged_land }
+		clear_persistent_event_target = gln_pledged_county
+	}
+	any_artifact = {
+		limit = { has_artifact_flag = gln_pledged }
+		clr_artifact_flag = gln_pledged
+	}
+	clr_character_flag = gln_in_debt
+	clr_character_flag = gln_county_pledge
+	clr_character_flag = gln_treasure_pledge
+	clr_character_flag = gln_called
+	clr_character_flag = gln_no_more_time
+	clr_character_flag = gln_defaulted
+	set_variable = { which = gln_lent value = 0 }
+	set_variable = { which = gln_due value = 0 }
+	set_variable = { which = gln_months value = 0 }
+	remove_character_modifier = gln_debtor
+	remove_opinion = { who = event_target:gln_lender modifier = gln_opinion_lent_gold }
+	event_target:gln_lender = {
+		remove_opinion = { who = event_target:gln_borrower modifier = gln_opinion_unpaid_debt }
+	}
+	clear_persistent_event_target = gln_creditor
+	clear_delayed_event = { id = gln.20 }
+	event_target:gln_lender = { gln_lender_mark_effect = yes }
+}
+
+# gln_lender_mark_effect: takes "Gold Lent Out" off a lender nobody owes gold to any more.
+# Scope: event_target:gln_lender.
+gln_lender_mark_effect = {
+	if = {
+		limit = {
+			NOT = {
+				any_playable_ruler = {
+					has_character_flag = gln_in_debt
+					persistent_event_target:gln_creditor = { character = event_target:gln_lender }
+				}
+			}
+		}
+		remove_character_modifier = gln_lending
+	}
+}
+
+# gln_borrower_died_effect: a borrower dies (gln.40). Its heir takes the debt over, with the pledge and the
+# time left (gln.42); an heir with a loan of its own can't, so the dead ruler's treasury pays (gln.34). The
+# debt lapses if there is no heir, or if the heir is the lender. Scope: the dying borrower.
+gln_borrower_died_effect = {
+	gln_targets_effect = yes
+	if = {
+		limit = {
+			current_heir = {
+				is_alive = yes
+				NOT = { character = event_target:gln_lender }
+			}
+		}
+		current_heir = { save_event_target_as = gln_heir }
+		if = {
+			limit = { event_target:gln_heir = { has_character_flag = gln_in_debt } }
+			gln_repay_effect = yes
+		}
+		else = {
+			gln_pass_debt_effect = yes
+		}
+	}
+	else = {
+		gln_lapse_effect = yes
+	}
+}
+
+# gln_pass_debt_effect: event_target:gln_heir takes over the scoped ruler's debt. A debt already due is
+# asked for again (gln_called is not passed on). Scope: the dying borrower; gln_heir saved.
+gln_pass_debt_effect = {
+	event_target:gln_heir = {
+		set_variable = { which = gln_lent which = PREV }
+		set_variable = { which = gln_due which = PREV }
+		set_variable = { which = gln_months which = PREV }
+		set_variable = { which = gln_ext which = PREV }
+		set_character_flag = gln_in_debt
+		save_persistent_event_target = { name = gln_creditor scope = event_target:gln_lender }
+		add_character_modifier = { name = gln_debtor duration = -1 }
+	}
+	if = {
+		limit = { has_character_flag = gln_county_pledge }
+		persistent_event_target:gln_pledged_county = { save_event_target_as = gln_county }
+		event_target:gln_heir = {
+			set_character_flag = gln_county_pledge
+			save_persistent_event_target = { name = gln_pledged_county scope = event_target:gln_county }
+		}
+	}
+	if = {
+		limit = { has_character_flag = gln_treasure_pledge }
+		event_target:gln_heir = { set_character_flag = gln_treasure_pledge }
+	}
+	if = {
+		limit = { has_character_flag = gln_defaulted }
+		event_target:gln_heir = { set_character_flag = gln_defaulted }
+	}
+	clr_character_flag = gln_in_debt
+	clear_persistent_event_target = gln_creditor
+	event_target:gln_heir = {
+		save_event_target_as = gln_borrower
+		gln_bonds_effect = yes
+		log = "gln: debt of [This.gln_due.GetValue] passed to the heir [gln_heir.GetBestName] ([gln_heir.GetID])"
+		character_event = { id = gln.42 days = 1 }
+		character_event = { id = gln.20 days = 30 }
+	}
+}
+
+# gln_lender_died_effect: a lender dies (gln.41). Its heir takes over what every borrower owed it
+# (gln.43); a borrower who is that heir, or a lender without one, owes nothing more. A borrower whose debt
+# was due is asked again, since its letter to the dead lender may never be answered.
+# Scope: the dying lender.
+gln_lender_died_effect = {
+	save_event_target_as = gln_lender
+	if = {
+		limit = { current_heir = { is_alive = yes } }
+		current_heir = { save_event_target_as = gln_heir }
+		any_playable_ruler = {
+			limit = {
+				gln_owes_root = yes
+				NOT = { character = event_target:gln_heir }
+			}
+			save_event_target_as = gln_borrower
+			save_persistent_event_target = { name = gln_creditor scope = event_target:gln_heir }
+			if = {
+				limit = { NOT = { has_character_flag = gln_defaulted } }
+				clr_character_flag = gln_called
+			}
+			event_target:gln_heir = { add_character_modifier = { name = gln_lending duration = -1 } }
+			log = "gln: claim on [gln_borrower.GetBestName] ([gln_borrower.GetID]) passed to the heir [gln_heir.GetBestName] ([gln_heir.GetID])"
+		}
+		event_target:gln_heir = { save_event_target_as = gln_lender }
+		any_playable_ruler = {
+			limit = {
+				has_character_flag = gln_in_debt
+				persistent_event_target:gln_creditor = { character = event_target:gln_heir }
+			}
+			save_event_target_as = gln_borrower
+			gln_bonds_effect = yes
+		}
+		event_target:gln_heir = {
+			character_event = { id = gln.43 days = 1 }
+		}
+		save_event_target_as = gln_lender
+	}
+	any_playable_ruler = {
+		limit = { gln_owes_root = yes }
+		save_event_target_as = gln_borrower
+		gln_lapse_effect = yes
+	}
+}
+
+# Test hooks. The answers' AI chances leave one option when its ruler holds gln_test_option_a (first
+# option), _b, _c or _d (gln_may_pick_a to _d). Only the in-game tests (tests/game/gold_loans/) call these; nothing in
+# play does. Scope: the ruler who will answer.
+gln_test_pick_a_effect = {
+	gln_test_pick_none_effect = yes
+	set_character_flag = gln_test_option_a
+}
+gln_test_pick_b_effect = {
+	gln_test_pick_none_effect = yes
+	set_character_flag = gln_test_option_b
+}
+gln_test_pick_c_effect = {
+	gln_test_pick_none_effect = yes
+	set_character_flag = gln_test_option_c
+}
+gln_test_pick_d_effect = {
+	gln_test_pick_none_effect = yes
+	set_character_flag = gln_test_option_d
+}
+# gln_test_player_effect: gln.50 treats this AI ruler as a player.
+gln_test_player_effect = { set_character_flag = gln_test_player }
+gln_test_pick_none_effect = {
+	clr_character_flag = gln_test_option_a
+	clr_character_flag = gln_test_option_b
+	clr_character_flag = gln_test_option_c
+	clr_character_flag = gln_test_option_d
+}

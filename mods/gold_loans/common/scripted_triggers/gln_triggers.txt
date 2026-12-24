@@ -1,0 +1,213 @@
+# Gold Loans scripted triggers. Conditions live here so the decisions, the events, the reason for war
+# and the in-game tests (tests/game/gold_loans/) check the same ones.
+# A debt is kept on the borrower: flags, variables and two persistent event targets, gln_creditor (the
+# lender) and gln_pledged_county (common/scripted_effects/gln_effects.txt lists them all).
+# Constructs: persistent_event_target in triggers (vanilla/events/HF_antagonize_events.txt);
+# PREVPREV two scopes out (vanilla/events/ze_alliance_events_2.txt); wealth against a variable
+# (vanilla/ChangeLog.txt, "can now take a variable name"; vanilla/events/HFP_crusade_events.txt);
+# any_artifact with flags and quality (vanilla/common/artifacts/artifacts_script.info);
+# any_demesne_province with is_capital (vanilla/events/bankruptcy_events.txt).
+
+# gln_fit_ruler: a ruler who can sign for a loan: a count or higher with land, free, and neither a
+# mercenary captain nor a holy order (the orders have loans of their own in vanilla).
+# Scope: a character.
+gln_fit_ruler = {
+	higher_tier_than = BARON
+	is_landed = yes
+	prisoner = no
+	mercenary = no
+	holy_order = no
+}
+
+# gln_can_lend: may this ruler lend now? 40 gold is the smallest loan. Scope: the lender.
+gln_can_lend = {
+	gln_fit_ruler = yes
+	wealth = 40
+}
+
+# gln_can_borrow: may this ruler borrow now? One loan at a time, and no answer owed to another offer.
+# Scope: the borrower.
+gln_can_borrow = {
+	gln_fit_ruler = yes
+	NOT = { has_character_flag = gln_in_debt }
+	NOT = { has_character_flag = gln_answering }
+}
+
+# gln_can_repay: the borrower has the whole sum owed. Scope: the borrower.
+gln_can_repay = {
+	wealth = gln_due
+}
+
+# gln_debt_is_due: the borrower owes gold, was asked for it, and hasn't refused. Guards the answers of
+# gln.30, so that a second, older page can't settle the debt twice. Scope: the borrower.
+gln_debt_is_due = {
+	has_character_flag = gln_in_debt
+	has_character_flag = gln_called
+	NOT = { has_character_flag = gln_defaulted }
+}
+
+# gln_bound_by_faith: charging interest is a sin: Christian and Muslim lenders (README.md, "History").
+# Scope: the lender.
+gln_bound_by_faith = {
+	OR = {
+		religion_group = christian
+		religion_group = muslim
+	}
+}
+
+# gln_pledgeable_province: a county its holder can pledge: not the capital, and not pledged already.
+# Scope: a province.
+gln_pledgeable_province = {
+	is_capital = no
+	NOT = { has_province_modifier = gln_pledged_land }
+}
+
+# gln_can_pledge_county: the borrower has a county to pledge to event_target:gln_lender. A vassal of
+# another realm can't: a county handed over would leave its liege's realm without a war.
+# Scope: the borrower.
+gln_can_pledge_county = {
+	num_of_count_titles = 2
+	OR = {
+		independent = yes
+		same_realm = event_target:gln_lender
+	}
+	any_demesne_province = {
+		gln_pledgeable_province = yes
+	}
+}
+
+# gln_pledgeable_treasure: an artifact worth pledging (quality 2 or more) that isn't pledged and that
+# its owner may give away to event_target:gln_lender. Scope: an artifact.
+gln_pledgeable_treasure = {
+	quality >= 2
+	NOT = { has_artifact_flag = gln_pledged }
+	artifact_can_be_gifted_to = event_target:gln_lender
+}
+
+# gln_pledge_in_hand: the borrower still holds the pledge itself and can hand it over in peace.
+# Scope: the borrower.
+gln_pledge_in_hand = {
+	OR = {
+		AND = {
+			has_character_flag = gln_treasure_pledge
+			any_artifact = { has_artifact_flag = gln_pledged }
+		}
+		AND = {
+			has_character_flag = gln_county_pledge
+			num_of_count_titles = 2
+			persistent_event_target:gln_pledged_county = {
+				owner = { character = PREVPREV }
+			}
+		}
+	}
+}
+
+# gln_pledge_in_reach: a war for the debt can still take the pledge: the borrower holds it, or has given
+# the county to a vassal. A borrower's last county is never taken.
+# Scope: the borrower.
+gln_pledge_in_reach = {
+	OR = {
+		gln_pledge_in_hand = yes
+		AND = {
+			has_character_flag = gln_county_pledge
+			num_of_count_titles = 2
+			persistent_event_target:gln_pledged_county = {
+				owner = { is_liege_or_above = PREVPREV }
+			}
+		}
+	}
+}
+
+# gln_owes_root: the scoped ruler owes gold to ROOT. Scope: a character; ROOT = the lender.
+gln_owes_root = {
+	has_character_flag = gln_in_debt
+	persistent_event_target:gln_creditor = { character = ROOT }
+}
+
+# gln_defaulted_on_root: the scoped ruler refused to repay ROOT, so ROOT may go to war for the debt.
+# Scope: a character; ROOT = the lender.
+gln_defaulted_on_root = {
+	has_character_flag = gln_defaulted
+	gln_owes_root = yes
+}
+
+# gln_ai_presses_debt: an AI lender would go to war for a refused debt: grown up and free, at peace, no
+# coward, bound by no alliance or pact to event_target:gln_borrower, a quarter stronger at least, and
+# allowed to by the game (can_use_cb: vanilla/ChangeLog.txt; vanilla/decisions/jd_grace_decisions.txt).
+# Scope: the lender.
+gln_ai_presses_debt = {
+	ai = yes
+	war = no
+	prisoner = no
+	is_adult = yes
+	NOT = { trait = craven }
+	NOT = { is_allied_with = event_target:gln_borrower }
+	NOT = { has_non_aggression_pact_with = event_target:gln_borrower }
+	relative_power = { who = event_target:gln_borrower power = 1.25 }
+	can_use_cb = {
+		target = event_target:gln_borrower
+		casus_belli = gln_debt_collection
+	}
+}
+
+# gln_ai_repays_early: an AI borrower at peace pays once it has half as much again as it owes: in the
+# loan's last year, or when it has already defaulted. Scope: the borrower, with gln_spare set.
+gln_ai_repays_early = {
+	ai = yes
+	war = no
+	wealth = gln_spare
+	OR = {
+		has_character_flag = gln_defaulted
+		NOT = { check_variable = { which = gln_months value = 13 } }
+	}
+}
+
+# gln_ai_needs_loan: an AI ruler that would ask ROOT, a player, for a loan: short of gold, at war or in
+# debt, with an income to repay from, and on fair terms with ROOT.
+# Scope: a character; ROOT = the player.
+gln_ai_needs_loan = {
+	ai = yes
+	gln_can_borrow = yes
+	is_within_diplo_range = ROOT
+	yearly_income = 20
+	NOT = { wealth = 40 }
+	OR = {
+		war = yes
+		NOT = { wealth = 0 }
+	}
+	opinion = { who = ROOT value = 0 }
+	NOT = { is_rival = ROOT }
+	NOT = { any_current_enemy = { character = ROOT } }
+	NOT = { has_character_modifier = gln_defaulter }
+}
+
+# gln_may_pick_a to _d: false only when a test hook points at another option (gln_test_pick_a_effect to _d,
+# common/scripted_effects/gln_effects.txt), so always true in play. Scope: the ruler who answers.
+gln_may_pick_a = {
+	NOT = {
+		has_character_flag = gln_test_option_b
+		has_character_flag = gln_test_option_c
+		has_character_flag = gln_test_option_d
+	}
+}
+gln_may_pick_b = {
+	NOT = {
+		has_character_flag = gln_test_option_a
+		has_character_flag = gln_test_option_c
+		has_character_flag = gln_test_option_d
+	}
+}
+gln_may_pick_c = {
+	NOT = {
+		has_character_flag = gln_test_option_a
+		has_character_flag = gln_test_option_b
+		has_character_flag = gln_test_option_d
+	}
+}
+gln_may_pick_d = {
+	NOT = {
+		has_character_flag = gln_test_option_a
+		has_character_flag = gln_test_option_b
+		has_character_flag = gln_test_option_c
+	}
+}

@@ -1,0 +1,31 @@
+# Gold Loans opinion modifiers. Format as vanilla/common/opinion_modifiers/00_opinion_modifiers.txt.
+# Durations are set where they are given (years = N).
+
+# The borrower's opinion of the lender while the loan runs.
+gln_opinion_lent_gold = {
+	opinion = 10
+}
+
+# The lender's opinion of a borrower who refused to repay. A liege may imprison the vassal or revoke one
+# title for it without tyranny (prison_reason and revoke_reason as vanilla's opinion_traitor), since a
+# liege can't go to war with its own vassal over a debt.
+gln_opinion_unpaid_debt = {
+	opinion = -30
+	prison_reason = yes
+	revoke_reason = yes
+}
+
+# The lender's opinion of a borrower who repaid in full.
+gln_opinion_kept_word = {
+	opinion = 10
+}
+
+# The borrower's opinion of a lender who forgave the debt.
+gln_opinion_forgave_debt = {
+	opinion = 25
+}
+
+# The borrower's opinion of a lender who took the pledge.
+gln_opinion_took_pledge = {
+	opinion = -15
+}

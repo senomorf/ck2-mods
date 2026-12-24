@@ -1,0 +1,18 @@
+# Gold Loans on_actions. Several files may add to one on_action
+# (vanilla/common/on_actions/_on_actions.info).
+
+# A ruler dies: its debt (gln.40) and what others owe it (gln.41) pass to its heir. on_death fires before
+# succession, so current_heir is the heir (vanilla MNM.6012 passes the Assassins' debt on this way).
+on_death = {
+	events = {
+		gln.40
+		gln.41
+	}
+}
+
+# Once a year an AI ruler short of gold may ask a player for a loan (gln.50, players only).
+on_yearly_pulse = {
+	events = {
+		gln.50
+	}
+}

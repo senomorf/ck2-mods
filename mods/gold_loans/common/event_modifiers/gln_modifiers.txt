@@ -1,0 +1,24 @@
+# Gold Loans modifiers. Format as vanilla/common/event_modifiers/00_event_modifiers.txt (icons 6 and 24
+# are its good and bad money icons; borrowed_from_jews names its sum in its title, as gln_debtor does).
+
+# On the borrower while the loan runs; its title says what is owed, and to whom. No effect of its own.
+gln_debtor = {
+	icon = 24
+}
+
+# On the lender while any ruler owes it gold. No effect of its own.
+gln_lending = {
+	icon = 6
+}
+
+# On a borrower who refused to repay: ten years, or until the debt is paid. AI lenders refuse it.
+gln_defaulter = {
+	icon = 24
+	general_opinion = -5
+	monthly_character_prestige = -0.25
+}
+
+# On a pledged county, so both rulers see which it is. No effect of its own.
+gln_pledged_land = {
+	icon = 24
+}
