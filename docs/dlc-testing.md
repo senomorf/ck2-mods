@@ -1,103 +1,65 @@
 # Testing with DLC
 
-Status (2026-11-28): **not working yet**. The fleet runners and the live test box run CK2 with no
-Steam client, so the game counts every DLC as inactive (`docs/ck2-notes.md`, rows on `has_dlc` and
-on Way of Life events). Mods that need a DLC (Carousing Invitations #81, the pirate rework #82, the
-manuscripts idea #75) can't have their DLC parts tested in CI. This page is the plan, what is built
-so far, and what the host setup must find out.
+CK2 counts a DLC only when a Steam client that owns it answers the game. One of the two `ck2`
+runners, dunkirk, has such a client: the owner's own Steam, signed in by the owner and kept offline.
+A campaign run there plays with every DLC active. A run on the other runner, or on the live test
+box, plays with none. The host's side was built in senomorf/homelab#3274, this repo's in #88.
 
-## Approach
+Not used, ever: DLC unlockers or anything else that fakes Steam's answer (CreamAPI and the like),
+login files copied from another machine, or credentials handled by a session or a script. The owner
+types the Steam login.
 
-The owner owns every CK2 DLC on Steam. The runner gets the real Steam client, signed in to the
-owner's account once, and then kept in **offline mode**. The game asks the local Steam client which
-DLC the account owns, the same way it does on the owner's PC.
+## How it works
 
-Not used, ever: DLC unlockers or anything else that fakes Steam's ownership answer (CreamAPI and
-the like), copies of another machine's Steam login files, or credentials handled by a session or a
-script. The owner types the Steam login themselves, on the box's screen.
+1. The runner host runs Steam in a container of its own, with no network. Steam answers games on a
+   local port, and the host offers that port to jobs as a socket, next to a copy of Steam's
+   `steamclient.so`. `CK2_STEAM_IPC` names the folder that holds both.
+2. `tools/steam-bridge.sh`, used by `tools/campaign.sh` and `tools/smoke.sh`, puts that port inside
+   the network namespace the game runs in (`unshare -rn`). The game finds Steam on its own
+   loopback, port 57343, and still has no other network.
+3. The game asks Steam which DLC are installed, so CK2 is also installed in that Steam's library.
+   Owning them isn't enough: before that install the game counted 0 of 16, though Steam said every
+   DLC was owned (homelab#3274, 2026-12-05). Jobs still run the game from `/game`.
 
-## What the owner sees
+**The login stays out of jobs.** A job gets the socket and one library file. Steam's own files,
+the saved login among them, are in a volume that no job mounts (homelab#3274).
 
-- **Friends don't see the box.** In offline mode the Steam client doesn't connect to the Steam
-  network, so it shows no presence and no "playing Crusader Kings II" [Unverified: Valve's
-  description of offline mode and community reports; the host probe checks it from a friend's
-  view]. The box is online only for the one-time login and for a rare refresh (below). For those,
-  the owner sets their status to Invisible before signing in, and the game never runs while the
-  box's Steam is online.
-- **Playing on polaris while tests run.** Steam's servers don't know about a client in offline
-  mode, so the owner's own game on polaris gets no "playing on another computer" warning and
-  neither session is cut off [Unverified: community reports of two machines on one account, one of
-  them offline; the probe checks it].
-- **If the box is online by mistake** and the owner starts the game on polaris, Steam warns them.
-  The rule is that the owner always wins: they choose to play, Steam ends the box's session, and
-  the pipeline reports that run as *interrupted, the account is in use elsewhere*, never as a mod
-  failure, and doesn't retry until a later run. Nothing in the pipeline ever answers that warning
-  or takes the session back. [Unverified] How the game reacts when Steam ends its session (exits,
-  or carries on with DLC off) is for the probe to find out; the DLC check below catches the second
-  case.
+**The owner's own play.** Steam has no network during runs, so its servers can't see it. A run
+should therefore neither show the account online nor cause a "playing on another computer" warning
+on the owner's PC. [Unverified] until the owner has played during a run. Steam goes online only for
+a sign-in or a refresh, which the owner starts.
 
-## Guarantees the host gives
+## What a run checks
 
-These are for the host setup (senomorf/homelab), so they don't rest on Steam's settings alone:
+- **DLC probe.** `tools/harness.py install` adds an `on_startup` event (`ck2test_dlc.1`) to each mod
+  copy. It logs `CK2TEST dlc <name> on|off` once per load for the 16 names that vanilla's own script
+  checks (`DLC_NAMES`). The report prints `DLC active: N of 16`.
+- **DLC expected.** With Steam, `tools/campaign.sh` sets `CK2_EXPECT_DLC=all` unless it is already
+  set (to a comma-separated list of those names), and the report fails when one is off or the probe
+  never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.
+- **Steam missing.** On a runner that sets `CK2_STEAM_IPC` but has no socket, the campaign refuses
+  to start and says so. The smoke test boots without DLC and warns.
+- **Cache.** Vanilla's save and base versions' saves made with DLC are kept apart from those made
+  without (`dlc/` in `CAMPAIGN_CACHE`).
 
-1. During test runs the Steam client has no route to Steam's servers. The game already runs with
-   no network (`unshare -rn`, `docs/test-pipeline.md`); the Steam client needs the same, by the
-   host's firewall or a network namespace. Then a run can't make the account show online, can't
-   take a session from the owner, and can't trigger an update.
-2. Going online is a manual step the owner starts (the login, a refresh), never a job's.
-3. The Steam login stays on the host. Jobs get a read-only copy of the Steam home, so a job can't
-   change or leak it, and nothing about it goes into this public repo.
+A job lands on whichever runner is free, so write in-game tests that hold both with and without DLC:
+check `has_dlc`, and report "not checked" when it is off (`tests/game/carousing_invites` does).
 
-## What the pipeline does
+## When DLC is missing
 
-Built (this PR):
+| What the run says | Meaning | Who acts |
+| --- | --- | --- |
+| `this runner's Steam is not running` | the host has no socket: Steam is down | a senomorf/homelab issue |
+| the game exits a few seconds after it starts | [Inference] the socket is there, but no Steam answers behind it | a senomorf/homelab issue |
+| `expected DLC not active` | Steam answers, but not for that DLC. [Inference] Its offline login has lapsed | the owner signs in again; the steps are in homelab's docs |
 
-- **DLC probe.** `tools/harness.py install` adds two files to every mod copy it installs: an
-  `on_startup` event (`ck2test_dlc.1`) that logs `CK2TEST dlc <name> on|off` once per load for each
-  DLC vanilla's own script checks (`DLC_NAMES` in `tools/harness.py`: the expansions and the
-  content packs that gate gameplay). The harness report prints `DLC active: N of 16: ...`, so every
-  campaign run shows which DLC the game saw. Today that is 0 of 16.
-- **DLC expectation.** With env `CK2_EXPECT_DLC` set (a comma-separated list of those names, or
-  `all`), the report fails when one of them is off or the probe never reported. The campaign
-  workflow passes the repository variable `CK2_EXPECT_DLC`, unset today, so DLC never fails a run
-  until a runner has it. Once a runner has DLC, this is what stops a run from silently passing with
-  DLC off (Steam not running, an expired offline login, the account in use elsewhere).
-
-After the host setup (follow-up):
-
-- `tools/campaign.sh` (and `tools/smoke.sh`) start the Steam client in offline mode before the
-  game, or attach to the one the host runs, and refuse to start it online.
-- DLC-gated test checks stop reporting "not checked" (e.g. `tests/game/carousing_invites`, the
-  WoL.4000 letter and the WoL.4010 party), and a test asserts `has_dlc = "Way of Life"` is true.
-- DLC jobs go to runners labelled for it, if only some hosts get Steam.
-
-## Open questions for the host probe
-
-1. Does the game's `SteamAPI_Init()` succeed against a Steam client in offline mode when the game
-   is started from `/game` (it has `steam_appid.txt` = 203770), or must CK2 be installed in that
-   Steam client's own library?
-2. Does it still work with the game in its own network namespace (`unshare -rn`)? [Inference] The
-   client and the game talk through files and shared memory under the user's home and `/dev/shm`,
-   not the network, so it should; not tested.
-3. Does `has_dlc` come out true for the owned DLC in offline mode? The probe above answers it.
-4. How long does offline mode last? Valve says indefinitely; some users report being asked to go
-   online after two weeks to three months [Unverified]. When it lapses the DLC check fails, and the
-   owner does a refresh.
-5. Steam on Linux refuses to run as root, and the runner containers are ephemeral and can run two
-   jobs at once: where the Steam home lives and how each job gets its copy.
-
-## Refresh
-
-When the DLC check fails with every DLC off on a runner that had them, or the probe reports that
-offline mode needs a login: the owner sets Invisible, takes the box's Steam online once (the host
-issue documents how they reach its screen), lets it sign in, sets offline mode again, and closes
-Steam cleanly (a killed client can lose what offline mode needs [Unverified, community reports]).
+How long an offline login lasts is not known. Valve says it has no limit; some users report being
+asked to go online after two weeks to three months [Unverified]. This one dates from 2026-12-05.
 
 ## Sources
 
-- Steam offline mode, intended to last indefinitely: [PC Gamer](https://pcgamer.com/steam-client-should-allow-you-to-run-in-offline-mode-for-as-long-as-you-like-say-valve),
+- Host measurements: senomorf/homelab#3274 (private) and #88.
+- Offline mode, meant to last indefinitely: [PC Gamer](https://pcgamer.com/steam-client-should-allow-you-to-run-in-offline-mode-for-as-long-as-you-like-say-valve),
   [PCGamesN](https://pcgamesn.com/steam-offline-mode-designed-be-indefinite-valve-are-working-make-it-more-robust).
-- One account on two machines, one in offline mode: [Steam forum](https://steamcommunity.com/discussions/forum/1/1744478429686109412),
+- One account on two machines, one of them offline: [Steam forum](https://steamcommunity.com/discussions/forum/1/1744478429686109412),
   [Steam forum](https://steamcommunity.com/discussions/forum/1/601897727418212675/?l=english).
-- Offline mode versus Invisible status: [How-To Geek](https://www.howtogeek.com/791866/how-to-appear-offline-on-steam/).
-- The game folder's Steam files and `.dlc` names: the live test box's `/game`, 2026-11-28.
