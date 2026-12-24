@@ -24,11 +24,11 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 
 ## How it works
 
-1. Each year a ruler at peace with a coast may be targeted: a chance of 300 in 5,300 (about 6%) in a yearly draw of the mod's own, and only if someone has a motive. Vanilla's event had the same weight, 300, but in a list it shared with some 360 other events whose weights add up to 56,000, so it was drawn less often the more of those a ruler qualified for. If some ruler has a motive and the means, a corsair captain offers that ruler his services. A motive is being your rival, or an opinion of you below −25. The means are a port and 40 gold. Allies, pact partners and rulers tied to you by tribute never get the offer; rivals are asked first.
-2. The backer pays 40 gold or sends him away. AI rulers pay more often when deceitful, ambitious or envious, or when you are their rival; seldom when honest or just.
+1. Each year a ruler at peace with a coast may be targeted: a chance of 300 in 5,300 (about 6%) in a yearly draw of the mod's own, and only if someone has a motive. Vanilla's event had the same weight, 300, but in a list it shared with some 360 other events whose weights add up to 56,000, so it was drawn less often the more of those a ruler qualified for. If some ruler has a motive and the means, a corsair captain offers that ruler his services. A motive is being your rival, or an opinion of you below −25. The means are a port and the captain's price. Allies, pact partners and rulers tied to you by tribute never get the offer; rivals are asked first.
+2. The backer pays a tenth of a year's income (at least 5 gold, at most 100) or sends him away. AI rulers pay more often when deceitful, ambitious or envious, or when you are their rival; seldom when honest or just.
 3. If paid, every coastal province of your realm yields 5% less tax for one year. You are told corsairs are raiding and that someone pays them, but not who. You choose one answer:
-   - **Hunt them down:** 25 gold; in 30 days they are driven off and the penalty ends.
-   - **Find out who pays them:** your spymaster tries for 60 days: 40% chance, 60% with intrigue 12 or more, 80% with 18 or more. If the backer is found you may demand they recall the corsairs and pay you 40 gold, denounce them in public (they lose 50 prestige and you think 25 worse of them for five years), or keep quiet. A backer faced with a demand pays and recalls them, or denies it (you think 25 worse of them for five years, and the raids go on).
+   - **Hunt them down:** 3% of your yearly income (at least 1 gold, at most 30); in 30 days they are driven off and the penalty ends.
+   - **Find out who pays them:** your spymaster tries for 60 days: 40% chance, 60% with intrigue 12 or more, 80% with 18 or more. If the backer is found you may demand they recall the corsairs and pay damages, as much as the captain cost them (a tenth of their yearly income, 5 to 100 gold), denounce them in public (they lose 50 prestige and you think 25 worse of them for five years), or keep quiet. A backer faced with a demand pays and recalls them, or denies it (you think 25 worse of them for five years, and the raids go on).
    - **Let the steward guard the harbours:** free; in 90 days the corsairs may give up: 40%, 60% with stewardship 12 or more, 80% with 18 or more.
    - **Wait them out:** the penalty lasts the year.
 4. While corsairs raid you, no one else can send more.
@@ -36,9 +36,10 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 ## Balance
 
 - **Only enemies of a kind.** Allies who like you never raid you. Rivals and rulers who dislike you can, at a price.
-- **The backer pays.** [Inference: from typical county tax, not measured] 40 gold is more than the raid takes from most realms in a year, so the AI does it out of spite or rivalry, not profit; a player who backs corsairs pays the same and risks being found out.
+- **Prices follow income.** Fixed prices can't fit a game where one independent ruler earns 5 gold a year and another 300. In the 1067 start, the middling independent king earns 87 gold a year and the middling lesser ruler 23 (counted from a save: 242 independent rulers with an income). So each price is a share of the payer's yearly income, as vanilla does for many events, with a floor so that it is never free and a cap so that a late-game empire isn't asked for a fortune. The option's tooltip should show the exact sum before you choose [Unverified until a UI test reads it].
+- **The backer pays more than it destroys.** A raid takes at most about 5% of a year's income from a ruler of the same size [Inference: from the modifier, not measured], and hiring costs the backer 10% of its own. The AI does it out of spite or rivalry, not profit; a player who backs corsairs pays the same, and risks paying it again as damages.
+- **No answer is always best.** By our arithmetic, hunting saves about 4.6% of a year's income for 3%, a sure gain of 1.6%. The steward costs nothing and saves 1.5% on average with poor skill, 2.3% at 12 and 3% at 18. Because of the 1 gold floor, hunting pays for itself only above about 22 gold a year, which about half of the lesser rulers earn. So a ruler with a poor steward should hunt, one with a good steward should trust them, and the spymaster suits a ruler who wants the culprit's name or gold.
 - **Mild damage.** −5% tax in coastal provinces for one year (the owner's figure), against vanilla's −20% for five years.
-- **Every answer costs something:** gold, time with the raids still on, or a chance that fails. Hunting is the sure, paid way; the steward is free but slow and unsure; the spymaster turns it into a diplomatic matter with the backer.
 - **Same rules for players and AI.** Players get the captain's offer as an event, as AI rulers do; there is no decision to start raids on demand.
 - **No reason for war.** Finding out who pays the corsairs lets you demand damages or shame them, never attack them (owner, 2026-12-24). A war is far out of proportion to 5% of coastal tax for a year, and it would turn a hired nuisance into a cheap way to manufacture claims.
 - **Idle allies may still walk away.** Vanilla's separate rule, that an AI war leader may end the alliance with an ally who sat out its war for four years, is kept unchanged (owner, 2026-12-24): four years is long, and an alliance should ask something of both sides.
@@ -69,7 +70,3 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 - `common/opinion_modifiers/crs_opinion_modifiers.txt`: `crs_opinion_backed_corsairs` (−25).
 - `common/on_actions/crs_on_actions.txt`: crs.100 on load; crs.0 in a yearly draw of its own.
 - AI chances also react to the flags `crs_test_option_a` to `_d`, set only by the test hooks `crs_test_pick_*_effect`, which only the in-game tests call (`tests/game/rival_corsairs/`).
-
-## Open questions for the owner
-
-1. Are the prices right: 40 gold to back corsairs, 25 to hunt them, 40 in damages? They are guesses, and look too high for small and middling realms: England earned about 5 gold a month in 1067 (`docs/ck2-notes.md`), so 5% of its tax for a year is about 3 gold at most.

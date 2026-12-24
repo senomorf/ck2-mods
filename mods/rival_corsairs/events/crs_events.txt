@@ -46,7 +46,8 @@ character_event = {
 	}
 }
 
-# crs.1: a corsair captain offers the backer to raid crs_victim's coast for 40 gold.
+# crs.1: a corsair captain offers the backer to raid crs_victim's coast for a tenth
+# of a year's income (5 to 100 gold).
 # ROOT = the backer. AI rulers take it more often when deceitful, ambitious or envious, or when
 # crs_victim is their rival; seldom when honest or just.
 character_event = {
@@ -61,8 +62,9 @@ character_event = {
 	option = {
 		name = EVTOPTA_crs_1
 		trigger = {
-			wealth = 40
+			crs_can_pay_corsairs = yes
 		}
+		crs_pay_corsairs_effect = yes
 		custom_tooltip = {
 			text = crs_tt_hire_corsairs
 			hidden_tooltip = {
@@ -105,12 +107,13 @@ character_event = {
 		crs_start_raids_effect = yes
 	}
 
-	# Hunt them down: 25 gold, done in 30 days
+	# Hunt them down: 3% of a year's income (1 to 30 gold), done in 30 days
 	option = {
 		name = EVTOPTA_crs_2
 		trigger = {
-			wealth = 25
+			crs_can_pay_hunters = yes
 		}
+		crs_pay_hunters_effect = yes
 		custom_tooltip = {
 			text = crs_tt_hunt
 			hidden_tooltip = {
@@ -119,7 +122,7 @@ character_event = {
 		}
 		ai_chance = {
 			factor = 1
-			modifier = { factor = 2 wealth = 150 }
+			modifier = { factor = 2 scaled_wealth = 0.5 }
 			modifier = { factor = 0.5 trait = greedy }
 			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
 		}
@@ -279,8 +282,9 @@ letter_event = {
 	option = {
 		name = EVTOPTA_crs_6
 		trigger = {
-			wealth = 40
+			crs_can_pay_corsairs = yes
 		}
+		crs_pay_damages_effect = yes
 		custom_tooltip = {
 			text = crs_tt_pay_off
 			hidden_tooltip = {

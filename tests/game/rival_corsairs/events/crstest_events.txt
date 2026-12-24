@@ -9,7 +9,8 @@ namespace = crstest
 # - V, raided by B, walks the whole chain over about 110 days (crstest.2 to crstest.13): hire,
 #   raid, hunt (crs.3), investigate, both answers to a demand (crs.6, crs.7, crs.8), denounce,
 #   keep quiet, the steward's watch (crs.9, crs.10) and enduring; each step checks the raid's
-#   modifiers. crstest.13 logs CK2TEST done.
+#   modifiers. crstest.14 measures the gold and prestige the answers move. crstest.13 logs
+#   CK2TEST done.
 # - V2, with B2 its rival, runs the yearly start (crs.0) and the backer's refusal, lifts a
 #   planted vanilla "Marauding Pirates" on load's event (crs.100), and fires the retired letters
 #   (ZE.9101 to ZE.9132) and ZE.9001 (crstest.20, crstest.21, in zz_crstest_ze_events.txt).
@@ -257,7 +258,72 @@ character_event = {
 		crs_end_raids_effect = yes
 		if = { limit = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } log = "CK2TEST pass ending the raid lifts its modifiers" }
 		if = { limit = { NAND = { NOT = { has_character_modifier = crs_corsairs_at_large } NOT = { any_realm_province = { has_province_modifier = crs_corsair_raids } } } } log = "CK2TEST fail ending the raid lifts its modifiers: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = crstest.14 }
 		character_event = { id = crstest.13 days = 2 }
+	}
+}
+
+# crstest.14 (day 108, ROOT = V): the gold and prestige each answer moves, measured around the mod's
+# own effects within one day, so no income or other spending falls in between. Prices follow the
+# payer's yearly income between a floor and a cap (crs_effects.txt); damages equal the captain's
+# price, since B pays both the same day. Then B's gold is run down below nothing and raised again,
+# to check who can pay.
+character_event = {
+	id = crstest.14
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = crs_victim
+		event_target:crstest_b = { save_event_target_as = crs_backer }
+		event_target:crstest_b = { wealth = 300 export_to_variable = { which = global_crstest_b0 value = wealth } export_to_variable = { which = global_crstest_p0 value = prestige } export_to_variable = { which = global_crstest_b_income value = yearly_income } }
+		wealth = 100
+		event_target:crstest_b = { crs_pay_corsairs_effect = yes export_to_variable = { which = global_crstest_b1 value = wealth } }
+		export_to_variable = { which = global_crstest_v0 value = wealth }
+		event_target:crstest_b = { crs_pay_damages_effect = yes export_to_variable = { which = global_crstest_b2 value = wealth } }
+		export_to_variable = { which = global_crstest_v1 value = wealth }
+		export_to_variable = { which = global_crstest_v_income value = yearly_income }
+		crs_pay_hunters_effect = yes
+		export_to_variable = { which = global_crstest_v2 value = wealth }
+		crs_denounce_effect = yes
+		event_target:crstest_b = { export_to_variable = { which = global_crstest_p1 value = prestige } }
+		set_variable = { which = global_crstest_price which = global_crstest_b0 }
+		subtract_variable = { which = global_crstest_price which = global_crstest_b1 }
+		set_variable = { which = global_crstest_damages which = global_crstest_b1 }
+		subtract_variable = { which = global_crstest_damages which = global_crstest_b2 }
+		set_variable = { which = global_crstest_got which = global_crstest_v1 }
+		subtract_variable = { which = global_crstest_got which = global_crstest_v0 }
+		set_variable = { which = global_crstest_hunt which = global_crstest_v1 }
+		subtract_variable = { which = global_crstest_hunt which = global_crstest_v2 }
+		set_variable = { which = global_crstest_shame which = global_crstest_p0 }
+		subtract_variable = { which = global_crstest_shame which = global_crstest_p1 }
+		set_variable = { which = global_crstest_gap which = global_crstest_price }
+		subtract_variable = { which = global_crstest_gap which = global_crstest_damages }
+		set_variable = { which = global_crstest_lost which = global_crstest_damages }
+		subtract_variable = { which = global_crstest_lost which = global_crstest_got }
+		log = "crstest: prices: captain [global_crstest_price.GetValue], damages [global_crstest_damages.GetValue] of a yearly income of [global_crstest_b_income.GetValue]; hunters [global_crstest_hunt.GetValue] of [global_crstest_v_income.GetValue]"
+		if = { limit = { check_variable = { which = global_crstest_price value = 4.999 } NOT = { check_variable = { which = global_crstest_price value = 100.001 } } } log = "CK2TEST pass the captain's price is between 5 and 100 gold" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_price value = 4.999 } NOT = { check_variable = { which = global_crstest_price value = 100.001 } } } } log = "CK2TEST fail the captain's price is between 5 and 100 gold: [global_crstest_price.GetValue]" }
+		if = { limit = { check_variable = { which = global_crstest_hunt value = 0.999 } NOT = { check_variable = { which = global_crstest_hunt value = 30.001 } } } log = "CK2TEST pass the hunters' price is between 1 and 30 gold" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_hunt value = 0.999 } NOT = { check_variable = { which = global_crstest_hunt value = 30.001 } } } } log = "CK2TEST fail the hunters' price is between 1 and 30 gold: [global_crstest_hunt.GetValue]" }
+		if = { limit = { check_variable = { which = global_crstest_gap value = -0.01 } NOT = { check_variable = { which = global_crstest_gap value = 0.01 } } } log = "CK2TEST pass damages cost the backer as much as the captain did" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_gap value = -0.01 } NOT = { check_variable = { which = global_crstest_gap value = 0.01 } } } } log = "CK2TEST fail damages cost the backer as much as the captain did: [global_crstest_damages.GetValue] against [global_crstest_price.GetValue]" }
+		if = { limit = { check_variable = { which = global_crstest_lost value = -0.01 } NOT = { check_variable = { which = global_crstest_lost value = 0.01 } } } log = "CK2TEST pass the raided ruler gets all the damages paid" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_lost value = -0.01 } NOT = { check_variable = { which = global_crstest_lost value = 0.01 } } } } log = "CK2TEST fail the raided ruler gets all the damages paid: [global_crstest_got.GetValue] of [global_crstest_damages.GetValue]" }
+		if = { limit = { check_variable = { which = global_crstest_shame value = 49.99 } NOT = { check_variable = { which = global_crstest_shame value = 50.01 } } } log = "CK2TEST pass denouncing costs the backer 50 prestige" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_shame value = 49.99 } NOT = { check_variable = { which = global_crstest_shame value = 50.01 } } } } log = "CK2TEST fail denouncing costs the backer 50 prestige: [global_crstest_shame.GetValue]" }
+		event_target:crstest_b = {
+			while = {
+				count = 400
+				limit = { wealth = 0 }
+				wealth = -25
+			}
+		}
+		if = { limit = { NOT = { event_target:crstest_b = { crs_can_pay_corsairs = yes } } NOT = { event_target:crstest_b = { crs_can_pay_hunters = yes } } } log = "CK2TEST pass a ruler without gold can pay neither corsairs nor hunters" }
+		if = { limit = { NAND = { NOT = { event_target:crstest_b = { crs_can_pay_corsairs = yes } } NOT = { event_target:crstest_b = { crs_can_pay_hunters = yes } } } } log = "CK2TEST fail a ruler without gold can pay neither corsairs nor hunters: [crstest_b.GetBestName] ([crstest_b.GetID]) can" }
+		event_target:crstest_b = { wealth = 130 }
+		if = { limit = { event_target:crstest_b = { crs_can_pay_corsairs = yes crs_can_pay_hunters = yes } } log = "CK2TEST pass a ruler with over 100 gold can pay both" }
+		if = { limit = { NAND = { event_target:crstest_b = { crs_can_pay_corsairs = yes crs_can_pay_hunters = yes } } } log = "CK2TEST fail a ruler with over 100 gold can pay both: [crstest_b.GetBestName] ([crstest_b.GetID]) can't" }
 	}
 }
 
