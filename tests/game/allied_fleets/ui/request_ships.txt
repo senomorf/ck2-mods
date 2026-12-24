@@ -1,11 +1,10 @@
 # UI test (#38, step 7): as King Harold II of England, at war, ask his ally King Svend II of Denmark
 # for ships through Svend's diplomacy menu, as a player would, and wait for the decision to run.
-# Coordinates were read off the live test box's screenshots (1280x720). Run it on the box from
-# vanilla's 1067.1.1 save (docs/test-pipeline.md, "UI tests"):
-#   tools/box-run.sh env CAMPAIGN_PROBE_SAVE=.box/start.ck2 CAMPAIGN_PROBE_MOD=allied_fleets \
-#     CAMPAIGN_PROBE_TESTS=no CAMPAIGN_PROBE_EFFECTS=tests/game/allied_fleets/ui/request_ships_effects.txt \
-#     tools/campaign.sh --steps tests/game/allied_fleets/ui/request_ships.txt
+# Coordinates were read off the live test box's screenshots (1280x720). It starts from
+# vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui allied_fleets request_ships
 launch -startgame -start_save=%SAVE%
+effects request_ships_effects.txt
 until 300 Launching SINGLEPLAYER-game
 wait 25                 # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
 focus
@@ -24,17 +23,14 @@ wait 3
 key grave
 wait 5
 rclick 150 190         # Svend's portrait: the diplomacy menu
+movetext 15 Ask for Ships   # its tooltip lists the requirements
 wait 3
-move 338 267           # Ask for Ships (was Request Ships; re-read the spot for #49); its tooltip lists the requirements
-wait 4
 shot menu
-click 338 267          # the decision's window
-wait 4
-shot window
-move 606 500           # the acceptance ("Yes", "Maybe" or "No", v0.2): its tooltip lists the lender's score and reasons
-wait 3
+clicktext 5 Ask for Ships   # the decision's window
+movetext 15 +0-24 Do it!    # the acceptance above it ("Yes", "Maybe" or "No", v0.2)
+seetext 10 Acceptance Score:   # its tooltip: the lender's score and reasons
 shot acceptance
-click 606 524          # Do it!
+clicktext 5 Do it!
 until 20 CK2TEST took afl_ask_war_loan root=101515 from=122
-wait 3
+seetext 15 we will manage without.   # afl.10's last option, whatever counts Svend can spare
 shot answer            # Harold's choice of count (afl.10) opens on the same day, while the game stays paused; Svend's own ports may hold under 50, and then it offers none
