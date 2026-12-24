@@ -1,0 +1,17 @@
+# Checks on the campaign run's game.log for gold_loans (tools/harness.py report; format there).
+count line gln: signed >= 25                          # most cases found their rulers and signed a loan
+count fired gln.21 >= 1                               # the reminder came three months before the day
+count fired gln.30 >= 9                               # eight days came due, one of them twice
+count fired gln.31 == count ran gln_ask_time_effect   # every plea for time reached the lender
+count fired gln.32 == count ran gln_grant_time_effect # and every extension was told
+count fired gln.36 == count ran gln_default_effect    # every refusal reached the lender
+count fired gln.35 == count ran gln_hand_over_effect  # every pledge given up was told
+count fired gln.50 >= 1                               # the yearly request ran for the stand-in player
+count fired gln.40 >= 4                               # the borrowers the tests killed
+count fired gln.41 >= 2                               # and the lenders
+count line gln: debt of >= 2                          # debts passed to an heir, one of them in war
+count line gln: claim on >= 1                         # a claim passed to an heir
+count line gln: lapsed: >= 3                          # no land, the lender as heir, the borrower as heir
+count line gln: war won: >= 5
+count line gln: war lost: >= 2
+count line goes to war for the debt >= 1              # an AI lender pressed a refused debt

@@ -1,0 +1,7 @@
+# Starts the gold_loans in-game tests on load (tests/game/gold_loans/events/glntest_events.txt).
+# on_startup fires for every character when a save loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		glntest.1
+	}
+}

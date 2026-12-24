@@ -1,0 +1,7 @@
+# Gold Loans tests: opinions the score checks give (pattern: vanilla/common/opinion_modifiers/00_opinion_modifiers.txt).
+glntest_friendly = {
+	opinion = 200
+}
+glntest_hostile = {
+	opinion = -300
+}
