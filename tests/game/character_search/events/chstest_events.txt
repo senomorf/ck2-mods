@@ -11,6 +11,8 @@ namespace = chstest
 # fits its trigger, everyone who fits is marked, and it counted what it found. Then a second ruler
 # searches, to check that each searcher has marks of its own, and Clear Search Marks' effect runs.
 # Last, 250 days on, nobody may have a mark, since nobody has searched.
+# The two searchers carry the flag ck2test_ruler, which keeps every mod's tests off a ruler another
+# test has taken (docs/test-pipeline.md, "Writing testable mods").
 # Constructs: on_startup, character_event with days, set_variable, is_variable_equal (vanilla
 # 3.3.5.1 and mods/allied_fleets' tests).
 
@@ -24,10 +26,12 @@ character_event = {
 		is_ruler = yes
 		NOT = { dynasty = none }
 		NOT = { has_global_flag = chs_test_started }
+		NOT = { has_character_flag = ck2test_ruler }
 	}
 
 	immediate = {
 		set_global_flag = chs_test_started
+		set_character_flag = ck2test_ruler
 		log = "chstest: searcher [Root.GetBestName] ([Root.GetID])"
 		character_event = { id = chstest.10 days = 1 }
 	}
@@ -599,7 +603,8 @@ character_event = {
 		# Marks are per player: search again, then let another ruler search.
 		chs_run_spouse_effect = yes
 		random_independent_ruler = {
-			limit = { NOT = { character = ROOT } }
+			limit = { NOT = { character = ROOT } NOT = { has_character_flag = ck2test_ruler } }
+			set_character_flag = ck2test_ruler
 			character_event = { id = chstest.90 }
 		}
 	}
