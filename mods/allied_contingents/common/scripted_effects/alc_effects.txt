@@ -1138,6 +1138,10 @@ alc_take_over_effect = {
 		set_character_flag = alc_month
 		character_event = { id = alc.40 days = 31 }
 		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) takes over the men sent to [alc_host.GetBestName] ([alc_host.GetID])"
+		if = {
+			limit = { alc_army_gone_trigger = yes }
+			log = "alc: none of the men sent to [alc_host.GetBestName] ([alc_host.GetID]) are left to [alc_sender.GetBestName] ([alc_sender.GetID])"
+		}
 	}
 	else = {
 		set_variable = { which = alc_result value = 2 }
