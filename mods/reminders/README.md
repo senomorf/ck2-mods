@@ -2,7 +2,7 @@
 
 Tells you when something you can only do now and then becomes possible again: a feast in season, another round of carousing, a new focus, the next book, a favor from China. It watches 113 actions, sends one small notice for each when its time comes, and lets you switch every one on or off. Design and vanilla findings: issue #79.
 
-**Status:** v0.1, built 2026-12-24. Checked by the linter and CWTools only: nothing below has run in the game yet. In-game tests are written (`tests/game/reminders/`) and wait for the test machines to have the DLC (#91).
+**Status:** v0.1, built 2026-12-24. The linter and CWTools pass. In-game tests (`tests/game/reminders/`) try every reminder on a ruler it fits. The test machines have no DLC yet (#91), so the reminders for DLC actions, about two in three, are reported there as not checked.
 
 ## What it does
 
