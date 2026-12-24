@@ -1,0 +1,621 @@
+namespace = gold_contingent
+
+# Joint test of Allied Contingents and Gold Loans (#97; docs/test-pipeline.md, "All mods together"): men
+# and gold lent between two rulers who fight in one war. S sends the men, H gets them, L leads the war.
+# gold_contingent.10 to .14: S lends H gold as well, and H refuses to repay: S goes to war for the debt,
+#   and its men must not go on serving H. (H = L)
+# gold_contingent.20 to .23: S owes H gold. Peace brings S its reward for the men and leaves the debt. (H = L)
+# gold_contingent.30 to .35: S leads the war, owes H gold and dies: its heir has both the debt and the men.
+# The loan is 100 gold for five years at 5%: 125 to repay. The mods' own effects run, on the event targets they
+# use in play: alc_sender, alc_host, gln_lender, gln_borrower. The men arrive by a monthly check run by hand
+# (alc_month_effect), so that each case is over within days; if its war ends by itself even so, it starts
+# again, once, with other rulers. ck2test_ruler marks the rulers taken.
+# Constructs: tests/game/allied_contingents/events/alctest_events.txt,
+# tests/game/_joint/fleet_loan/events/ and tests/game/gold_loans/events/ (the loan and the war for it).
+
+# The first ruler on_startup reaches starts the cases, once. The game has counted no levies on the day a
+# save is loaded (docs/ck2-notes.md), so they begin days later.
+character_event = {
+	id = gold_contingent.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		age = 16
+		NOT = { age = 35 }
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_global_flag = gold_contingent_started }
+	}
+
+	immediate = {
+		set_global_flag = gold_contingent_started
+		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events run the cases
+		character_event = { id = gold_contingent.10 days = 5 }
+		character_event = { id = gold_contingent.20 days = 5 }
+		character_event = { id = gold_contingent.30 days = 6 }
+		character_event = { id = gold_contingent.2 days = 100 }
+	}
+}
+
+# Every case has reported.
+character_event = {
+	id = gold_contingent.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "CK2TEST done"
+	}
+}
+
+# Case 1. Finds its rulers: H leads a war; S, at peace, has men, and joins it.
+character_event = {
+	id = gold_contingent.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { gold_contingent_free = yes war = no }
+			save_event_target_as = alc_sender
+			alc_count_effect = yes
+		}
+		random_independent_ruler = {
+			limit = {
+				gold_contingent_free = yes
+				is_primary_war_attacker = yes
+				is_primary_war_defender = no
+				realm_levies = 500
+				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+				any_war = {
+					attacker = { character = PREVPREV }
+					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+				}
+			}
+			gold_contingent_take_effect = yes
+			save_event_target_as = gold_contingent_l
+			any_war = {
+				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+				defender = {
+					set_character_flag = ck2test_ruler
+					save_event_target_as = gold_contingent_e
+				}
+			}
+		}
+		event_target:gold_contingent_l = { save_event_target_as = gold_contingent_h }
+		random_independent_ruler = {
+			limit = {
+				gold_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				alc_levies_home_trigger = yes
+				check_variable = { which = alc_m50 value = 200 }
+				wealth = 100
+				is_within_diplo_range = event_target:gold_contingent_l
+				NOT = { is_allied_with = event_target:gold_contingent_e }
+				NOT = { has_truce = event_target:gold_contingent_e }
+				NOT = { reverse_has_truce = event_target:gold_contingent_e }
+			}
+			gold_contingent_take_effect = yes
+			save_event_target_as = gold_contingent_s
+			join_attacker_wars = event_target:gold_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					wealth = 100
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_e }
+					NOT = { has_truce = event_target:gold_contingent_e }
+					NOT = { reverse_has_truce = event_target:gold_contingent_e }
+				}
+				gold_contingent_take_effect = yes
+				save_event_target_as = gold_contingent_s
+				join_attacker_wars = event_target:gold_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					wealth = 100
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_e }
+					NOT = { has_truce = event_target:gold_contingent_e }
+					NOT = { reverse_has_truce = event_target:gold_contingent_e }
+				}
+				gold_contingent_take_effect = yes
+				save_event_target_as = gold_contingent_s
+				join_attacker_wars = event_target:gold_contingent_l
+			}
+		}
+		log = "gold_contingent: case 1: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) sends men to [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) in the war of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) on [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID])"
+		event_target:gold_contingent_s = { character_event = { id = gold_contingent.11 } }
+	}
+}
+
+# ROOT = S. Half its levy, under H's command, and 100 gold.
+character_event = {
+	id = gold_contingent.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_sender
+		event_target:gold_contingent_h = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_b_effect = yes
+		alc_open_effect = yes
+		event_target:gold_contingent_s = { save_event_target_as = gln_lender }
+		event_target:gold_contingent_h = {
+			save_event_target_as = gln_borrower
+			set_variable = { which = gln_d_lent value = 100 }
+			set_variable = { which = gln_d_years value = 5 }
+			set_variable = { which = gln_d_rate value = 5 }
+			set_variable = { which = gln_d_pledge value = 0 }
+			gln_total_effect = yes
+			gln_sign_effect = yes
+		}
+		if = { limit = { event_target:gold_contingent_s = { has_character_flag = alc_month gold_contingent_men_away = yes has_character_modifier = gln_lending } event_target:gold_contingent_h = { has_character_flag = alc_hosting has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } } } log = "CK2TEST pass a ruler can lend an ally both men and gold" }
+		else = { log = "CK2TEST fail a ruler can lend an ally both men and gold: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		character_event = { id = gold_contingent.12 days = 2 }
+	}
+}
+
+# Two days later the men arrive and serve a month; then H refuses to repay, and S goes to war for it.
+character_event = {
+	id = gold_contingent.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { OR = { has_global_flag = gold_contingent_again_1 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			alc_month_effect = yes # a month of service, which S pays
+			if = { limit = { event_target:gold_contingent_h = { has_earmarked_regiments = alc_lent has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } } check_variable = { which = alc_spent value = 0.1 } } log = "CK2TEST pass gold and men lent: the men's pay is not counted against the debt" }
+			else = { log = "CK2TEST fail gold and men lent: the men's pay is not counted against the debt: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+			gln_test_pick_a_effect = yes # the lender means to collect
+			event_target:gold_contingent_h = { gln_default_effect = yes }
+			if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_defaulted has_earmarked_regiments = alc_lent } has_character_flag = alc_month gold_contingent_men_away = yes } log = "CK2TEST pass gold and men lent: a refused debt alone leaves the men with the ally" }
+			else = { log = "CK2TEST fail gold and men lent: a refused debt alone leaves the men with the ally: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+			war = { target = event_target:gold_contingent_h casus_belli = gln_debt_collection }
+			character_event = { id = gold_contingent.13 days = 1 }
+		}
+		else = {
+			log = "gold_contingent: case 1: the war ended by itself, so the case starts again"
+			set_global_flag = gold_contingent_again_1
+			character_event = { id = gold_contingent.10 days = 1 }
+		}
+	}
+}
+
+# A day later. Then the war over the debt ends, and H repays.
+character_event = {
+	id = gold_contingent.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { any_current_enemy = { character = event_target:gold_contingent_h } }
+			log = "gold_contingent: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) is at war with [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]), beside whom it fought"
+		}
+		else = { log = "gold_contingent: the game allowed no war between [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]), who fight side by side" }
+		if = { limit = { OR = { NOT = { any_current_enemy = { character = event_target:gold_contingent_h } } AND = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } } } log = "CK2TEST pass gold and men lent: no men serve an ally their lord is at war with" }
+		else = { log = "CK2TEST fail gold and men lent: no men serve an ally their lord is at war with: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } has_character_flag = gln_defaulted } has_character_modifier = gln_lending } log = "CK2TEST pass gold and men lent: the debt outlives the war's first day" }
+		else = { log = "CK2TEST fail gold and men lent: the debt outlives the war's first day: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		if = {
+			limit = { has_character_flag = alc_month }
+			alc_recall_effect = yes
+		}
+		any_war = {
+			limit = { attacker = { character = event_target:gold_contingent_s } defender = { character = event_target:gold_contingent_h } }
+			end_war = whitepeace
+		}
+		event_target:gold_contingent_h = {
+			wealth = 500
+			gln_repay_effect = yes
+		}
+		character_event = { id = gold_contingent.14 days = 1 }
+	}
+}
+
+# A day later.
+character_event = {
+	id = gold_contingent.14
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } NOT = { has_character_modifier = gln_lending } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } } log = "CK2TEST pass gold and men lent: nothing is left of either contract" }
+		else = { log = "CK2TEST fail gold and men lent: nothing is left of either contract: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+	}
+}
+
+# Case 2. Finds its rulers, as case 1.
+character_event = {
+	id = gold_contingent.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { gold_contingent_free = yes war = no }
+			save_event_target_as = alc_sender
+			alc_count_effect = yes
+		}
+		random_independent_ruler = {
+			limit = {
+				gold_contingent_free = yes
+				is_primary_war_attacker = yes
+				is_primary_war_defender = no
+				realm_levies = 500
+				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+				any_war = {
+					attacker = { character = PREVPREV }
+					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+				}
+			}
+			gold_contingent_take_effect = yes
+			save_event_target_as = gold_contingent_l
+			any_war = {
+				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+				defender = {
+					set_character_flag = ck2test_ruler
+					save_event_target_as = gold_contingent_e
+				}
+			}
+		}
+		event_target:gold_contingent_l = { save_event_target_as = gold_contingent_h }
+		random_independent_ruler = {
+			limit = {
+				gold_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				alc_levies_home_trigger = yes
+				check_variable = { which = alc_m50 value = 200 }
+				wealth = 100
+				is_within_diplo_range = event_target:gold_contingent_l
+				NOT = { is_allied_with = event_target:gold_contingent_e }
+				NOT = { has_truce = event_target:gold_contingent_e }
+				NOT = { reverse_has_truce = event_target:gold_contingent_e }
+			}
+			gold_contingent_take_effect = yes
+			save_event_target_as = gold_contingent_s
+			join_attacker_wars = event_target:gold_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					wealth = 100
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_e }
+					NOT = { has_truce = event_target:gold_contingent_e }
+					NOT = { reverse_has_truce = event_target:gold_contingent_e }
+				}
+				gold_contingent_take_effect = yes
+				save_event_target_as = gold_contingent_s
+				join_attacker_wars = event_target:gold_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					wealth = 100
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_e }
+					NOT = { has_truce = event_target:gold_contingent_e }
+					NOT = { reverse_has_truce = event_target:gold_contingent_e }
+				}
+				gold_contingent_take_effect = yes
+				save_event_target_as = gold_contingent_s
+				join_attacker_wars = event_target:gold_contingent_l
+			}
+		}
+		log = "gold_contingent: case 2: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) sends men to [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) in the war of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) on [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID])"
+		event_target:gold_contingent_s = { character_event = { id = gold_contingent.21 } }
+	}
+}
+
+# ROOT = S. Half its levy, under H's command; H lends it 100 gold.
+character_event = {
+	id = gold_contingent.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_sender
+		event_target:gold_contingent_h = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_b_effect = yes
+		alc_open_effect = yes
+		event_target:gold_contingent_h = { save_event_target_as = gln_lender }
+		event_target:gold_contingent_s = {
+			save_event_target_as = gln_borrower
+			set_variable = { which = gln_d_lent value = 100 }
+			set_variable = { which = gln_d_years value = 5 }
+			set_variable = { which = gln_d_rate value = 5 }
+			set_variable = { which = gln_d_pledge value = 0 }
+			gln_total_effect = yes
+			gln_sign_effect = yes
+		}
+		if = { limit = { has_character_flag = alc_month gold_contingent_men_away = yes has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } event_target:gold_contingent_h = { has_character_flag = alc_hosting has_character_modifier = gln_lending } } log = "CK2TEST pass a ruler can owe an ally gold and send it men" }
+		else = { log = "CK2TEST fail a ruler can owe an ally gold and send it men: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		character_event = { id = gold_contingent.22 days = 2 }
+	}
+}
+
+# Two days later the men arrive, and the war ends without a victor.
+character_event = {
+	id = gold_contingent.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { OR = { has_global_flag = gold_contingent_again_2 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			# As if S had paid the men 40 gold in six months.
+			set_variable = { which = alc_months value = 6 }
+			set_variable = { which = alc_spent value = 40 }
+			event_target:gold_contingent_l = {
+				any_war = {
+					limit = { attacker = { character = event_target:gold_contingent_l } }
+					end_war = whitepeace
+				}
+			}
+			character_event = { id = gold_contingent.23 days = 1 }
+		}
+		else = {
+			log = "gold_contingent: case 2: the war ended by itself, so the case starts again"
+			set_global_flag = gold_contingent_again_2
+			character_event = { id = gold_contingent.20 days = 1 }
+		}
+	}
+}
+
+# A day later: half of what S paid the men, since nobody won.
+character_event = {
+	id = gold_contingent.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } is_variable_equal = { which = alc_gold value = 20 } has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } has_character_modifier = gln_lending } } log = "CK2TEST pass men sent, gold owed: peace pays for the men and leaves the debt" }
+		else = { log = "CK2TEST fail men sent, gold owed: peace pays for the men and leaves the debt: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		wealth = 500
+		gln_repay_effect = yes
+		if = { limit = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } event_target:gold_contingent_h = { NOT = { has_character_modifier = gln_lending } } } log = "CK2TEST pass men sent, gold owed: the debt can be repaid after the war" }
+		else = { log = "CK2TEST fail men sent, gold owed: the debt can be repaid after the war: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+	}
+}
+
+# Case 3. Finds its rulers: S leads a war; H, at peace, joins it.
+character_event = {
+	id = gold_contingent.30
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+				gold_contingent_free = yes
+				is_primary_war_attacker = yes
+				is_primary_war_defender = no
+				realm_levies = 500
+				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+				any_war = {
+					attacker = { character = PREVPREV }
+					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+				}
+			}
+			gold_contingent_take_effect = yes
+			save_event_target_as = gold_contingent_l
+			any_war = {
+				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+				defender = {
+					set_character_flag = ck2test_ruler
+					save_event_target_as = gold_contingent_e
+				}
+			}
+		}
+		event_target:gold_contingent_l = { save_event_target_as = gold_contingent_s }
+		random_independent_ruler = {
+			limit = {
+				gold_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				realm_levies = 500
+				is_within_diplo_range = event_target:gold_contingent_l
+				NOT = { is_allied_with = event_target:gold_contingent_e }
+				NOT = { has_truce = event_target:gold_contingent_e }
+				NOT = { reverse_has_truce = event_target:gold_contingent_e }
+			}
+			gold_contingent_take_effect = yes
+			save_event_target_as = gold_contingent_h
+			join_attacker_wars = event_target:gold_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:gold_contingent_h = { any_war = { any_attacker = { character = event_target:gold_contingent_h } any_attacker = { character = event_target:gold_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_e }
+					NOT = { has_truce = event_target:gold_contingent_e }
+					NOT = { reverse_has_truce = event_target:gold_contingent_e }
+				}
+				gold_contingent_take_effect = yes
+				save_event_target_as = gold_contingent_h
+				join_attacker_wars = event_target:gold_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:gold_contingent_h = { any_war = { any_attacker = { character = event_target:gold_contingent_h } any_attacker = { character = event_target:gold_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_e }
+					NOT = { has_truce = event_target:gold_contingent_e }
+					NOT = { reverse_has_truce = event_target:gold_contingent_e }
+				}
+				gold_contingent_take_effect = yes
+				save_event_target_as = gold_contingent_h
+				join_attacker_wars = event_target:gold_contingent_l
+			}
+		}
+		log = "gold_contingent: case 3: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) sends men to [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) in its own war on [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID])"
+		event_target:gold_contingent_s = { character_event = { id = gold_contingent.31 } }
+	}
+}
+
+# ROOT = S. H lends it 100 gold, and it sends 400 men under its own banner: the steps of alc_open_effect
+# without its question, since a war leader has its levies raised (alctest.60).
+character_event = {
+	id = gold_contingent.31
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:gold_contingent_h = { save_event_target_as = gln_lender }
+		event_target:gold_contingent_s = {
+			save_event_target_as = gln_borrower
+			set_variable = { which = gln_d_lent value = 100 }
+			set_variable = { which = gln_d_years value = 5 }
+			set_variable = { which = gln_d_rate value = 5 }
+			set_variable = { which = gln_d_pledge value = 0 }
+			gln_total_effect = yes
+			gln_sign_effect = yes
+		}
+		current_heir = { set_character_flag = ck2test_ruler }
+		save_event_target_as = alc_sender
+		event_target:gold_contingent_h = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_a_effect = yes
+		set_character_flag = alc_sending
+		alc_find_war_effect = yes
+		alc_find_place_effect = yes
+		alc_find_way_effect = yes
+		set_variable = { which = alc_m25 value = 400 }
+		set_variable = { which = alc_share value = 25 }
+		alc_choose_share_effect = yes
+		character_event = { id = gold_contingent.32 days = 2 }
+	}
+}
+
+# Two days later the men arrive.
+character_event = {
+	id = gold_contingent.32
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { OR = { has_global_flag = gold_contingent_again_3 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			primary_title = { save_event_target_as = gold_contingent_t }
+			character_event = { id = gold_contingent.33 days = 1 }
+		}
+		else = {
+			log = "gold_contingent: case 3: the war ended by itself, so the case starts again"
+			set_global_flag = gold_contingent_again_3
+			character_event = { id = gold_contingent.30 days = 1 }
+		}
+	}
+}
+
+# S dies.
+character_event = {
+	id = gold_contingent.33
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:gold_contingent_h = { character_event = { id = gold_contingent.34 days = 3 } }
+		death = { death_reason = death_natural }
+	}
+}
+
+# Three days later, ROOT = H. The heir then repays and calls the men home.
+character_event = {
+	id = gold_contingent.34
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:gold_contingent_t = { holder_scope = { save_event_target_as = gold_contingent_s } }
+		if = {
+			limit = { OR = { has_global_flag = gold_contingent_again_3 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			if = { limit = { event_target:gold_contingent_s = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } has_character_flag = alc_month has_earmarked_regiments = alc_own } has_character_modifier = gln_lending } log = "CK2TEST pass an heir takes over both the debt and the men sent" }
+			else = { log = "CK2TEST fail an heir takes over both the debt and the men sent: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+			event_target:gold_contingent_s = {
+				wealth = 500
+				gln_repay_effect = yes
+				alc_recall_effect = yes
+				character_event = { id = gold_contingent.35 days = 1 }
+			}
+		}
+		else = {
+			log = "gold_contingent: case 3: the war ended by itself, so the case starts again"
+			set_global_flag = gold_contingent_again_3
+			character_event = { id = gold_contingent.30 days = 1 }
+		}
+	}
+}
+
+# A day later, ROOT = the heir.
+character_event = {
+	id = gold_contingent.35
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } event_target:gold_contingent_h = { NOT = { has_character_modifier = gln_lending } } } log = "CK2TEST pass an heir can end both" }
+		else = { log = "CK2TEST fail an heir can end both: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+	}
+}
