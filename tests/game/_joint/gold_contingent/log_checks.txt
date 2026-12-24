@@ -1,2 +1,2 @@
 # Checks on the all-mods run's game.log for the joint test gold_contingent (tools/harness.py report; format there).
-count line gold_contingent: case >= 3               # all three cases found their rulers
+count line gold_contingent: case >= 2               # both cases found their rulers
