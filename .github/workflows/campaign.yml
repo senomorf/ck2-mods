@@ -46,10 +46,15 @@ on:
         description: "Wait for the runner that has the DLC (docs/dlc-testing.md)"
         type: boolean
         default: false
+      dlc_only:
+        description: "Only count the DLC in a loaded game, no mod, in minutes; with dlc on, or it may land on the runner without them"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: campaign-${{ github.ref }}
+  # A DLC run or count on a branch does not cancel the branch's other run, nor the other way round.
+  group: campaign-${{ github.ref }}${{ inputs.dlc && '-dlc' || '' }}${{ inputs.dlc_only && '-count' || '' }}
   cancel-in-progress: true
 jobs:
   campaign:
@@ -88,8 +93,12 @@ jobs:
           key: campaign-${{ steps.host.outputs.sig }}-${{ hashFiles('tools/campaign.sh', 'tools/campaign/**') }}-${{ github.event.pull_request.base.sha || github.event.before || 'manual' }}
           restore-keys: |
             campaign-${{ steps.host.outputs.sig }}-${{ hashFiles('tools/campaign.sh', 'tools/campaign/**') }}-
+      - name: Count the DLC in a loaded game
+        if: ${{ inputs.dlc_only }}
+        run: CAMPAIGN_CACHE=$PWD/.campaign-cache tools/campaign.sh --dlc
       - name: Play a year with the changed mods
         id: play
+        if: ${{ !inputs.dlc_only }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           MODS: ${{ inputs.mods }}
