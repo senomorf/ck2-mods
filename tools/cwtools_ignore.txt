@@ -52,3 +52,15 @@
 # show_portrait in an option and portrait in an event, both = event_target:...: vanilla/events/HF_sainthood_events.txt
 ^show_portrait is unexpected in option$
 ^portrait is unexpected in character_event$
+# events in on_focus_selected: vanilla/common/on_actions/00_on_actions.txt (HF.25506 to HF.25509)
+^events is unexpected in on_focus_selected$
+# any_realm_wonder_upgrade (a Holy Fury wonder trigger the 2019 rules lack): vanilla/decisions/wonder_decisions.txt
+# (recruit_academy_hero, use_secluded_upgrade)
+^any_realm_wonder_upgrade is unexpected in
+# has_status in offmap_china: vanilla/decisions/jd_grace_decisions.txt (chinese_grace_send_relief: china_famine)
+^Unknown type referenced status$
+# count = N in any_artifact: vanilla/decisions/mnm_hermetics_decisions.txt (hermetics_acquire_ingredients_decision, count = 5)
+^count is unexpected in any_artifact$
+# flags vanilla sets inside a targeted decision's effect: vanilla/decisions/way_of_life_decisions.txt (invite_to_party),
+# vanilla/decisions/HFP_holy_order_decisions.txt (ask_teutonic_for_help_teutonic)
+^Expected defined value of character_flag, got (inviting_guests_to_party_timer|northern_crusade_asked_for_help)$
