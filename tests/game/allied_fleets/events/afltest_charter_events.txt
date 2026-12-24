@@ -801,6 +801,7 @@ character_event = {
 		clear_event_target = afl_lender
 		clear_event_target = afl_lender_title
 		clear_event_target = afl_port
+		clear_event_target = afltest_latec
 		any_independent_ruler = {
 			limit = { is_landed = yes afl_can_lend_trigger = yes }
 			afl_count_base_effect = yes
@@ -811,12 +812,12 @@ character_event = {
 				any_independent_ruler = {
 					is_landed = yes
 					afl_can_lend_trigger = yes
-					check_variable = { which = afl_base value = 50 }
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
 			}
 			save_event_target_as = afl_borrower
+			save_event_target_as = afltest_latec
 			wealth = 100
 			set_character_flag = afl_request_pending
 			set_character_flag = afl_charter
@@ -825,10 +826,10 @@ character_event = {
 				limit = {
 					is_landed = yes
 					afl_can_lend_trigger = yes
-					check_variable = { which = afl_base value = 50 }
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
+				preferred_limit = { check_variable = { which = afl_base value = 50 } }
 				save_event_target_as = afl_lender
 				set_character_flag = afl_request_incoming
 			}
@@ -836,11 +837,11 @@ character_event = {
 			event_target:afl_lender = { afl_start_charter_effect = yes }
 		}
 		if = {
-			limit = { any_independent_ruler = { has_character_flag = afl_borrowing has_character_flag = afl_charter } }
+			limit = { event_target:afltest_latec = { has_character_flag = afl_borrowing has_character_flag = afl_charter } }
 			log = "CK2TEST pass a late charter runs into the year's last save"
 		}
 		if = {
-			limit = { NOT = { any_independent_ruler = { has_character_flag = afl_borrowing has_character_flag = afl_charter } } }
+			limit = { NOT = { event_target:afltest_latec = { has_character_flag = afl_borrowing has_character_flag = afl_charter } } }
 			log = "CK2TEST fail a late charter runs into the year's last save: no pair of rulers could start one"
 		}
 		character_event = { id = afltest.69 }

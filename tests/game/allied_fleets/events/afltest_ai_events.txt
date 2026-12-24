@@ -147,53 +147,87 @@ character_event = {
 }
 
 # afltest.91: the scenario. An AI king at peace, Hungary's if it may, with gold, attacks a ruler on
-# an island its army can't reach by land.
+# an island its army can't reach by land. It needs a king, an island ruler, a lender near the king
+# with 50 galleys to spare and room under the cap on AI contracts, all on one day: without them it
+# looks again every ten days, up to nine times more (a CI year had no such king on the one day it
+# looked, 2026-12-24).
 character_event = {
 	id = afltest.91
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		random_independent_ruler = {
-			limit = {
-				is_landed = yes
-				higher_tier_than = DUKE
-				war = no
-				NOT = { controls_religion = yes }
-				NOT = { afl_in_contract_trigger = yes }
-				NOT = { has_character_flag = afl_test_requester }
-				NOT = { has_character_flag = afl_ai_watch }
-				afl_ai_may_ask_again_trigger = yes # not served or refused in the other tests
-				NOT = { character = ROOT } # the tests' own chains run on ROOT
-				# Christian, so lenders of its religion group exist (Venice, Genoa, Pisa): in CI's 1068
-				# the pick was the Tangut ruler of Xia, who found no lender (2026-11-16)
-				religion_group = christian
-				# within the 800 it may hire from (afl_ai_near_trigger) of Venice (356), whose doge has ships
-				capital_scope = { distance = { where = 356 distance < 700 } }
-				# no ships of its own, so it needs some: the doge of Pisa, with 65, asked for none (CI,
-				# 2026-11-18)
-				NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
-			}
-			preferred_limit = { has_landed_title = k_hungary }
-			save_event_target_as = afltest_ab
-			capital_scope = { save_event_target_as = afltest_abcap }
+		change_variable = { which = afltest_ai_tries value = 1 }
+		clear_event_target = afltest_al
+		clear_event_target = afltest_alcap
+		clear_event_target = afltest_ab
+		clear_event_target = afltest_abcap
+		clear_event_target = afltest_at
+		clear_event_target = afltest_atcap
+		any_independent_ruler = {
+			limit = { is_landed = yes afl_can_lend_trigger = yes }
+			afl_count_base_effect = yes
 		}
+		# Christian, so its religion group suits the king's (below)
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
-				war = no
-				NOT = { character = event_target:afltest_ab }
-				NOT = { character = ROOT } # a war could kill it, and the company tests' chain with it
-				NOT = { is_allied_with = event_target:afltest_ab }
-				NOT = { has_character_flag = afl_test_requester }
-				capital_scope = {
-					is_island = yes
-					NOT = { can_land_path_to = event_target:afltest_abcap }
-				}
-				NOT = { any_realm_province = { is_island = no } }
+				afl_can_lend_trigger = yes
+				check_variable = { which = afl_base value = 50 }
+				religion_group = christian
+				NOT = { afl_ai_cap_trigger = yes }
 			}
-			save_event_target_as = afltest_at
-			capital_scope = { save_event_target_as = afltest_atcap }
+			save_event_target_as = afltest_al
+			capital_scope = { save_event_target_as = afltest_alcap }
+		}
+		if = {
+			limit = { event_target:afltest_al = { always = yes } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					higher_tier_than = DUKE
+					war = no
+					NOT = { controls_religion = yes }
+					NOT = { afl_in_contract_trigger = yes }
+					NOT = { has_character_flag = afl_test_requester }
+					NOT = { has_character_flag = afl_ai_watch }
+					afl_ai_may_ask_again_trigger = yes # not served or refused in the other tests
+					NOT = { character = ROOT } # the tests' own chains run on ROOT
+					# Christian, so lenders of its religion group exist (Venice, Genoa, Pisa): in CI's 1068
+					# the pick was the Tangut ruler of Xia, who found no lender (2026-11-16)
+					religion_group = christian
+					# within the 800 it may hire from (afl_ai_near_trigger) of a lender with ships to spare
+					capital_scope = { distance = { where = event_target:afltest_alcap distance < 700 } }
+					# no ships of its own, so it needs some: the doge of Pisa, with 65, asked for none (CI,
+					# 2026-11-18)
+					NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
+				}
+				preferred_limit = { has_landed_title = k_hungary }
+				save_event_target_as = afltest_ab
+				capital_scope = { save_event_target_as = afltest_abcap }
+			}
+		}
+		if = {
+			limit = { event_target:afltest_ab = { always = yes } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					war = no
+					NOT = { character = event_target:afltest_ab }
+					NOT = { character = event_target:afltest_al }
+					NOT = { character = ROOT } # a war could kill it, and the company tests' chain with it
+					NOT = { is_allied_with = event_target:afltest_ab }
+					NOT = { is_allied_with = event_target:afltest_al }
+					NOT = { has_character_flag = afl_test_requester }
+					capital_scope = {
+						is_island = yes
+						NOT = { can_land_path_to = event_target:afltest_abcap }
+					}
+					NOT = { any_realm_province = { is_island = no } }
+				}
+				save_event_target_as = afltest_at
+				capital_scope = { save_event_target_as = afltest_atcap }
+			}
 		}
 		if = {
 			limit = { event_target:afltest_at = { always = yes } }
@@ -217,10 +251,22 @@ character_event = {
 			}
 		}
 		if = {
-			limit = { NOT = { event_target:afltest_at = { always = yes } } }
-			log = "CK2TEST fail a new war starts its AI attacker's check: no AI king and island ruler found"
-			log = "CK2TEST fail an AI ruler at war overseas asks for ships it needs: no AI king and island ruler found"
-			log = "CK2TEST fail an AI ruler's request is answered: no AI king and island ruler found"
+			limit = {
+				NOT = { event_target:afltest_at = { always = yes } }
+				NOT = { check_variable = { which = afltest_ai_tries value = 10 } }
+			}
+			log = "afltest: AI borrower case: no king, island ruler and lender on try [This.afltest_ai_tries.GetValue]; again in ten days"
+			character_event = { id = afltest.91 days = 10 }
+		}
+		if = {
+			limit = {
+				NOT = { event_target:afltest_at = { always = yes } }
+				check_variable = { which = afltest_ai_tries value = 10 }
+			}
+			log = "CK2TEST fail a new war starts its AI attacker's check: no AI king, island ruler and lender found in ten tries"
+			log = "CK2TEST fail an AI ruler at war overseas asks for ships it needs: no AI king, island ruler and lender found in ten tries"
+			log = "CK2TEST fail an AI ruler's request is answered: no AI king, island ruler and lender found in ten tries"
+			character_event = { id = afltest.94 days = 1 }
 		}
 	}
 }
@@ -286,13 +332,15 @@ character_event = {
 }
 
 # afltest.94: the AI's war loan request, for an AI ruler at war and a lender who can spare 50 (the
-# picks of afltest.2), with the need afl_ai_need_effect would give a small realm.
+# picks of afltest.2), with the need afl_ai_need_effect would give a small realm. Without such a pair
+# it looks again every ten days, up to five times more.
 character_event = {
 	id = afltest.94
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		change_variable = { which = afltest_loan_tries value = 1 }
 		clear_event_target = afl_lender
 		clear_event_target = afl_front
 		any_independent_ruler = {
@@ -336,8 +384,19 @@ character_event = {
 			}
 		}
 		if = {
-			limit = { NOT = { event_target:afl_lender = { always = yes } } }
-			log = "CK2TEST fail an AI ruler's war loan request is answered by its score: no ruler at war with a lender found"
+			limit = {
+				NOT = { event_target:afl_lender = { always = yes } }
+				NOT = { check_variable = { which = afltest_loan_tries value = 6 } }
+			}
+			log = "afltest: AI war loan case: no ruler at war with a lender on try [This.afltest_loan_tries.GetValue]; again in ten days"
+			character_event = { id = afltest.94 days = 10 }
+		}
+		if = {
+			limit = {
+				NOT = { event_target:afl_lender = { always = yes } }
+				check_variable = { which = afltest_loan_tries value = 6 }
+			}
+			log = "CK2TEST fail an AI ruler's war loan request is answered by its score: no ruler at war with a lender found in six tries"
 		}
 	}
 }

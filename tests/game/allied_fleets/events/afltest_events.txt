@@ -697,7 +697,9 @@ character_event = {
 
 # afltest.13, near the year's end: up to three new 50-galley loans for the save checks, which
 # read the year's last save for the lent fleets (save_checks.txt). Each needs a ruler at war and
-# a free lender who can spare 50 and is not at war with it; a fleet whose war ends first disbands.
+# a free lender with ships who is not at war with it, one who can spare 50 if there is one: three
+# loans can use those up, and the late charter then found no lender (a CI run, 2026-12-24). A fleet
+# whose war ends first disbands.
 character_event = {
 	id = afltest.13
 	hide_window = yes
@@ -718,7 +720,6 @@ character_event = {
 					any_independent_ruler = {
 						is_landed = yes
 						afl_can_lend_trigger = yes
-						check_variable = { which = afl_base value = 50 }
 						NOT = { character = PREV }
 						NOT = { war_with = PREV }
 					}
@@ -730,10 +731,10 @@ character_event = {
 					limit = {
 						is_landed = yes
 						afl_can_lend_trigger = yes
-						check_variable = { which = afl_base value = 50 }
 						NOT = { character = PREV }
 						NOT = { war_with = PREV }
 					}
+					preferred_limit = { check_variable = { which = afl_base value = 50 } }
 					save_event_target_as = afl_lender
 				}
 				afl_set_terms_effect = yes
