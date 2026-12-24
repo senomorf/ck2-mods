@@ -282,6 +282,11 @@ against 134 s on #24's. The two must be measured alike:
   to 1.22 in others (#89). Only that last ratio warns. `report.txt` gives every reading; the second
   run's logs are in `<mod>.again/`.
 
+A failure that is the machine's says so: a step that stopped because the game was gone reads "the game
+ended by itself", and `campaign.sh` watches the disk and names one that came down to its last GiB, on
+the result line and as an annotation. In run 51670162728 the disk had 74 MB left, the game aborted
+while loading, and all six mods read as failed with no word on why.
+
 For information, `report.txt` also gives the year's wall seconds and the game's CPU seconds for it (user and
 system, all its threads, from `/proc`), and `steps.log` has a line per year with the host's load
 average, available memory, the job's cgroup CPU limit and how long that limit held the job back.

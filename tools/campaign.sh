@@ -292,7 +292,30 @@ shot() {
   xwd -root -display "$DISPLAY" 2>/dev/null | xwdtopnm 2>/dev/null | pnmtopng > "$dest/$(printf '%02d' "$n")-$1.png" 2>/dev/null \
     || echo "campaign: screenshot $1 failed" >&2
 }
-fail() { result=$1; shot failed; }
+# fail WHY: set $result, saying so when the game was already gone: a step that waits for it then stops
+# early, and "timed out" alone hid that the game had aborted (run 51670162728).
+fail() {
+  [ -z "$pid" ] || kill -0 "$pid" 2>/dev/null || set -- "the game ended by itself, $1"
+  result=$1; shot failed
+}
+# watch_disk: while the game runs, keep the least free space seen, in MiB, where it and this script
+# write, in $dest/disk-free.txt. disk_note: a few words on it when the run in $dest came close to
+# none, for the reports: on that run nyx had 74 MB left, the game aborted while loading, and all six
+# mods read as failed.
+watch_disk() {
+  local low='' free
+  while kill -0 "$pid" 2>/dev/null; do
+    free=$(df -Pm "$ud" "$work" "$out" 2>/dev/null | awk 'NR > 1 { print $4 }' | sort -n | head -n 1) || true
+    if [ -n "$free" ] && { [ -z "$low" ] || [ "$free" -lt "$low" ]; }; then low=$free; echo "$low" > "$dest/disk-free.txt"; fi
+    sleep 2
+  done 2>/dev/null || true
+}
+disk_note() {
+  local low
+  [ -f "$dest/disk-free.txt" ] || return 0
+  low=$(cat "$dest/disk-free.txt")   # empty: not even this could be written
+  [ "${low:-0}" -ge 1024 ] || echo "; the disk was almost full (${low:-0} MiB free): a failure here may not be a mod's fault"
+}
 # cpu_now: the game's CPU seconds so far, user and system, all its threads (unshare execs the game, so
 # $pid is the game). Nothing when the game is gone.
 cpu_now() {
@@ -571,6 +594,7 @@ start() {
     > "$dest/stdout.log" 2>&1 &
   pid=$!
   watch_ticks &
+  watch_disk &
   log "started ck2 -skiplauncher -debugscripts $*"
 }
 # stop: end the game, keep its logs and the newest save's date.
@@ -583,7 +607,8 @@ stop() {
     kill -9 "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=
   fi
   cp "$ud"/logs/*.log "$dest/" 2>/dev/null || true
-  log "result: $result"
+  log "result: $result$(disk_note)"
+  [ "$result" = ok ] || [ -z "$(disk_note)" ] || echo "::error title=campaign disk::${dest##*/}: $result$(disk_note)"
 }
 
 if [ -n "$probe" ]; then
@@ -734,7 +759,7 @@ ui_tests() {
     else
       bad=1
       step=$(sed -nE "s/^ *[0-9]+s step ${result##* }: //p" "$dest/steps.log" | head -n 1)
-      echo "UI test $t: FAILED, ${result/#ok/steps passed}${step:+ ($step)}, $errors error.log line(s) that name the mod; see $m.ui.$t/" >> "$summary"
+      echo "UI test $t: FAILED, ${result/#ok/steps passed}${step:+ ($step)}, $errors error.log line(s) that name the mod; see $m.ui.$t/$(disk_note)" >> "$summary"
       cat "$dest/mod-errors.txt" >> "$summary"
     fi
   done
@@ -989,7 +1014,7 @@ if [ -n "$together" ]; then
   {
     echo "CK2 campaign test, all mods in one game: ${mods[*]}"
     echo "joint tests: ${joints[*]:-none}"
-    echo "result: $result (vanilla's $first save loaded with every mod, run to $to)"
+    echo "result: $result (vanilla's $first save loaded with every mod, run to $to)$(disk_note)"
     echo "speed: $speed"
     echo "new error.log lines that name no mod (warnings): $(grep -c . "$dest/other-errors.txt" || true)"
     head -n 50 "$dest/other-errors.txt"
@@ -997,9 +1022,8 @@ if [ -n "$together" ]; then
     for m in "${mods[@]}" "${joints[@]}"; do cat "$dest/$m/report.txt"; done
   } > "$dest/report.txt"
   cat "$dest/report.txt"
-  if [ "$result" != ok ] || [ "${#bad[@]}" -gt 0 ]; then
-    echo "failed together: ${bad[*]:-the run itself ($result)}"; exit 1
-  fi
+  if [ "$result" != ok ]; then echo "failed together: the run itself ($result), so no mod's checks above count"; exit 1; fi
+  [ "${#bad[@]}" -eq 0 ] || { echo "failed together: ${bad[*]}"; exit 1; }
   echo "all mods clean together: ${mods[*]}; joint tests: ${joints[*]:-none}"
   exit
 fi
@@ -1162,7 +1186,7 @@ for m in "${mods[@]}"; do
   us=0; ui_tests "$m" || us=1
   {
     echo "CK2 campaign test: $m"
-    echo "result: $result ($from loaded with this version, run to $to)"
+    echo "result: $result ($from loaded with this version, run to $to)$(disk_note)"
     echo "mod named in logs: $seen"
     echo "speed: $speed"
     echo "new error.log lines that name the mod: $nm"
