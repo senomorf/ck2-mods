@@ -312,7 +312,7 @@ cbk_copy_war_1 = {
 }
 cbk_copy_war_2 = {
 	quality = 1
-	land_morale = 0.0125
+	land_morale = 0.012
 	command_modifier = { morale_defence = 0.05 }
 	active = {
 		custom_tooltip = {
@@ -327,8 +327,8 @@ cbk_copy_war_2 = {
 }
 cbk_copy_war_3 = {
 	quality = 2
-	land_morale = 0.0125
-	siege_speed = 0.0125
+	land_morale = 0.012
+	siege_speed = 0.012
 	active = {
 		custom_tooltip = {
 			text = cbk_not_own_book_tt
@@ -459,7 +459,7 @@ cbk_copy_realm_4 = {
 	quality = 3
 	stewardship = 1
 	global_tax_modifier = 0.01
-	build_cost_modifier = -0.0125
+	build_cost_modifier = -0.012
 	active = {
 		custom_tooltip = {
 			text = cbk_not_own_book_tt
@@ -548,7 +548,7 @@ cbk_copy_how_to_hold_a_sword = {
 cbk_copy_a_soldiers_life = {
 	quality = 1
 	command_modifier = { morale_defence = 0.025 }
-	land_organisation = 0.0125
+	land_organisation = 0.012
 	active = {
 		custom_tooltip = {
 			text = cbk_not_own_book_tt
@@ -562,7 +562,7 @@ cbk_copy_a_soldiers_life = {
 }
 cbk_copy_a_history_of_armor = {
 	quality = 1
-	siege_defence = 0.0125
+	siege_defence = 0.012
 	command_modifier = { morale_defence = 0.075 }
 	active = {
 		custom_tooltip = {
@@ -577,7 +577,7 @@ cbk_copy_a_history_of_armor = {
 }
 cbk_copy_the_life_of_root = {
 	quality = 1
-	land_morale = 0.0125
+	land_morale = 0.012
 	command_modifier = { morale_defence = 0.075 }
 	active = {
 		custom_tooltip = {
@@ -593,7 +593,7 @@ cbk_copy_the_life_of_root = {
 cbk_copy_military_strategy_guide = {
 	quality = 2
 	levy_reinforce_rate = 0.05
-	siege_speed = 0.0125
+	siege_speed = 0.012
 	command_modifier = { morale_offence = 0.025 }
 	active = {
 		custom_tooltip = {
@@ -991,7 +991,7 @@ cbk_copy_the_odyssey = {
 }
 cbk_copy_contracts_of_the_romans = {
 	quality = 2
-	build_cost_modifier = -0.0125
+	build_cost_modifier = -0.012
 	active = {
 		custom_tooltip = {
 			text = cbk_not_own_book_tt

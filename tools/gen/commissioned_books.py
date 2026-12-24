@@ -16,6 +16,7 @@ version is 3.3.5.1, so those numbers don't move; keep them if the tables here ch
 Edit the tables, run this, then the linter.
 """
 import math
+from fractions import Fraction
 import sys
 from pathlib import Path
 
@@ -100,7 +101,8 @@ NOT_EFFECTS = {"quality", "flags", "active", "picture", "slot", "stacking", "all
 
 
 def num(x: float) -> str:
-    return f"{x:.4f}".rstrip("0").rstrip(".") if x % 1 else str(int(x))
+    # Three decimals: in a test run a factor written with four (1.5714) multiplied wrongly.
+    return f"{x:.3f}".rstrip("0").rstrip(".") if x % 1 else str(int(x))
 
 
 def halve(key: str, value: str) -> str | None:
@@ -109,7 +111,7 @@ def halve(key: str, value: str) -> str | None:
     if key in ATTRIBUTES or (abs(v) >= 1 and v % 1 == 0 and key.endswith("opinion")):
         h = math.trunc(v / 2)
         return f"{key} = {h}" if h else None
-    return f"{key} = {num(v / 2)}"
+    return f"{key} = {num(math.trunc(v * 500) / 1000)}"
 
 
 def halved(effects: list[Node]) -> list[str]:
@@ -202,17 +204,26 @@ def between(var: str, share: float) -> str:
             f"NOT = {{ check_variable = {{ which = {var} value = {num(round(1000 * share + 0.5, 2))} }} }}")
 
 
+def near(limit: int = 1) -> str:
+    return f"check_variable = {{ which = global_cbktest_off value = -{limit} }} NOT = {{ check_variable = {{ which = global_cbktest_off value = {limit} }} }}"
+
+
 def ratio(share_paid: float, share_got: float) -> tuple[str, str]:
-    """Script and condition: what was paid and what was got stand in the ratio of their shares."""
+    """Script and condition: what was paid and what was got stand in the ratio of their shares, to
+    within a coin of the price. Both are multiplied by whole numbers, so no factor is rounded."""
+    f = Fraction(share_paid / share_got).limit_denominator(100)
     fx = (f"\tset_variable = {{ which = global_cbktest_off which = global_cbktest_got }}\n"
-          f"\tmultiply_variable = {{ which = global_cbktest_off value = {num(round(share_paid / share_got, 4))} }}\n"
-          f"\tsubtract_variable = {{ which = global_cbktest_off which = global_cbktest_paid }}\n")
-    return fx, "check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } }"
+          f"\tmultiply_variable = {{ which = global_cbktest_off value = {f.numerator} }}\n"
+          f"\tset_variable = {{ which = global_cbktest_due which = global_cbktest_paid }}\n"
+          f"\tmultiply_variable = {{ which = global_cbktest_due value = {f.denominator} }}\n"
+          f"\tsubtract_variable = {{ which = global_cbktest_off which = global_cbktest_due }}\n")
+    return fx, near(f.denominator)
 
 
 def write_tests(copies: list[tuple[int, str, str, int]]) -> None:
     """Test effects that go through the tables: every price, every copy, every work, the odds."""
     seen = "paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]"
+    off = seen + ", off by [global_cbktest_off.GetValue]"
     fx = [HEAD + """
 # In-game test effects for commissioned_books (tests/game/commissioned_books/events/) that go through
 # the generator's tables. Constructs: export_to_variable and global_ variables
@@ -227,9 +238,9 @@ cbktest_prices_effect = {
     for g, fee in FEES.items():
         total = MATERIALS + fee
         fx.append(paid("cbk_pay_work_effect", "event_target:cbk_author", (author if g == 1 else "") + f"\tset_variable = {{ which = cbk_grade value = {g} }}\n"))
-        extra, near = ratio(total, fee)
+        extra, close = ratio(total, fee)
         fx.append(extra + check(f"a work by an author of grade {g} costs {num(total)} of a year's income, {num(fee)} of it the author's",
-                                f"{between('global_cbktest_paid', total)} {near}", seen))
+                                f"{between('global_cbktest_paid', total)} {close}", off))
     fx.append(paid("cbk_pay_extra_effect", "event_target:cbk_author", ""))
     fx.append(check(f"the author's request costs {num(EXTRA)} of a year's income", between("global_cbktest_paid", EXTRA), seen))
     for q, share in COPY.items():
@@ -237,15 +248,15 @@ cbktest_prices_effect = {
         lose = "event_target:cbk_book = { destroy_artifact = yes }"
         fx.append(paid("cbk_pay_copy_effect", "event_target:cbk_owner",
                        f"\tevent_target:cbktest_dummy = {{ save_event_target_as = cbk_owner {give} }}\n"))
-        extra, near = ratio(share, share * OWNER_SHARE)
+        extra, close = ratio(share, share * OWNER_SHARE)
         fx.append(extra + check(f"a copy of a book of quality {q} costs {num(share)} of a year's income, a quarter of it the owner's",
-                                f"{between('global_cbktest_paid', share)} {near}", seen))
+                                f"{between('global_cbktest_paid', share)} {close}", off))
         fx.append(f"\tset_variable = {{ which = global_cbktest_full which = global_cbktest_paid }}\n\tevent_target:cbktest_dummy = {{ {lose} }}\n")
         fx.append(paid("cbk_pay_copy_effect", "event_target:cbktest_dummy", f"\tsave_event_target_as = cbk_owner\n\t{give}\n"))
         fx.append("\tset_variable = { which = global_cbktest_off which = global_cbktest_full }\n"
                   f"\tmultiply_variable = {{ which = global_cbktest_off value = {num(1 - OWNER_SHARE)} }}\n"
                   "\tsubtract_variable = { which = global_cbktest_off which = global_cbktest_paid }\n"
-                  + check(f"a copy of one's own book of quality {q} costs three quarters", near,
+                  + check(f"a copy of one's own book of quality {q} costs three quarters", near(),
                           "paid [global_cbktest_paid.GetValue] against [global_cbktest_full.GetValue]") + f"\t{lose}\n")
     fx.append("}\n\n# Every book has its copy: the book is wanted, its number leads to the copy, which then is owned, does\n"
               "# nothing beside the book, and is not wanted again. Scope and ROOT: a character without books.\ncbktest_copies_effect = {\n"
@@ -263,18 +274,24 @@ cbktest_prices_effect = {
                   f"\t\tlog = \"CK2TEST fail every book has its own copy: {b} passed [Root.cbktest_ok.GetValue] of 5 checks\"\n\t}}\n"
                   "\tevent_target:cbk_book = { destroy_artifact = yes }\n\tevent_target:cbk_new_book = { destroy_artifact = yes }\n")
     fx.append("\tif = { limit = { is_variable_equal = { which = cbktest_bad value = 0 } } log = \"CK2TEST pass every book has its own copy\" }\n}\n")
-    fx.append("\n# Every work: ordered worst first, each comes out as asked, one the patron already has comes out one\n"
-              "# better, and only the best on a subject counts. Scope and ROOT: a character without books, of a dynasty.\ncbktest_works_effect = {\n\tsave_event_target_as = cbk_author\n")
+    fx.append("\n# Every work: ordered worst first, each comes out as asked, and one the patron already has comes out one\n"
+              "# better. Scope and ROOT: a character without books, of a dynasty.\ncbktest_works_effect = {\n\tsave_event_target_as = cbk_author\n")
     for n, (s, _) in enumerate(SUBJECTS, 1):
         fx.append(f"\tset_variable = {{ which = cbk_subject value = {n} }}\n")
         for q in range(1, 5):
             # From the second work on, ask for quality 1 again: each is taken, so it climbs to q.
             fx.append("\tset_variable = { which = cbk_quality value = 1 }\n\tcbk_improve_quality_effect = yes\n\tcbk_give_work_effect = yes\n")
-        cond = " ".join([f"has_artifact = cbk_{s}_{q}" for q in range(1, 5)]
-                        + [f"any_artifact = {{ artifact_type = cbk_{s}_{q} is_artifact_active = {'yes' if q == 4 else 'no'} }}" for q in range(1, 5)])
-        fx.append(check(f"works on subject {n} climb to the best, and only the best counts", cond, "quality [Root.cbk_quality.GetValue] at the end"))
-        fx.append("\tany_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }\n")
-    fx.append("}\n\n# The odds: 100 books by each kind of author; none outside the qualities it can reach. The counts\n# are logged, to compare with the generator's ODDS. Scope: any character.\ncbktest_odds_effect = {\n")
+        fx.append(check(f"works on subject {n} climb to the best", " ".join(f"has_artifact = cbk_{s}_{q}" for q in range(1, 5)),
+                        "quality [Root.cbk_quality.GetValue] at the end"))
+    fx.append("}\n\n# A day after cbktest_works_effect only the best work on each subject counts (on the same day the older\n"
+              "# ones still did). Then the works go. Scope and ROOT: as there.\ncbktest_works_rest_effect = {\n")
+    for n, (s, _) in enumerate(SUBJECTS, 1):
+        fx.append("\tset_variable = { which = cbktest_active value = 0 }\n")
+        for q in range(1, 5):
+            fx.append(f"\tif = {{ limit = {{ any_artifact = {{ artifact_type = cbk_{s}_{q} is_artifact_active = yes }} }} change_variable = {{ which = cbktest_active value = {10 ** (q - 1)} }} }}\n")
+        fx.append(check(f"only the best work on subject {n} counts", "is_variable_equal = { which = cbktest_active value = 1000 }",
+                        "[Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)"))
+    fx.append("\tany_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }\n}\n\n# The odds: 100 books by each kind of author; none outside the qualities it can reach. The counts\n# are logged, to compare with the generator's ODDS. Scope: any character.\ncbktest_odds_effect = {\n")
     for g, odds in ODDS.items():
         fx.append("".join(f"\tset_variable = {{ which = cbktest_q{q} value = 0 }}\n" for q in range(1, 5))
                   + ("\tset_character_flag = cbk_pupil\n" if g == 0 else f"\tclr_character_flag = cbk_pupil\n\tset_variable = {{ which = cbk_grade value = {g} }}\n")

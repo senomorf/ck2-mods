@@ -76,7 +76,7 @@ Prices are shares of your yearly income, as for the base game's own book writing
 - **A master costs more than writing yourself**, but takes none of your time and needs no learning of your own.
 - **One order at a time**, so money can't fill a library in a year.
 - **A second work on a subject is worth ordering:** if it would match one you own, it comes out one better.
-- **Copies are cheap and weak:** half the effects and one quality lower. They suit a ruler with money and no scholars, and pay the ruler who has the books.
+- **Copies are cheap and weak:** half the effects, rounded down, and one quality lower. They suit a ruler with money and no scholars, and pay the ruler who has the books.
 - **AI rulers don't order books.** They do lend them, and get paid.
 
 ## Choices made without asking

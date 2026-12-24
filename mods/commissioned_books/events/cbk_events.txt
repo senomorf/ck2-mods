@@ -283,7 +283,17 @@ character_event = {
 	}
 	option = {
 		name = EVTOPTD_cbk_1
-		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_6 value = 4 } } } }
+		ai_chance = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOR = {
+					is_variable_equal = { which = cbk_pick_6 value = 4 }
+					# a test that pages on closes the menu after the last page
+					AND = { is_variable_equal = { which = cbk_pick_6 value = 3 } NOT = { has_character_flag = cbk_book_found_2 } }
+				}
+			}
+		}
 		hidden_tooltip = { cbk_end_choice_effect = yes }
 	}
 }
