@@ -12,7 +12,7 @@ namespace = alctest
 # - 1: half the levy under H's command, march, a month's pay, victory.
 # - 2: a quarter under S's own banner, H pays from the third month, no victor.
 # - 3: under a defender's command, and the defender loses.
-# - 4: called home.
+# - 4: called home; then men who did not disband at once.
 # - 5: every way to say no, then a contingent whose war ends while it marches.
 # - 6: S leads the war and dies, and the heir takes over; then nothing is left of the men. (The heir
 #   of a ruler who only joined a war is not in it any more, docs/ck2-notes.md.)
@@ -1297,6 +1297,32 @@ character_event = {
 		if = { limit = { NAND = { is_variable_equal = { which = alc_prize value = 0 } is_variable_equal = { which = alc_gold value = 0 } } } log = "CK2TEST fail men called home bring no reward: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { event_target:alctest_h4 = { has_opinion_modifier = { who = event_target:alctest_s4 modifier = alc_opinion_called_men_home } } } log = "CK2TEST pass the ally minds that they left" }
 		if = { limit = { NAND = { event_target:alctest_h4 = { has_opinion_modifier = { who = event_target:alctest_s4 modifier = alc_opinion_called_men_home } } } } log = "CK2TEST fail the ally minds that they left: [Root.GetBestName] ([Root.GetID])" }
+		# As if a hundred men had been at sea and had not disbanded (alc_dismiss_own_effect).
+		capital_scope = { save_event_target_as = alctest_home }
+		spawn_unit = {
+			owner = THIS
+			province = event_target:alctest_home
+			home = event_target:alctest_home
+			troops = { light_infantry = { 100 100 } }
+			earmark = alc_own
+		}
+		set_character_flag = alc_own_late
+		character_event = { id = alc.44 days = 5 }
+		if = { limit = { has_earmarked_regiments = alc_own NOT = { alc_free_to_send_trigger = yes } } log = "CK2TEST pass no new contingent while old men are still under arms" }
+		if = { limit = { NAND = { has_earmarked_regiments = alc_own NOT = { alc_free_to_send_trigger = yes } } } log = "CK2TEST fail no new contingent while old men are still under arms: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = alctest.43 days = 6 }
+	}
+}
+
+# alctest.43 (day 10): alc.44 has tried again.
+character_event = {
+	id = alctest.43
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_earmarked_regiments = alc_own } NOT = { has_character_flag = alc_own_late } alc_free_to_send_trigger = yes } log = "CK2TEST pass men who did not disband are sent home later" }
+		if = { limit = { NAND = { NOT = { has_earmarked_regiments = alc_own } NOT = { has_character_flag = alc_own_late } alc_free_to_send_trigger = yes } } log = "CK2TEST fail men who did not disband are sent home later: [Root.GetBestName] ([Root.GetID])" }
 	}
 }
 

@@ -21,6 +21,7 @@ targeted_decisions = {
 			is_landed = yes
 			NOT = { character = FROM }
 			alc_war_partner_trigger = yes # common/scripted_triggers/alc_triggers.txt
+			NOT = { any_current_enemy = { character = FROM } }
 		}
 		allow = {
 			FROM = {

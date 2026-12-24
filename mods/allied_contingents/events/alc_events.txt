@@ -365,6 +365,27 @@ character_event = {
 	}
 }
 
+# alc.44: five days ago some men did not disband (alc_dismiss_own_effect, alc_dismiss_lent_effect).
+# ROOT = the ruler in whose army they are.
+character_event = {
+	id = alc.44
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = alc_own_late }
+			clr_character_flag = alc_own_late
+			alc_dismiss_own_effect = yes
+		}
+		if = {
+			limit = { has_character_flag = alc_lent_late }
+			clr_character_flag = alc_lent_late
+			alc_dismiss_lent_effect = yes
+		}
+	}
+}
+
 # alc.50, alc.51, alc.52: a war ended, for the attacker, for the defender, or for neither
 # (common/on_actions/alc_on_actions.txt). ROOT = the defender, FROM = the attacker.
 character_event = {
@@ -402,5 +423,41 @@ character_event = {
 		save_event_target_as = alc_defender
 		FROM = { save_event_target_as = alc_attacker }
 		alc_war_drawn_effect = yes
+	}
+}
+
+# alc.53: a war began. If its two leaders have a contingent between them, the men go home.
+# ROOT = the defender, FROM = the attacker.
+character_event = {
+	id = alc.53
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_character_flag = alc_month
+			FROM = { has_character_flag = alc_month }
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = alc_month }
+			alc_find_host_effect = yes
+			if = {
+				limit = { alc_host_enemy_trigger = yes }
+				alc_enemies_effect = yes
+			}
+		}
+		FROM = {
+			if = {
+				limit = { has_character_flag = alc_month }
+				alc_find_host_effect = yes
+				if = {
+					limit = { alc_host_enemy_trigger = yes }
+					alc_enemies_effect = yes
+				}
+			}
+		}
 	}
 }
