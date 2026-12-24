@@ -412,6 +412,13 @@ the pointer can cover it, so `rclick` and `clicktext` move the pointer off the w
 click, and `clicktext` and `movetext` also when their first look misses. Elsewhere, do it with `move
 1110 481` (the frame above the minimap).
 
+**A slow machine can lose a click.** On a busy runner the game can stand still for a second or more, and
+a pointer that has already left takes the click with it: in run 51677576449 "Do it!" was found and
+clicked, the decision was not taken and every window closed, as a click on the map does. The cause is
+inferred from the times in `steps.log`. So `rclick` and `clicktext` wait until the game has drawn two new
+screens, at most 6 s each time, before they click and again before the pointer leaves. `click` and `hold`
+do not wait: give them a `wait` after.
+
 | Step | Does |
 |---|---|
 | `seetext SECONDS TEXT` | fails if TEXT is not on the screen within SECONDS |

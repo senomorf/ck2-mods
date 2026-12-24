@@ -60,7 +60,8 @@
 # Steps files, one step per line ('#' starts a comment):
 #   shot NAME               screenshot to <report>/NN-NAME.png
 #   click X Y               move the pointer to X,Y, wait 2 s, left-click
-#   rclick X Y              the same with a right-click, then the pointer leaves the windows (PARK)
+#   rclick X Y              right-click there, then the pointer leaves the windows (PARK), each once the
+#                           game has drawn two new screens (press)
 #   hold X Y                the same as click, with the button held for 1 s: Find Characters' search
 #                           box takes focus only this way (docs/ck2-notes.md)
 #   move X Y                move the pointer to X,Y
@@ -70,8 +71,8 @@
 #                           the same, then left-click the middle of TEXT, or X,Y pixels from it (-X-Y
 #                           for left and up), or the place level with it X pixels from the screen's
 #                           left edge. TEXT in several places: the topmost. The pointer leaves the
-#                           windows after the click, and when the first look misses, since its tooltip
-#                           can cover TEXT
+#                           windows after the click, as after rclick, and when the first look misses,
+#                           since its tooltip can cover TEXT
 #   movetext SECONDS [+X+Y|@X] TEXT
 #                           the same with no click, for a tooltip
 #   scrolltext SECONDS X Y TEXT
@@ -470,6 +471,26 @@ WHEEL=2
 # Where the pointer rests: the minimap's frame, above the minimap, which has no tooltip of its own
 # [Unverified]. On bare map (980,300) a province's tooltip covered the right side of the event window.
 PARK=(1110 481)
+# drawn N SECONDS: wait until the game has drawn N new screens, SECONDS at most. A paused game draws them
+# too: its rivers and seas keep moving.
+drawn() {
+  local t0=$SECONDS last now seen=0
+  last=$(xwd -root -display "$DISPLAY" 2>/dev/null | md5sum)
+  while [ "$seen" -lt "$1" ]; do
+    if [ $((SECONDS - t0)) -ge "$2" ]; then log "  the game drew $seen new screen(s) in ${2}s"; return 0; fi
+    sleep 0.2
+    now=$(xwd -root -display "$DISPLAY" 2>/dev/null | md5sum)
+    [ "$now" = "$last" ] || { seen=$((seen + 1)) last=$now; }
+  done
+}
+# press BUTTON X Y: click there, then take the pointer off the windows (PARK). The game takes in the
+# pointer and the clicks once per screen it draws, so each move waits for two: on dunkirk's runner the
+# game once stood still for more than the second between the two, and the click was lost (run 51677576449).
+press() {
+  xdotool mousemove "$2" "$3" sleep 2; drawn 2 6
+  xdotool click "$1" sleep 1; drawn 2 6
+  xdotool mousemove "${PARK[@]}"
+}
 run_steps() {
   local line cmd rest x y tx ty secs re t0 wid keys c0 file tries here rx ry rw rh h0 h1 h2 tc cc thc
   here=$(dirname "$1")
@@ -483,7 +504,7 @@ run_steps() {
     case $cmd in
       shot) shot "$rest" ;;
       click) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 1 ;;
-      rclick) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 3 sleep 1 mousemove "${PARK[@]}" ;;
+      rclick) read -r x y <<< "$rest"; press 3 "$x" "$y" ;;
       hold) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 mousedown 1 sleep 1 mouseup 1 ;;
       move) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" ;;
       seetext | clicktext | movetext)
@@ -496,9 +517,11 @@ run_steps() {
         [ "$cmd" = seetext ] || file=park
         find_text "$secs" "$re" "$file" || { fail "text not found at step $n"; return 1; }
         [ -z "$rx" ] || tx=$rx
-        [ "$cmd" = seetext ] || xdotool mousemove $((tx + x)) $((ty + y))
-        # The pointer then leaves: resting where it clicked, it raises tooltips over the next window.
-        [ "$cmd" != clicktext ] || xdotool sleep 2 click 1 sleep 1 mousemove "${PARK[@]}"
+        # After a click the pointer leaves: resting there, it raises tooltips over the next window.
+        case $cmd in
+          clicktext) press 1 $((tx + x)) $((ty + y)) ;;
+          movetext) xdotool mousemove $((tx + x)) $((ty + y)) ;;
+        esac
         ;;
       scrolltext)
         read -r secs x y re <<< "$rest"; t0=$SECONDS tries=0
