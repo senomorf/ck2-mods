@@ -1,0 +1,27 @@
+# Setup for the send_contingent UI test (send_contingent.txt), run by the console's `run`. The ids
+# are characters of the 1066 start: King Harold II of England (122), at war with Normandy and
+# Norway, and King Svend II of Denmark (101515), at peace. Svend joins Harold's side of a war and
+# gets 300 gold. If either is missing (a save where Harold died or made peace), the "fights beside"
+# line the steps wait for never comes.
+# Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), join_defender_wars
+# (vanilla/events/HF_sainthood_events.txt).
+log = "uitest: start"
+random_independent_ruler = {
+	limit = { character = 122 is_primary_war_defender = yes }
+	save_event_target_as = uit_host
+	log = "uitest: host [This.GetBestName] ([This.GetID]), attacked"
+	random_independent_ruler = {
+		limit = { character = 101515 }
+		wealth = 300
+		join_defender_wars = event_target:uit_host
+		if = {
+			limit = {
+				any_war = {
+					any_defender = { character = 101515 }
+					any_defender = { character = 122 }
+				}
+			}
+			log = "uitest: [This.GetBestName] ([This.GetID]) fights beside [uit_host.GetBestName] ([uit_host.GetID])"
+		}
+	}
+}
