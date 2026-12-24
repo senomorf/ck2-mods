@@ -24,7 +24,7 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 
 ## How it works
 
-1. Each year a ruler at peace with a coast may be targeted, about as often as vanilla's event came (the same weights, 300 against 5,000, in a yearly draw of the mod's own). If some ruler has a motive and the means, a corsair captain offers that ruler his services. A motive is being your rival, or an opinion of you below −25. The means are a port and 40 gold. Allies, pact partners and rulers tied to you by tribute never get the offer; rivals are asked first.
+1. Each year a ruler at peace with a coast may be targeted: a chance of 300 in 5,300 (about 6%) in a yearly draw of the mod's own, and only if someone has a motive. Vanilla's event had the same weight, 300, but in a list it shared with some 360 other events whose weights add up to 56,000, so it was drawn less often the more of those a ruler qualified for. If some ruler has a motive and the means, a corsair captain offers that ruler his services. A motive is being your rival, or an opinion of you below −25. The means are a port and 40 gold. Allies, pact partners and rulers tied to you by tribute never get the offer; rivals are asked first.
 2. The backer pays 40 gold or sends him away. AI rulers pay more often when deceitful, ambitious or envious, or when you are their rival; seldom when honest or just.
 3. If paid, every coastal province of your realm yields 5% less tax for one year. You are told corsairs are raiding and that someone pays them, but not who. You choose one answer:
    - **Hunt them down:** 25 gold; in 30 days they are driven off and the penalty ends.
