@@ -1012,7 +1012,8 @@ SETUP = {
     "endear": ("higher_tier_than = BARON", "create_bloodline = { type = pure_peace_bloodline_03 }", ""),
     "dissolv": ("higher_tier_than = BARON", "create_bloodline = { type = hybrid_murder_peace_bloodline_01 }", ""),
     "cguard": ("is_married = yes", "random_spouse = { set_character_flag = chinese_honor_guard }", ""),
-    "cregim": (FREE, "offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } }", ""),
+    "cregim": (FREE, "if = { limit = { has_dlc = \"Jade Dragon\" } "
+               "offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } } }", ""),
     "rankup": (f"{FREE} religion = catholic", member("hermetics"), ""),
     "scry": (f"{FREE} religion = catholic", member("hermetics", 2), ""),
     "stars": (f"{FREE} religion = catholic", member("hermetics"), ""),
