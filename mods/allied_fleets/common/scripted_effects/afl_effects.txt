@@ -783,7 +783,12 @@ afl_found_company_effect = {
 	# targets go into the save, and a destroyed company's title does not (box probe 18).
 	clear_event_target = afl_company
 	clear_event_target = afl_captain
-	character_event = { id = afl.65 days = 30 }
+	# A company founded within a month of the last one's end finds that one's check still on its way.
+	if = {
+		limit = { NOT = { has_character_flag = afl_company_checking } }
+		set_character_flag = afl_company_checking
+		character_event = { id = afl.65 days = 30 }
+	}
 }
 
 # afl_company_size_effect: the company's galleys, afl_company_size on its founder: vanilla's
@@ -906,6 +911,7 @@ afl_company_check_effect = {
 		}
 		clear_event_target = afl_company
 		clear_event_target = afl_hirer
+		set_character_flag = afl_company_checking
 		character_event = { id = afl.65 days = 30 }
 	}
 }
