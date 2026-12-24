@@ -6,10 +6,12 @@ install MOD DEST [--no-tests]
                    (below) to every event, event option, decision effect and scripted effect,
                    and add the tests in tests/game/MOD/ if there are any (not with --no-tests;
                    never ui/, log_checks.txt or save_checks.txt, which the tools read).
-report MOD LOG     read the CK2TEST lines in LOG (the run's game.log), print a report, and
+report MOD LOG [--no-tests]
+                   read the CK2TEST lines in LOG (the run's game.log), print a report, and
                    exit 1 when a test failed, the tests did not finish, or (for a mod with
                    tests) one of its events never fired, an option was never chosen or a
                    scripted effect never ran. Decisions are only counted: tests cannot take one.
+                   With --no-tests only the counts and the DLC: a run without the test events.
 
 Trace lines, each written by a `log` effect the copy gains:
   CK2TEST fired <event id> [root=<id>]           an event's immediate block ran
@@ -405,7 +407,7 @@ def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]
     return out
 
 
-def report(mod: str, log: Path) -> int:
+def report(mod: str, log: Path, with_tests: bool = True) -> int:
     lines = log.read_text(encoding="latin-1", errors="replace").splitlines() if log.is_file() else []
     seen: dict[str, dict[str, int]] = {k: {} for k in ("fired", "chose", "took", "ran", "pass", "fail")}
     roots: dict[str, set[str]] = {}
@@ -441,7 +443,7 @@ def report(mod: str, log: Path) -> int:
         if date and f"{kind} {name}" not in first:
             first[f"{kind} {name}"] = date
     tests = REPO / "tests" / "game" / mod
-    has_tests = tests.is_dir()
+    has_tests = with_tests and tests.is_dir()
     inv = inventory(mod)
 
     def count(kind: str, name: str) -> str:
@@ -486,7 +488,7 @@ def report(mod: str, log: Path) -> int:
         print(f"NOT RUN: {d}")
     for d in dynamic:
         print(f"note: check name holds a localisation command, so it is not tracked; put values after ': ': {d}")
-    results = run_log_checks(tests / LOG_CHECKS, seen, lines) if (tests / LOG_CHECKS).is_file() else []
+    results = run_log_checks(tests / LOG_CHECKS, seen, lines) if has_tests and (tests / LOG_CHECKS).is_file() else []
     if results:
         print(f"log checks ({LOG_CHECKS}):")
         for ok, check, got in results:
@@ -532,8 +534,8 @@ def dlc_report(dlc: dict[str, str], expect: str) -> list[str]:
 def main(argv: list[str]) -> int:
     if len(argv) in (3, 4) and argv[0] == "install" and argv[3:] in ([], ["--no-tests"]):
         return install(argv[1], Path(argv[2]), with_tests=not argv[3:])
-    if len(argv) == 3 and argv[0] == "report":
-        return report(argv[1], Path(argv[2]))
+    if len(argv) in (3, 4) and argv[0] == "report" and argv[3:] in ([], ["--no-tests"]):
+        return report(argv[1], Path(argv[2]), with_tests=not argv[3:])
     print(__doc__, file=sys.stderr)
     return 2
 

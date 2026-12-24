@@ -1,0 +1,62 @@
+# A long game with every mod loaded together, by hand (#97): tools/campaign.sh --soak plays YEARS
+# years from vanilla's 1067 save, loads the last save again and plays one more, then compares speed
+# and error.log lines with vanilla's same years. It holds a runner for an hour or more, so start it
+# when no pull request waits for one. See docs/test-pipeline.md, The long game.
+name: soak
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Years to play (1 to 99)"
+        default: "20"
+        required: true
+      mods:
+        description: "Mod folders, separated by spaces (empty: every mod)"
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: soak-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  soak:
+    name: long game
+    runs-on: [self-hosted, linux, ck2]
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      # As in campaign.yml: vanilla's figures only count on the machine they were taken on.
+      - name: Name the host
+        id: host
+        run: |
+          sig=$({ nproc; grep -m1 '^model name' /proc/cpuinfo || true; awk '/^MemTotal/ { print int($2 / 1048576) }' /proc/meminfo; } | sha256sum | cut -c1-12)
+          echo "host signature $sig: $(nproc) CPUs, $(grep -m1 '^model name' /proc/cpuinfo | cut -d: -f2)"
+          echo "sig=$sig" >> "$GITHUB_OUTPUT"
+      # Vanilla's long game takes as long as the mods', and the game never changes, so its key leaves out
+      # tools/campaign.sh, which does. Raise v1 when that script changes how vanilla is played or timed.
+      - name: Restore vanilla's long game
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .campaign-cache
+          key: soak-v1-${{ steps.host.outputs.sig }}-${{ inputs.years }}-${{ hashFiles('tools/campaign/**') }}
+      - name: Play the long game
+        env:
+          YEARS: ${{ inputs.years }}
+          MODS: ${{ inputs.mods }}
+        run: |
+          read -ra mods <<<"$MODS"
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache
+          tools/campaign.sh --soak "$YEARS" "${mods[@]}"
+      - name: Save vanilla's long game
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.campaign-cache/**/soak-*/error.norm') != '' }}
+        uses: actions/cache/save@v6
+        with:
+          path: .campaign-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: soak-linux
+          path: campaign-reports/
+          if-no-files-found: warn

@@ -6,6 +6,7 @@
 # Usage: tools/campaign.sh [mod...]      no mod named: every mod under mods/ but _template
 #        tools/campaign.sh --together [mod...]  the same mods, all loaded in one game (flow, 4)
 #        tools/campaign.sh --steps FILE  probe: boot vanilla, follow one steps file, keep everything
+#        tools/campaign.sh --soak YEARS [mod...]  the same mods in one long game (flow, 6)
 #        tools/campaign.sh [--together] --ui MOD [TEST...]
 #                                        only MOD's UI tests (flow, 5), all or the named ones, with MOD
 #                                        alone or with every mod loaded
@@ -46,6 +47,14 @@
 #     After a mod's year they run with that mod alone; with --together, with all the mods loaded. A
 #     failed step fails the run, and so does an error.log line that names the mod. Screenshots:
 #     <report>/<mod>.ui.<test>/.
+#  6. with --soak YEARS: a long game from vanilla's save with all the mods and without their tests, so
+#     only what happens in play runs them. Then the game starts again from the save it ended with and
+#     plays one more year. Fails on a crash, a run that stops short, or an error.log line that names a
+#     mod. Reports in _soak/ (the second game in _soak.reload/): milliseconds per game day in each
+#     year next to vanilla's, how often each event, option, decision and scripted effect ran
+#     (<mod>.traces.txt), and how much of each mod's state the save held after the first year and at
+#     the end (<mod>.save-names.txt), since a count that only grows is a leak. Vanilla plays the same
+#     years first, once per host: CAMPAIGN_CACHE keeps its figures.
 #
 # Steps files, one step per line ('#' starts a comment):
 #   shot NAME               screenshot to <report>/NN-NAME.png
@@ -100,6 +109,7 @@
 #      CAMPAIGN_START, CAMPAIGN_END  dates (default 1067.1.1 and 1068.1.1: the 1066 start's first two
 #                                  yearly autosaves)
 #      CAMPAIGN_TIMEOUT            seconds each run may take to reach a date (default 1500)
+#      CAMPAIGN_SOAK_TIMEOUT       --soak: seconds for each long game (default 900 per year)
 #      CAMPAIGN_CACHE              a folder kept between runs (actions/cache): vanilla's save,
 #                                  error lines and year, and base versions' saves; reused when there
 #      CAMPAIGN_BASE               a commit with the previous version of the mods (the pull
@@ -127,9 +137,13 @@ start_date=${CAMPAIGN_START:-1067.1.1} end_date=${CAMPAIGN_END:-1068.1.1}
 limit=${CAMPAIGN_TIMEOUT:-1500}
 steps_dir=$repo/tools/campaign
 
-probe='' together='' ui_only='' ui_names=()
+probe='' together='' soak='' ui_only='' ui_names=()
 if [ "${1:-}" = --steps ]; then probe=${2:?usage: tools/campaign.sh --steps FILE}; shift 2; fi
 if [ "${1:-}" = --together ]; then together=1; shift; fi
+if [ "${1:-}" = --soak ]; then
+  soak=${2:-}; [[ $soak =~ ^[1-9][0-9]?$ ]] || { echo "usage: tools/campaign.sh --soak YEARS [mod...]" >&2; exit 2; }
+  shift 2
+fi
 if [ "${1:-}" = --ui ]; then
   ui_only=${2:?usage: tools/campaign.sh [--together] --ui MOD [TEST...]}; shift 2; ui_names=("$@")
   for t in "${ui_names[@]}"; do
@@ -923,6 +937,108 @@ if [ -n "$together" ]; then
     echo "failed together: ${bad[*]:-the run itself ($result)}"; exit 1
   fi
   echo "all mods clean together: ${mods[*]}"
+  exit
+fi
+
+# 6. the long game (--soak YEARS)
+years_later() { echo "$((10#${1%%.*} + $2)).${1#*.}"; }   # DATE YEARS
+# long_game NAME TO [game args...]: load the save in "save games", follow continue.txt and run to TO;
+# the save of a year in is kept as $work/soak/early.ck2, the last one as $work/soak/last.ck2.
+long_game() {
+  local name=$1 to=$2 early; shift 2
+  early=$(years_later "$first" 1)
+  mkdir -p "$work/soak"; rm -f "$work"/soak/*.ck2
+  mapfile -t args < <(launch_args "$steps_dir/continue.txt")
+  start "$name" "$@" "${args[@]}"
+  if run_steps "$steps_dir/continue.txt"; then
+    year_start
+    if [ "$(datenum "$early")" -lt "$(datenum "$to")" ] && wait_save "$early" "$soak_limit" any; then
+      cp -p "$save" "$work/soak/early.ck2"
+    fi
+    if wait_save "$to" "$soak_limit" any; then cp -p "$save" "$work/soak/last.ck2"; year_end; else fail "did not reach $to"; fi
+  fi
+  stop
+}
+if [ -n "$soak" ]; then
+  soak_limit=${CAMPAIGN_SOAK_TIMEOUT:-$((900 * soak))}
+  to=$(years_later "$first" "$soak") bad=() tick=("-mod=mod/ck2tick.mod")
+  rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
+  # vanilla's years, from the cache or played now
+  vs="$out/_vanilla.soak" kept="${cache:+$cache/soak-$soak}"
+  if [ -n "$kept" ] && [ -f "$kept/error.norm" ]; then
+    mkdir -p "$vs"; cp "$kept/error.norm" "$kept/ticks.txt" "$vs/"
+    dest="$vs"; log "vanilla's $soak years: restored from the cache ($(cat "$kept/made-by" 2>/dev/null || echo unknown run))"
+  else
+    rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/start.ck2" "$saves/"
+    long_game _vanilla.soak "$to" "${tick[@]}"
+    norm "$vs/error.log" 2>/dev/null | sort -u > "$vs/error.norm"
+    if [ "$result" != ok ]; then echo "campaign: vanilla's $soak years failed ($result); see $vs" >&2; exit 1; fi
+    if [ -n "$kept" ]; then
+      mkdir -p "$kept"; cp "$vs/error.norm" "$vs/ticks.txt" "$kept/"
+      echo "run ${GITHUB_RUN_ID:-local} on $(date -u +%Y-%m-%d)" > "$kept/made-by"
+    fi
+  fi
+  # A long game passes vanilla events its first year does not, so its lines count as known as well.
+  sort -u "$vs/error.norm" "$out/_vanilla/error.norm" -o "$out/_vanilla/error.norm"
+  loads=()
+  for m in "${mods[@]}"; do
+    loads+=("-mod=mod/$m.mod")
+    rm -rf "${ud:?}/mod/$m"; python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m" --no-tests
+    cp "$repo/mods/$m.mod" "$ud/mod/"
+  done
+  for m in "${mods[@]}"; do mod_names "$m"; done | sort -u > "$work/soak-names.txt"
+  rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/start.ck2" "$saves/"
+  long_game _soak "$to" "${loads[@]}" "${tick[@]}"
+  soaked=$result report="$out/_soak/report.txt"
+  new_errors
+  for m in "${mods[@]}"; do
+    grep -aqsF "mod/$m" "$dest/system.log" || bad+=("$m was not loaded")
+    python3 "$repo/tools/harness.py" report "$m" "$dest/game.log" --no-tests > "$dest/$m.traces.txt" || bad+=("$m: $(tail -n 1 "$dest/$m.traces.txt")")
+    prefix=$(tr -d '[:space:]' < "$repo/mods/$m/PREFIX" 2>/dev/null || true)
+    for s in early last; do
+      [ ! -f "$work/soak/$s.ck2" ] || { echo "== $s save"; python3 "$repo/tools/ck2save.py" "$work/soak/$s.ck2" names "$prefix"; }
+    done > "$dest/$m.save-names.txt" 2>&1 || true
+  done
+  grep -iF -f "$work/soak-names.txt" "$dest/new-errors.txt" > "$dest/mod-errors.txt" || true
+  grep -viF -f "$work/soak-names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
+  # the same mods again, from the save that game ended with
+  reloaded="not run"
+  if [ -f "$work/soak/last.ck2" ]; then
+    rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/soak/last.ck2" "$saves/"
+    long_game _soak.reload "$(years_later "$to" 1)" "${loads[@]}" "${tick[@]}"
+    reloaded=$result
+    new_errors
+    grep -iF -f "$work/soak-names.txt" "$dest/new-errors.txt" > "$dest/mod-errors.txt" || true
+    [ ! -s "$dest/mod-errors.txt" ] || bad+=("errors that name a mod after loading the save again")
+  fi
+  for m in "${mods[@]}" ck2tick; do rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"; done
+  dest="$out/_soak"
+  [ "$soaked" = ok ] || bad+=("the long game: $soaked")
+  [ "$reloaded" = ok ] || bad+=("loading its last save again: $reloaded")
+  [ ! -s "$dest/mod-errors.txt" ] || bad+=("errors that name a mod")
+  {
+    echo "CK2 long game, all mods in one game: ${mods[*]}"
+    echo "result: $soaked (vanilla's $first save loaded with every mod, run to $to)"
+    echo "loaded again from its last save and played a year: $reloaded"
+    echo "new error.log lines that name a mod: $(grep -c . "$dest/mod-errors.txt" || true)"
+    cat "$dest/mod-errors.txt" "$out/_soak.reload/mod-errors.txt" 2>/dev/null || true
+    echo "other new error.log lines (warnings): $(grep -c . "$dest/other-errors.txt" || true)"
+    head -n 50 "$dest/other-errors.txt"
+    echo
+    echo "milliseconds per game day, second half of each year: mods, vanilla, ratio"
+    for ((k = 1; k <= soak; k++)); do
+      y=$(years_later "$first" "$k")
+      read -r a _ <<< "$(tick_rate "$dest/ticks.txt" "$y")" || true
+      read -r b _ <<< "$(tick_rate "$vs/ticks.txt" "$y")" || true
+      echo "  $((10#${y%%.*} - 1)): ${a:-?} ${b:-?} $(awk -v a="${a:-0}" -v b="${b:-0}" 'BEGIN { if (a > 0 && b > 0) printf "%.2f", a / b; else print "?" }')"
+    done
+    echo
+    for m in "${mods[@]}"; do cat "$dest/$m.traces.txt"; echo; done
+    for m in "${mods[@]}"; do echo "$m's names in the saves:"; cat "$dest/$m.save-names.txt"; echo; done
+  } > "$report"
+  cat "$report"
+  if [ "${#bad[@]}" -gt 0 ]; then printf 'failed: %s\n' "${bad[@]}"; exit 1; fi
+  echo "long game clean: ${mods[*]}"
   exit
 fi
 
