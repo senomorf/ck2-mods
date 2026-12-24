@@ -2,7 +2,7 @@ namespace = afltest
 
 # In-game tests for allied_fleets' AI borrowers (v0.2, step 2; README.md, "AI rulers ask for
 # ships"; mods/allied_fleets/common/scripted_effects/afl_ai_effects.txt). afltest.90 runs the
-# count, need and overseas parts on chosen rulers and checks each. afltest.91, half a year on, makes
+# count, need, overseas and near parts on chosen rulers and checks each. afltest.91, half a year on, makes
 # a Christian AI king at peace attack a ruler on an island, as box probe 19 did, and gives it gold; afltest.92 and .93
 # check that the war started its check (afl.70), and that the check worked out its need and asked a
 # lender for a count it needs (afl.71). Both rulers get afl_test_requester, so the other tests
@@ -118,6 +118,22 @@ character_event = {
 		if = { limit = { NOT = { event_target:afltest_ai_island = { afl_ai_overseas_trigger = yes } } } log = "CK2TEST fail a ruler on an island with no land path is overseas from Hungary: [afltest_ai_island.GetBestName] ([afltest_ai_island.GetID]) is not" }
 		if = { limit = { k_poland = { holder_scope = { NOT = { afl_ai_overseas_trigger = yes } } } e_byzantium = { holder_scope = { NOT = { afl_ai_overseas_trigger = yes } } } } log = "CK2TEST pass Poland and Constantinople are not overseas from Hungary" }
 		if = { limit = { NAND = { k_poland = { holder_scope = { NOT = { afl_ai_overseas_trigger = yes } } } e_byzantium = { holder_scope = { NOT = { afl_ai_overseas_trigger = yes } } } } } log = "CK2TEST fail Poland and Constantinople are not overseas from Hungary: one of them is" }
+		# near enough to hire from (afl_ai_near_trigger, 800): from Hungary's capital, Constantinople is
+		# (about 300 on vanilla/map/positions.txt), a ruler in India is not (over 1500)
+		random_independent_ruler = {
+			limit = { is_landed = yes capital_scope = { region = world_india } }
+			save_event_target_as = afltest_ai_india
+		}
+		if = { limit = { e_byzantium = { holder_scope = { afl_ai_near_trigger = yes } } } log = "CK2TEST pass Constantinople is near enough to hire from for Hungary" }
+		if = { limit = { NOT = { e_byzantium = { holder_scope = { afl_ai_near_trigger = yes } } } } log = "CK2TEST fail Constantinople is near enough to hire from for Hungary" }
+		if = { limit = { event_target:afltest_ai_india = { NOT = { afl_ai_near_trigger = yes } } } log = "CK2TEST pass India is too far to hire from for Hungary" }
+		if = { limit = { NOT = { event_target:afltest_ai_india = { NOT = { afl_ai_near_trigger = yes } } } } log = "CK2TEST fail India is too far to hire from for Hungary: [afltest_ai_india.GetBestName] ([afltest_ai_india.GetID]) is near, or none was found" }
+		# the pairs the README gives: Salerno (336) to Gotland (301) is about 600 and Valencia (171) to
+		# Sanaa (860) about 1350, so the limit keeps the first and stops the second
+		if = { limit = { 301 = { distance = { where = 336 distance < 700 } NOT = { distance = { where = 336 distance < 500 } } } } log = "CK2TEST pass Gotland is 500 to 700 from Salerno" }
+		if = { limit = { NOT = { 301 = { distance = { where = 336 distance < 700 } NOT = { distance = { where = 336 distance < 500 } } } } } log = "CK2TEST fail Gotland is 500 to 700 from Salerno" }
+		if = { limit = { 171 = { NOT = { distance = { where = 860 distance < 800 } } } } log = "CK2TEST pass Valencia is over 800 from Sanaa" }
+		if = { limit = { 171 = { distance = { where = 860 distance < 800 } } } log = "CK2TEST fail Valencia is over 800 from Sanaa" }
 		k_france = { holder_scope = { capital_scope = { save_event_target_as = afl_home } } }
 		if = { limit = { k_egypt = { holder_scope = { afl_ai_overseas_trigger = yes } } e_hre = { holder_scope = { NOT = { afl_ai_overseas_trigger = yes } } } } log = "CK2TEST pass Egypt is overseas from France by its long land path, the Empire is not" }
 		if = { limit = { NAND = { k_egypt = { holder_scope = { afl_ai_overseas_trigger = yes } } e_hre = { holder_scope = { NOT = { afl_ai_overseas_trigger = yes } } } } } log = "CK2TEST fail Egypt is overseas from France by its long land path, the Empire is not" }
@@ -152,6 +168,8 @@ character_event = {
 				# Christian, so lenders of its religion group exist (Venice, Genoa, Pisa): in CI's 1068
 				# the pick was the Tangut ruler of Xia, who found no lender (2026-11-16)
 				religion_group = christian
+				# within the 800 it may hire from (afl_ai_near_trigger) of Venice (356), whose doge has ships
+				capital_scope = { distance = { where = 356 distance < 700 } }
 				# no ships of its own, so it needs some: the doge of Pisa, with 65, asked for none (CI,
 				# 2026-11-18)
 				NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }

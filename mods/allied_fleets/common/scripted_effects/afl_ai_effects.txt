@@ -42,8 +42,9 @@ afl_ai_watch_effect = {
 # needs (afl_ai_needs_ships_trigger). It hires a charter if it can pay the sum on signing for 50
 # galleys, from a merchant republic first, as land powers hired the maritime cities' fleets; else
 # it asks an ally for a war loan (README.md, "AI rulers ask for ships"). Either lender must have 50
-# galleys to spare (afl_base), and one within 800 of the ruler comes first (in a straight line, Rome
-# to Constantinople is 200-400 and Venice to Acre 400-800, box probe 23). While 5 AI rulers borrow
+# galleys to spare (afl_base). It hires only within 800 of its capital (afl_ai_near_trigger); an ally
+# within 800 of it comes first (in a straight line, Rome to Constantinople is 200-400 and Venice to
+# Acre 400-800, box probe 23). While 5 AI rulers borrow
 # or wait for an answer (afl_ai_cap_trigger), it waits for its next check.
 # Scope: the ruler; ROOT: the same (afl.71).
 afl_ai_check_effect = {
@@ -78,15 +79,6 @@ afl_ai_check_effect = {
 					preferred_limit = {
 						is_merchant_republic = yes
 						war = no
-						NOT = { distance = { who = ROOT distance = 800 } }
-					}
-					preferred_limit = {
-						is_merchant_republic = yes
-						NOT = { distance = { who = ROOT distance = 800 } }
-					}
-					preferred_limit = {
-						war = no
-						NOT = { distance = { who = ROOT distance = 800 } }
 					}
 					preferred_limit = { is_merchant_republic = yes }
 					preferred_limit = { war = no }

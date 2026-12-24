@@ -4,7 +4,7 @@
 # Constructs: independent and higher_tier_than (vanilla/events/HFP_crusade_events.txt),
 # controls_religion (vanilla/common/traits/00_traits.txt), can_land_path_to with a province and with
 # target and distance (vanilla/events/HF_warrior_lodge_mission_events.txt; box probes 19, 23 and 24,
-# docs/ck2-notes.md), distance with who (vanilla/common/objectives/00_factions.txt), using_cb =
+# docs/ck2-notes.md), distance with where an event target and < (vanilla/events/hf_warrior_lodge_legends_events.txt), using_cb =
 # crusade / new_crusade (vanilla/common/scripted_triggers/03_crusades.txt), capital_scope,
 # is_allied_with, religion_group = ROOT, check_variable (this mod), any_current_enemy
 # (vanilla/events/religious_events.txt); step 3: had_character_flag with days
@@ -118,16 +118,25 @@ afl_ai_needs_ships_trigger = {
 # afl_ai_charter_lender_trigger: a ruler the AI asks for a charter: an AI ruler, or a player it may
 # ask (afl_ai_may_ask_trigger), with ships of its own, not at war with the ruler asking (ROOT) or allied with its enemy
 # (event_target:afl_front), of its religion group (a lender of another faith scores 40 less,
-# README.md, "The lender's score"). afl_ai_check_effect also wants 50 galleys to spare (afl_base).
-# Scope: the lender; ROOT: the ruler asking.
+# README.md, "The lender's score"), and near enough (afl_ai_near_trigger). afl_ai_check_effect also
+# wants 50 galleys to spare (afl_base). Scope: the lender; ROOT: the ruler asking.
 afl_ai_charter_lender_trigger = {
 	afl_ai_may_ask_trigger = yes
 	is_landed = yes
 	NOT = { character = ROOT }
 	religion_group = ROOT
+	afl_ai_near_trigger = yes
 	NOT = { any_current_enemy = { character = ROOT } } # not war_with, which misses current enemies (box probes 25, 26)
 	NOT = { is_allied_with = event_target:afl_front }
 	afl_can_lend_trigger = yes
+}
+
+# afl_ai_near_trigger: the lender's capital is within 800 of the capital of the ruler asking
+# (event_target:afl_home), in a straight line on the map (owner's choice, 2026-12-24; README.md,
+# "AI rulers ask for ships"). Venice to Acre is about 640, Valencia to Yemen about 1350
+# (vanilla/map/positions.txt). Scope: the lender.
+afl_ai_near_trigger = {
+	capital_scope = { distance = { where = event_target:afl_home distance < 800 } }
 }
 
 # afl_ai_war_loan_lender_trigger: a ruler the AI asks for a war loan: an AI ruler or a player it may
