@@ -12,9 +12,10 @@ count fired afl.12 == count ran afl_start_war_loan_effect     # every loan tells
 count fired afl.13 == count ran afl_refuse_war_loan_effect    # every refusal does too
 count ran afl_spawn_fleet_effect == count ran afl_start_war_loan_effect  # every loan spawns its fleet
 count ran afl_ships_away_effect >= count ran afl_start_war_loan_effect   # each loan cuts the lender's holdings
-count ran afl_ships_home_effect >= count ran afl_end_war_loan_effect     # each end restores them
-count fired afl.23 >= count ran afl_end_war_loan_effect       # each end tells both rulers (a dead one gets none)
+count ran afl_ships_home_effect >= count ran afl_close_war_loan_effect   # each end restores them
+count fired afl.23 >= count ran afl_close_war_loan_effect     # each end tells both rulers (a dead one gets none)
 count fired afl.20 >= 1                                       # the monthly check ran on its own
+count fired afl.25 >= 1                                       # a loan made to wait for its fleet (afltest.3) was ended
 count fired afl.21 >= 2                                       # the scenario's unpaid wages warned both
 count fired afl.24 >= 1                                       # the scenario's new title holder was told
 count fired afl.30 >= 1                                       # the scenario's borrower died
@@ -43,7 +44,7 @@ count ran afl_charter_sails_effect == count ran afl_start_charter_effect  # each
 count ran afl_start_charter_effect >= 3                       # the scenario's and the AI's charters were signed
 count fired afl.46 >= 2                                       # the scenario's eleventh month warned both
 count line afl: charter fleet of >= 3
-count ran afl_ships_home_effect >= count ran afl_end_charter_effect  # each end restores the lender's holdings
+count ran afl_ships_home_effect >= count ran afl_close_charter_effect  # each end restores the lender's holdings
 # Galley companies (afltest_company_events.txt).
 count ran afl_found_company_effect >= 8                       # afltest.60's two, the late one, and most of the 28 page cases that found one
 count line afl: company of == count ran afl_found_company_effect

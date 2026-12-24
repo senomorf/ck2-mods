@@ -159,3 +159,26 @@ afltest_free_ruler_trigger = {
 		has_character_flag = afltest_ruler
 	}
 }
+
+# afltest_ending_right_trigger: after a contract's end was tried (afltest_ending_check_effect).
+# Scope: the borrower; event_target:afl_lender = the lender.
+afltest_ending_right_trigger = {
+	OR = {
+		AND = {
+			NOT = { has_character_flag = afl_ending }
+			NOT = { has_character_flag = afl_borrowing }
+			event_target:afl_lender = { NOT = { has_character_flag = afl_lending } }
+		}
+		AND = {
+			has_character_flag = afl_ending
+			has_character_flag = afl_borrowing
+			event_target:afl_lender = {
+				has_character_flag = afl_lending
+				OR = {
+					NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
+					any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } }
+				}
+			}
+		}
+	}
+}
