@@ -1,0 +1,6 @@
+# Starts the joint test of Commissioned Books and Reminders (events/two_books_events.txt).
+on_startup = {
+	events = {
+		two_books.1
+	}
+}

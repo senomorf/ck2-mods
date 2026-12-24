@@ -1,0 +1,210 @@
+namespace = two_books
+
+# Joint test of Commissioned Books and Reminders (#97; docs/test-pipeline.md, "All mods together"): one ruler
+# writes a book (vanilla's write_a_book, vanilla/decisions/jd_decisions.txt) and has another written on
+# order. The order must not hold back or repeat the reminder to write, nor the writing the order.
+# Two rulers, so that one death does not leave the test without an answer. Each is an AI who stands in for a
+# player (rmd_test_player). The writing itself is only its marks: the flag currently_working_on_a_book, then
+# the modifier uninspired, 20 days here for vanilla's 20 years (vanilla/events/jd_artifact_events.txt).
+#   day 1   the weekly check starts: with Jade Dragon, the reminder to write comes
+#   day 9   a book on war is ordered
+#   day 17  the ruler starts to write
+#   day 25  the ordered book arrives
+#   day 33  the ruler's own book is done
+#   day 73  the reminder has come again, once
+# The reminder needs Jade Dragon; without it the test looks only at what holds it back.
+# Constructs: tests/game/commissioned_books/events/cbktest_events.txt, tests/game/reminders/events/rmdtest_events.txt.
+
+# The first ruler on_startup reaches starts the test, once.
+character_event = {
+	id = two_books.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		age = 16
+		NOT = { age = 45 }
+		NOT = { has_global_flag = two_books_started }
+	}
+
+	immediate = {
+		set_global_flag = two_books_started
+		character_event = { id = two_books.2 days = 4 }
+		character_event = { id = two_books.2 days = 5 }
+	}
+}
+
+# Picks one ruler: free, learned enough to write, with a book left to write and none under way.
+character_event = {
+	id = two_books.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+				ai = yes
+				age = 20
+				NOT = { age = 45 }
+				is_landed = yes
+				is_lowborn = no
+				war = no
+				is_ill = no
+				learning = 9
+				NOT = { dynasty = none }
+				NOT = { has_character_flag = ck2test_ruler }
+				rmd_is_free_trigger = yes
+				rmd_has_book_topic_trigger = yes
+				rmd_book_waiting_trigger = no
+				cbk_free_to_order_trigger = yes
+			}
+			set_character_flag = ck2test_ruler
+			set_variable = { which = rmd_test_player value = 1 }
+			wealth = 5000
+			log = "two_books: writer and patron [This.GetBestName] ([This.GetID])"
+			character_event = { id = two_books.3 days = 1 }
+		}
+	}
+}
+
+# Day 1.
+character_event = {
+	id = two_books.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		character_event = { id = rmd.1 }
+		character_event = { id = two_books.4 days = 8 }
+	}
+}
+
+# Day 9: an order for a book on war, by a master at court.
+character_event = {
+	id = two_books.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { rmd_book_waiting_trigger = yes }
+			log = "two_books: [Root.GetBestName] ([Root.GetID]) started a book of their own accord"
+		}
+		else = {
+			create_character = {
+				random_traits = no
+				dynasty = none
+				religion = ROOT
+				culture = ROOT
+				female = no
+				age = 35
+				attributes = { martial = 22 diplomacy = 1 stewardship = 1 intrigue = 1 learning = 9 }
+			}
+			new_character = { save_event_target_as = cbk_author }
+			set_variable = { which = cbk_subject value = 1 }
+			set_variable = { which = cbk_grade value = 3 }
+			cbk_begin_work_effect = yes
+			if = {
+				limit = { has_character_modifier = cbk_new_work_ordered rmd_book_waiting_trigger = no }
+				log = "CK2TEST pass a ruler with a book on order may still write one"
+			}
+			else = { log = "CK2TEST fail a ruler with a book on order may still write one: [Root.GetBestName] ([Root.GetID])" }
+			if = {
+				limit = { has_character_flag = rmd_told_book }
+				set_character_flag = two_books_told
+			}
+			character_event = { id = two_books.5 days = 8 }
+		}
+	}
+}
+
+# Day 17: the check has come by since the order. Then the ruler starts to write.
+character_event = {
+	id = two_books.5
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_character_flag = two_books_told } }
+			log = "CK2TEST pass an order does not repeat the reminder to write: not checked, needs Jade Dragon and a ruler who can write"
+		}
+		else_if = {
+			limit = { has_character_flag = rmd_told_book }
+			log = "CK2TEST pass an order does not repeat the reminder to write"
+		}
+		else_if = {
+			limit = { rmd_book_waiting_trigger = yes }
+			log = "CK2TEST pass an order does not repeat the reminder to write: not checked, [Root.GetBestName] ([Root.GetID]) started a book"
+		}
+		else = { log = "CK2TEST fail an order does not repeat the reminder to write: [Root.GetBestName] ([Root.GetID])" }
+		set_character_flag = currently_working_on_a_book
+		character_event = { id = two_books.6 days = 8 }
+	}
+}
+
+# Day 25: writing holds the reminder back and leaves the order alone. Then the ordered book arrives.
+character_event = {
+	id = two_books.6
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_modifier = cbk_new_work_ordered rmd_book_waiting_trigger = yes NOT = { has_character_flag = rmd_told_book } }
+			log = "CK2TEST pass writing holds the reminder back, not the order"
+		}
+		else = { log = "CK2TEST fail writing holds the reminder back, not the order: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = cbk.13 }
+		character_event = { id = two_books.7 days = 8 }
+	}
+}
+
+# Day 33: the ordered book is there, and the ruler still writes. Then their own book is done too.
+character_event = {
+	id = two_books.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				OR = { has_artifact = cbk_war_1 has_artifact = cbk_war_2 has_artifact = cbk_war_3 has_artifact = cbk_war_4 }
+				rmd_book_waiting_trigger = yes
+				NOT = { has_character_flag = rmd_told_book }
+				cbk_free_to_order_trigger = yes
+			}
+			log = "CK2TEST pass an ordered book arrives while its owner writes, and brings no reminder"
+		}
+		else = { log = "CK2TEST fail an ordered book arrives while its owner writes, and brings no reminder: [Root.GetBestName] ([Root.GetID])" }
+		clr_character_flag = currently_working_on_a_book
+		add_character_modifier = { name = uninspired duration = 20 }
+		character_event = { id = two_books.8 days = 40 }
+	}
+}
+
+# Day 73: the reminder to write has come again. rmd_told_book stays from then on, so it comes once.
+character_event = {
+	id = two_books.8
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_character_flag = two_books_told } }
+			log = "CK2TEST pass the reminder to write comes again: not checked, needs Jade Dragon and a ruler who can write"
+		}
+		else_if = {
+			limit = { has_character_flag = rmd_told_book }
+			log = "CK2TEST pass the reminder to write comes again"
+		}
+		else_if = {
+			limit = { OR = { rmd_book_relevant_trigger = no rmd_book_waiting_trigger = yes rmd_book_ready_trigger = no } }
+			log = "CK2TEST pass the reminder to write comes again: not checked, [Root.GetBestName] ([Root.GetID]) writes again or can't"
+		}
+		else = { log = "CK2TEST fail the reminder to write comes again: [Root.GetBestName] ([Root.GetID])" }
+		log = "two_books: a book written and a book ordered do not mix, [Root.GetBestName] ([Root.GetID]) at the end"
+		log = "CK2TEST done"
+	}
+}
