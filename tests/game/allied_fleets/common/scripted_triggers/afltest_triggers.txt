@@ -90,6 +90,44 @@ afltest_fleet_lender_trigger = {
 	opinion = { who = PREV value = -24 }
 }
 
+# afltest_enemy_borrower_trigger, afltest_enemy_lender_trigger: two rulers at peace who sign a
+# charter and then go to war (afltest_enemy_events.txt). Scope: the borrower; the lender, with PREV
+# the borrower.
+afltest_enemy_borrower_trigger = {
+	is_landed = yes
+	war = no
+	age = 16
+	NOT = { age = 50 }
+	higher_tier_than = COUNT
+	NOT = { controls_religion = yes }
+	NOT = { afl_in_contract_trigger = yes }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
+}
+afltest_enemy_lender_trigger = {
+	is_landed = yes
+	NOT = { character = PREV }
+	war = no
+	age = 16
+	NOT = { age = 50 }
+	afl_can_lend_trigger = yes
+	NOT = { is_allied_with = PREV }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { check_variable = { which = afl_base value = 50 } } # leave the other tests their lenders
+}
+
+# afltest_own_fleet_trigger: a ruler with ships of its own whose fleet no script gave it. Scope: a
+# ruler.
+afltest_own_fleet_trigger = {
+	is_landed = yes
+	afl_fleet_raised_trigger = yes
+	any_demesne_title = { afl_has_ships_trigger = yes }
+	NOT = { has_character_flag = afl_borrowing }
+	NOT = { has_earmarked_regiments = afl_war_loan }
+	NOT = { has_earmarked_regiments = afl_charter }
+	NOT = { has_earmarked_regiments = afltest_raised }
+}
+
 # afltest_ai_need_right_trigger: afl_need (afl_ai_need_effect) is afltest_lv, the levies / 100, held
 # to 50..500. Scope: the ruler.
 afltest_ai_need_right_trigger = {

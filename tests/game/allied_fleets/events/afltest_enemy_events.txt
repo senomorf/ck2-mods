@@ -1,0 +1,123 @@
+namespace = afltest
+
+# In-game tests for allied_fleets that play out over weeks: a charter whose borrower goes to war
+# with its lender (README.md, "The contract"; #60, step 4), and fleets that rulers raise from their
+# own shipyards, which afl_fleet_raised_trigger must see (v0.2.2). Started by afltest.1.
+# Constructs, all in this mod's other tests: unsafe_war with duchy_adventure (afltest_ai_events.txt,
+# afltest.91), a charter signed by its effects (afltest_charter_events.txt, afltest.30),
+# any_fleet and has_earmarked_regiments (afl_triggers.txt).
+
+# afltest.115: pick a borrower and a lender at peace; ROOT of the rest is the borrower.
+character_event = {
+	id = afltest.115
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		clear_event_target = afl_borrower
+		clear_event_target = afl_lender
+		clear_event_target = afl_port
+		random_independent_ruler = {
+			limit = { afltest_enemy_borrower_trigger = yes any_independent_ruler = { afltest_enemy_lender_trigger = yes } }
+			save_event_target_as = afl_borrower
+			random_independent_ruler = {
+				limit = { afltest_enemy_lender_trigger = yes }
+				save_event_target_as = afl_lender
+				save_event_target_as = afltest_el
+				capital_scope = { save_event_target_as = afltest_elcap }
+			}
+		}
+		if = {
+			limit = { event_target:afl_lender = { always = yes } }
+			event_target:afl_borrower = { character_event = { id = afltest.116 } }
+		}
+		if = {
+			limit = { NOT = { event_target:afl_lender = { always = yes } } }
+			log = "CK2TEST fail a charter starts between two rulers at peace: no pair found"
+			log = "CK2TEST fail a charter ends when its borrower and lender go to war: no pair found"
+		}
+	}
+}
+
+# afltest.116: ROOT = the borrower. A charter of 50 galleys, then war on the lender for its capital's
+# duchy; the monthly check (afl.20, 30 days on) must end the charter.
+character_event = {
+	id = afltest.116
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_character_flag = afl_test_requester
+		event_target:afl_lender = { set_character_flag = afl_test_requester set_character_flag = afl_request_incoming }
+		set_character_flag = afl_request_pending
+		set_character_flag = afl_charter
+		set_variable = { which = afl_ask value = 50 }
+		while = { count = 400 limit = { NOT = { wealth = 300 } } wealth = 25 }
+		afl_set_charter_terms_effect = yes
+		event_target:afl_lender = { afl_start_charter_effect = yes }
+		if = { limit = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter event_target:afltest_el = { has_character_flag = afl_lending } } log = "CK2TEST pass a charter starts between two rulers at peace" }
+		if = { limit = { NAND = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter event_target:afltest_el = { has_character_flag = afl_lending } } } log = "CK2TEST fail a charter starts between two rulers at peace: [Root.GetBestName] ([Root.GetID]) or [afltest_el.GetBestName] ([afltest_el.GetID]) has no contract" }
+		log = "afltest: charter between enemies: [Root.GetBestName] ([Root.GetID]) attacks its lender [afltest_el.GetBestName] ([afltest_el.GetID])"
+		unsafe_war = {
+			target = event_target:afltest_el
+			casus_belli = duchy_adventure
+			thirdparty_title = event_target:afltest_elcap
+			tier = DUKE
+		}
+		character_event = { id = afltest.117 days = 2 }
+		character_event = { id = afltest.118 days = 33 }
+	}
+}
+
+# afltest.117: ROOT = the borrower, two days on: which reads see the war.
+character_event = {
+	id = afltest.117
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { afl_lender_enemy_trigger = yes } log = "afltest: charter between enemies: the war is on" }
+		if = { limit = { NOT = { afl_lender_enemy_trigger = yes } } log = "afltest: charter between enemies: the lender is no current enemy" }
+	}
+}
+
+# afltest.118: ROOT = the borrower, after the monthly check.
+character_event = {
+	id = afltest.118
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { NOT = { has_character_flag = afl_borrowing } NOT = { has_character_flag = afl_charter } NOT = { has_earmarked_regiments = afl_charter } event_target:afltest_el = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass a charter ends when its borrower and lender go to war" }
+		if = { limit = { NAND = { NOT = { has_character_flag = afl_borrowing } NOT = { has_character_flag = afl_charter } NOT = { has_earmarked_regiments = afl_charter } event_target:afltest_el = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail a charter ends when its borrower and lender go to war: a flag, the fleet or Ships away is still there on [Root.GetBestName] ([Root.GetID]) or [afltest_el.GetBestName] ([afltest_el.GetID])" }
+	}
+}
+
+# afltest.119: every 30 days, eight times: every ruler with a fleet no script gave it. A run's log
+# can be compared with the fleets in the save it started from (character/*/dmn/navy).
+character_event = {
+	id = afltest.119
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		change_variable = { which = afltest_fleet_rounds value = 1 }
+		any_independent_ruler = {
+			limit = { afltest_own_fleet_trigger = yes }
+			log = "afltest: own fleet raised: [This.GetBestName] ([This.GetID])"
+		}
+		if = {
+			limit = { any_independent_ruler = { afltest_own_fleet_trigger = yes } NOT = { has_global_flag = afltest_own_fleet_seen } }
+			set_global_flag = afltest_own_fleet_seen
+			log = "CK2TEST pass the mod sees a fleet a ruler raised from its own shipyards"
+		}
+		if = {
+			limit = { NOT = { check_variable = { which = afltest_fleet_rounds value = 8 } } }
+			character_event = { id = afltest.119 days = 30 }
+		}
+		if = {
+			limit = { check_variable = { which = afltest_fleet_rounds value = 8 } NOT = { has_global_flag = afltest_own_fleet_seen } }
+			log = "CK2TEST fail the mod sees a fleet a ruler raised from its own shipyards: none in eight looks, 30 days apart"
+		}
+	}
+}

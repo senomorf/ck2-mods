@@ -75,6 +75,12 @@ character_event = {
 			if = { limit = { NOT = { event_target:afltest_co = { always = yes } } } log = "CK2TEST fail founding makes a galley company with the founder as its creator: no mercenary band with flag afl_company has [afltest_f.GetBestName] ([afltest_f.GetID]) as creator" }
 			if = { limit = { event_target:afltest_co = { holder_scope = { culture = event_target:afltest_f religion = event_target:afltest_f } } } log = "CK2TEST pass the company's captain is of its founder's culture and religion" }
 			if = { limit = { NOT = { event_target:afltest_co = { holder_scope = { culture = event_target:afltest_f religion = event_target:afltest_f } } } } log = "CK2TEST fail the company's captain is of its founder's culture and religion: [afltest_co.GetName]'s captain is not" }
+			# The share of its pay the founder gets, as the game reads it back (.cwtools/triggers.cwt,
+			# mercenary_siphon_factor; siphons_income_to_creator = 0.25). A line, not a check.
+			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.25 NOT = { mercenary_siphon_factor = 0.26 } } } log = "afltest: a new company's siphon factor is 0.25" }
+			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.26 } } log = "afltest: a new company's siphon factor is over 0.25" }
+			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.25 } mercenary_siphon_factor = 0.15 } } log = "afltest: a new company's siphon factor is from 0.15 to 0.25" }
+			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.15 } } } log = "afltest: a new company's siphon factor is under 0.15" }
 			if = { limit = { event_target:afltest_co = { afl_company_idle_trigger = yes } } log = "CK2TEST pass a new company is idle" }
 			if = { limit = { NOT = { event_target:afltest_co = { afl_company_idle_trigger = yes } } } log = "CK2TEST fail a new company is idle: its fleet is raised" }
 			if = { limit = { event_target:afltest_co = { capital_scope = { province = event_target:afltest_fport } } } log = "CK2TEST pass a new company's base is its founder's port" }
