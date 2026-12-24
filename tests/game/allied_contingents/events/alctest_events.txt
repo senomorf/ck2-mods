@@ -1472,6 +1472,14 @@ character_event = {
 			set_character_flag = alc_mustered
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
+			event_target:alctest_s6 = {
+				if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has the men" }
+				else = { log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has none of the men" }
+				if = { limit = { has_character_flag = alc_month } log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has the contract" }
+				else = { log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has no contract" }
+				if = { limit = { alctest_men_away_trigger = yes } log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has its levy cut" }
+				else = { log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has its whole levy" }
+			}
 			primary_title = { save_event_target_as = alctest_t6 }
 			character_event = { id = alctest.62 days = 1 }
 		}
@@ -1492,13 +1500,42 @@ character_event = {
 	immediate = {
 		if = {
 			limit = { OR = { has_global_flag = alctest_again_6 event_target:alctest_h6 = { any_war = { any_attacker = { character = event_target:alctest_h6 } any_attacker = { character = event_target:alctest_s6 } } } } }
-			event_target:alctest_h6 = { character_event = { id = alctest.63 days = 3 } }
+			event_target:alctest_s6 = {
+				if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 6, before the death: [This.GetBestName] ([This.GetID]) has the men" }
+				else = { log = "alctest: case 6, before the death: [This.GetBestName] ([This.GetID]) has none of the men" }
+				if = { limit = { has_character_flag = alc_month } log = "alctest: case 6, before the death: [This.GetBestName] ([This.GetID]) has the contract" }
+				else = { log = "alctest: case 6, before the death: [This.GetBestName] ([This.GetID]) has no contract" }
+				if = { limit = { alctest_men_away_trigger = yes } log = "alctest: case 6, before the death: [This.GetBestName] ([This.GetID]) has its levy cut" }
+				else = { log = "alctest: case 6, before the death: [This.GetBestName] ([This.GetID]) has its whole levy" }
+			}
+			event_target:alctest_h6 = { character_event = { id = alctest.66 days = 1 } character_event = { id = alctest.63 days = 3 } }
 			death = { death_reason = death_natural }
 		}
 		else = {
 			log = "alctest: case 6: the war ended by itself, so the case starts again"
 			set_global_flag = alctest_again_6
 			character_event = { id = alctest.69 days = 1 }
+		}
+	}
+}
+
+# alctest.66 (day 7, ROOT = H of case 6): in the log only, what the heir has.
+character_event = {
+	id = alctest.66
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:alctest_t6 = {
+			holder_scope = { save_event_target_as = alctest_s6b }
+		}
+		event_target:alctest_s6b = {
+			if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 6, a day after the death: [This.GetBestName] ([This.GetID]) has the men" }
+			else = { log = "alctest: case 6, a day after the death: [This.GetBestName] ([This.GetID]) has none of the men" }
+			if = { limit = { has_character_flag = alc_month } log = "alctest: case 6, a day after the death: [This.GetBestName] ([This.GetID]) has the contract" }
+			else = { log = "alctest: case 6, a day after the death: [This.GetBestName] ([This.GetID]) has no contract" }
+			if = { limit = { alctest_men_away_trigger = yes } log = "alctest: case 6, a day after the death: [This.GetBestName] ([This.GetID]) has its levy cut" }
+			else = { log = "alctest: case 6, a day after the death: [This.GetBestName] ([This.GetID]) has its whole levy" }
 		}
 	}
 }
@@ -1515,6 +1552,14 @@ character_event = {
 		}
 		if = {
 			limit = { OR = { has_global_flag = alctest_again_6 event_target:alctest_h6 = { any_war = { any_attacker = { character = event_target:alctest_h6 } any_attacker = { character = event_target:alctest_s6b } } } } }
+			event_target:alctest_s6b = {
+				if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 6, three days after the death: [This.GetBestName] ([This.GetID]) has the men" }
+				else = { log = "alctest: case 6, three days after the death: [This.GetBestName] ([This.GetID]) has none of the men" }
+				if = { limit = { has_character_flag = alc_month } log = "alctest: case 6, three days after the death: [This.GetBestName] ([This.GetID]) has the contract" }
+				else = { log = "alctest: case 6, three days after the death: [This.GetBestName] ([This.GetID]) has no contract" }
+				if = { limit = { alctest_men_away_trigger = yes } log = "alctest: case 6, three days after the death: [This.GetBestName] ([This.GetID]) has its levy cut" }
+				else = { log = "alctest: case 6, three days after the death: [This.GetBestName] ([This.GetID]) has its whole levy" }
+			}
 			if = { limit = { event_target:alctest_s6b = { has_character_flag = alc_month has_earmarked_regiments = alc_own is_variable_equal = { which = alc_kind value = 1 } alctest_men_away_trigger = yes } } log = "CK2TEST pass the heir takes the contingent over" }
 			if = { limit = { NAND = { event_target:alctest_s6b = { has_character_flag = alc_month has_earmarked_regiments = alc_own is_variable_equal = { which = alc_kind value = 1 } alctest_men_away_trigger = yes } } } log = "CK2TEST fail the heir takes the contingent over: [Root.GetBestName] ([Root.GetID])" }
 			event_target:alctest_s6b = {
@@ -1621,6 +1666,11 @@ character_event = {
 			if = { limit = { NAND = { has_character_flag = alc_month event_target:alctest_h7b = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } } } log = "CK2TEST fail the ally's heir takes the contingent over: [Root.GetBestName] ([Root.GetID])" }
 			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alctest_e7 }
 			alc_month_effect = yes
+			# The contract was moved to H's enemy, so the mod sent no men of H's heir home.
+			event_target:alctest_h7b = {
+				disband_event_forces = alc_lent
+				clr_character_flag = alc_hosting
+			}
 			character_event = { id = alctest.74 days = 1 }
 		}
 		else = {
