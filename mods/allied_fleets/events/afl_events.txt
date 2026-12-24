@@ -856,18 +856,19 @@ character_event = {
 	}
 }
 
-# afl.65: the founder's monthly check, hidden. ROOT = the founder.
+# afl.65: the founder's monthly check, hidden. ROOT = the founder. One is on its way at a time (flag
+# afl_company_checking), also when a company ends and the founder has a new one within the month.
 character_event = {
 	id = afl.65
 	hide_window = yes
 	is_triggered_only = yes
 
-	trigger = {
-		has_character_flag = afl_company
-	}
-
 	immediate = {
-		afl_company_check_effect = yes
+		clr_character_flag = afl_company_checking
+		if = {
+			limit = { has_character_flag = afl_company }
+			afl_company_check_effect = yes
+		}
 	}
 }
 
