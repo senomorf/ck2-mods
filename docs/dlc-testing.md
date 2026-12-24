@@ -46,9 +46,11 @@ a sign-in or a refresh, which the owner starts.
 - **Cache.** Vanilla's save and base versions' saves made with DLC are kept apart from those made
   without (`dlc/` in `CAMPAIGN_CACHE`).
 
-A job lands on whichever runner is free, so write in-game tests that hold both with and without DLC:
-check `has_dlc`, and report "not checked" when it is off (`tests/game/carousing_invites` does).
-A UI test says which DLC it needs with a `dlc NAME` step (`docs/test-pipeline.md`, UI tests).
+To test DLC, start the campaign workflow by hand with `dlc` on: it waits for the runner that has them
+(label `ck2-dlc`), and `mods` keeps it short. Any other job lands on whichever runner is free, so
+write in-game tests that hold both with and without DLC: check `has_dlc`, and report "not checked"
+when it is off (`tests/game/carousing_invites` does). A UI test says which DLC it needs with a
+`dlc NAME` step (`docs/test-pipeline.md`, UI tests).
 
 ## When DLC is missing
 
