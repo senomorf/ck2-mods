@@ -3,7 +3,8 @@ namespace = cinv
 # Carousing Invitations events. The decision cinv_invite_everyone (decisions/cinv_decisions.txt)
 # runs cinv_invite_everyone_effect (common/scripted_effects/cinv_effects.txt), which fires these.
 
-# cinv.1: the host's summary of the answers. Its option's tooltip names each guest. ROOT: the host.
+# cinv.1: the host's summary of the answers. Its option's tooltip names the
+# guests cinv_pick_names_effect chose and counts the rest. ROOT: the host.
 character_event = {
 	id = cinv.1
 	desc = EVTDESC_cinv_1
@@ -15,24 +16,41 @@ character_event = {
 		name = EVTOPTA_cinv_1
 		top_liege = {
 			any_realm_character = {
-				limit = { has_character_flag = cinv_said_yes }
+				limit = {
+					has_character_flag = cinv_said_yes
+					has_character_flag = cinv_named
+				}
 				custom_tooltip = { text = cinv_coming_tt }
 			}
 			any_realm_character = {
 				limit = {
 					has_character_flag = cinv_said_no
+					has_character_flag = cinv_named
 					NOT = { has_character_flag = cinv_condemned }
 				}
 				custom_tooltip = { text = cinv_declined_tt }
 			}
 			any_realm_character = {
-				limit = { has_character_flag = cinv_condemned }
+				limit = {
+					has_character_flag = cinv_condemned
+					has_character_flag = cinv_named
+				}
 				custom_tooltip = { text = cinv_condemned_tt }
 			}
 			any_realm_character = {
 				limit = { has_character_flag = cinv_letter }
 				custom_tooltip = { text = cinv_letter_tt }
 			}
+		}
+		if = {
+			limit = { check_variable = { which = cinv_yes_more value = 1 } }
+			custom_tooltip = { text = cinv_more_coming_tt }
+		}
+		if = {
+			limit = { check_variable = { which = cinv_no_more value = 1 } }
+			custom_tooltip = { text = cinv_more_declined_tt }
+		}
+		top_liege = {
 			hidden_tooltip = {
 				any_realm_character = {
 					limit = {

@@ -41,6 +41,7 @@ cinv_invite_everyone_effect = {
 			}
 		}
 	}
+	cinv_pick_names_effect = yes
 	log = "cinv: [This.GetBestName] ([This.GetID]) invited [This.cinv_invited.GetValue]: [This.cinv_yes.GetValue] yes, [This.cinv_no.GetValue] no, [This.cinv_letters.GetValue] letters"
 	character_event = { id = cinv.1 }
 }
@@ -269,6 +270,110 @@ cinv_condemn_effect = {
 	log = "cinv: [This.GetBestName] ([This.GetID]) declines and condemns"
 }
 
+# cinv_pick_names_effect: choose who the summary names, since a big realm has far more guests than a
+# tooltip can list: up to 8 who accepted and 8 who refused, those cinv_notable_trigger holds for
+# first, then others. The rest are counted in cinv_yes_more and cinv_no_more. Scope: the host (ROOT).
+cinv_pick_names_effect = {
+	set_variable = { which = cinv_yes_named value = 0 }
+	set_variable = { which = cinv_no_named value = 0 }
+	set_variable = { which = cinv_yes_more which = cinv_yes }
+	set_variable = { which = cinv_no_more which = cinv_no }
+	while = {
+		count = 8
+		limit = {
+			top_liege = {
+				any_realm_character = {
+					has_character_flag = cinv_said_yes
+					NOT = { has_character_flag = cinv_named }
+					cinv_notable_trigger = yes
+				}
+			}
+		}
+		top_liege = {
+			random_realm_character = {
+				limit = {
+					has_character_flag = cinv_said_yes
+					NOT = { has_character_flag = cinv_named }
+					cinv_notable_trigger = yes
+				}
+				cinv_name_yes_effect = yes
+			}
+		}
+	}
+	while = {
+		count = 8
+		limit = {
+			NOT = { check_variable = { which = cinv_yes_named value = 8 } }
+			check_variable = { which = cinv_yes_more value = 1 }
+		}
+		top_liege = {
+			random_realm_character = {
+				limit = {
+					has_character_flag = cinv_said_yes
+					NOT = { has_character_flag = cinv_named }
+				}
+				cinv_name_yes_effect = yes
+			}
+		}
+	}
+	while = {
+		count = 8
+		limit = {
+			top_liege = {
+				any_realm_character = {
+					has_character_flag = cinv_said_no
+					NOT = { has_character_flag = cinv_named }
+					cinv_notable_trigger = yes
+				}
+			}
+		}
+		top_liege = {
+			random_realm_character = {
+				limit = {
+					has_character_flag = cinv_said_no
+					NOT = { has_character_flag = cinv_named }
+					cinv_notable_trigger = yes
+				}
+				cinv_name_no_effect = yes
+			}
+		}
+	}
+	while = {
+		count = 8
+		limit = {
+			NOT = { check_variable = { which = cinv_no_named value = 8 } }
+			check_variable = { which = cinv_no_more value = 1 }
+		}
+		top_liege = {
+			random_realm_character = {
+				limit = {
+					has_character_flag = cinv_said_no
+					NOT = { has_character_flag = cinv_named }
+				}
+				cinv_name_no_effect = yes
+			}
+		}
+	}
+}
+
+# cinv_name_yes_effect: the summary names this guest among those who accepted. Scope: the guest.
+cinv_name_yes_effect = {
+	set_character_flag = cinv_named
+	ROOT = {
+		change_variable = { which = cinv_yes_named value = 1 }
+		change_variable = { which = cinv_yes_more value = -1 }
+	}
+}
+
+# cinv_name_no_effect: the summary names this guest among those who refused. Scope: the guest.
+cinv_name_no_effect = {
+	set_character_flag = cinv_named
+	ROOT = {
+		change_variable = { which = cinv_no_named value = 1 }
+		change_variable = { which = cinv_no_more value = -1 }
+	}
+}
+
 # cinv_clear_answer_effect: forget the guest's answer once the summary has listed it. Scope: the
 # guest.
 cinv_clear_answer_effect = {
@@ -276,4 +381,5 @@ cinv_clear_answer_effect = {
 	clr_character_flag = cinv_said_no
 	clr_character_flag = cinv_condemned
 	clr_character_flag = cinv_letter
+	clr_character_flag = cinv_named
 }

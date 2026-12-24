@@ -9,3 +9,5 @@ cinv_coming_tt;is coming;;;;;;;;;;;;;x
 cinv_declined_tt;declined;;;;;;;;;;;;;x
 cinv_condemned_tt;declined and condemned our decadence;;;;;;;;;;;;;x
 cinv_letter_tt;will answer by letter;;;;;;;;;;;;;x
+cinv_more_coming_tt;[Root.cinv_yes_more.GetValue] more are coming;;;;;;;;;;;;;x
+cinv_more_declined_tt;[Root.cinv_no_more.GetValue] more declined;;;;;;;;;;;;;x

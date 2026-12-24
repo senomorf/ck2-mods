@@ -21,7 +21,7 @@ History plays little part: the mod changes how invitations are sent, not what a 
 3. Each AI guest answers on the spot, with the same odds the AI uses for the game's invitation letter (drunkards and hedonists say yes, rivals and the depressed say no, and so on).
 4. The answers have the game's usual results. A guest who accepts likes you a little more (+5) for a year, which is what makes them a guest of the party. A refusal costs you 3 prestige, and you can't invite that guest again for two years. A zealous Muslim or a guru may refuse and condemn your decadence: they gain piety and prestige, you lose 10 prestige, and you both think less of each other.
 5. A guest played by a person, such as a friend's ruler in multiplayer, gets the game's usual letter a week later and answers it themselves.
-6. A window lists how many were invited, accepted and refused, and what the refusals cost. Hovering its button names each guest and their answer.
+6. A window lists how many were invited, accepted and refused, and what the refusals cost. Hovering its button names up to eight guests who accepted and eight who refused, and counts the rest. The people who matter to you come first: close family, friends, rivals and lovers, your councillors, your vassals of count rank and up, kings, and anyone who condemned you.
 7. Four months after the first invitation the game holds the party with everyone who accepted, as it does for invitations sent by hand. If you had already invited some guests by hand, the party keeps that date.
 
 ## Balance
@@ -34,7 +34,8 @@ History plays little part: the mod changes how invitations are sent, not what a 
 ## Caveats
 
 - **Needs Way of Life**, which gives the Carousing focus. The test box runs without active DLC, so the decision and the party can only be confirmed in the owner's game.
-- **Who counts as invitable** copies the game's `invite_to_party` decision. That decision also says `only_playable = yes`. [Unverified] If that limits its targets to landed rulers, vanilla never lets you invite courtiers, and this mod, which invites courtiers too, would invite more people than vanilla does. To check in game: whether "Invite to Carouse" shows in an unlanded courtier's diplomacy menu.
+- **Who counts as invitable** copies the game's `invite_to_party` decision, courtiers included. That decision says `only_playable = yes`, which concerns the host, not the guest: vanilla's `order_to_take_vows` (`vanilla/decisions/dynasty_decisions.txt`) says the same and only takes targets with `is_ruler = no`, and the invitation letter WoL.4000 has its own odds for a courtier of the host (`liege` the host, `is_ruler = no`).
+- **The summary doesn't name everyone.** A large realm has more guests than a tooltip can show: the campaign test's king invited 182. The rest appear only as counts; the game still shows the Carousing opinion on each guest who accepted.
 - [Unverified] A party with hundreds of guests may slow the game, or crowd the party's random events.
 - If you close the game before closing the summary, its list of names is lost; the answers themselves have already taken effect.
 - Two players hosting in the same realm on the same day could see each other's guests in their summaries' name lists. The answers are right either way.

@@ -68,3 +68,24 @@ cinv_may_condemn_trigger = {
 		}
 	}
 }
+
+# cinv_notable_trigger: a guest the summary names before others: someone close to the host, a
+# count or higher who is the host's vassal, one of the host's councillors, a king or emperor, or
+# anyone who condemned the host. Scope: the guest; ROOT: the host.
+cinv_notable_trigger = {
+	OR = {
+		has_character_flag = cinv_condemned
+		is_close_relative = ROOT
+		is_friend = ROOT
+		is_rival = ROOT
+		is_lover = ROOT
+		higher_tier_than = DUKE
+		AND = {
+			liege = { character = ROOT }
+			OR = {
+				is_councillor = yes
+				higher_tier_than = BARON
+			}
+		}
+	}
+}
