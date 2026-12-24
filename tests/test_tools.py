@@ -147,6 +147,16 @@ class ToolsTest(unittest.TestCase):
         _, out = self.lint()
         self.assertIn("EVTDESC_zzt_3 not found", out)
 
+    def test_semicolon_inside_a_text(self) -> None:
+        loc = self.mod / "localisation" / "zzt_more.csv"
+        loc.write_text("#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x\nzzt_a;Two came, one left" + ";" * 13 + "x\n")
+        code, out = self.lint()
+        self.assertEqual(code, 0, out)
+        loc.write_text("zzt_a;Two came; one left" + ";" * 13 + "x\n")
+        code, out = self.lint()
+        self.assertEqual(code, 1)
+        self.assertIn("line 1: 15 ';' separators, not 14", out)
+
     def test_invalid_encoding(self) -> None:
         (self.mod / "events" / "zzt_enc.txt").write_bytes(b"x = \x81\n")
         code, out = self.lint()

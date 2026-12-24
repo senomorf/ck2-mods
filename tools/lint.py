@@ -43,6 +43,7 @@ VANILLA = ROOT / "vanilla"
 SCRIPT_SUFFIXES = {".txt", ".gui", ".gfx", ".lua"}
 ENCODING = "cp1252"
 NOT_GAME_FILES = {"README.md", "PREFIX", ".gitkeep"}
+LOC_SEPARATORS = 14  # per localisation line: the key, 13 language columns, x
 
 EVENT_ID = re.compile(r"^\s*id\s*=\s*([A-Za-z0-9_]+\.[0-9]+)\b", re.M)
 LOC_REF = re.compile(r"\b(?:desc|name|title)\s*=\s*([A-Za-z][A-Za-z0-9_]*)\s*(?:#|$)", re.M)
@@ -139,6 +140,9 @@ def load_loc(files: list[Path], rep: Report | None, keys: dict[str, Path]) -> No
                     rep.error(path, f"line {n}: no ';' separator")
                 continue
             key = line.split(";", 1)[0].strip()
+            if rep and line.count(";") != LOC_SEPARATORS:
+                rep.error(path, f"line {n}: {line.count(';')} ';' separators, not {LOC_SEPARATORS}: a ';' "
+                                f"inside a text cuts it off there in the game")
             if rep and key in keys and keys[key].parent == path.parent:
                 rep.error(path, f"line {n}: duplicate key {key} (also in {rel(keys[key])})")
             keys.setdefault(key, path)
