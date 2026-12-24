@@ -37,6 +37,28 @@ chs_commander_trigger = {
 		trait = heavy_infantry_leader
 		trait = light_foot_leader
 		trait = unyielding_leader
+		trait = flat_terrain_leader
+		trait = rough_terrain_leader
+		trait = mountain_terrain_leader
+		trait = desert_terrain_leader
+		trait = jungle_terrain_leader
+		trait = narrow_flank_leader
+		trait = winter_soldier
+		trait = holy_warrior
+		trait = war_elephant_leader
+		trait = master_of_flame
+		trait = logistics_expert
+		trait = levy_coordinator
+		trait = sapper
+		trait = norse_leader
+		trait = tengri_leader
+		trait = baltic_leader
+		trait = finnish_leader
+		trait = slavic_leader
+		trait = west_african_leader
+		trait = zun_leader
+		trait = bon_leader
+		trait = hellenic_leader
 		trait = skilled_tactician
 		trait = brilliant_strategist
 		trait = strategist
@@ -132,6 +154,8 @@ chs_slot1_traits_trigger = {
 		has_character_flag = chs_s1_heavy_infantry_leader
 		has_character_flag = chs_s1_light_foot_leader
 		has_character_flag = chs_s1_unyielding_leader
+		has_character_flag = chs_s1_terrain_leader
+		has_character_flag = chs_s1_other_leader
 		has_character_flag = chs_s1_chaste
 		has_character_flag = chs_s1_temperate
 		has_character_flag = chs_s1_charitable
@@ -191,6 +215,8 @@ chs_slot1_match_trigger = {
 		AND = { ROOT = { has_character_flag = chs_s1_heavy_infantry_leader } trait = heavy_infantry_leader }
 		AND = { ROOT = { has_character_flag = chs_s1_light_foot_leader } trait = light_foot_leader }
 		AND = { ROOT = { has_character_flag = chs_s1_unyielding_leader } trait = unyielding_leader }
+		AND = { ROOT = { has_character_flag = chs_s1_terrain_leader } OR = { trait = flat_terrain_leader trait = rough_terrain_leader trait = mountain_terrain_leader trait = desert_terrain_leader trait = jungle_terrain_leader trait = narrow_flank_leader trait = winter_soldier } }
+		AND = { ROOT = { has_character_flag = chs_s1_other_leader } OR = { trait = holy_warrior trait = war_elephant_leader trait = master_of_flame trait = logistics_expert trait = levy_coordinator trait = sapper trait = norse_leader trait = tengri_leader trait = baltic_leader trait = finnish_leader trait = slavic_leader trait = west_african_leader trait = zun_leader trait = bon_leader trait = hellenic_leader } }
 		AND = { ROOT = { has_character_flag = chs_s1_chaste } trait = chaste }
 		AND = { ROOT = { has_character_flag = chs_s1_temperate } trait = temperate }
 		AND = { ROOT = { has_character_flag = chs_s1_charitable } trait = charitable }
@@ -247,6 +273,8 @@ chs_slot2_traits_trigger = {
 		has_character_flag = chs_s2_heavy_infantry_leader
 		has_character_flag = chs_s2_light_foot_leader
 		has_character_flag = chs_s2_unyielding_leader
+		has_character_flag = chs_s2_terrain_leader
+		has_character_flag = chs_s2_other_leader
 		has_character_flag = chs_s2_chaste
 		has_character_flag = chs_s2_temperate
 		has_character_flag = chs_s2_charitable
@@ -306,6 +334,8 @@ chs_slot2_match_trigger = {
 		AND = { ROOT = { has_character_flag = chs_s2_heavy_infantry_leader } trait = heavy_infantry_leader }
 		AND = { ROOT = { has_character_flag = chs_s2_light_foot_leader } trait = light_foot_leader }
 		AND = { ROOT = { has_character_flag = chs_s2_unyielding_leader } trait = unyielding_leader }
+		AND = { ROOT = { has_character_flag = chs_s2_terrain_leader } OR = { trait = flat_terrain_leader trait = rough_terrain_leader trait = mountain_terrain_leader trait = desert_terrain_leader trait = jungle_terrain_leader trait = narrow_flank_leader trait = winter_soldier } }
+		AND = { ROOT = { has_character_flag = chs_s2_other_leader } OR = { trait = holy_warrior trait = war_elephant_leader trait = master_of_flame trait = logistics_expert trait = levy_coordinator trait = sapper trait = norse_leader trait = tengri_leader trait = baltic_leader trait = finnish_leader trait = slavic_leader trait = west_african_leader trait = zun_leader trait = bon_leader trait = hellenic_leader } }
 		AND = { ROOT = { has_character_flag = chs_s2_chaste } trait = chaste }
 		AND = { ROOT = { has_character_flag = chs_s2_temperate } trait = temperate }
 		AND = { ROOT = { has_character_flag = chs_s2_charitable } trait = charitable }
@@ -362,6 +392,8 @@ chs_slot3_traits_trigger = {
 		has_character_flag = chs_s3_heavy_infantry_leader
 		has_character_flag = chs_s3_light_foot_leader
 		has_character_flag = chs_s3_unyielding_leader
+		has_character_flag = chs_s3_terrain_leader
+		has_character_flag = chs_s3_other_leader
 		has_character_flag = chs_s3_chaste
 		has_character_flag = chs_s3_temperate
 		has_character_flag = chs_s3_charitable
@@ -421,6 +453,8 @@ chs_slot3_match_trigger = {
 		AND = { ROOT = { has_character_flag = chs_s3_heavy_infantry_leader } trait = heavy_infantry_leader }
 		AND = { ROOT = { has_character_flag = chs_s3_light_foot_leader } trait = light_foot_leader }
 		AND = { ROOT = { has_character_flag = chs_s3_unyielding_leader } trait = unyielding_leader }
+		AND = { ROOT = { has_character_flag = chs_s3_terrain_leader } OR = { trait = flat_terrain_leader trait = rough_terrain_leader trait = mountain_terrain_leader trait = desert_terrain_leader trait = jungle_terrain_leader trait = narrow_flank_leader trait = winter_soldier } }
+		AND = { ROOT = { has_character_flag = chs_s3_other_leader } OR = { trait = holy_warrior trait = war_elephant_leader trait = master_of_flame trait = logistics_expert trait = levy_coordinator trait = sapper trait = norse_leader trait = tengri_leader trait = baltic_leader trait = finnish_leader trait = slavic_leader trait = west_african_leader trait = zun_leader trait = bon_leader trait = hellenic_leader } }
 		AND = { ROOT = { has_character_flag = chs_s3_chaste } trait = chaste }
 		AND = { ROOT = { has_character_flag = chs_s3_temperate } trait = temperate }
 		AND = { ROOT = { has_character_flag = chs_s3_charitable } trait = charitable }

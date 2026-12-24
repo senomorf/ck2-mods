@@ -912,6 +912,90 @@ decisions = {
 		}
 	}
 
+	chs_s1_add_terrain_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			NOT = { has_character_flag = chs_s1_terrain_leader }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s1_terrain_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s1_del_terrain_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			has_character_flag = chs_s1_terrain_leader
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s1_terrain_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s1_add_other_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			NOT = { has_character_flag = chs_s1_other_leader }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s1_other_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s1_del_other_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			has_character_flag = chs_s1_other_leader
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s1_other_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
 	chs_s1_add_chaste = {
 		potential = {
 			ai = no
@@ -2718,6 +2802,90 @@ decisions = {
 		}
 	}
 
+	chs_s2_add_terrain_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			NOT = { has_character_flag = chs_s2_terrain_leader }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s2_terrain_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s2_del_terrain_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			has_character_flag = chs_s2_terrain_leader
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s2_terrain_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s2_add_other_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			NOT = { has_character_flag = chs_s2_other_leader }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s2_other_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s2_del_other_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			has_character_flag = chs_s2_other_leader
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s2_other_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
 	chs_s2_add_chaste = {
 		potential = {
 			ai = no
@@ -4515,6 +4683,90 @@ decisions = {
 		}
 		effect = {
 			clr_character_flag = chs_s3_unyielding_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_add_terrain_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			NOT = { has_character_flag = chs_s3_terrain_leader }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s3_terrain_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_del_terrain_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			has_character_flag = chs_s3_terrain_leader
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s3_terrain_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_add_other_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			NOT = { has_character_flag = chs_s3_other_leader }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s3_other_leader
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_del_other_leader = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			has_character_flag = chs_s3_other_leader
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s3_other_leader
 		}
 		revoke_allowed = {
 			always = no

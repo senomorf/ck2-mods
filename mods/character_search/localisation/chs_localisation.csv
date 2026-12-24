@@ -32,6 +32,7 @@ chs_kin_del;Only my dynasty: on (turn off);;;;;;;;;;;;;x
 EVTOPTD_chs_4;Back;;;;;;;;;;;;;x
 chs_picking_tt;Your Decisions list shows an Add or Remove decision for each trait this search can look for. Take Finish Choosing Traits when done.;;;;;;;;;;;;;x
 EVTDESC_chs_5;[Root.chs_found.GetValue] characters are now marked Sought. Open Find Characters (the . key), choose Search All, and type "sought" in its search box.;;;;;;;;;;;;;x
+EVTDESC_chs_5_one;One character is now marked Sought. Open Find Characters (the . key), choose Search All, and type "sought" in its search box.;;;;;;;;;;;;;x
 EVTDESC_chs_5_none;Nobody alive fits this search.;;;;;;;;;;;;;x
 EVTDESC_chs_5_full;All eight search marks belong to other players, so nobody could be marked.;;;;;;;;;;;;;x
 EVTOPTA_chs_5;Good;;;;;;;;;;;;;x

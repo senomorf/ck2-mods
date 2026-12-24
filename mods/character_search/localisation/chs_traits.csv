@@ -101,6 +101,14 @@ chs_s1_add_unyielding_leader;Search 1: Add Unyielding;;;;;;;;;;;;;x
 chs_s1_add_unyielding_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s1_del_unyielding_leader;Search 1: Remove Unyielding;;;;;;;;;;;;;x
 chs_s1_del_unyielding_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_terrain_leader;Search 1: Add any terrain expert;;;;;;;;;;;;;x
+chs_s1_add_terrain_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_terrain_leader;Search 1: Remove any terrain expert;;;;;;;;;;;;;x
+chs_s1_del_terrain_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_other_leader;Search 1: Add any other leadership trait;;;;;;;;;;;;;x
+chs_s1_add_other_leader_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_other_leader;Search 1: Remove any other leadership trait;;;;;;;;;;;;;x
+chs_s1_del_other_leader_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
 chs_s1_add_chaste;Search 1: Add Chaste;;;;;;;;;;;;;x
 chs_s1_add_chaste_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s1_del_chaste;Search 1: Remove Chaste;;;;;;;;;;;;;x
@@ -273,6 +281,14 @@ chs_s2_add_unyielding_leader;Search 2: Add Unyielding;;;;;;;;;;;;;x
 chs_s2_add_unyielding_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s2_del_unyielding_leader;Search 2: Remove Unyielding;;;;;;;;;;;;;x
 chs_s2_del_unyielding_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_terrain_leader;Search 2: Add any terrain expert;;;;;;;;;;;;;x
+chs_s2_add_terrain_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_terrain_leader;Search 2: Remove any terrain expert;;;;;;;;;;;;;x
+chs_s2_del_terrain_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_other_leader;Search 2: Add any other leadership trait;;;;;;;;;;;;;x
+chs_s2_add_other_leader_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_other_leader;Search 2: Remove any other leadership trait;;;;;;;;;;;;;x
+chs_s2_del_other_leader_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
 chs_s2_add_chaste;Search 2: Add Chaste;;;;;;;;;;;;;x
 chs_s2_add_chaste_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s2_del_chaste;Search 2: Remove Chaste;;;;;;;;;;;;;x
@@ -445,6 +461,14 @@ chs_s3_add_unyielding_leader;Search 3: Add Unyielding;;;;;;;;;;;;;x
 chs_s3_add_unyielding_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s3_del_unyielding_leader;Search 3: Remove Unyielding;;;;;;;;;;;;;x
 chs_s3_del_unyielding_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_terrain_leader;Search 3: Add any terrain expert;;;;;;;;;;;;;x
+chs_s3_add_terrain_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_terrain_leader;Search 3: Remove any terrain expert;;;;;;;;;;;;;x
+chs_s3_del_terrain_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_other_leader;Search 3: Add any other leadership trait;;;;;;;;;;;;;x
+chs_s3_add_other_leader_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_other_leader;Search 3: Remove any other leadership trait;;;;;;;;;;;;;x
+chs_s3_del_other_leader_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
 chs_s3_add_chaste;Search 3: Add Chaste;;;;;;;;;;;;;x
 chs_s3_add_chaste_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s3_del_chaste;Search 3: Remove Chaste;;;;;;;;;;;;;x
