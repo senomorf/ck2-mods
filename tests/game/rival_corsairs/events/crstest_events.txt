@@ -5,7 +5,8 @@ namespace = crstest
 # every ruler is AI; the tests steer each answer with the mod's test hooks (crs_test_pick_a_effect
 # to _d and _none: the first to fourth option; mods/rival_corsairs/common/scripted_effects/crs_effects.txt).
 #
-# Two cases, each a ruler with a coast (crs_test_used marks the rulers the tests use):
+# Two cases, each a ruler with a coast. ck2test_ruler marks the rulers taken; every mod's tests share
+# it, so that no other test kills or changes them (docs/test-pipeline.md, All mods together):
 # - V, raided by B, walks the whole chain over about 110 days (crstest.2 to crstest.13): hire,
 #   raid, hunt (crs.3), investigate, both answers to a demand (crs.6, crs.7, crs.8), denounce,
 #   keep quiet, the steward's watch (crs.9, crs.10) and enduring; each step checks the raid's
@@ -39,9 +40,9 @@ character_event = {
 				war = no
 				is_tributary = no
 				crs_has_port = yes
-				NOT = { has_character_flag = crs_test_used }
+				NOT = { has_character_flag = ck2test_ruler }
 			}
-			set_character_flag = crs_test_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = crstest_v
 		}
 		random_independent_ruler = {
@@ -50,9 +51,9 @@ character_event = {
 				war = no
 				is_tributary = no
 				crs_has_port = yes
-				NOT = { has_character_flag = crs_test_used }
+				NOT = { has_character_flag = ck2test_ruler }
 			}
-			set_character_flag = crs_test_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = crstest_v2
 		}
 		event_target:crstest_v = { character_event = { id = crstest.2 } }
@@ -72,7 +73,7 @@ character_event = {
 		random_independent_ruler = {
 			limit = {
 			NOT = { character = ROOT }
-				NOT = { has_character_flag = crs_test_used }
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = ROOT
 				crs_has_port = yes
 				NOT = { is_allied_with = ROOT }
@@ -80,7 +81,7 @@ character_event = {
 				NOT = { crs_tributary_tie = yes }
 				NOT = { any_current_enemy = { character = ROOT } }
 			}
-			set_character_flag = crs_test_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = crstest_b
 		}
 		event_target:crstest_b = {
@@ -344,7 +345,7 @@ character_event = {
 	}
 }
 
-# crstest.15 (day 120): every ruler who can be raided meets the mod's yearly start at once, so AI
+# crstest.15 (day 120): every ruler who can be raided, but those that tests hold, meets the mod's yearly start at once, so AI
 # rulers across the map get offers, hire, raid and answer as they would in play, with no test hook.
 # The `crs:` lines in game.log then show who hires against whom.
 character_event = {
@@ -354,7 +355,7 @@ character_event = {
 
 	immediate = {
 		any_independent_ruler = {
-			limit = { crs_can_be_raided = yes }
+			limit = { crs_can_be_raided = yes NOT = { has_character_flag = ck2test_ruler } }
 			log = "crstest: raidable [This.GetBestName] ([This.GetID])"
 			character_event = { id = crs.0 }
 		}
