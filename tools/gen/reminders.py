@@ -411,6 +411,19 @@ def check(name, limit, detail=""):
             f"\t\telse = {{ log = \"CK2TEST fail {name}{detail}\" }}\n")
 
 
+def with_undo(effects_on, undo):
+    """A SETUP row's effects and what puts the ruler back: its faith, its open faith, no society."""
+    back = [undo] if undo else []
+    if "join_society" in effects_on:
+        back.append("if = { limit = { is_in_society = yes } leave_society = yes }")
+    if "set_secret_religion" in effects_on:
+        back.append("clear_secret_religion = yes")
+    if effects_on.startswith("religion = "):
+        effects_on = "religion_scope = { save_event_target_as = rmdtest_faith }\n\t\t" + effects_on
+        back.append("religion = event_target:rmdtest_faith")
+    return effects_on, "\n\t\t".join(back)
+
+
 def tests():
     who = ": [Root.GetBestName] ([Root.GetID])"
     s = [HEADER, """
@@ -482,7 +495,8 @@ character_event = {{
                  + f"\t\tclr_dynasty_flag = rmd_off_{a.key}\n\t}}\n}}\n")
     s.append("""
 # rmdtest.7, once, a day later: an action that fitted nobody is tried on a ruler made to fit it (SETUP in
-# the table), one ruler for each.
+# the table), one ruler for each. Each gets its faith back and leaves its society at once: a Christian
+# count left heathen among Christians would draw wars into a game that other mods' tests share.
 character_event = {
 	id = rmdtest.7
 	hide_window = yes
@@ -500,6 +514,7 @@ character_event = {
     for a in ACTIONS:
         if a.key in SETUP:
             _, effects_on, undo = SETUP[a.key]
+            effects_on, undo = with_undo(effects_on, undo)
             s.append(f"""
 # {a.name}: made to fit
 character_event = {{
@@ -508,6 +523,7 @@ character_event = {{
 	is_triggered_only = yes
 
 	immediate = {{
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for {a.key}"
 		{effects_on}
 		if = {{
 			limit = {{ rmd_{a.key}_relevant_trigger = yes }}

@@ -5651,7 +5651,8 @@ character_event = {
 }
 
 # rmdtest.7, once, a day later: an action that fitted nobody is tried on a ruler made to fit it (SETUP in
-# the table), one ruler for each.
+# the table), one ruler for each. Each gets its faith back and leaves its society at once: a Christian
+# count left heathen among Christians would draw wars into a game that other mods' tests share.
 character_event = {
 	id = rmdtest.7
 	hide_window = yes
@@ -6076,6 +6077,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for passov"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = jewish
 		if = {
 			limit = { rmd_passov_relevant_trigger = yes }
@@ -6083,6 +6086,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit passov"
 			character_event = { id = rmdtest.111 }
 		}
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6093,6 +6097,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for zun"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = zun_pagan
 		if = {
 			limit = { rmd_zun_relevant_trigger = yes }
@@ -6100,6 +6106,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit zun"
 			character_event = { id = rmdtest.114 }
 		}
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6110,6 +6117,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for blood"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = aztec
 		if = {
 			limit = { rmd_blood_relevant_trigger = yes }
@@ -6117,6 +6126,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit blood"
 			character_event = { id = rmdtest.122 }
 		}
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6127,6 +6137,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for masssac"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = aztec
 		if = {
 			limit = { rmd_masssac_relevant_trigger = yes }
@@ -6134,6 +6146,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit masssac"
 			character_event = { id = rmdtest.123 }
 		}
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6144,6 +6157,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for temple"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = hellenic_pagan
 		if = {
 			limit = { rmd_temple_relevant_trigger = yes }
@@ -6151,6 +6166,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit temple"
 			character_event = { id = rmdtest.124 }
 		}
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6161,6 +6177,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for carous"
 		set_focus = focus_carousing
 		if = {
 			limit = { rmd_carous_relevant_trigger = yes }
@@ -6178,6 +6195,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for seduce"
 		set_focus = focus_seduction
 		if = {
 			limit = { rmd_seduce_relevant_trigger = yes }
@@ -6195,6 +6213,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for spy"
 		set_focus = focus_intrigue
 		if = {
 			limit = { rmd_spy_relevant_trigger = yes }
@@ -6212,6 +6231,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for duel"
 		set_focus = focus_war
 		if = {
 			limit = { rmd_duel_relevant_trigger = yes }
@@ -6229,6 +6249,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for observ"
 		set_focus = focus_scholarship
 		if = {
 			limit = { rmd_observ_relevant_trigger = yes }
@@ -6246,6 +6267,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for extort"
 		add_ambition = obj_build_a_war_chest
 		if = {
 			limit = { rmd_extort_relevant_trigger = yes }
@@ -6263,6 +6285,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for donate"
 		liege = { set_character_flag = ck2test_ruler add_ambition = obj_build_a_war_chest }
 		if = {
 			limit = { rmd_donate_relevant_trigger = yes }
@@ -6280,6 +6303,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for askland"
 		add_ambition = obj_land_for_son
 		if = {
 			limit = { rmd_askland_relevant_trigger = yes }
@@ -6297,6 +6321,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for asktitl"
 		add_ambition = obj_gain_any_title
 		if = {
 			limit = { rmd_asktitl_relevant_trigger = yes }
@@ -6314,6 +6339,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for askseat"
 		add_ambition = obj_become_council_member
 		if = {
 			limit = { rmd_askseat_relevant_trigger = yes }
@@ -6331,6 +6357,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for jews"
 		add_character_modifier = { name = expelled_jewish duration = -1 }
 		if = {
 			limit = { rmd_jews_relevant_trigger = yes }
@@ -6348,6 +6375,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for teuton"
 		set_global_flag = northern_crusades_active
 		if = {
 			limit = { rmd_teuton_relevant_trigger = yes }
@@ -6366,6 +6394,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanjew"
 		add_character_modifier = { name = borrowed_from_jews duration = -1 }
 		if = {
 			limit = { rmd_loanjew_relevant_trigger = yes }
@@ -6383,6 +6412,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanisr"
 		add_character_modifier = { name = borrowed_from_jews_special duration = -1 }
 		if = {
 			limit = { rmd_loanisr_relevant_trigger = yes }
@@ -6400,6 +6430,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanrad"
 		add_character_modifier = { name = borrowed_from_radhanites duration = -1 }
 		if = {
 			limit = { rmd_loanrad_relevant_trigger = yes }
@@ -6417,6 +6448,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanass"
 		add_character_modifier = { name = assassins_debt duration = -1 }
 		if = {
 			limit = { rmd_loanass_relevant_trigger = yes }
@@ -6434,6 +6466,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for meddle"
 		create_bloodline = { type = event_family_bloodline_01 }
 		if = {
 			limit = { rmd_meddle_relevant_trigger = yes }
@@ -6451,6 +6484,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for obfus"
 		create_bloodline = { type = pure_murder_bloodline_03 }
 		if = {
 			limit = { rmd_obfus_relevant_trigger = yes }
@@ -6468,6 +6502,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for drill"
 		create_bloodline = { type = pure_war_bloodline_04 }
 		if = {
 			limit = { rmd_drill_relevant_trigger = yes }
@@ -6485,6 +6520,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for endear"
 		create_bloodline = { type = pure_peace_bloodline_03 }
 		if = {
 			limit = { rmd_endear_relevant_trigger = yes }
@@ -6502,6 +6538,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for dissolv"
 		create_bloodline = { type = hybrid_murder_peace_bloodline_01 }
 		if = {
 			limit = { rmd_dissolv_relevant_trigger = yes }
@@ -6519,6 +6556,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for cguard"
 		random_spouse = { set_character_flag = chinese_honor_guard }
 		if = {
 			limit = { rmd_cguard_relevant_trigger = yes }
@@ -6536,6 +6574,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for cregim"
 		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } } }
 		if = {
 			limit = { rmd_cregim_relevant_trigger = yes }
@@ -6553,6 +6592,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for rankup"
 		join_society = hermetics
 		if = {
 			limit = { rmd_rankup_relevant_trigger = yes }
@@ -6560,6 +6600,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit rankup"
 			character_event = { id = rmdtest.189 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6570,6 +6611,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for famil"
 		join_society = the_satanists society_rank_up = 1
 		if = {
 			limit = { rmd_famil_relevant_trigger = yes }
@@ -6577,6 +6619,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit famil"
 			character_event = { id = rmdtest.190 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6587,6 +6630,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for divorce"
 		join_society = the_satanists society_rank_up = 1
 		if = {
 			limit = { rmd_divorce_relevant_trigger = yes }
@@ -6594,6 +6638,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit divorce"
 			character_event = { id = rmdtest.191 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6604,6 +6649,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for heal"
 		join_society = the_satanists society_rank_up = 2
 		if = {
 			limit = { rmd_heal_relevant_trigger = yes }
@@ -6611,6 +6657,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit heal"
 			character_event = { id = rmdtest.192 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6621,6 +6668,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for scry"
 		join_society = hermetics society_rank_up = 1
 		if = {
 			limit = { rmd_scry_relevant_trigger = yes }
@@ -6628,6 +6676,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit scry"
 			character_event = { id = rmdtest.193 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6638,6 +6687,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for stars"
 		join_society = hermetics
 		if = {
 			limit = { rmd_stars_relevant_trigger = yes }
@@ -6645,6 +6695,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit stars"
 			character_event = { id = rmdtest.194 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6655,6 +6706,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ingred"
 		join_society = hermetics
 		if = {
 			limit = { rmd_ingred_relevant_trigger = yes }
@@ -6662,6 +6714,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ingred"
 			character_event = { id = rmdtest.195 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6672,6 +6725,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for theorem"
 		join_society = hermetics
 		if = {
 			limit = { rmd_theorem_relevant_trigger = yes }
@@ -6679,6 +6733,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit theorem"
 			character_event = { id = rmdtest.196 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6689,6 +6744,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for debate"
 		join_society = hermetics society_rank_up = 3
 		if = {
 			limit = { rmd_debate_relevant_trigger = yes }
@@ -6696,6 +6752,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit debate"
 			character_event = { id = rmdtest.197 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6706,6 +6763,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for penance"
 		join_society = monastic_order_benedictine set_quest = quest_monastic_order_penance
 		if = {
 			limit = { rmd_penance_relevant_trigger = yes }
@@ -6713,6 +6771,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit penance"
 			character_event = { id = rmdtest.198 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6723,6 +6782,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for meditat"
 		join_society = monastic_order_hindu set_quest = quest_monastic_order_meditation
 		if = {
 			limit = { rmd_meditat_relevant_trigger = yes }
@@ -6730,6 +6790,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit meditat"
 			character_event = { id = rmdtest.199 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6740,6 +6801,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for charity"
 		join_society = monastic_order_benedictine
 		if = {
 			limit = { rmd_charity_relevant_trigger = yes }
@@ -6747,6 +6809,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit charity"
 			character_event = { id = rmdtest.200 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6757,6 +6820,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ascetic"
 		join_society = monastic_order_benedictine society_rank_up = 2
 		if = {
 			limit = { rmd_ascetic_relevant_trigger = yes }
@@ -6764,6 +6828,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ascetic"
 			character_event = { id = rmdtest.201 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6774,6 +6839,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for recruit"
 		join_society = the_satanists
 		if = {
 			limit = { rmd_recruit_relevant_trigger = yes }
@@ -6781,6 +6847,7 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit recruit"
 			character_event = { id = rmdtest.202 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -6791,6 +6858,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ceremon"
 		set_secret_religion = shiite join_society = secret_religious_cult set_quest = quest_secret_religions_conduct_secret_ceremony
 		if = {
 			limit = { rmd_ceremon_relevant_trigger = yes }
@@ -6798,6 +6866,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ceremon"
 			character_event = { id = rmdtest.203 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		clear_secret_religion = yes
 	}
 }
 
@@ -6808,6 +6878,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for blend"
 		set_secret_religion = shiite join_society = secret_religious_cult set_quest = quest_secret_religions_societies_blend_in
 		if = {
 			limit = { rmd_blend_relevant_trigger = yes }
@@ -6815,6 +6886,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit blend"
 			character_event = { id = rmdtest.204 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		clear_secret_religion = yes
 	}
 }
 
@@ -6825,6 +6898,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for legend"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = norse_pagan join_society = warrior_lodge_norse society_rank_up = 3
 		if = {
 			limit = { rmd_legend_relevant_trigger = yes }
@@ -6832,6 +6907,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit legend"
 			character_event = { id = rmdtest.206 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6842,6 +6919,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for warsac"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = norse_pagan join_society = warrior_lodge_norse society_rank_up = 2
 		if = {
 			limit = { rmd_warsac_relevant_trigger = yes }
@@ -6849,6 +6928,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit warsac"
 			character_event = { id = rmdtest.207 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6859,6 +6940,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for steppe"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = tengri_pagan join_society = warrior_lodge_tengri society_rank_up = 1
 		if = {
 			limit = { rmd_steppe_relevant_trigger = yes }
@@ -6866,6 +6949,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit steppe"
 			character_event = { id = rmdtest.208 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6876,6 +6961,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for trance"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = zun_pagan join_society = warrior_lodge_zun society_rank_up = 1
 		if = {
 			limit = { rmd_trance_relevant_trigger = yes }
@@ -6883,6 +6970,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit trance"
 			character_event = { id = rmdtest.209 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6893,6 +6982,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ukko"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = finnish_pagan join_society = warrior_lodge_finnish society_rank_up = 2
 		if = {
 			limit = { rmd_ukko_relevant_trigger = yes }
@@ -6900,6 +6991,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ukko"
 			character_event = { id = rmdtest.210 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6910,6 +7003,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for stand"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = slavic_pagan join_society = warrior_lodge_slavic society_rank_up = 1
 		if = {
 			limit = { rmd_stand_relevant_trigger = yes }
@@ -6917,6 +7012,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit stand"
 			character_event = { id = rmdtest.211 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -6927,6 +7024,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for fetish"
+		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = west_african_pagan join_society = warrior_lodge_west_african society_rank_up = 3
 		if = {
 			limit = { rmd_fetish_relevant_trigger = yes }
@@ -6934,6 +7033,8 @@ character_event = {
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit fetish"
 			character_event = { id = rmdtest.212 }
 		}
+		if = { limit = { is_in_society = yes } leave_society = yes }
+		religion = event_target:rmdtest_faith
 	}
 }
 
