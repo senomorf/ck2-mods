@@ -71,6 +71,7 @@ cinv_send_letter_effect = {
 	set_character_flag = cinv_letter
 	ROOT = { change_variable = { which = cinv_letters value = 1 } }
 	character_event = { id = cinv.2 }
+	character_event = { id = cinv.3 days = 167 }
 	log = "cinv: letter to [This.GetBestName] ([This.GetID])"
 }
 
@@ -206,6 +207,7 @@ cinv_ai_answer_effect = {
 
 # cinv_accept_effect: the guest accepts: busy until the party (WoL.4000 option A), and +5 opinion
 # of the host for a year, the modifier WoL.4010 and WoL.4030 count as the party's guests (WoL.4001).
+# cinv.3 frees a guest who never got to the party.
 # Scope: the guest.
 cinv_accept_effect = {
 	set_character_flag = do_not_disturb
@@ -215,6 +217,7 @@ cinv_accept_effect = {
 		years = 1
 	}
 	set_character_flag = cinv_said_yes
+	character_event = { id = cinv.3 days = 160 }
 	ROOT = { change_variable = { which = cinv_yes value = 1 } }
 	log = "cinv: [This.GetBestName] ([This.GetID]) accepts"
 }
