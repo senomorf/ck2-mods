@@ -39,7 +39,8 @@ a sign-in or a refresh, which the owner starts.
   copy. It logs `CK2TEST dlc <name> on|off` once per load for the 16 names that vanilla's own script
   checks (`DLC_NAMES`). The report prints `DLC active: N of 16`.
 - **Early line.** That line also goes to the job log a few seconds after the game has loaded the save,
-  so a run with a DLC missing can be stopped at once.
+  so a run with a DLC missing can be stopped at once. Watch it on GitHub: the API gives a job's log only
+  after the job has ended, and none for a job whose runner stopped (campaign run 51674997576).
 - **DLC expected.** With Steam, `tools/campaign.sh` sets `CK2_EXPECT_DLC=all` unless it is already
   set (to a comma-separated list of those names), and the report fails when one is off or the probe
   never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.
