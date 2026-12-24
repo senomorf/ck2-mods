@@ -42,6 +42,10 @@ on:
       ui:
         description: "Only UI tests, no year: a mod folder, then test names (none: all its tests); every mod is loaded"
         required: false
+      dlc:
+        description: "Wait for the runner that has the DLC (docs/dlc-testing.md)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -58,7 +62,7 @@ jobs:
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.user.login != 'renovate[bot]' &&
        !startsWith(github.head_ref, 'renovate/'))
-    runs-on: [self-hosted, linux, ck2]
+    runs-on: ${{ fromJSON(inputs.dlc && '["self-hosted", "linux", "ck2", "ck2-dlc"]' || '["self-hosted", "linux", "ck2"]') }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
