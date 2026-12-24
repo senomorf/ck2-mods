@@ -4,6 +4,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -11,6 +12,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import steam_check  # noqa: E402
+
 GREETING = b"hello from steam"
 
 
@@ -96,6 +101,61 @@ class SteamBridgeTest(unittest.TestCase):
             return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
         except OSError:
             return False
+
+
+class FakeSteam:
+    """libsteam_api.so's calls that tools/steam_check.py makes, answered from sets of app ids."""
+
+    def __init__(self, init=True, owned=(), installed=(), online=False, pipe=0, user=0):
+        yes = {"BIsSubscribedApp": owned, "BIsAppInstalled": installed, "BIsDlcInstalled": installed}
+        for name, ids in yes.items():
+            setattr(self, f"SteamAPI_ISteamApps_{name}", lambda _apps, app, ids=ids: app.value in ids)
+        self.SteamAPI_Init = lambda: init
+        self.SteamAPI_Shutdown = lambda: None
+        self.SteamApps = self.SteamUser = lambda: 1
+        self.SteamAPI_ISteamUser_BLoggedOn = lambda _user: online
+        self.CreateInterface = lambda _version, _code: 1
+        self.SteamAPI_ISteamClient_CreateSteamPipe = lambda _client: pipe
+        self.SteamAPI_ISteamClient_ConnectToGlobalUser = lambda _client, _pipe: user
+
+
+class SteamCheckTest(unittest.TestCase):
+    def check(self, lib: FakeSteam, visible: bool = True) -> tuple[bool, str]:
+        return steam_check.verdict(steam_check.ask(lib, [1, 2], wait=0, load=lambda: lib), 2, visible)
+
+    def test_verdicts(self) -> None:
+        ck2 = steam_check.CK2
+        ok, line = self.check(FakeSteam(owned={ck2, 1, 2}, installed={ck2, 1}))
+        self.assertTrue(ok)
+        self.assertEqual(line, "CK2 owned and installed; of 2 DLC ids, 2 owned and 1 installed; Steam is offline")
+        for lib, visible, why in (
+            (FakeSteam(init=False), True, "nothing answers on its port"),
+            (FakeSteam(init=False, pipe=1), True, "gives no signed-in user (this job sees Steam's"),
+            (FakeSteam(init=False, pipe=1), False, "(this job doesn't see Steam's"),
+            (FakeSteam(init=False, pipe=1, user=1), True, "library still won't start"),
+            (FakeSteam(), False, "doesn't see Steam's processes"),
+            (FakeSteam(), True, "sign-in has probably lapsed"),
+            (FakeSteam(owned={ck2, 1, 2}), True, "not installed in that Steam's library"),
+            (FakeSteam(owned={ck2}, installed={ck2}), True, "calls no DLC installed"),
+        ):
+            ok, line = self.check(lib, visible)
+            self.assertFalse(ok)
+            self.assertIn(why, line)
+
+    def test_no_steam_library(self) -> None:
+        def missing():
+            raise OSError("no steamclient.so")
+        self.assertEqual(steam_check.ask(FakeSteam(init=False, pipe=1), [], load=missing),
+                         {"init": False, "pipe": False, "user": False})
+
+    def test_dlc_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dlc = Path(tmp) / "dlc"
+            dlc.mkdir()
+            (dlc / "dlc001.dlc").write_text('name = "A"\r\nsteam_id = "203772"\r\n')
+            (dlc / "dlc002.dlc").write_text('steam_id = "354331"\n')
+            (dlc / "dlc003.dlc").write_text('steam_id = "354331"\n')
+            self.assertEqual(steam_check.dlc_ids(Path(tmp)), [203772, 354331])
 
 
 if __name__ == "__main__":
