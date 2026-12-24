@@ -21,7 +21,7 @@ log() { echo "[ck2-setup] $*"; }
 
 DEPOTDOWNLOADER_VERSION=3.4.0
 CWTOOLS_CLI_VERSION=0.6.0-alpha
-SHELLCHECK_VERSION=0.11.0
+SHELLCHECK_VERSION=0.12.0
 ACTIONLINT_VERSION=1.7.12
 DOTNET_CHANNEL=10.0
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
@@ -34,7 +34,7 @@ install_depotdownloader() {
   local url="https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_${DEPOTDOWNLOADER_VERSION}/DepotDownloader-linux-x64.zip"
   local tmp; tmp="$(mktemp -d)"
   if curl -fsSL "$url" -o "$tmp/dd.zip" && python3 -I -m zipfile -e "$tmp/dd.zip" "$tmp/out"; then
-    rm -rf "$dir" && mkdir -p "$dir" && cp -r "$tmp/out/." "$dir/"
+    rm -rf "$dir" && mkdir -p "$dir" && cp -R "$tmp/out/." "$dir/"
     chmod +x "$dir/DepotDownloader"
     echo "$DEPOTDOWNLOADER_VERSION" > "$dir/VERSION"
     ln -sf "$dir/DepotDownloader" /usr/local/bin/DepotDownloader

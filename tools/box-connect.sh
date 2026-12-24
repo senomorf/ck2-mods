@@ -56,7 +56,7 @@ if ! nb status >/dev/null 2>&1; then
 	printf '%s' "$relays" >"$dir/relays"
 	for _ in $(seq 50); do nb status >/dev/null 2>&1 && break; sleep 0.2; done
 fi
-if ! nb status 2>/dev/null | grep -q '^Management: Connected'; then
+if ! grep -q '^Management: Connected' <<<"$(nb status 2>/dev/null)"; then
 	kf=$(mktemp)
 	printf '%s' "$CK2_BOX_NETBIRD_SETUP_KEY" >"$kf"
 	nb up --setup-key-file "$kf" --hostname "ck2-session-$(date +%s)" \
