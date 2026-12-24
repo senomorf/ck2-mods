@@ -2,17 +2,21 @@
 
 # Character Search triggers. Unless said otherwise the scope is a candidate and ROOT the player
 # searching (any_character inside the player's event). Constructs: trait, is_married, is_betrothed,
-# dynasty (.cwtools/triggers.cwt; vanilla/decisions/jd_grace_decisions.txt for is_betrothed = no).
+# can_marry, dynasty (.cwtools/triggers.cwt; vanilla/decisions/jd_grace_decisions.txt for
+# is_betrothed = no and can_marry = yes).
 
 # chs_candidate_trigger: anyone but the searcher; with no dynasty, a lowborn searcher has no kin.
 chs_candidate_trigger = {
 	NOT = { character = ROOT }
 }
 
-# chs_spouse_trigger: unmarried, not betrothed, with a trait children can inherit.
+# chs_spouse_trigger: unmarried, not betrothed, free to marry, with a trait children can inherit.
+# can_marry = no: a trait that forbids marriage (monks, eunuchs), a bishop or other theocrat whose
+# faith's priests may not marry, or a holy order's man (.cwtools/triggers.cwt). Children pass: they can be betrothed.
 chs_spouse_trigger = {
 	is_married = no
 	is_betrothed = no
+	can_marry = yes
 	OR = {
 		trait = genius
 		trait = quick
