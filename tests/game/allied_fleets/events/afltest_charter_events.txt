@@ -392,8 +392,9 @@ character_event = {
 			if = { limit = { event_target:afl_lender = { has_character_flag = afl_charter any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } log = "CK2TEST pass an AI charter puts Ships away on the lender's own holdings" }
 			if = { limit = { NOT = { event_target:afl_lender = { has_character_flag = afl_charter any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST fail an AI charter puts Ships away on the lender's own holdings: none on [afl_lender.GetBestName] ([afl_lender.GetID])" }
 			afl_end_charter_effect = yes
+			afltest_ending_check_effect = yes
 			if = { limit = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending an AI charter takes Ships away off the lender's holdings" }
-			if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI charter takes Ships away off the lender's holdings: the fleet or a modifier is still there" }
+			if = { limit = { NOT = { has_character_flag = afl_ending } NAND = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI charter takes Ships away off the lender's holdings: the fleet or a modifier is still there" }
 		}
 		if = {
 			limit = { NOT = { has_character_flag = afl_borrowing } }
@@ -760,8 +761,9 @@ character_event = {
 			if = { limit = { check_variable = { which = afl_ask value = 50 } NOT = { check_variable = { which = afl_ask value = 501 } } is_variable_equal = { which = afl_lump which = afltest_lump } } log = "CK2TEST pass a charter by request is for 50 to 500 galleys, 0.6 gold each on signing" }
 			if = { limit = { NAND = { check_variable = { which = afl_ask value = 50 } NOT = { check_variable = { which = afl_ask value = 501 } } is_variable_equal = { which = afl_lump which = afltest_lump } } } log = "CK2TEST fail a charter by request is for 50 to 500 galleys, 0.6 gold each on signing: afl_ask [Root.afl_ask.GetValue], afl_lump [Root.afl_lump.GetValue]" }
 			afl_end_charter_effect = yes
+			afltest_ending_check_effect = yes
 			if = { limit = { NOT = { has_earmarked_regiments = afl_charter } NOT = { has_character_flag = afl_borrowing } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending a charter by request takes the fleet and Ships away" }
-			if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_charter } NOT = { has_character_flag = afl_borrowing } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending a charter by request takes the fleet and Ships away: the fleet, a flag or a modifier is still there" }
+			if = { limit = { NOT = { has_character_flag = afl_ending } NAND = { NOT = { has_earmarked_regiments = afl_charter } NOT = { has_character_flag = afl_borrowing } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending a charter by request takes the fleet and Ships away: the fleet, a flag or a modifier is still there" }
 		}
 		if = {
 			limit = { NOT = { has_character_flag = afl_borrowing } }
@@ -789,8 +791,9 @@ character_event = {
 			if = { limit = { check_variable = { which = afl_ask value = 50 } NOT = { check_variable = { which = afl_ask value = 501 } } is_variable_equal = { which = afl_lump which = afltest_lump } } log = "CK2TEST pass a charter by offer is for 50 to 500 galleys, 0.6 gold each on signing" }
 			if = { limit = { NAND = { check_variable = { which = afl_ask value = 50 } NOT = { check_variable = { which = afl_ask value = 501 } } is_variable_equal = { which = afl_lump which = afltest_lump } } } log = "CK2TEST fail a charter by offer is for 50 to 500 galleys, 0.6 gold each on signing: afl_ask [Root.afl_ask.GetValue], afl_lump [Root.afl_lump.GetValue]" }
 			afl_end_charter_effect = yes
+			afltest_ending_check_effect = yes
 			if = { limit = { NOT = { has_earmarked_regiments = afl_charter } NOT = { has_character_flag = afl_borrowing } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending a charter by offer takes the fleet and Ships away" }
-			if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_charter } NOT = { has_character_flag = afl_borrowing } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending a charter by offer takes the fleet and Ships away: the fleet, a flag or a modifier is still there" }
+			if = { limit = { NOT = { has_character_flag = afl_ending } NAND = { NOT = { has_earmarked_regiments = afl_charter } NOT = { has_character_flag = afl_borrowing } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending a charter by offer takes the fleet and Ships away: the fleet, a flag or a modifier is still there" }
 		}
 		if = {
 			limit = { NOT = { has_character_flag = afl_borrowing } }

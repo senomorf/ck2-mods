@@ -191,9 +191,43 @@ if = {
 				limit = { event_target:afl_lender = { NOT = { any_demesne_title = { afl_has_ships_trigger = yes } } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } }
 				log = "afltest: [afl_lender.GetBestName] ([afl_lender.GetID]) holds no holding with ships five days after lending; Ships away not checked"
 			}
-			afl_end_war_loan_effect = yes
-			if = { limit = { NOT = { has_earmarked_regiments = afl_war_loan } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending an AI war loan takes Ships away off the lender's holdings" }
-			if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_war_loan } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI war loan takes Ships away off the lender's holdings: the fleet or a modifier of [afl_lender.GetBestName] ([afl_lender.GetID]) is still there" }
+			# Three loans end as if their fleet had stayed (afl_fleet_stays_effect): afl.25 ends them
+			# five days later, and afltest.8 checks.
+			if = {
+				limit = { NOT = { check_variable = { which = global_afltest_waits value = 3 } } }
+				change_variable = { which = global_afltest_waits value = 1 }
+				afl_fleet_stays_effect = yes
+				afltest_ending_check_effect = yes
+				character_event = { id = afltest.8 days = 7 }
+			}
+			else = {
+				afl_end_war_loan_effect = yes
+				afltest_ending_check_effect = yes
+				if = { limit = { NOT = { has_earmarked_regiments = afl_war_loan } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending an AI war loan takes Ships away off the lender's holdings" }
+				if = { limit = { NOT = { has_character_flag = afl_ending } NAND = { NOT = { has_earmarked_regiments = afl_war_loan } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI war loan takes Ships away off the lender's holdings: the fleet or a modifier of [afl_lender.GetBestName] ([afl_lender.GetID]) is still there" }
+			}
+		}
+	}
+}
+
+# afltest.8: seven days after a loan was made to wait for its fleet (afltest.3), two after afl.25
+# tried to end it. If the fleet is there still, it waits on. ROOT = the borrower.
+character_event = {
+	id = afltest.8
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_earmarked_regiments = afl_war_loan } NOT = { has_character_flag = afl_ending } }
+			log = "CK2TEST pass a contract that waited closes once its fleet is gone"
+		}
+		else_if = {
+			limit = { has_earmarked_regiments = afl_war_loan has_character_flag = afl_borrowing }
+			log = "afltest: [Root.GetBestName] ([Root.GetID]) still waits for its lent fleet to go, or has a new one"
+		}
+		else = {
+			log = "CK2TEST fail a contract that waited closes once its fleet is gone: [Root.GetBestName] ([Root.GetID]) has a lent fleet and no contract, or waits for a fleet that is gone"
 		}
 	}
 }

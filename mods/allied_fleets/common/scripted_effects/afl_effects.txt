@@ -308,12 +308,10 @@ afl_wages_check_effect = {
 	}
 }
 
-# afl_monthly_check_effect: once a month while a war loan or a charter runs. Finds the lender's
-# title's holder (a new one takes the contract over, and the old one's holdings get their ships
-# back). A war loan ends here if it is over, else the wages are checked, "Ships away" renewed and
-# the next check scheduled; a charter goes on in afl_charter_check_effect.
-# Scope: the borrower.
-afl_monthly_check_effect = {
+# afl_find_lender_effect: finds the lender's title's holder. A new one takes the contract over, and
+# the old one's holdings get their ships back.
+# Scope: the borrower; event_target:afl_lender = the lender so far.
+afl_find_lender_effect = {
 	event_target:afl_lender = { save_event_target_as = afl_old_lender }
 	event_target:afl_lender_title = {
 		holder_scope = { save_event_target_as = afl_lender }
@@ -340,6 +338,14 @@ afl_monthly_check_effect = {
 			character_event = { id = afl.24 }
 		}
 	}
+}
+
+# afl_monthly_check_effect: once a month while a war loan or a charter runs. A war loan ends here if
+# it is over, else the wages are checked, "Ships away" renewed and the next check scheduled; a
+# charter goes on in afl_charter_check_effect.
+# Scope: the borrower.
+afl_monthly_check_effect = {
+	afl_find_lender_effect = yes
 	if = {
 		limit = { has_character_flag = afl_charter }
 		afl_charter_check_effect = yes
@@ -374,13 +380,47 @@ afl_monthly_check_effect = {
 	}
 }
 
-# afl_end_war_loan_effect: the ships go home. The fleet is disbanded, "Ships away" comes off the
-# lender's holdings, and both rulers are told (afl.23).
+# afl_end_war_loan_effect: the war loan is over, and the fleet is disbanded. Once it is gone the
+# contract closes; a fleet that stays keeps the contract open (afl_fleet_stays_effect).
 # Scope: the borrower.
 afl_end_war_loan_effect = {
-	log = "afl: war loan ended: [afl_lender.GetBestName] ([afl_lender.GetID]) to [afl_borrower.GetBestName] ([afl_borrower.GetID])"
 	disband_event_forces = afl_war_loan
+	if = {
+		limit = { has_earmarked_regiments = afl_war_loan }
+		afl_fleet_stays_effect = yes
+	}
+	else = {
+		afl_close_war_loan_effect = yes
+	}
+}
+
+# afl_fleet_stays_effect: disband_event_forces left the fleet standing (seen once in some 420 ends
+# in CI's game years, run 51659816441). The contract stays open, so that nobody signs another with
+# either ruler and the lender doesn't have the ships back while the borrower still sails them:
+# "Ships away" is renewed, and afl.25 tries again every five days. No margin is due meanwhile; the
+# game goes on charging the crews' wages.
+# Scope: the borrower.
+afl_fleet_stays_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = afl_ending } }
+		set_character_flag = afl_ending
+		log = "afl: the fleet of [afl_borrower.GetBestName] ([afl_borrower.GetID]) did not disband; the contract with [afl_lender.GetBestName] ([afl_lender.GetID]) stays open until it does"
+	}
+	if = {
+		limit = { any_army = { location = { is_land = no } } }
+		log = "afl: [afl_borrower.GetBestName] ([afl_borrower.GetID]) has an army at sea"
+	}
+	event_target:afl_lender = { afl_ships_away_effect = yes }
+	character_event = { id = afl.25 days = 5 }
+}
+
+# afl_close_war_loan_effect: the ships are home. "Ships away" comes off the lender's holdings, and
+# both rulers are told (afl.23).
+# Scope: the borrower.
+afl_close_war_loan_effect = {
+	log = "afl: war loan ended: [afl_lender.GetBestName] ([afl_lender.GetID]) to [afl_borrower.GetBestName] ([afl_borrower.GetID])"
 	clr_character_flag = afl_borrowing
+	clr_character_flag = afl_ending
 	set_variable = { which = afl_missed value = 0 }
 	clear_persistent_event_target = afl_lender_title
 	event_target:afl_lender = {
@@ -693,13 +733,27 @@ afl_charter_check_effect = {
 	}
 }
 
-# afl_end_charter_effect: the charter is over. The fleet is disbanded, "Ships away" comes off the
-# lender's holdings, and both rulers are told (afl.23). The lender keeps the sum paid on signing.
+# afl_end_charter_effect: the charter is over, and the fleet is disbanded; as for a war loan, the
+# contract closes once the fleet is gone.
 # Scope: the borrower.
 afl_end_charter_effect = {
-	log = "afl: charter ended: [afl_lender.GetBestName] ([afl_lender.GetID]) to [afl_borrower.GetBestName] ([afl_borrower.GetID])"
 	disband_event_forces = afl_charter
+	if = {
+		limit = { has_earmarked_regiments = afl_charter }
+		afl_fleet_stays_effect = yes
+	}
+	else = {
+		afl_close_charter_effect = yes
+	}
+}
+
+# afl_close_charter_effect: the ships are home. "Ships away" comes off the lender's holdings, and
+# both rulers are told (afl.23). The lender keeps the sum paid on signing.
+# Scope: the borrower.
+afl_close_charter_effect = {
+	log = "afl: charter ended: [afl_lender.GetBestName] ([afl_lender.GetID]) to [afl_borrower.GetBestName] ([afl_borrower.GetID])"
 	clr_character_flag = afl_borrowing
+	clr_character_flag = afl_ending
 	clr_character_flag = afl_charter
 	set_variable = { which = afl_missed value = 0 }
 	clear_persistent_event_target = afl_lender_title

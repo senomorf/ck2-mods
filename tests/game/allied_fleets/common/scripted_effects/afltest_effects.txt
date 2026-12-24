@@ -31,3 +31,12 @@ afltest_take_ruler_effect = {
 	set_character_flag = ck2test_ruler
 	set_character_flag = afltest_ruler
 }
+
+# afltest_ending_check_effect: right after a contract's end was tried. Either it closed, or its fleet
+# stayed (afl_fleet_stays_effect) and it is still open on both sides, with Ships away on the
+# lender's holdings. Scope: the borrower; event_target:afl_lender = the lender.
+afltest_ending_check_effect = {
+	if = { limit = { has_character_flag = afl_ending } log = "afltest: the fleet of [This.GetBestName] ([This.GetID]) stayed at its contract's end" }
+	if = { limit = { afltest_ending_right_trigger = yes } log = "CK2TEST pass a contract at its end closes, or waits for a fleet that stays" }
+	if = { limit = { NOT = { afltest_ending_right_trigger = yes } } log = "CK2TEST fail a contract at its end closes, or waits for a fleet that stays: neither for [This.GetBestName] ([This.GetID]) and [afl_lender.GetBestName] ([afl_lender.GetID])" }
+}
