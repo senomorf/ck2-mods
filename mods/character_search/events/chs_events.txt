@@ -276,7 +276,11 @@ character_event = {
 	id = chs.5
 	desc = {
 		text = EVTDESC_chs_5
-		trigger = { check_variable = { which = chs_found value = 1 } }
+		trigger = { check_variable = { which = chs_found value = 2 } }
+	}
+	desc = {
+		text = EVTDESC_chs_5_one
+		trigger = { is_variable_equal = { which = chs_found value = 1 } }
 	}
 	desc = {
 		text = EVTDESC_chs_5_none
