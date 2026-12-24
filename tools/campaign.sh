@@ -1039,6 +1039,8 @@ if [ -n "$together" ]; then
     for m in "${mods[@]}" "${joints[@]}"; do cat "$dest/$m/report.txt"; done
   } > "$dest/report.txt"
   cat "$dest/report.txt"
+  # For the workflow, which then plays these mods alone: every mod when the game itself failed.
+  for m in "${mods[@]}"; do [ "$result" = ok ] && [[ " ${bad[*]} " != *" $m "* ]] || echo "$m"; done > "$dest/failed.txt"
   if [ "$result" != ok ]; then echo "failed together: the run itself ($result), so no mod's checks above count"; exit 1; fi
   [ "${#bad[@]}" -eq 0 ] || { echo "failed together: ${bad[*]}"; exit 1; }
   echo "all mods clean together: ${mods[*]}; joint tests: ${joints[*]:-none}"

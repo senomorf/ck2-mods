@@ -133,7 +133,14 @@ Two machines serve every pull request and the live test box, so the game runs (`
 - **Marked ready:** the game runs start, and start again on every push after that. Push in batches.
 - **By hand:** `gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
   -f ref=<branch> -f 'inputs[mods]=<folder>'` (or `smoke.yml`) runs the mods named on any branch, for a
-  draft that needs the game. With no `mods` it runs every mod, then all of them together.
+  draft that needs the game. With no `mods` it runs all of them together, then each alone.
+- **Several changes at once:** when many pull requests wait, put their commits on one branch and run
+  that (owner, 2026-12-24: joint testing first). One run tests them all, each thread gets its mod's
+  failures, and one merge brings them in.
+
+The campaign job plays the game with every mod first. On a pull request it then plays alone only the
+mods that failed there, which tells a mod's own fault from one that another mod brings. On `main` it
+plays every changed mod alone too, from a save made with its previous version as well.
 
 CI goes before the test box, which pauses while a job runs on its host.
 
@@ -150,7 +157,7 @@ its mods:
   the mods' in-game tests run in that one game, so they also meet each other's events, wars and
   modifiers. Then each mod gets its own checks, from the shared logs and save: error lines that name
   it, its harness report, its log checks and its save checks. Reports are in the `campaign-linux`
-  artifact, `all-mods/_together/`, one folder per mod. The harness names the mod in each test line
+  artifact, `all-mods/_together/`, one folder per mod (a mod played alone: `alone/<mod>/`). The harness names the mod in each test line
   (`CK2TEST:<mod> pass <check>`), so one mod's failure never shows up in another's report.
 - `tools/lint.py` fails when two mods hold a file at the same path, for example an override of the
   same vanilla file: the game would load one and silently drop the other.
@@ -376,8 +383,8 @@ that a click takes it (#38, step 7). It is a steps file, `tests/game/<mod>/ui/<t
 harness never copies `ui/` into the mod.
 
 **When they run (#49).** After the all-mods year, with every mod loaded, since that is how the mods
-are played: the changed mods' tests on a pull request, every mod's on `main` or in a run by hand that
-names no mods. A run by hand that names mods runs their tests with each mod alone. The job's log and
+are played: the changed mods' tests on a pull request, every mod's in a run by hand that names no
+mods, and none on `main`, where the pull request has just run them. A run by hand that names mods runs their tests with each mod alone. The job's log and
 the mod's report get a line for each, such as `UI test request_ships: ok (95s)`. A failed step fails
 the run, and so does an `error.log` line that names the mod. Screenshots are in the artifact,
 `<mod>.ui.<test>/`.
