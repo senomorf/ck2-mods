@@ -7,13 +7,17 @@ namespace = cinvtest
 # the host there, as in the decision. cinvtest.2 answers for three chosen guests (accept, decline,
 # condemn), sends vanilla's letter to a fourth as for a human guest, then invites everyone else.
 # cinvtest.3 checks, three weeks on, that the fourth answered vanilla's letter and that the
-# summary was closed; cinvtest.4 that vanilla's party began 120 days after the invitations.
+# summary was closed; cinvtest.4 that vanilla's party began 120 days after the invitations, with the
+# guests who accepted; cinvtest.5, after the party, that nobody is left marked busy, not even a
+# guest who left the realm. cinvtest.6 invites a second realm, with a king's vassal as host.
+# Checks that need Way of Life (the focus, the letter, the party) report "not checked" without it,
+# since vanilla's Way of Life events don't run then (docs/ck2-notes.md).
 # Constructs: random_independent_ruler with save_event_target_as (allied_fleets' tests),
 # higher_tier_than (vanilla/events, e.g. 30 lines in), is_variable_equal and change_variable with
 # two variables (tests/game/allied_fleets, vanilla/events), NAND (tests/game/allied_fleets), has_dlc
 # (vanilla/decisions/hf_warrior_lodge_decisions.txt), has_opinion_modifier
-# (vanilla/events/wol_carousing_events.txt).
-# The box has no active DLC (docs/ck2-notes.md), so the tests never set or check the focus.
+# (vanilla/events/wol_carousing_events.txt), set_focus (vanilla/events/jd_chinese_diplomacy_events.txt),
+# export_to_variable with prestige, move_character, is_alive, age, random_vassal (vanilla/events).
 
 # cinvtest.1: the first ruler on_startup reaches picks the host, once. A check that never reports
 # fails the run, so if no king is found, cinvtest.2's checks show it.
@@ -32,12 +36,14 @@ character_event = {
 		random_independent_ruler = {
 			limit = {
 				higher_tier_than = DUKE
+				NOT = { age = 45 } # a host who dies ends the test
+				is_playable = yes # a pope may not have a focus
 				cinv_host_allow_trigger = yes
 				NOT = { has_character_modifier = organizing_party }
 				NOT = { has_character_flag = inviting_guests_to_party_timer }
 				NOT = { has_character_flag = party_host }
 				any_realm_character = {
-					count = 20
+					count = 60
 					is_adult = yes
 					war = no
 				}
@@ -45,6 +51,34 @@ character_event = {
 			save_event_target_as = cinvtest_host
 		}
 		event_target:cinvtest_host = { character_event = { id = cinvtest.2 } }
+
+		# a vassal host in another realm at peace
+		random_independent_ruler = {
+			limit = {
+				higher_tier_than = DUKE
+				war = no
+				NOT = { character = event_target:cinvtest_host }
+				any_vassal = {
+					higher_tier_than = BARON
+					NOT = { age = 45 }
+					is_playable = yes
+					cinv_host_allow_trigger = yes
+					NOT = { has_character_modifier = organizing_party }
+					NOT = { has_character_flag = inviting_guests_to_party_timer }
+				}
+			}
+			random_vassal = {
+				limit = {
+					higher_tier_than = BARON
+					NOT = { age = 45 }
+					is_playable = yes
+					cinv_host_allow_trigger = yes
+					NOT = { has_character_modifier = organizing_party }
+					NOT = { has_character_flag = inviting_guests_to_party_timer }
+				}
+				character_event = { id = cinvtest.6 }
+			}
+		}
 	}
 }
 
@@ -58,9 +92,107 @@ character_event = {
 	immediate = {
 		save_event_target_as = cinvtest_host
 		log = "cinvtest: host [This.GetBestName] ([This.GetID])"
+
+		# the decision needs the Carousing focus
+		if = {
+			limit = { has_focus = focus_carousing }
+			set_focus = focus_rulership
+		}
+		if = {
+			limit = {
+				NOT = { cinv_host_ready_trigger = yes }
+			}
+			log = "CK2TEST pass no invitations without the Carousing focus"
+		}
+		if = {
+			limit = {
+				NAND = {
+					NOT = { cinv_host_ready_trigger = yes }
+				}
+			}
+			log = "CK2TEST fail no invitations without the Carousing focus"
+		}
+		set_focus = focus_carousing
+		if = {
+			limit = {
+				cinv_host_ready_trigger = yes
+				has_dlc = "Way of Life"
+			}
+			log = "CK2TEST pass invitations with the Carousing focus"
+		}
+		if = {
+			limit = {
+				NAND = {
+					cinv_host_ready_trigger = yes
+				}
+				has_dlc = "Way of Life"
+			}
+			log = "CK2TEST fail invitations with the Carousing focus"
+		}
+		if = {
+			limit = { NOT = { has_dlc = "Way of Life" } }
+			log = "CK2TEST pass invitations with the Carousing focus: not checked, Way of Life is not active"
+		}
+
+		# nobody vanilla's rules exclude can be invited
+		if = {
+			limit = {
+				NOT = {
+					top_liege = {
+						any_realm_character = {
+							cinv_guest_trigger = yes
+							OR = {
+								is_adult = no
+								prisoner = yes
+								war = yes
+								trait = incapable
+								character = ROOT
+								has_character_flag = do_not_disturb
+								has_character_flag = carousing_invite
+								has_character_modifier = party_carousing
+								has_character_modifier = organizing_party
+							}
+						}
+					}
+				}
+			}
+			log = "CK2TEST pass nobody the rules exclude can be invited"
+		}
+		if = {
+			limit = {
+				NAND = {
+					NOT = {
+						top_liege = {
+							any_realm_character = {
+								cinv_guest_trigger = yes
+								OR = {
+									is_adult = no
+									prisoner = yes
+									war = yes
+									trait = incapable
+									character = ROOT
+									has_character_flag = do_not_disturb
+									has_character_flag = carousing_invite
+									has_character_modifier = party_carousing
+									has_character_modifier = organizing_party
+								}
+							}
+						}
+					}
+				}
+			}
+			log = "CK2TEST fail nobody the rules exclude can be invited"
+		}
+		# the guest who accepts leaves the realm further down, so it is a courtier free to go
 		top_liege = {
 			random_realm_character = {
-				limit = { cinv_guest_trigger = yes }
+				limit = {
+					cinv_guest_trigger = yes
+					is_ruler = no
+					is_married = no
+					is_councillor = no
+					NOT = { age = 45 }
+				}
 				save_event_target_as = cinvtest_yes
 				set_character_flag = cinvtest_picked
 			}
@@ -137,8 +269,94 @@ character_event = {
 		# a human guest's path: vanilla's letter, sent through cinv.2; checked in cinvtest.3
 		event_target:cinvtest_letter = { cinv_send_letter_effect = yes }
 
-		# everyone else
+		# everyone else; cinvtest_lost, the prestige lost less what the summary says, should be 0
+		export_to_variable = { which = cinvtest_before value = prestige }
 		cinv_invite_everyone_effect = yes
+		export_to_variable = { which = cinvtest_after value = prestige }
+		set_variable = { which = cinvtest_lost which = cinvtest_before }
+		subtract_variable = { which = cinvtest_lost which = cinvtest_after }
+		subtract_variable = { which = cinvtest_lost which = cinv_prestige }
+		if = {
+			limit = {
+				check_variable = { which = cinvtest_lost value = -1 }
+				NOT = { check_variable = { which = cinvtest_lost value = 1 } }
+			}
+			log = "CK2TEST pass the refusals cost the prestige the summary shows: [Root.cinv_prestige.GetValue]"
+		}
+		if = {
+			limit = {
+				NAND = {
+					check_variable = { which = cinvtest_lost value = -1 }
+					NOT = { check_variable = { which = cinvtest_lost value = 1 } }
+				}
+			}
+			log = "CK2TEST fail the refusals cost the prestige the summary shows: [Root.cinvtest_before.GetValue] before, [Root.cinvtest_after.GetValue] after, the summary says [Root.cinv_prestige.GetValue]"
+		}
+		# Who accepted, for cinvtest.4 and .5. An AI host's summary cinv.1 opens, closes and clears
+		# the answer flags before the effect above ends, so the answers are read from the opinions
+		# they leave. cinvtest_yes accepted before the summary started counting.
+		set_variable = { which = cinvtest_accepted value = -1 }
+		top_liege = {
+			any_realm_character = {
+				limit = {
+					has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+					has_character_flag = do_not_disturb
+				}
+				set_character_flag = cinvtest_guest
+				ROOT = { change_variable = { which = cinvtest_accepted value = 1 } }
+			}
+		}
+		set_variable = { which = cinvtest_short which = cinv_yes }
+		subtract_variable = { which = cinvtest_short which = cinvtest_accepted }
+		if = {
+			limit = {
+				check_variable = { which = cinv_yes value = 1 }
+				NOT = { check_variable = { which = cinvtest_short value = 1 } }
+			}
+			log = "CK2TEST pass everyone who accepts thinks better of the host and is busy: [Root.cinvtest_accepted.GetValue]"
+		}
+		if = {
+			limit = {
+				NAND = {
+					check_variable = { which = cinv_yes value = 1 }
+					NOT = { check_variable = { which = cinvtest_short value = 1 } }
+				}
+			}
+			log = "CK2TEST fail everyone who accepts thinks better of the host and is busy: [Root.cinvtest_accepted.GetValue] of [Root.cinv_yes.GetValue]"
+		}
+
+		# cinvtest_yes leaves the realm before the party, which vanilla never tells them about
+		random_independent_ruler = {
+			limit = {
+				higher_tier_than = DUKE
+				NOT = { character = ROOT }
+			}
+			save_event_target_as = cinvtest_abroad
+		}
+		event_target:cinvtest_yes = {
+			move_character = event_target:cinvtest_abroad
+			log = "cinvtest: [This.GetBestName] ([This.GetID]) accepts and leaves for the court of [cinvtest_abroad.GetBestName]"
+		}
+		if = {
+			limit = {
+				event_target:cinvtest_yes = {
+					has_character_flag = do_not_disturb
+					NOT = { same_realm = ROOT }
+				}
+			}
+			log = "CK2TEST pass a guest leaves the realm, still busy"
+		}
+		if = {
+			limit = {
+				NAND = {
+					event_target:cinvtest_yes = {
+						has_character_flag = do_not_disturb
+						NOT = { same_realm = ROOT }
+					}
+				}
+			}
+			log = "CK2TEST fail a guest leaves the realm, still busy: [cinvtest_yes.GetBestName] ([cinvtest_yes.GetID])"
+		}
 		set_variable = { which = cinvtest_sum which = cinv_yes }
 		change_variable = { which = cinvtest_sum which = cinv_no }
 		change_variable = { which = cinvtest_sum which = cinv_letters }
@@ -211,6 +429,7 @@ character_event = {
 		}
 		character_event = { id = cinvtest.3 days = 21 }
 		character_event = { id = cinvtest.4 days = 125 }
+		character_event = { id = cinvtest.5 days = 175 }
 	}
 }
 
@@ -306,9 +525,38 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		set_variable = { which = cinvtest_there value = 0 }
+		set_variable = { which = cinvtest_missing value = 0 }
+		top_liege = {
+			any_realm_character = {
+				limit = { has_character_flag = cinvtest_guest }
+				if = {
+					limit = { has_character_flag = party_guest }
+					ROOT = { change_variable = { which = cinvtest_there value = 1 } }
+				}
+				if = {
+					limit = { NOT = { has_character_flag = party_guest } }
+					ROOT = { change_variable = { which = cinvtest_missing value = 1 } }
+				}
+			}
+		}
 		if = {
-			limit = { has_character_flag = party_host }
-			log = "CK2TEST pass vanilla's party begins with the guests"
+			limit = {
+				has_character_flag = party_host
+				check_variable = { which = cinvtest_there value = 1 }
+				NOT = { check_variable = { which = cinvtest_missing value = 1 } }
+			}
+			log = "CK2TEST pass vanilla's party begins with the guests: [Root.cinvtest_there.GetValue] guests"
+		}
+		if = {
+			limit = {
+				has_character_flag = party_host
+				NAND = {
+					check_variable = { which = cinvtest_there value = 1 }
+					NOT = { check_variable = { which = cinvtest_missing value = 1 } }
+				}
+			}
+			log = "CK2TEST fail vanilla's party begins with the guests: [Root.cinvtest_there.GetValue] guests there, [Root.cinvtest_missing.GetValue] who accepted and are in the realm are not"
 		}
 		if = {
 			limit = {
@@ -340,6 +588,162 @@ character_event = {
 			if = { limit = { has_character_modifier = organizing_party } log = "cinvtest: the host still has organizing_party" }
 			if = { limit = { has_character_modifier = party_carousing } log = "cinvtest: the host has party_carousing" }
 		}
+	}
+}
+
+# cinvtest.5: 175 days on, the party (days 120 to 150) is over and cinv.3 (day 160; the letter guest,
+# day 167) has run. ROOT: host.
+character_event = {
+	id = cinvtest.5
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:cinvtest_yes = { is_alive = no } }
+			log = "CK2TEST pass a guest who left the realm before the party is free again: not checked, they died"
+		}
+		if = {
+			limit = { event_target:cinvtest_yes = { is_alive = yes NOT = { has_character_flag = do_not_disturb } } }
+			log = "CK2TEST pass a guest who left the realm before the party is free again: [cinvtest_yes.GetBestName] ([cinvtest_yes.GetID])"
+		}
+		if = {
+			limit = { event_target:cinvtest_yes = { is_alive = yes has_character_flag = do_not_disturb } }
+			log = "CK2TEST fail a guest who left the realm before the party is free again: [cinvtest_yes.GetBestName] ([cinvtest_yes.GetID])"
+		}
+		if = {
+			limit = {
+				NOT = {
+					top_liege = {
+						any_realm_character = {
+							has_character_flag = cinvtest_guest
+							has_character_flag = do_not_disturb
+							NOT = { has_character_modifier = party_timer }
+							has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+						}
+					}
+				}
+			}
+			log = "CK2TEST pass nobody is left busy after the party"
+		}
+		if = {
+			limit = {
+				NAND = {
+					NOT = {
+						top_liege = {
+							any_realm_character = {
+								has_character_flag = cinvtest_guest
+								has_character_flag = do_not_disturb
+								NOT = { has_character_modifier = party_timer }
+								has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+							}
+						}
+					}
+				}
+			}
+			log = "CK2TEST fail nobody is left busy after the party"
+		}
+		if = {
+			limit = {
+				NOT = { has_character_flag = party_host }
+				NOT = { has_character_modifier = organizing_party }
+				has_dlc = "Way of Life"
+			}
+			log = "CK2TEST pass the party ends"
+		}
+		if = {
+			limit = {
+				NAND = {
+					NOT = { has_character_flag = party_host }
+					NOT = { has_character_modifier = organizing_party }
+				}
+				has_dlc = "Way of Life"
+			}
+			log = "CK2TEST fail the party ends"
+		}
+		if = {
+			limit = { NOT = { has_dlc = "Way of Life" } }
+			log = "CK2TEST pass the party ends: not checked, Way of Life is not active"
+		}
 		log = "CK2TEST done"
+	}
+}
+
+# cinvtest.6: ROOT is a count or higher whose liege is a king: guests come from the whole realm, as
+# in vanilla, the king included. Answers are read from the opinions they leave (see cinvtest.2).
+character_event = {
+	id = cinvtest.6
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "cinvtest: vassal host [This.GetBestName] ([This.GetID])"
+		if = {
+			limit = { top_liege = { cinv_guest_trigger = yes } }
+			set_character_flag = cinvtest_liege_may_come
+		}
+		cinv_invite_everyone_effect = yes
+		if = {
+			limit = {
+				top_liege = {
+					any_realm_character = {
+						OR = {
+							has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+							reverse_has_opinion_modifier = { modifier = opinion_declined_party who = ROOT }
+						}
+						NOT = { liege = { character = ROOT } }
+						NOT = { character = ROOT }
+					}
+				}
+			}
+			log = "CK2TEST pass a vassal's guests come from the whole realm: [Root.cinv_invited.GetValue] invited"
+		}
+		if = {
+			limit = {
+				NAND = {
+					top_liege = {
+						any_realm_character = {
+							OR = {
+								has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+								reverse_has_opinion_modifier = { modifier = opinion_declined_party who = ROOT }
+							}
+							NOT = { liege = { character = ROOT } }
+							NOT = { character = ROOT }
+						}
+					}
+				}
+			}
+			log = "CK2TEST fail a vassal's guests come from the whole realm: [Root.cinv_invited.GetValue] invited"
+		}
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_character_flag = cinvtest_liege_may_come }
+					top_liege = {
+						OR = {
+							has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+							reverse_has_opinion_modifier = { modifier = opinion_declined_party who = ROOT }
+						}
+					}
+				}
+			}
+			log = "CK2TEST pass a vassal's liege is invited too"
+		}
+		if = {
+			limit = {
+				NAND = {
+					OR = {
+						NOT = { has_character_flag = cinvtest_liege_may_come }
+						top_liege = {
+							OR = {
+								has_opinion_modifier = { modifier = opinion_carousing who = ROOT }
+								reverse_has_opinion_modifier = { modifier = opinion_declined_party who = ROOT }
+							}
+						}
+					}
+				}
+			}
+			log = "CK2TEST fail a vassal's liege is invited too"
+		}
 	}
 }
