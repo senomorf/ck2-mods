@@ -305,7 +305,6 @@ character_event = {
 				preferred_limit = {
 					religion_group = PREV
 					war = no
-					NOT = { any_fleet = { always = yes } }
 				}
 				save_event_target_as = afl_lender
 			}
@@ -436,7 +435,6 @@ character_event = {
 				preferred_limit = {
 					religion_group = PREV
 					war = no
-					NOT = { any_fleet = { always = yes } }
 				}
 				save_event_target_as = afl_lender
 				set_character_flag = afl_request_incoming

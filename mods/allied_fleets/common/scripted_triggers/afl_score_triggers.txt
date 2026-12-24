@@ -81,11 +81,6 @@ afl_score_own_war_trigger = {
 	}
 }
 
-# afl_score_at_sea_trigger: the lender has a fleet raised, so its galleys are already at sea.
-afl_score_at_sea_trigger = {
-	any_fleet = { always = yes }
-}
-
 # afl_score_faith_trigger: the two are of different religion groups.
 afl_score_faith_trigger = {
 	NOT = { religion_group = FROM }

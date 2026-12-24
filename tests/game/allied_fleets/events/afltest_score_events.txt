@@ -2,15 +2,14 @@ namespace = afltest
 
 # In-game tests for allied_fleets' lender score (v0.2, README.md, "The lender's score";
 # common/scripted_effects/afl_score_effects.txt). afltest.80 picks an asker at peace and a lender
-# with none of the score's reasons: same religion, at peace, no fleet raised, out of debt, not a
+# with none of the score's reasons: same religion, at peace, out of debt, not a
 # merchant republic, not allied, opinion between -24 and 24. afltest.82 runs, as the lender and
 # with the asker as FROM (as in afl.11, box probe 20), each score effect, then turns one reason on
 # at a time and checks the sum. Started by afltest.1; it changes no one's contract, and leaves
 # the two with about no gold.
 # Constructs, all in vanilla 3.3.5.1 or this mod's tests: opinion
 # (common/opinion_modifiers/afltest_opinion_modifiers.txt), religion = PREV and opinion with
-# who = PREV (afl_score_triggers.txt), while with count and limit and wealth (afltest_events.txt),
-# spawn_fleet and disband_event_forces (mods/allied_fleets/common/scripted_effects/afl_effects.txt).
+# who = PREV (afl_score_triggers.txt), while with count and limit and wealth (afltest_events.txt).
 
 # afltest.80: pick the two; the asker sends afltest.81 to itself, so the lender's event has it as FROM.
 character_event = {
@@ -91,12 +90,5 @@ character_event = {
 		afl_war_loan_score_effect = yes
 		if = { limit = { is_variable_equal = { which = afl_score value = 20 } } log = "CK2TEST pass a lender who thinks well of the asker adds 25" }
 		if = { limit = { NOT = { is_variable_equal = { which = afl_score value = 20 } } } log = "CK2TEST fail a lender who thinks well of the asker adds 25: [Root.afl_score.GetValue]" }
-
-		# Then a fleet raised: 20 off the 20, and disbanded at the end.
-		spawn_fleet = { province = closest owner = ROOT troops = { galleys = { 50 50 } } earmark = afltest_sea }
-		afl_war_loan_score_effect = yes
-		if = { limit = { is_variable_equal = { which = afl_score value = 0 } } log = "CK2TEST pass a lender with galleys at sea takes 20" }
-		if = { limit = { NOT = { is_variable_equal = { which = afl_score value = 0 } } } log = "CK2TEST fail a lender with galleys at sea takes 20: [Root.afl_score.GetValue]" }
-		disband_event_forces = afltest_sea
 	}
 }

@@ -111,12 +111,21 @@ afl_has_ships_trigger = {
 	}
 }
 
+# afl_fleet_raised_trigger: does this ruler have a fleet at sea? any_fleet saw a spawned fleet, which
+# any_army and has_raised_levies did not (box probe 20, docs/ck2-notes.md). Scope: the ruler.
+afl_fleet_raised_trigger = {
+	any_fleet = { always = yes }
+}
+
 # afl_can_lend_trigger: may this ruler lend ships now? It lends from its own holdings only (owner,
 # 2026-11-15), so one of them needs ships; how many it can spare is counted when it is asked
-# (afl_count_base_effect). Scope: the lender.
+# (afl_count_base_effect). It may have no fleet raised, or the same ships would serve twice (owner,
+# 2026-12-24); afl_answer_war_loan_effect and its like check that again when the answer is given.
+# Scope: the lender.
 afl_can_lend_trigger = {
 	any_demesne_title = { afl_has_ships_trigger = yes }
 	NOT = { afl_in_contract_trigger = yes }
+	NOT = { afl_fleet_raised_trigger = yes }
 }
 
 # afl_war_loan_over_trigger: has the war loan ended? At peace (the fleet has disband_on_peace),
@@ -142,7 +151,7 @@ afl_war_loan_over_trigger = {
 # reach hires through the game's Mercenaries list (owner, 2026-11-15; README.md, "Galley companies").
 
 # afl_can_found_trigger: may this ruler found a galley company now? It needs a holding of its own
-# with ships, no other contract, and no mercenary company already (has_mercenary_band also sees
+# with ships, no fleet raised, no other contract, and no mercenary company already (has_mercenary_band also sees
 # a company founded by vanilla's own decision). Scope: the ruler.
 afl_can_found_trigger = {
 	is_landed = yes

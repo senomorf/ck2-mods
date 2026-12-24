@@ -61,12 +61,33 @@ afltest_score_blank_lender_trigger = {
 	NOT = { character = PREV }
 	religion = PREV
 	war = no
-	NOT = { any_fleet = { always = yes } }
 	wealth = 0
 	is_merchant_republic = no
 	NOT = { is_allied_with = PREV }
 	opinion = { who = PREV value = -24 }
 	NOT = { opinion = { who = PREV value = 25 } }
+}
+
+# afltest_fleet_asker_trigger, afltest_fleet_lender_trigger: the asker and the lender of the
+# raised-fleet tests (afltest_fleet_events.txt). The asker has no ships, so no other test picks it
+# as a lender. The lender's score for it is 20 or more with afltest_friendly's opinion. Scope: the
+# asker; the lender, with PREV the asker.
+afltest_fleet_asker_trigger = {
+	is_landed = yes
+	war = no
+	NOT = { controls_religion = yes }
+	NOT = { afl_in_contract_trigger = yes }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
+}
+afltest_fleet_lender_trigger = {
+	is_landed = yes
+	NOT = { character = PREV }
+	religion = PREV
+	war = no
+	afl_can_found_trigger = yes
+	NOT = { check_variable = { which = afl_base value = 50 } } # afltest.2 counts it, and asks those first
+	opinion = { who = PREV value = -24 }
 }
 
 # afltest_ai_need_right_trigger: afl_need (afl_ai_need_effect) is afltest_lv, the levies / 100, held

@@ -163,8 +163,7 @@ character_event = {
 	}
 	option = {
 		name = EVTOPTA_afl_11 # lend
-		custom_tooltip = { text = afl_lend_tt }
-		hidden_tooltip = { afl_start_war_loan_effect = yes }
+		afl_answer_war_loan_effect = yes # refuses if a fleet is raised by now
 		# By the lender's score (afl_score, set in immediate; README.md, "The lender's score"):
 		# 20 or more always lends, 10 to 19 two times in three, 1 to 9 one in three, 0 or less never.
 		ai_chance = {
@@ -471,11 +470,7 @@ character_event = {
 	option = {
 		name = EVTOPTA_afl_43 # sign
 		trigger = { event_target:afl_borrower = { afl_can_pay_lump_trigger = yes } }
-		custom_tooltip = { text = afl_sign_lender_tt }
-		hidden_tooltip = {
-			afl_start_charter_effect = yes
-			event_target:afl_borrower = { character_event = { id = afl.44 } }
-		}
+		afl_answer_charter_effect = yes # refuses if a fleet is raised by now
 		# By the lender's score (afl_score, set in immediate; README.md, "The lender's score"):
 		# 20 or more always signs, 10 to 19 two times in three, 1 to 9 one in three, 0 or less never.
 		ai_chance = {
@@ -698,13 +693,7 @@ character_event = {
 	option = {
 		name = EVTOPTA_afl_53 # sign
 		trigger = { afl_can_pay_lump_trigger = yes }
-		custom_tooltip = { text = afl_sign_borrower_tt }
-		hidden_tooltip = {
-			event_target:afl_lender = {
-				afl_start_charter_effect = yes
-				character_event = { id = afl.44 }
-			}
-		}
+		afl_answer_offer_effect = yes # declines if the lender has a fleet raised by now
 		ai_chance = { factor = 75 }
 	}
 	option = {
@@ -750,11 +739,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 50 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 50 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 50 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 NOT = { check_variable = { which = afl_base value = 100 } } } }
 	}
 	option = {
@@ -762,11 +748,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 100 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 100 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 100 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 NOT = { check_variable = { which = afl_base value = 150 } } } }
 	}
 	option = {
@@ -794,11 +777,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 150 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 150 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 150 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 NOT = { check_variable = { which = afl_base value = 200 } } } }
 	}
 	option = {
@@ -806,11 +786,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 200 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 200 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 200 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 NOT = { check_variable = { which = afl_base value = 300 } } } }
 	}
 	option = {
@@ -838,11 +815,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 300 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 300 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 300 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 NOT = { check_variable = { which = afl_base value = 400 } } } }
 	}
 	option = {
@@ -850,11 +824,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 400 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 400 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 400 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 NOT = { check_variable = { which = afl_base value = 500 } } } }
 	}
 	option = {
@@ -862,11 +833,8 @@ character_event = {
 		trigger = {
 			check_variable = { which = afl_base value = 500 }
 		}
-		custom_tooltip = { text = afl_found_company_now_tt }
-		hidden_tooltip = {
-			set_variable = { which = afl_ask value = 500 }
-			afl_found_company_effect = yes
-		}
+		hidden_tooltip = { set_variable = { which = afl_ask value = 500 } }
+		afl_choose_company_effect = yes
 		ai_chance = { factor = 30 modifier = { factor = 100 always = yes } }
 	}
 	option = {
