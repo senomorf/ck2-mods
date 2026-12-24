@@ -24,6 +24,9 @@
 #   without a network. With one it prints "Please start Crusader Kings II through steam for your
 #   first time start-up" and exits 1 at about 16 s. So the game runs in a network namespace of its
 #   own (unshare -rn: only a downed loopback), and the job keeps its network for GitHub.
+# - a runner with an offline Steam (CK2_STEAM_IPC, tools/steam-bridge.sh) gives the game that Steam's
+#   port in there, and the game counts its DLC. When that Steam is missing the boots run without it,
+#   with a warning: the baseline and the mods still boot alike.
 # Every run boots vanilla first: an ephemeral runner keeps no baseline between jobs.
 #
 # Multiplayer checksum: the main menu's bottom-left label shows the version and the checksum code
@@ -54,6 +57,10 @@ for m in "${mods[@]}"; do
 done
 if pgrep -x ck2 >/dev/null; then echo "smoke: ck2 is already running" >&2; exit 2; fi
 unshare -rn true 2>/dev/null || { echo "smoke: cannot give the game a network namespace (unshare -rn)" >&2; exit 2; }
+# shellcheck source=tools/steam-bridge.sh
+. "$repo/tools/steam-bridge.sh"
+steam_start smoke || echo "::warning title=no Steam on this runner::the smoke test boots without DLC (docs/dlc-testing.md, When DLC is missing)"
+[ "$steam" = off ] || echo "smoke: the game uses this runner's offline Steam"
 
 export DISPLAY=:${SMOKE_DISPLAY:-99} SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-dummy} LIBGL_ALWAYS_SOFTWARE=1
 # -noreset: by default Xvfb resets when its last client disconnects, and a connection made during
@@ -131,7 +138,7 @@ boot() {
   rm -rf "$dest" "$ud/logs"; mkdir -p "$dest"
   grep -qs has_set_language "$ud/settings.txt" \
     || printf 'gui=\n{\n\tlanguage=l_english\n\thas_set_language=yes\n}\n' > "$ud/settings.txt"
-  (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec unshare -rn ./ck2 -skiplauncher -debugscripts "$@") \
+  (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "${in_net[@]}" ./ck2 -skiplauncher -debugscripts "$@") \
     > "$dest/stdout.log" 2>&1 &
   pid=$! status=timeout
   while :; do
