@@ -2,7 +2,7 @@
 
 One decision invites every eligible guest to your carouse. Needs the Way of Life DLC. Design and vanilla findings: issue #71.
 
-**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played in game; the in-game tests in `tests/game/carousing_invites/` run its effects on AI rulers, without DLC.
+**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played by a person. The tests in `tests/game/carousing_invites/` run it in the game without DLC: its effects on AI rulers for a year, and the summary window as the Byzantine emperor.
 
 ## What it does
 
@@ -28,7 +28,7 @@ History plays little part: the mod changes how invitations are sent, not what a 
 ## Balance
 
 - **No cap and no fee** (owner's choice, 2026-11-28). The mod adds nothing the base game doesn't already allow; it only saves the clicks.
-- **Refusals still cost prestige.** At the AI's usual odds about half of the guests with no reason to come refuse, so a large realm can cost tens or hundreds of prestige in one go [Inference from WoL.4000's weights: accept 1, decline 1, before traits and liege bonuses]. In the campaign test an AI king invited 182 guests and 101 refused, about 300 prestige. The summary shows the total. The owner chose to keep this cost (2026-11-28): it is what the base game charges for the same invitations, and the mod is meant to remove clicks, not costs.
+- **Refusals still cost prestige.** In the tests a little over half of the guests refused, so the price grows with the realm: a prince in Denmark lost 135 prestige (45 refusals of 79), the Khan of Liao 171 (57 of 105), and the Byzantine emperor 1,032 (344 of 603), which left him at -982. The decision's tooltip warns of this and the summary shows the total. The owner chose to keep this cost (2026-11-28), when the largest known case was about 300: it is what the base game charges for the same invitations, and the mod is meant to remove clicks, not costs.
 - **AI hosts are unchanged.** They still invite one guest at a time, so the mod doesn't make AI parties larger.
 - **The game's timers stay:** invitations close 90 days after the first one, and a guest who has just caroused can't come again yet.
 
