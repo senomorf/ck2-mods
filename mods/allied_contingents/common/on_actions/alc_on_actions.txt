@@ -24,6 +24,13 @@ on_war_ended_invalid = {
 	}
 }
 
+# A war between the two sends the men home. FROM = the attacker, ROOT = the defender.
+on_war_started = {
+	events = {
+		alc.53
+	}
+}
+
 # A dead sender's heir takes the contingent over. on_death fires before the succession, while the
 # dying character still has flags and titles (.cwtools/on_actions.cwt).
 on_death = {

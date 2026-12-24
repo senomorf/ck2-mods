@@ -17,7 +17,8 @@
 #   alc_men     men sent; alc_cost their upkeep in gold a month; alc_fee the ships' price
 #   alc_days    length of the march in days; alc_left what is left of it
 #   alc_months  months served since they arrived; alc_spent gold the sender paid the ally for them
-#   alc_result  how it ended: 1 victory, 2 no victor, 3 defeat, 4 the men are gone, 5 called home,
+#   alc_result  how it ended: 1 victory, 2 no victor, 3 defeat, 4 the men are gone, 5 called home
+#               or the two are at war with each other,
 #               6 turned back on the way, 7 never left: the sender raised its levies
 #   alc_prize, alc_gold  what the ally gave at the end: prestige (and piety), gold
 #   alc_host_men  the ally's own levy on the day the men left, for the prize
@@ -33,6 +34,7 @@
 # are counted),
 # alc_defending (their side was attacked), alc_offensive (the ally started this war), alc_by_sea,
 # alc_host_pays (the ally agreed to pay the men from the third month). Flag on the ally: alc_hosting (commands a contingent, alc_kind 2).
+# alc_own_late, alc_lent_late, on the ruler in whose army they are: men who did not disband yet (alc.44).
 # Earmarks: alc_own (kind 1), alc_lent (kind 2).
 # Constructs: spawn_unit with troops, merge, maintenance_multiplier and disband_on_peace
 # (vanilla/events/HF_religious_events.txt, vanilla/events/jd_chinese_war_events.txt,
@@ -778,6 +780,10 @@ alc_month_effect = {
 	clr_character_flag = alc_month
 	set_character_flag = alc_month
 	if = {
+		limit = { alc_host_enemy_trigger = yes }
+		alc_enemies_effect = yes
+	}
+	else_if = {
 		limit = {
 			OR = {
 				alc_host_lost_trigger = yes
@@ -846,6 +852,15 @@ alc_war_drawn_effect = {
 	}
 }
 
+# alc_enemies_effect: the two went to war with each other (alc.53, or a monthly check for one drawn into
+# another's war). The men go home at once, as if called: nobody rewards an enemy.
+# Scope: the sender, after alc_find_host_effect.
+alc_enemies_effect = {
+	log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) and [alc_host.GetBestName] ([alc_host.GetID]) are at war with each other"
+	set_variable = { which = alc_result value = 5 }
+	alc_settle_effect = yes
+}
+
 # alc_settle_effect: the men go home. An ally who commanded them rewards their ruler
 # (alc_reward_effect); the men are disbanded, and the survivors are back in the levy within a few
 # months (alc_refill_effect). The game does not tell how many survived, so two thirds of the men count
@@ -870,14 +885,14 @@ alc_settle_effect = {
 		}
 		alc_reward_effect = yes
 	}
-	disband_event_forces = alc_own
+	alc_dismiss_own_effect = yes
 	if = {
 		limit = {
 			is_variable_equal = { which = alc_kind value = 2 }
 			NOT = { alc_host_lost_trigger = yes }
 		}
 		event_target:alc_host = {
-			disband_event_forces = alc_lent
+			alc_dismiss_lent_effect = yes
 			clr_character_flag = alc_hosting
 			character_event = { id = alc.43 }
 		}
@@ -913,6 +928,31 @@ alc_settle_effect = {
 	log = "alc: contingent of [alc_sender.GetBestName] ([alc_sender.GetID]) for [alc_host.GetBestName] ([alc_host.GetID]) over: result [This.alc_result.GetValue], [This.alc_back.GetValue] men back, kind [This.alc_kind.GetValue], [This.alc_months.GetValue] months, prize [This.alc_prize.GetValue], gold [This.alc_gold.GetValue]"
 	alc_forget_effect = yes
 	character_event = { id = alc.42 }
+}
+
+# alc_dismiss_own_effect, alc_dismiss_lent_effect: the men under the sender's banner, or the ally's
+# command, disband. disband_event_forces leaves a fleet standing while its owner has an army at sea
+# (docs/ck2-notes.md). [Inference] The same may hold for men aboard ships, so if any are left, alc.44
+# tries again every five days. Until they are gone, the sender sends no new contingent
+# (alc_free_to_send_trigger) and the ally commands none (alc_host_free_trigger), since the earmark could
+# not tell the two apart. Scope: the ruler whose army they are in.
+alc_dismiss_own_effect = {
+	disband_event_forces = alc_own
+	if = {
+		limit = { has_earmarked_regiments = alc_own }
+		set_character_flag = alc_own_late
+		character_event = { id = alc.44 days = 5 }
+		log = "alc: men under the banner of [This.GetBestName] ([This.GetID]) did not disband; trying again in five days"
+	}
+}
+alc_dismiss_lent_effect = {
+	disband_event_forces = alc_lent
+	if = {
+		limit = { has_earmarked_regiments = alc_lent }
+		set_character_flag = alc_lent_late
+		character_event = { id = alc.44 days = 5 }
+		log = "alc: men lent to [This.GetBestName] ([This.GetID]) did not disband; trying again in five days"
+	}
 }
 
 # alc_reward_effect: what the ally gives for men it commanded, in place of the war contribution the
@@ -1068,11 +1108,18 @@ alc_inherit_effect = {
 		event_target:alc_host = {
 			if = {
 				limit = { event_target:alc_sender = { is_variable_equal = { which = alc_kind value = 2 } } }
-				disband_event_forces = alc_lent
+				alc_dismiss_lent_effect = yes
 				clr_character_flag = alc_hosting
 			}
 		}
 		disband_event_forces = alc_own
+		if = {
+			limit = { has_earmarked_regiments = alc_own }
+			current_heir = {
+				set_character_flag = alc_own_late
+				character_event = { id = alc.44 days = 5 }
+			}
+		}
 	}
 	alc_forget_effect = yes
 }

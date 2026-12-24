@@ -56,6 +56,7 @@ alc_levies_home_trigger = {
 # Scope: the ruler sending men.
 alc_free_to_send_trigger = {
 	NOT = { has_character_flag = alc_month }
+	NOT = { has_character_flag = alc_own_late }
 	OR = {
 		NOT = { has_character_flag = alc_sending }
 		had_character_flag = { flag = alc_sending days = 30 }
@@ -88,6 +89,13 @@ alc_host_free_trigger = {
 # Scope: the sender; event_target:alc_host.
 alc_host_lost_trigger = {
 	character = event_target:alc_host
+}
+
+# alc_host_enemy_trigger: the two went to war with each other, whatever else they fight side by side.
+# any_current_enemy rather than war_with: docs/ck2-notes.md (box probes 25 and 26).
+# Scope: the sender; event_target:alc_host.
+alc_host_enemy_trigger = {
+	any_current_enemy = { character = event_target:alc_host }
 }
 
 # alc_army_gone_trigger: the contingent has arrived, but no regiment of it is left.
