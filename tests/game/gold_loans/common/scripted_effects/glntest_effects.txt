@@ -1,0 +1,128 @@
+# Gold Loans tests: picking rulers and drafting a loan (tests/game/gold_loans/events/glntest_events.txt).
+# ck2test_ruler marks every ruler a case has taken; other mods' tests share it (docs/test-pipeline.md).
+
+# glntest_lender_effect and glntest_borrower_effect: any free ruler, a count or higher.
+glntest_lender_effect = {
+	random_playable_ruler = {
+		limit = { glntest_free_ruler = yes }
+		set_character_flag = ck2test_ruler
+		save_event_target_as = gln_lender
+	}
+}
+glntest_borrower_effect = {
+	random_playable_ruler = {
+		limit = { glntest_free_ruler = yes current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
+		set_character_flag = ck2test_ruler
+		current_heir = { set_character_flag = ck2test_ruler }
+		save_event_target_as = gln_borrower
+	}
+}
+
+# glntest_pair_effect: a lender and a borrower, each with an heir.
+glntest_pair_effect = {
+	random_playable_ruler = {
+		limit = { glntest_free_ruler = yes current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
+		set_character_flag = ck2test_ruler
+		current_heir = { set_character_flag = ck2test_ruler }
+		save_event_target_as = gln_lender
+	}
+	glntest_borrower_effect = yes
+	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+}
+
+# glntest_land_pair_effect: the borrower is independent and has a county to pledge and one to spare.
+glntest_land_pair_effect = {
+	random_independent_ruler = {
+		limit = { glntest_free_ruler = yes num_of_count_titles = 3 any_demesne_province = { gln_pledgeable_province = yes } current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
+		set_character_flag = ck2test_ruler
+		current_heir = { set_character_flag = ck2test_ruler }
+		save_event_target_as = gln_borrower
+	}
+	glntest_lender_effect = yes
+	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID]), with counties to pledge"
+}
+
+# glntest_big_land_pair_effect: the same, with three counties to pledge.
+glntest_big_land_pair_effect = {
+	random_independent_ruler = {
+		limit = { glntest_free_ruler = yes num_of_count_titles = 4 }
+		set_character_flag = ck2test_ruler
+		save_event_target_as = gln_borrower
+	}
+	glntest_lender_effect = yes
+	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID]), with three counties to pledge"
+}
+
+# glntest_war_pair_effect: two independent rulers at peace, within reach of each other, who may fight.
+glntest_war_pair_effect = {
+	random_independent_ruler = {
+		limit = { glntest_free_ruler = yes is_tributary = no num_of_count_titles = 2 any_demesne_province = { gln_pledgeable_province = yes } current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
+		set_character_flag = ck2test_ruler
+		current_heir = { set_character_flag = ck2test_ruler }
+		save_event_target_as = gln_borrower
+	}
+	random_independent_ruler = {
+		limit = {
+			glntest_free_ruler = yes
+			is_tributary = no
+			is_within_diplo_range = event_target:gln_borrower
+			NOT = { is_allied_with = event_target:gln_borrower }
+			NOT = { has_non_aggression_pact_with = event_target:gln_borrower }
+			NOT = { has_truce = event_target:gln_borrower }
+			NOT = { reverse_has_truce = event_target:gln_borrower }
+		}
+		set_character_flag = ck2test_ruler
+		save_event_target_as = gln_lender
+	}
+}
+
+# glntest_strong_pair_effect: as glntest_war_pair_effect, with a lender at least twice as strong. Not every
+# borrower has one near enough, so it tries up to 60.
+glntest_strong_pair_effect = {
+	while = {
+		count = 60
+		limit = { NOT = { has_global_flag = glntest_strong_pair } }
+		random_independent_ruler = {
+			limit = {
+				glntest_free_ruler = yes
+				is_tributary = no
+				NOT = { higher_tier_than = DUKE }
+				NOT = { has_character_flag = glntest_no_strong_neighbour }
+			}
+			set_character_flag = glntest_no_strong_neighbour
+			save_event_target_as = gln_borrower
+			random_independent_ruler = {
+				limit = {
+					glntest_free_ruler = yes
+					is_tributary = no
+					NOT = { trait = craven }
+					relative_power = { who = event_target:gln_borrower power = 2 }
+					is_within_diplo_range = event_target:gln_borrower
+					NOT = { is_allied_with = event_target:gln_borrower }
+					NOT = { has_non_aggression_pact_with = event_target:gln_borrower }
+					NOT = { has_truce = event_target:gln_borrower }
+					NOT = { reverse_has_truce = event_target:gln_borrower }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = gln_lender
+				set_global_flag = glntest_strong_pair
+				event_target:gln_borrower = { set_character_flag = ck2test_ruler }
+			}
+		}
+	}
+}
+
+# glntest_zero_effect: no gold and no debt (clear_wealth seemed to leave a debt standing). Scope: a character.
+glntest_zero_effect = {
+	export_to_variable = { which = glntest_w value = wealth }
+	multiply_variable = { which = glntest_w value = -1 }
+	wealth = glntest_w
+}
+
+# glntest_draft_effect: 100 gold for five years at 5 a year, no pledge. Scope: the borrower.
+glntest_draft_effect = {
+	set_variable = { which = gln_d_lent value = 100 }
+	set_variable = { which = gln_d_years value = 5 }
+	set_variable = { which = gln_d_rate value = 5 }
+	gln_total_effect = yes
+}

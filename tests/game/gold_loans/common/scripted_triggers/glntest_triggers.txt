@@ -1,0 +1,13 @@
+# Gold Loans tests: glntest_free_ruler: a count or higher no other case has, at peace, grown up, not old,
+# and no head of a religion (ending a caliph's wars crashed the game in Allied Fleets' tests, 2026-11-15).
+glntest_free_ruler = {
+	ai = yes
+	gln_can_borrow = yes
+	NOT = { has_character_flag = ck2test_ruler }
+	NOT = { has_character_modifier = gln_lending }
+	war = no
+	age = 16
+	NOT = { age = 50 }
+	is_theocracy = no
+	NOT = { controls_religion = yes }
+}

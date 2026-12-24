@@ -1,0 +1,6 @@
+# Checks on the save the campaign test's gold_loans run ends with (tools/ck2save.py check).
+present gln_test_started                            # the tests ran
+count character/*/flags/gln_in_debt >= 1            # glntest.138's late loans reach the save
+present gln_creditor                                # with their lender
+present gln_pledged_land                            # and the pledged county's mark
+absent gln_answering                                # every offer and request was answered
