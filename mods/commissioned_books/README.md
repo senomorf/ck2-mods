@@ -112,4 +112,4 @@ To change a price, a chance or a book, edit the tables in `tools/gen/commissione
 
 ## Tests
 
-`tests/game/commissioned_books/` runs in the campaign test. It walks AI rulers through every menu and option, checks each price and the owner's share, makes all 91 copies and all 20 works, rolls the odds, and lets authors and patrons die mid-order. The UI tests in its `ui/` folder play King Svend II of Denmark and click the three decisions, the menus and a book owner's letter; they wait for the tools of #96.
+`tests/game/commissioned_books/` runs in the campaign test. It walks AI rulers through every menu and option, checks each price and the owner's share, makes all 91 copies and all 20 works, rolls the odds, and lets authors and patrons die mid-order. The UI tests in its `ui/` folder play King Svend II of Denmark and click the three decisions, the menus and a book owner's letter.

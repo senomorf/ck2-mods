@@ -1,10 +1,10 @@
-# Setup for the lend_book UI test (lend_book.txt), run by the console's `run`. The ids are characters of the
-# 1066 start (vanilla/history/characters/): King Svend II of Denmark (101515), played, with a
-# book, and King Harold II of England (122), who orders a copy of it. If one is
+# Setup for the lend_book UI test (lend_book.txt), run by the console's `run`. The ids are
+# characters of the 1066 start (vanilla/history/characters/): King Svend II of Denmark (101515),
+# played, with a book, and King Harold II of England (122), who orders a copy of it. If one is
 # missing, the "ready" line the steps wait for never comes. Constructs as in allied_fleets'
-# request_ships_effects.txt; change_martial and change_learning as vanilla/events/jd_artifact_events.txt.
-# Run after `play 101515`: the file's scope is then Svend (allied_fleets' ai_asks_player_effects.txt).
-# Harold's order goes through cbk.6 as after cbk_copy_book; cbk_pick_6 is his choice (cbk_events.txt).
+# request_ships_effects.txt. Run after `play 101515`: the file's scope is then Svend
+# (allied_fleets' ai_asks_player_effects.txt). Harold's order goes through cbk.6 as after
+# cbk_copy_book; cbk_pick_6 is his choice (cbk_events.txt).
 if = {
 	limit = { character = 101515 }
 	add_artifact = cbk_court_3

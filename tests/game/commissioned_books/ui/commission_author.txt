@@ -1,10 +1,10 @@
 # UI test for commissioned_books: order a new work from a scholar's own menu.
 # It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"), as King Svend II
-# of Denmark (101515), at peace, with the case commission_author_effects.txt builds. Not run yet.
+# of Denmark (101515), at peace, with the case commission_author_effects.txt builds.
 launch -startgame -start_save=%SAVE%
 effects commission_author_effects.txt
 until 300 Launching SINGLEPLAYER-game
-wait 25                 # at 10 s, a freshly started box lost the console key (docs/test-pipeline.md)
+wait 25                # at 10 s, a freshly started box lost the console key (allied_fleets' tests)
 focus
 key grave              # the console
 wait 3

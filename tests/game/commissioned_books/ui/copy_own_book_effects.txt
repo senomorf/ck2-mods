@@ -1,9 +1,8 @@
-# Setup for the copy_own_book UI test (copy_own_book.txt), run by the console's `run`. The ids are characters of the
-# 1066 start (vanilla/history/characters/): King Svend II of Denmark (101515) and King
-# Harold II of England (122), whose library gets a book Svend may copy, and Svend gets
-# one of his own. If one is
-# missing, the "ready" line the steps wait for never comes. Constructs as in allied_fleets'
-# request_ships_effects.txt; change_martial and change_learning as vanilla/events/jd_artifact_events.txt.
+# Setup for the copy_own_book UI test (copy_own_book.txt), run by the console's `run`. The ids
+# are characters of the 1066 start (vanilla/history/characters/): King Svend II of Denmark
+# (101515) and King Harold II of England (122), whose library gets a book Svend may copy, and
+# Svend gets one of his own. If one is missing, the "ready" line the steps wait for never comes.
+# Constructs as in allied_fleets' request_ships_effects.txt.
 random_playable_ruler = {
 	limit = { character = 101515 }
 	wealth = 3000
