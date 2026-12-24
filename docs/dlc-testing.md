@@ -31,6 +31,10 @@ a sign-in or a refresh, which the owner starts.
 
 ## What a run checks
 
+- **Steam first.** With Steam, `tools/campaign.sh` runs `tools/steam_check.py` before the game: the
+  game's own Steam library, over the same bridge, asks whether an account is signed in and which DLC
+  it has installed. With none, the run stops there with the reason, in seconds instead of an hour.
+  It prints counts only, nothing that names the account.
 - **DLC probe.** `tools/harness.py install` adds an `on_startup` event (`ck2test_dlc.1`) to each mod
   copy. It logs `CK2TEST dlc <name> on|off` once per load for the 16 names that vanilla's own script
   checks (`DLC_NAMES`). The report prints `DLC active: N of 16`.
@@ -44,17 +48,25 @@ a sign-in or a refresh, which the owner starts.
 
 A job lands on whichever runner is free, so write in-game tests that hold both with and without DLC:
 check `has_dlc`, and report "not checked" when it is off (`tests/game/carousing_invites` does).
+A UI test says which DLC it needs with a `dlc NAME` step (`docs/test-pipeline.md`, UI tests).
 
 ## When DLC is missing
 
 | What the run says | Meaning | Who acts |
 | --- | --- | --- |
 | `this runner's Steam is not running` | the host has no socket: Steam is down | a senomorf/homelab issue |
-| the game exits a few seconds after it starts | [Inference] the socket is there, but no Steam answers behind it | a senomorf/homelab issue |
-| `expected DLC not active` | Steam answers, but not for that DLC. [Inference] Its offline login has lapsed | the owner signs in again; the steps are in homelab's docs |
+| `steam check: ... nothing answers on its port` | the socket is there, but no Steam behind it | a senomorf/homelab issue |
+| `steam check: ... gives no signed-in user` | Steam runs, but no account is signed in to it | a senomorf/homelab issue first; if the sign-in is gone, the owner signs in again (homelab's docs have the steps) |
+| `steam check: CK2 owned ...`, then a reason | an account is signed in, but Steam calls no DLC installed | a senomorf/homelab issue |
+| `expected DLC not active` | Steam gave some DLC, and the game counted fewer | read the report's list first, then the row above |
+
+A game log can't tell these apart. `SteamAPI_Init()` prints `[S_API FAIL]` when it finds no Steam
+library or live `steam.pid`, but fails without a word when Steam gives no connection or no signed-in
+user (2026-12-24, `tools/steam_check.py` with the game's `libsteam_api.so` and a stand-in Steam).
 
 How long an offline login lasts is not known. Valve says it has no limit; some users report being
-asked to go online after two weeks to three months [Unverified]. This one dates from 2026-12-05.
+asked to go online after two weeks to three months [Unverified]. The one of 2026-12-05 gave 16 of 16
+that day; on 2026-12-24 Steam answered without a signed-in user, cause not yet known (#88).
 
 ## Sources
 
