@@ -107,8 +107,11 @@
 #
 # Env: CK2_GAME_DIR, CK2_USER_DIR  as for tools/smoke.sh
 #      CAMPAIGN_OUT                reports (default campaign-reports/ in the repo)
-#      CAMPAIGN_START, CAMPAIGN_END  dates (default 1067.1.1 and 1068.1.1: the 1066 start's first two
-#                                  yearly autosaves)
+#      CAMPAIGN_FROM               the date vanilla's new game starts on (default 1066.9.15). Another
+#                                  date keeps its own part of CAMPAIGN_CACHE; the mods' in-game tests
+#                                  are written for the default, so use it with --soak
+#      CAMPAIGN_START, CAMPAIGN_END  dates (default the first two yearly autosaves after CAMPAIGN_FROM:
+#                                  1067.1.1 and 1068.1.1)
 #      CAMPAIGN_TIMEOUT            seconds each run may take to reach a date (default 1500)
 #      CAMPAIGN_SOAK_TIMEOUT       --soak: seconds for each long game (default 900 per year)
 #      CAMPAIGN_CACHE              a folder kept between runs (actions/cache): vanilla's save,
@@ -134,7 +137,10 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 game=${CK2_GAME_DIR:-/game}
 ud=${CK2_USER_DIR:-$HOME/.paradoxinteractive/Crusader Kings II}
 out=${CAMPAIGN_OUT:-$repo/campaign-reports}
-start_date=${CAMPAIGN_START:-1067.1.1} end_date=${CAMPAIGN_END:-1068.1.1}
+from=${CAMPAIGN_FROM:-1066.9.15}
+[[ $from =~ ^[1-9][0-9]{2,3}\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "campaign: CAMPAIGN_FROM is no date: $from" >&2; exit 2; }
+start_date=${CAMPAIGN_START:-$((${from%%.*} + 1)).1.1}
+end_date=${CAMPAIGN_END:-$((${start_date%%.*} + 1)).${start_date#*.}}
 limit=${CAMPAIGN_TIMEOUT:-1500}
 steps_dir=$repo/tools/campaign
 
@@ -388,7 +394,7 @@ find_text() {
 
 # matches REGEX: how many game.log lines match REGEX.
 matches() { local c; c=$(grep -acE "$1" "$ud/logs/game.log" 2>/dev/null) || true; echo "${c:-0}"; }
-# launch_args FILE: the game arguments FILE's launch lines give, one per line, %SAVE% filled in.
+# launch_args FILE: the game arguments FILE's launch lines give, one per line, %SAVE% and %FROM% filled in.
 launch_args() {
   local line cmd rest sv a words
   sv=$(newest_save) || true; sv=${sv#* }; sv=${sv##*/}
@@ -396,7 +402,7 @@ launch_args() {
     line=${line%%#*}; read -r cmd rest <<< "$line" || true
     [ "${cmd:-}" = launch ] || continue
     read -ra words <<< "$rest"
-    for a in "${words[@]}"; do printf '%s\n' "${a//%SAVE%/$sv}"; done
+    for a in "${words[@]}"; do a=${a//%SAVE%/$sv}; printf '%s\n' "${a//%FROM%/$from}"; done
   done < "$1"
 }
 
@@ -629,6 +635,7 @@ control_year() {
 }
 
 cache=${CAMPAIGN_CACHE:-}
+[ -z "$cache" ] || [ "$from" = 1066.9.15 ] || cache=$cache/from-$from
 
 # tests_of NAME: the folder of a mod's in-game tests, or of a joint test, which has no mod folder.
 tests_of() {
