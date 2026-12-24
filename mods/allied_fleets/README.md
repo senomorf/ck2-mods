@@ -2,7 +2,7 @@
 
 Lets a ruler borrow or hire galleys from another ruler, for crusades and other wars overseas. It is made above all for multiplayer, where a player without a fleet can now sail with an ally who has one.
 
-**Status:** v0.2.2 ([releases](https://github.com/senomorf/ck2-mods/releases)). The campaign test's in-game tests run every step on AI rulers and pass, and AI rulers played 20 years with v0.2.1 on the test box without a crash or an error that names the mod. No player's report has come in yet, and no multiplayer game has been run: every claim below about what players see is unverified until then (test round: #60).
+**Status:** v0.2.2, on `main` since 2026-12-24. It gets no release of its own: the joint package of all mods carries it (#97), and the [releases](https://github.com/senomorf/ck2-mods/releases) of this mod alone stop at v0.2.1. The campaign test's in-game tests run every step on AI rulers and pass, and AI rulers played 20 years with v0.2.1 on the test box without a crash or an error that names the mod. No player's report has come in yet, and no multiplayer game has been run: every claim below about what players see is unverified until then (test steps: #60; play test: #97).
 
 ## What it does
 
