@@ -13,6 +13,7 @@ on:
       - tools/campaign.sh
       - tools/campaign/**
       - tools/harness.py
+      - tools/steam-bridge.sh
       - tools/ck2save.py
       - tools/gametext.py
       - tests/game/**
@@ -26,6 +27,7 @@ on:
       - tools/campaign.sh
       - tools/campaign/**
       - tools/harness.py
+      - tools/steam-bridge.sh
       - tools/ck2save.py
       - tools/gametext.py
       - tests/game/**
@@ -87,8 +89,6 @@ jobs:
           MODS: ${{ inputs.mods }}
           UI: ${{ inputs.ui }}
           EVENT: ${{ github.event_name }}
-          # DLC the harness report requires active (docs/dlc-testing.md); unset, DLC never fails a run.
-          CK2_EXPECT_DLC: ${{ vars.CK2_EXPECT_DLC }}
         run: |
           export CAMPAIGN_CACHE=$PWD/.campaign-cache
           if [ -n "$UI" ]; then
@@ -102,7 +102,7 @@ jobs:
             read -ra mods <<<"$MODS"
           elif [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
              changed=$(git diff --name-only "$BASE_SHA" HEAD) &&
-             ! grep -qE '^(tools/campaign(\.sh|/)|tools/(harness|gametext)\.py$|\.github/workflows/campaign\.yml$)' <<<"$changed"; then
+             ! grep -qE '^(tools/campaign(\.sh|/)|tools/((harness|gametext)\.py|steam-bridge\.sh)$|\.github/workflows/campaign\.yml$)' <<<"$changed"; then
             for d in mods/*/; do
               d=${d%/}; d=${d#mods/}
               if [[ $d != _* ]] && grep -qE "^(mods/$d(/|\.mod$)|tests/game/$d/)" <<<"$changed"; then mods+=("$d"); fi
@@ -134,7 +134,7 @@ jobs:
           export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
           tools/campaign.sh --together
       - name: Save the campaign cache
-        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.campaign-cache/vanilla/start.ck2') != '' }}
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.campaign-cache/**/vanilla/start.ck2') != '' }}
         uses: actions/cache/save@v6
         with:
           path: .campaign-cache
