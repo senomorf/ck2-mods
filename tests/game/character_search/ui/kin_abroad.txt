@@ -1,0 +1,32 @@
+# UI test (#72): as King Svend II of Denmark, run a search from the menu's second page, Kin Abroad,
+# and then another straight from its result, Commanders. It starts from vanilla's first day, 1066.9.15
+# (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui character_search kin_abroad
+launch -startgame -start_save=%SAVE%
+until 300 Launching SINGLEPLAYER-game
+wait 25                # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type play 101515       # play Svend
+key Return
+wait 3
+key grave
+wait 4
+key F7                 # Intrigue: the decisions list
+scrolltext 60 250 200 Find Characters by Traits
+clicktext 5 @470 Find Characters by Traits
+until 20 CK2TEST took chs_find_characters root=101515
+clicktext 15 Commanders, councillors, kin...
+seetext 15 Councillors: the best two tiers of any education
+shot more
+clicktext 5 Kin abroad: my dynasty outside my realm
+until 60 CK2TEST ran chs_run_kin_effect
+until 60 chs: .*\(101515\) marked [0-9]
+shot kin
+clicktext 15 Another search...
+clicktext 15 Commanders, councillors, kin...
+clicktext 15 Commanders: a leadership trait or martial schooling
+until 60 chs: .*\(101515\) searches for commanders
+seetext 15 characters are now marked
+shot commanders

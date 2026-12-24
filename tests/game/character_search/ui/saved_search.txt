@@ -1,0 +1,57 @@
+# UI test (#72): as King Svend II of Denmark, set up a saved search as a player would (Genius, only
+# his own dynasty), run it, and find the one it marks, his daughter Ingrid, whom the setup makes a
+# Genius, with "sought" in Find Characters over the whole world. It starts from vanilla's first day,
+# 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui character_search saved_search
+launch -startgame -start_save=%SAVE%
+effects genius_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 101515       # play Svend
+key Return
+wait 3
+key grave
+wait 4
+key F7                 # Intrigue: the decisions list
+scrolltext 60 250 200 Find Characters by Traits
+clicktext 5 @470 Find Characters by Traits
+until 20 CK2TEST took chs_find_characters root=101515
+clicktext 15 My saved searches...
+clicktext 15 Saved search 1 (empty)
+clicktext 15 Only my dynasty: off (turn on)
+seetext 15 Only my dynasty: on (turn off)
+shot kin
+clicktext 5 Choose traits in the Decisions list
+scrolltext 240 250 200 Finish Choosing Traits
+shot choices
+scrolltext 240 250 200 Search 1: Add Genius
+clicktext 5 @470 Search 1: Add Genius
+until 20 CK2TEST took chs_s1_add_genius root=101515
+scrolltext 240 250 200 Search 1: Remove Genius
+shot chosen
+scrolltext 240 250 200 Finish Choosing Traits
+clicktext 5 @470 Finish Choosing Traits
+until 20 CK2TEST took chs_done_picking root=101515
+clicktext 15 Run this search
+until 60 chs: .*\(101515\) marked 1
+seetext 15 One character is now marked
+shot result
+clicktext 5 Good
+key F7                 # close Intrigue
+wait 3
+key period             # Find Characters
+wait 5
+click 450 69           # Search All
+wait 3
+hold 640 62            # its search box
+type sought
+move 1110 481          # off the windows: a tooltip would cover the list
+seetext 20 Ingrid, Princess
+shot found

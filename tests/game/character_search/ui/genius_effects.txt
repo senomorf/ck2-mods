@@ -1,0 +1,14 @@
+# Setup for the UI tests (spouses.txt, saved_search.txt), run by the console's `run`. The ids are
+# characters of the 1066 start: King Svend II of Denmark (101515) and his unmarried daughter
+# Ingrid (101516), 14 years old, who becomes a Genius. (His elder daughters are married.) If either is missing, the "ready" line the steps wait for
+# never comes.
+# Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), any_child, add_trait.
+log = "uitest: start"
+random_independent_ruler = {
+	limit = { character = 101515 }
+	any_child = {
+		limit = { character = 101516 is_married = no is_betrothed = no }
+		add_trait = genius
+		log = "uitest: ready: [This.GetBestName] ([This.GetID]) is a Genius"
+	}
+}
