@@ -1,0 +1,42 @@
+# Setup for the answer_offer UI test (answer_offer.txt), run twice by the console's `run`. The ids are
+# characters of the 1066 start: King Harald III of Norway (102531), who attacks England, and King
+# Svend II of Denmark (101515), at peace. The first run, in no character's scope, has Svend join
+# Harald's war. The second, once the player plays Harald, is in Harald's scope (box run 2026-11-18,
+# tests/game/allied_fleets/ui/ai_asks_player_effects.txt); then Svend offers half his levy under
+# Harald's command, his answers steered by the mod's test hook.
+# Syntax: join_attacker_wars (vanilla/events/HF_sainthood_events.txt).
+if = {
+	limit = { NOT = { has_global_flag = uit_offer_started } }
+	set_global_flag = uit_offer_started
+	log = "uitest: start"
+	random_independent_ruler = {
+		limit = { character = 102531 is_primary_war_attacker = yes }
+		save_event_target_as = uit_host
+		random_independent_ruler = {
+			limit = { character = 101515 }
+			wealth = 300
+			join_attacker_wars = event_target:uit_host
+			if = {
+				limit = {
+					any_war = {
+						any_attacker = { character = 101515 }
+						any_attacker = { character = 102531 }
+					}
+				}
+				log = "uitest: ready: [This.GetBestName] ([This.GetID]) fights beside [uit_host.GetBestName] ([uit_host.GetID])"
+			}
+		}
+	}
+}
+else = {
+	if = {
+		limit = { character = 102531 }
+		save_event_target_as = alc_host
+		random_independent_ruler = {
+			limit = { character = 101515 }
+			alc_test_pick_b_effect = yes
+			alc_open_effect = yes
+			log = "uitest: offered"
+		}
+	}
+}
