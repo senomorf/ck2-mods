@@ -206,9 +206,12 @@ character_event = {
 
 	immediate = {
 		# The first case's company, marked to dissolve and dismissed in afltest.65: afl.69 has
-		# dissolved it since. (A separate event three days on never ran in the first box run.)
+		# dissolved it since. The case after waits, since afl.69 runs a day after the dismissal: that is
+		# this event's day, and in one CI run this event came first (2026-12-24). So the check is two
+		# cases on, a week after the dismissal. (A separate event three days on never ran in the first
+		# box run.)
 		random_character = {
-			limit = { has_character_flag = afltest_deferred }
+			limit = { has_character_flag = afltest_deferred had_character_flag = { flag = afltest_deferred days = 5 } }
 			clr_character_flag = afltest_deferred
 			save_event_target_as = afltest_dc
 			if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_dc } } } NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } log = "CK2TEST pass a company marked to dissolve does once dismissed" }
@@ -465,7 +468,7 @@ character_event = {
 
 # afltest.65: five days after a founding case. A company found has the size chosen, 50 to 500, and
 # its founder's holdings carry Ships away; then it dissolves: the first one found the way a hired
-# one does once dismissed (afl_dissolve, afl.66, afl.69; the next afltest.64 checks), the rest by the
+# one does once dismissed (afl_dissolve, afl.66, afl.69; afltest.64 checks a week later), the rest by the
 # founder's decision. A founder who chose "never mind" has no company. ROOT = the case's ruler.
 character_event = {
 	id = afltest.65
