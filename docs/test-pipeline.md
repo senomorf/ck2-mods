@@ -162,6 +162,26 @@ Two mods' tests must not share a ruler: Allied Fleets' tests once killed the rul
 tests were still watching (campaign run 51647984195). So a test that takes a ruler sets the character
 flag `ck2test_ruler` on it, and only takes rulers without that flag.
 
+## The long game
+
+`tools/campaign.sh --soak YEARS` plays all the mods together for many years, without their tests, so
+only what happens in play runs them (#97). It looks for what a one-year run can't show: a crash years
+in, a script error in an event that seldom fires, state that piles up in the save, and a game that
+slows down. Then it starts the game from the save it ended with and plays one more year.
+
+- **Start it** from the `soak` workflow (`gh api -X POST
+  repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
+  Nothing starts it by itself: it holds a runner for an hour or more [Inference: from the year times in
+  #40], and vanilla's same years come first on a host that has not played them yet.
+- **It fails** when the game stops short, when an `error.log` line names a mod, or when the last save
+  does not load and play on.
+- **Read by hand:** milliseconds per game day in each year next to vanilla's; how often each event,
+  option, decision and scripted effect ran, where a 0 is an event 20 years of AI play never reached;
+  and each mod's names in the save after one year and at the end, where a count that only grows is a
+  leak.
+
+It has run on a stand-in for the game only, so far.
+
 ## Campaign test
 
 `tools/campaign.sh` plays the game for a year (#13, step 2). `.github/workflows/campaign.yml` runs it
