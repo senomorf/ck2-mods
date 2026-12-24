@@ -6,6 +6,9 @@ namespace = gln
 # Options run their effects in hidden_tooltip, with a custom_tooltip saying what happens, as
 # allied_fleets and rival_corsairs do (vanilla/events/HFP_crusade_events.txt).
 # An event window shows at most four options (docs/ck2-notes.md), so the terms take a page each.
+# portrait: the other ruler, where the event may come from its own ruler's hidden event (gln.20, gln.50) or
+# page, which would show that ruler alone. As HF.10514 (vanilla/events/HF_warrior_lodge_mission_events.txt)
+# does in a letter.
 #
 # AI chances: gln.1 to gln.6 are only ever seen by players, so theirs serve the in-game tests alone. The
 # tests steer every answer with the flags gln_test_option_a to _d, set only by the test hooks
@@ -30,6 +33,7 @@ character_event = {
 	}
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -78,6 +82,7 @@ character_event = {
 	desc = EVTDESC_gln_2
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -118,6 +123,7 @@ character_event = {
 	desc = EVTDESC_gln_3
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -168,6 +174,7 @@ character_event = {
 	}
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -217,6 +224,7 @@ character_event = {
 	}
 	picture = GFX_evt_council_agreement
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -269,6 +277,7 @@ character_event = {
 	desc = EVTDESC_gln_6
 	picture = GFX_evt_council_agreement
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -321,6 +330,7 @@ letter_event = {
 	id = gln.10
 	desc = EVTDESC_gln_10
 	border = GFX_event_letter_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	option = {
@@ -363,6 +373,7 @@ letter_event = {
 	id = gln.11
 	desc = EVTDESC_gln_11
 	border = GFX_event_letter_frame_economy
+	portrait = event_target:gln_borrower
 	is_triggered_only = yes
 
 	option = {
@@ -489,6 +500,7 @@ character_event = {
 	desc = EVTDESC_gln_21
 	picture = GFX_evt_council
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	option = {
@@ -510,6 +522,7 @@ character_event = {
 	}
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	trigger = { gln_debt_is_due = yes }
