@@ -1,0 +1,144 @@
+# Gold Loans decisions.
+# gln_offer_loan and gln_ask_loan: in the other ruler's diplomacy menu. ROOT = that ruler, FROM = the one
+# who takes the decision. Pattern: mods/allied_fleets/decisions/afl_decisions.txt
+# (vanilla/decisions/rip_various_decisions.txt). Players only: AI rulers ask players by gln.50.
+# gln_repay_loan, gln_review_loans, gln_hear_requests: the ruler's own decisions, in the Intrigue tab.
+
+targeted_decisions = {
+
+	gln_offer_loan = {
+		ai_target_filter = self
+		ai = no
+
+		from_potential = {
+			is_playable = yes
+			higher_tier_than = BARON
+		}
+		potential = {
+			higher_tier_than = BARON
+			NOT = { character = FROM }
+			is_within_diplo_range = FROM
+		}
+		allow = {
+			FROM = { custom_tooltip = { text = gln_can_lend_tt gln_can_lend = yes } }
+			custom_tooltip = { text = gln_can_borrow_tt gln_can_borrow = yes }
+			NOT = { war_with = FROM }
+		}
+		effect = {
+			custom_tooltip = { text = gln_offer_loan_tt }
+			hidden_tooltip = {
+				save_event_target_as = gln_borrower
+				FROM = { gln_start_offer_effect = yes }
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	gln_ask_loan = {
+		ai_target_filter = self
+		ai = no
+
+		from_potential = {
+			is_playable = yes
+			higher_tier_than = BARON
+		}
+		potential = {
+			higher_tier_than = BARON
+			NOT = { character = FROM }
+			is_within_diplo_range = FROM
+		}
+		allow = {
+			FROM = { custom_tooltip = { text = gln_you_can_borrow_tt gln_can_borrow = yes } }
+			custom_tooltip = { text = gln_they_can_lend_tt gln_can_lend = yes }
+			custom_tooltip = { text = gln_not_answering_tt NOT = { has_character_flag = gln_answering } }
+			NOT = { war_with = FROM }
+		}
+		effect = {
+			custom_tooltip = { text = gln_ask_loan_tt }
+			hidden_tooltip = {
+				save_event_target_as = gln_lender
+				FROM = { gln_start_request_effect = yes }
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
+
+decisions = {
+
+	gln_repay_loan = {
+		is_high_prio = no
+		potential = {
+			ai = no
+			has_character_flag = gln_in_debt
+		}
+		allow = {
+			custom_tooltip = { text = gln_can_repay_tt gln_can_repay = yes }
+		}
+		effect = {
+			custom_tooltip = { text = gln_repay_loan_tt }
+			hidden_tooltip = { gln_repay_effect = yes }
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	gln_review_loans = {
+		potential = {
+			ai = no
+			has_character_modifier = gln_lending
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			custom_tooltip = { text = gln_review_loans_tt }
+			hidden_tooltip = {
+				any_playable_ruler = {
+					limit = { gln_owes_root = yes }
+					character_event = { id = gln.61 }
+				}
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	gln_hear_requests = {
+		potential = {
+			ai = no
+			has_character_flag = gln_no_requests
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			custom_tooltip = { text = gln_hear_requests_tt }
+			hidden_tooltip = { clr_character_flag = gln_no_requests }
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

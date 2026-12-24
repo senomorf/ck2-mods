@@ -1,0 +1,158 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+# The modifiers
+gln_debtor;Owes [This.gln_due.GetValue]¤ to [gln_creditor.GetTitledName];;;;;;;;;;;;;x
+gln_debtor_desc;A loan of gold is owed. Repay it with the decision Repay Your Loan.;;;;;;;;;;;;;x
+gln_lending;Gold Lent Out;;;;;;;;;;;;;x
+gln_lending_desc;At least one ruler owes gold here. The decision Go Over Your Loans lists them.;;;;;;;;;;;;;x
+gln_defaulter;Broke a Promise to Repay;;;;;;;;;;;;;x
+gln_defaulter_desc;This ruler refused to repay a loan. Paying it clears the name.;;;;;;;;;;;;;x
+gln_pledged_land;Pledged for a Loan;;;;;;;;;;;;;x
+gln_pledged_land_desc;If the loan on this county isn't repaid, the lender may take it.;;;;;;;;;;;;;x
+# Opinion modifiers
+gln_opinion_lent_gold;Lent us gold;;;;;;;;;;;;;x
+gln_opinion_unpaid_debt;Refuses to repay a loan;;;;;;;;;;;;;x
+gln_opinion_kept_word;Repaid a loan in full;;;;;;;;;;;;;x
+gln_opinion_forgave_debt;Forgave our debt;;;;;;;;;;;;;x
+gln_opinion_took_pledge;Took our pledge;;;;;;;;;;;;;x
+# What is pledged (customizable_localisation/gln_customizable_localisation.txt)
+gln_pledge_county;against the county of §Y[gln_county.GetName]§!;;;;;;;;;;;;;x
+gln_pledge_treasure;against the §Y[gln_treasure.GetName]§!;;;;;;;;;;;;;x
+gln_pledge_none;on a ruler's word alone;;;;;;;;;;;;;x
+# The decisions
+gln_offer_loan;Offer a Loan;;;;;;;;;;;;;x
+gln_offer_loan_desc;Lend [Root.GetTitledName] gold for some years, at interest if you like, and against a pledge if there is one to give. You set the terms page by page.;;;;;;;;;;;;;x
+gln_offer_loan_tt;You settle the terms, then send them to §Y[Root.GetTitledName]§!. Nothing is paid before both agree.;;;;;;;;;;;;;x
+gln_ask_loan;Ask for a Loan;;;;;;;;;;;;;x
+gln_ask_loan_desc;Borrow gold from [Root.GetTitledName] for some years. You propose the terms: the sum, the time, the interest and what you pledge.;;;;;;;;;;;;;x
+gln_ask_loan_tt;You settle the terms, then send them to §Y[Root.GetTitledName]§!. Nothing is paid before both agree.;;;;;;;;;;;;;x
+gln_can_lend_tt;You are a count or higher with at least 40¤, free, and no mercenary captain or holy order\n;;;;;;;;;;;;;x
+gln_can_borrow_tt;They are a count or higher with land, free, without a loan already, and have no other offer to answer\n;;;;;;;;;;;;;x
+gln_you_can_borrow_tt;You are a count or higher with land, free, and have no loan already\n;;;;;;;;;;;;;x
+gln_they_can_lend_tt;They are a count or higher with at least 40¤, free, and no mercenary captain or holy order\n;;;;;;;;;;;;;x
+gln_not_answering_tt;They have no other request to answer\n;;;;;;;;;;;;;x
+gln_repay_loan;Repay Your Loan;;;;;;;;;;;;;x
+gln_repay_loan_desc;You owe [Root.gln_due.GetValue]¤ to [gln_creditor.GetTitledName], due in [Root.gln_months.GetValue] months. The sum was fixed when you signed: it is no smaller if you pay early.;;;;;;;;;;;;;x
+gln_repay_loan_tt;You pay §Y[Root.gln_due.GetValue]§!¤ to §Y[gln_creditor.GetTitledName]§!. The loan is over, any pledge is yours again, and a broken promise is mended.;;;;;;;;;;;;;x
+gln_can_repay_tt;You have §Y[Root.gln_due.GetValue]§!¤\n;;;;;;;;;;;;;x
+gln_review_loans;Go Over Your Loans;;;;;;;;;;;;;x
+gln_review_loans_desc;See who owes you gold, how much and until when, and forgive a debt if you wish.;;;;;;;;;;;;;x
+gln_review_loans_tt;Your steward brings one page for each ruler who owes you gold.;;;;;;;;;;;;;x
+gln_hear_requests;Hear Requests for Gold Again;;;;;;;;;;;;;x
+gln_hear_requests_desc;You told your steward to turn away rulers who write for a loan.;;;;;;;;;;;;;x
+gln_hear_requests_tt;Rulers short of gold may write to you for a loan again, at most once a year.;;;;;;;;;;;;;x
+# The reason for war
+CB_NAME_GLN_DEBT_COLLECTION;Collect a Debt;;;;;;;;;;;;;x
+WAR_NAME_GLN_DEBT_COLLECTION;$ORDER$$FIRST_ADJ$-$SECOND_ADJ$ War over a Debt;;;;;;;;;;;;;x
+gln_tt_war_won_pledge;The lender takes what was pledged, and the debt is settled.\n;;;;;;;;;;;;;x
+gln_tt_war_won_gold;The borrower pays the whole debt and a quarter more, even if that leaves the treasury empty.\n;;;;;;;;;;;;;x
+gln_tt_war_white_peace;The debt stands.\n;;;;;;;;;;;;;x
+gln_tt_war_lost;The debt is struck out: the borrower owes nothing.\n;;;;;;;;;;;;;x
+# gln.1 to gln.6: settling the terms
+EVTDESC_gln_1_offer;Your steward unrolls a clean parchment. How much gold will you lend §Y[gln_borrower.GetTitledName]§!?;;;;;;;;;;;;;x
+EVTDESC_gln_1_request;Your steward unrolls a clean parchment. How much gold will you ask of §Y[gln_lender.GetTitledName]§!? You are offered only sums that treasury can bear.;;;;;;;;;;;;;x
+EVTOPTA_gln_1;40 gold.;;;;;;;;;;;;;x
+EVTOPTB_gln_1;100 gold.;;;;;;;;;;;;;x
+EVTOPTC_gln_1;200 gold.;;;;;;;;;;;;;x
+EVTOPTD_gln_1;A larger sum.;;;;;;;;;;;;;x
+EVTOPTE_gln_1;On second thought, let it be.;;;;;;;;;;;;;x
+EVTDESC_gln_2;A sum like that fills carts, not purses. Your steward asks you to say it aloud, twice, before writing it down.;;;;;;;;;;;;;x
+EVTOPTA_gln_2;500 gold.;;;;;;;;;;;;;x
+EVTOPTB_gln_2;1000 gold.;;;;;;;;;;;;;x
+EVTOPTC_gln_2;2000 gold.;;;;;;;;;;;;;x
+EVTOPTD_gln_2;On second thought, let it be.;;;;;;;;;;;;;x
+EVTDESC_gln_3;§Y[Root.gln_d_lent.GetValue]§!¤ goes from §Y[gln_lender.GetTitledName]§! to §Y[gln_borrower.GetTitledName]§!. When must it come back?;;;;;;;;;;;;;x
+EVTOPTA_gln_3;In two years.;;;;;;;;;;;;;x
+EVTOPTB_gln_3;In five years.;;;;;;;;;;;;;x
+EVTOPTC_gln_3;In ten years.;;;;;;;;;;;;;x
+EVTOPTD_gln_3;On second thought, let it be.;;;;;;;;;;;;;x
+EVTDESC_gln_4;§Y[Root.gln_d_lent.GetValue]§!¤ for §Y[Root.gln_d_years.GetValue]§! years. What is the use of the gold worth? The sum to repay is fixed now, however early it is paid.;;;;;;;;;;;;;x
+EVTDESC_gln_4_sin;§Y[Root.gln_d_lent.GetValue]§!¤ for §Y[Root.gln_d_years.GetValue]§! years. What is the use of the gold worth? The sum to repay is fixed now, however early it is paid. The faith of §Y[gln_lender.GetTitledName]§! calls interest a sin: the lender loses a point of piety for every 5¤ of it.;;;;;;;;;;;;;x
+EVTOPTA_gln_4;No interest: only the sum itself.;;;;;;;;;;;;;x
+EVTOPTB_gln_4;A twentieth each year: [Root.gln_o1.GetValue]¤ back.;;;;;;;;;;;;;x
+EVTOPTC_gln_4;A tenth each year: [Root.gln_o2.GetValue]¤ back.;;;;;;;;;;;;;x
+EVTOPTD_gln_4;On second thought, let it be.;;;;;;;;;;;;;x
+EVTDESC_gln_5_offer;The contract reads: §Y[Root.gln_d_lent.GetValue]§!¤ now, §Y[Root.gln_d_due.GetValue]§!¤ back within §Y[Root.gln_d_years.GetValue]§! years. Will you ask §Y[gln_borrower.GetTitledName]§! for a pledge, to be yours if the gold doesn't come back?;;;;;;;;;;;;;x
+EVTDESC_gln_5_request;The contract reads: §Y[Root.gln_d_lent.GetValue]§!¤ now, §Y[Root.gln_d_due.GetValue]§!¤ back within §Y[Root.gln_d_years.GetValue]§! years. Will you give §Y[gln_lender.GetTitledName]§! a pledge, to be lost if you don't pay?;;;;;;;;;;;;;x
+EVTOPTA_gln_5;A ruler's word is enough. Send it.;;;;;;;;;;;;;x
+EVTOPTB_gln_5;A county.;;;;;;;;;;;;;x
+EVTOPTC_gln_5;The [gln_treasure.GetName]. Send it.;;;;;;;;;;;;;x
+EVTOPTD_gln_5;On second thought, let it be.;;;;;;;;;;;;;x
+EVTDESC_gln_6;Which county of §Y[gln_borrower.GetTitledName]§! shall stand for the gold? It stays with its ruler while the loan runs. A capital is never pledged.;;;;;;;;;;;;;x
+EVTOPTA_gln_6;[gln_c1.GetName]. Send it.;;;;;;;;;;;;;x
+EVTOPTB_gln_6;[gln_c2.GetName]. Send it.;;;;;;;;;;;;;x
+EVTOPTC_gln_6;[gln_c3.GetName]. Send it.;;;;;;;;;;;;;x
+EVTOPTD_gln_6;Rather another pledge, or none.;;;;;;;;;;;;;x
+gln_tt_player_answers;§Y[gln_other.GetTitledName]§! will read the terms and decide.\n;;;;;;;;;;;;;x
+gln_tt_would_accept;§Y[gln_other.GetTitledName]§! would §Gagree§! to these terms.\n;;;;;;;;;;;;;x
+gln_tt_would_refuse;§Y[gln_other.GetTitledName]§! would §Rrefuse§! these terms.\n;;;;;;;;;;;;;x
+gln_tt_why_poor;They won't lend more than half their gold.\n;;;;;;;;;;;;;x
+gln_tt_why_burden;The debt is more than four years of the borrower's income.\n;;;;;;;;;;;;;x
+gln_tt_why_opinion;They don't like you enough.\n;;;;;;;;;;;;;x
+gln_tt_why_broke_word;The borrower refused to repay a loan before.\n;;;;;;;;;;;;;x
+gln_tt_why_no_need;They have gold enough already.\n;;;;;;;;;;;;;x
+# gln.10 to gln.13: the answer
+EVTDESC_gln_10;§Y[gln_lender.GetTitledName]§! offers you a loan: §Y[Root.gln_d_lent.GetValue]§!¤ now, §Y[Root.gln_d_due.GetValue]§!¤ back within §Y[Root.gln_d_years.GetValue]§! years, [Root.GetGlnDraftPledge].;;;;;;;;;;;;;x
+EVTOPTA_gln_10;Agreed. Send the gold.;;;;;;;;;;;;;x
+EVTOPTB_gln_10;We need nobody's gold.;;;;;;;;;;;;;x
+gln_tt_borrow;You receive §Y[Root.gln_d_lent.GetValue]§!¤ and owe §Y[Root.gln_d_due.GetValue]§!¤ in §Y[Root.gln_d_years.GetValue]§! years. If you don't repay, §Y[gln_lender.GetTitledName]§! may take the pledge or go to war for the debt.\n;;;;;;;;;;;;;x
+EVTDESC_gln_11;§Y[gln_borrower.GetTitledName]§! asks you for a loan: §Y[Root.gln_d_lent.GetValue]§!¤ now, §Y[Root.gln_d_due.GetValue]§!¤ back within §Y[Root.gln_d_years.GetValue]§! years, [Root.GetGlnDraftPledge].;;;;;;;;;;;;;x
+EVTOPTA_gln_11;Agreed. Count out the gold.;;;;;;;;;;;;;x
+EVTOPTB_gln_11;Perhaps, but on our own terms.;;;;;;;;;;;;;x
+EVTOPTC_gln_11;Our gold stays here.;;;;;;;;;;;;;x
+EVTOPTD_gln_11;No, and trouble me with no more such letters.;;;;;;;;;;;;;x
+gln_tt_lend;You pay §Y[Root.gln_d_lent.GetValue]§!¤ and are owed §Y[Root.gln_d_due.GetValue]§!¤ in §Y[Root.gln_d_years.GetValue]§! years. Interest costs a Christian or Muslim lender a point of piety for every 5¤ of it.\n;;;;;;;;;;;;;x
+gln_tt_own_terms;You keep the sum and choose the time, the interest and the pledge, then send the terms back.\n;;;;;;;;;;;;;x
+gln_tt_no_requests;You refuse, and rulers short of gold stop writing to you. The decision Hear Requests for Gold Again undoes this.\n;;;;;;;;;;;;;x
+EVTDESC_gln_12_lender;§Y[gln_borrower.GetTitledName]§! sealed the contract, and your gold is on its way. §Y[Root.gln_d_due.GetValue]§!¤ is to come back within §Y[Root.gln_d_years.GetValue]§! years, [Root.GetGlnDraftPledge].;;;;;;;;;;;;;x
+EVTDESC_gln_12_borrower;§Y[gln_lender.GetTitledName]§! sealed the contract, and §Y[Root.gln_d_lent.GetValue]§!¤ is carried into your treasury. You owe §Y[Root.gln_d_due.GetValue]§!¤ within §Y[Root.gln_d_years.GetValue]§! years, [Root.GetGlnDraftPledge].;;;;;;;;;;;;;x
+EVTOPTA_gln_12;A deal is a deal.;;;;;;;;;;;;;x
+EVTDESC_gln_13_lender;§Y[gln_borrower.GetTitledName]§! thanks you for the offer and wants none of your gold on these terms.;;;;;;;;;;;;;x
+EVTDESC_gln_13_borrower;§Y[gln_lender.GetTitledName]§! regrets that there is no gold to spare for you on these terms.;;;;;;;;;;;;;x
+EVTOPTA_gln_13;So be it.;;;;;;;;;;;;;x
+# gln.21 to gln.37: the debt falls due
+EVTDESC_gln_21;Your steward taps the ledger. In three months §Y[Root.gln_due.GetValue]§!¤ is due to §Y[gln_lender.GetTitledName]§!, [Root.GetGlnPledge]. You can repay at any time, among your decisions.;;;;;;;;;;;;;x
+EVTOPTA_gln_21;I had not forgotten.;;;;;;;;;;;;;x
+EVTDESC_gln_30;A messenger of §Y[gln_lender.GetTitledName]§! waits in the hall with your own seal in his hand. §Y[Root.gln_due.GetValue]§!¤ is due today, [Root.GetGlnPledge].;;;;;;;;;;;;;x
+EVTDESC_gln_30_final;§Y[gln_lender.GetTitledName]§! will wait no longer. §Y[Root.gln_due.GetValue]§!¤ is due today, [Root.GetGlnPledge].;;;;;;;;;;;;;x
+EVTOPTA_gln_30;Pay what we owe.;;;;;;;;;;;;;x
+EVTOPTB_gln_30;Give up what we pledged.;;;;;;;;;;;;;x
+EVTOPTC_gln_30;Ask for more time.;;;;;;;;;;;;;x
+EVTOPTD_gln_30;Tell him we will not pay.;;;;;;;;;;;;;x
+gln_tt_repay;You pay §Y[Root.gln_due.GetValue]§!¤ to §Y[gln_lender.GetTitledName]§!. The loan is over, and §Y[gln_lender.GetTitledName]§! thinks better of you for five years.\n;;;;;;;;;;;;;x
+gln_tt_hand_over;§Y[gln_lender.GetTitledName]§! takes the pledge, and the debt is settled. Your good name is kept.\n;;;;;;;;;;;;;x
+gln_tt_ask_time;§Y[gln_lender.GetTitledName]§! may give you two more years for a tenth more, refuse, or forgive the debt.\n;;;;;;;;;;;;;x
+gln_tt_default;You keep the gold and break your word: other rulers think less of you for up to ten years, and no AI ruler will lend to you. §Y[gln_lender.GetTitledName]§! may go to war for the debt, or as your liege imprison you or revoke a title.\nYou lose §R100§! prestige.\n;;;;;;;;;;;;;x
+EVTDESC_gln_31;§Y[gln_borrower.GetTitledName]§! can't or won't repay §Y[gln_borrower.gln_due.GetValue]§!¤ today, and begs for two more years.;;;;;;;;;;;;;x
+EVTOPTA_gln_31;Two more years, for a tenth more.;;;;;;;;;;;;;x
+EVTOPTB_gln_31;No. I want my gold now.;;;;;;;;;;;;;x
+EVTOPTC_gln_31;Forget the debt. Let us stay friends.;;;;;;;;;;;;;x
+gln_tt_grant_time;The debt grows by a tenth and is due in two years.\n;;;;;;;;;;;;;x
+gln_tt_refuse_time;§Y[gln_borrower.GetTitledName]§! must pay, give up the pledge if there is one, or break its word.\n;;;;;;;;;;;;;x
+gln_tt_forgive;§Y[gln_borrower.GetTitledName]§! owes you nothing more, any pledge is lifted, and it thinks better of you for ten years.\n;;;;;;;;;;;;;x
+EVTDESC_gln_32;§Y[gln_lender.GetTitledName]§! gives you two more years. You now owe §Y[Root.gln_due.GetValue]§!¤.;;;;;;;;;;;;;x
+EVTOPTA_gln_32;We shall find it by then.;;;;;;;;;;;;;x
+EVTDESC_gln_34;§Y[gln_borrower.GetTitledName]§! repaid the loan in full: §Y[Root.gln_x.GetValue]§!¤ is back in your treasury.;;;;;;;;;;;;;x
+EVTOPTA_gln_34;An honest ruler.;;;;;;;;;;;;;x
+EVTDESC_gln_35;§Y[gln_borrower.GetTitledName]§! could not repay, and gives you what was pledged. The debt is settled.;;;;;;;;;;;;;x
+EVTOPTA_gln_35;It will do.;;;;;;;;;;;;;x
+EVTDESC_gln_36;§Y[gln_borrower.GetTitledName]§! sent your messenger home with empty hands. The §Y[gln_borrower.gln_due.GetValue]§!¤ you are owed will not be paid of its own accord.;;;;;;;;;;;;;x
+EVTOPTA_gln_36;Then we shall come and collect it.;;;;;;;;;;;;;x
+EVTOPTB_gln_36;Offer two more years, for a tenth more.;;;;;;;;;;;;;x
+EVTOPTC_gln_36;Let it go. It is only gold.;;;;;;;;;;;;;x
+gln_tt_collect_war;The debt stands. You may go to war for it at any time (Collect a Debt).\n;;;;;;;;;;;;;x
+gln_tt_collect_later;The debt stands, but §Y[gln_borrower.GetTitledName]§! serves another liege, so you can't go to war for it while that lasts.\n;;;;;;;;;;;;;x
+gln_tt_collect_liege;The debt stands. As liege you may imprison §Y[gln_borrower.GetTitledName]§! or revoke a title for it, and no one will call you a tyrant.\n;;;;;;;;;;;;;x
+gln_tt_collect_vassal;The debt stands. §Y[gln_borrower.GetTitledName]§! is your own liege, so you can't go to war for it.\n;;;;;;;;;;;;;x
+EVTDESC_gln_37;§Y[gln_lender.GetTitledName]§! tore up the contract. You owe nothing.;;;;;;;;;;;;;x
+EVTOPTA_gln_37;A generous heart.;;;;;;;;;;;;;x
+# gln.42 to gln.60: deaths, and the lender's ledger
+EVTDESC_gln_42;Among the papers of your predecessor is a contract: you owe §Y[Root.gln_due.GetValue]§!¤ to [gln_creditor.GetTitledName], [Root.GetGlnPledge]. You can repay at any time, among your decisions.;;;;;;;;;;;;;x
+EVTOPTA_gln_42;Debts outlive their makers.;;;;;;;;;;;;;x
+EVTDESC_gln_43;Among the papers of your predecessor are contracts: other rulers owe you gold. The decision Go Over Your Loans lists them.;;;;;;;;;;;;;x
+EVTOPTA_gln_43;Good to know.;;;;;;;;;;;;;x
+EVTDESC_gln_44;The debt of §Y[gln_borrower.GetTitledName]§! can't be collected any more: no one with land is left to answer for it. Your steward strikes it from the ledger.;;;;;;;;;;;;;x
+EVTOPTA_gln_44;Gold is easier to lend than to get back.;;;;;;;;;;;;;x
+EVTDESC_gln_60;§Y[gln_borrower.GetTitledName]§! owes you §Y[gln_borrower.gln_due.GetValue]§!¤, due in §Y[gln_borrower.gln_months.GetValue]§! months, [gln_borrower.GetGlnPledge].;;;;;;;;;;;;;x
+EVTDESC_gln_60_default;§Y[gln_borrower.GetTitledName]§! owes you §Y[gln_borrower.gln_due.GetValue]§!¤ and refuses to pay, [gln_borrower.GetGlnPledge].;;;;;;;;;;;;;x
+EVTOPTA_gln_60;Let it stand.;;;;;;;;;;;;;x
+EVTOPTB_gln_60;Forgive the debt.;;;;;;;;;;;;;x

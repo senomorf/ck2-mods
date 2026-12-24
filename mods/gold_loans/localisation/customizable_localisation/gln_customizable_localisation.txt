@@ -1,0 +1,43 @@
+# Gold Loans: wording that depends on the pledge. Format as
+# vanilla/localisation/customizable_localisation/00_customizable_localisation.txt.
+
+# GetGlnDraftPledge: the pledge in terms still being settled (gln_d_pledge). Scope: the proposer, or the
+# ruler asked.
+defined_text = {
+	name = GetGlnDraftPledge
+	text = {
+		trigger = { is_variable_equal = { which = gln_d_pledge value = 1 } }
+		localisation_key = gln_pledge_county
+	}
+	text = {
+		trigger = { is_variable_equal = { which = gln_d_pledge value = 2 } }
+		localisation_key = gln_pledge_treasure
+	}
+	text = {
+		trigger = {
+			NOT = { is_variable_equal = { which = gln_d_pledge value = 1 } }
+			NOT = { is_variable_equal = { which = gln_d_pledge value = 2 } }
+		}
+		localisation_key = gln_pledge_none
+	}
+}
+
+# GetGlnPledge: the pledge of a loan that runs. Scope: the borrower.
+defined_text = {
+	name = GetGlnPledge
+	text = {
+		trigger = { has_character_flag = gln_county_pledge }
+		localisation_key = gln_pledge_county
+	}
+	text = {
+		trigger = { has_character_flag = gln_treasure_pledge }
+		localisation_key = gln_pledge_treasure
+	}
+	text = {
+		trigger = {
+			NOT = { has_character_flag = gln_county_pledge }
+			NOT = { has_character_flag = gln_treasure_pledge }
+		}
+		localisation_key = gln_pledge_none
+	}
+}
