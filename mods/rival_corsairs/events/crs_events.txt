@@ -5,9 +5,9 @@ namespace = crs
 # Options run their effects inside hidden_tooltip with a custom_tooltip saying what happens, as
 # allied_fleets does (vanilla/events/HFP_crusade_events.txt).
 #
-# AI chances: each option also has a factor of 1000 when its ruler holds the flag
-# crs_test_option_a (first option), _b, _c or _d, set only by the test hooks crs_test_pick_*_effect
-# (common/scripted_effects/crs_effects.txt), which only the in-game tests call.
+# Each option with a choice beside it also checks crs_test_allows_a (first option), _b, _c or _d
+# (common/scripted_triggers/crs_triggers.txt). They are always true in play; the in-game tests use
+# them to leave an AI ruler one option.
 
 # crs.0: once a year (the mod's own random list on on_yearly_pulse, common/on_actions/
 # crs_on_actions.txt), hidden. ROOT = an independent ruler at peace with
@@ -62,6 +62,7 @@ character_event = {
 	option = {
 		name = EVTOPTA_crs_1
 		trigger = {
+			crs_test_allows_a = yes
 			crs_can_pay_corsairs = yes
 		}
 		crs_pay_corsairs_effect = yes
@@ -79,16 +80,17 @@ character_event = {
 			modifier = { factor = 2 is_rival = event_target:crs_victim }
 			modifier = { factor = 0.25 trait = honest }
 			modifier = { factor = 0.25 trait = just }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
 		}
 	}
 
 	# Send him away
 	option = {
 		name = EVTOPTB_crs_1
+		trigger = {
+			crs_test_allows_b = yes
+		}
 		ai_chance = {
 			factor = 1
-			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
 		}
 	}
 }
@@ -111,6 +113,7 @@ character_event = {
 	option = {
 		name = EVTOPTA_crs_2
 		trigger = {
+			crs_test_allows_a = yes
 			crs_can_pay_hunters = yes
 		}
 		crs_pay_hunters_effect = yes
@@ -124,13 +127,15 @@ character_event = {
 			factor = 1
 			modifier = { factor = 2 scaled_wealth = 0.5 }
 			modifier = { factor = 0.5 trait = greedy }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
 		}
 	}
 
 	# Find out who pays them
 	option = {
 		name = EVTOPTB_crs_2
+		trigger = {
+			crs_test_allows_b = yes
+		}
 		custom_tooltip = {
 			text = crs_tt_investigate
 			hidden_tooltip = {
@@ -141,13 +146,15 @@ character_event = {
 			factor = 1
 			modifier = { factor = 2 job_spymaster = { intrigue = 12 } }
 			modifier = { factor = 1.5 trait = paranoid }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
 		}
 	}
 
 	# Set the steward to guard the harbours
 	option = {
 		name = EVTOPTC_crs_2
+		trigger = {
+			crs_test_allows_c = yes
+		}
 		custom_tooltip = {
 			text = crs_tt_harbour_watch
 			hidden_tooltip = {
@@ -157,20 +164,21 @@ character_event = {
 		ai_chance = {
 			factor = 1
 			modifier = { factor = 2 job_treasurer = { stewardship = 12 } }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_c }
 		}
 	}
 
 	# Wait for them to leave
 	option = {
 		name = EVTOPTD_crs_2
+		trigger = {
+			crs_test_allows_d = yes
+		}
 		custom_tooltip = {
 			text = crs_tt_endure
 		}
 		ai_chance = {
 			factor = 0.5
 			modifier = { factor = 2 trait = slothful }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_d }
 		}
 	}
 }
@@ -216,6 +224,9 @@ character_event = {
 	# Demand they call the corsairs off and pay for the damage
 	option = {
 		name = EVTOPTA_crs_4
+		trigger = {
+			crs_test_allows_a = yes
+		}
 		custom_tooltip = {
 			text = crs_tt_demand
 			hidden_tooltip = {
@@ -224,13 +235,15 @@ character_event = {
 		}
 		ai_chance = {
 			factor = 1
-			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
 		}
 	}
 
 	# Name them in public
 	option = {
 		name = EVTOPTB_crs_4
+		trigger = {
+			crs_test_allows_b = yes
+		}
 		custom_tooltip = {
 			text = crs_tt_denounce
 			hidden_tooltip = {
@@ -241,16 +254,17 @@ character_event = {
 			factor = 1
 			modifier = { factor = 2 trait = proud }
 			modifier = { factor = 2 trait = wroth }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
 		}
 	}
 
 	# Keep it to ourselves
 	option = {
 		name = EVTOPTC_crs_4
+		trigger = {
+			crs_test_allows_c = yes
+		}
 		ai_chance = {
 			factor = 0.5
-			modifier = { factor = 1000 has_character_flag = crs_test_option_c }
 		}
 	}
 }
@@ -282,6 +296,7 @@ letter_event = {
 	option = {
 		name = EVTOPTA_crs_6
 		trigger = {
+			crs_test_allows_a = yes
 			crs_can_pay_corsairs = yes
 		}
 		crs_pay_damages_effect = yes
@@ -296,13 +311,15 @@ letter_event = {
 			modifier = { factor = 2 trait = craven }
 			modifier = { factor = 0.5 trait = proud }
 			modifier = { factor = 0.5 is_rival = event_target:crs_victim }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_a }
 		}
 	}
 
 	# Deny everything
 	option = {
 		name = EVTOPTB_crs_6
+		trigger = {
+			crs_test_allows_b = yes
+		}
 		custom_tooltip = {
 			text = crs_tt_deny
 			hidden_tooltip = {
@@ -313,7 +330,6 @@ letter_event = {
 			factor = 1
 			modifier = { factor = 2 trait = deceitful }
 			modifier = { factor = 2 trait = proud }
-			modifier = { factor = 1000 has_character_flag = crs_test_option_b }
 		}
 	}
 }

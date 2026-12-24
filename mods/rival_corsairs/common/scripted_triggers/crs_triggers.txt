@@ -152,3 +152,41 @@ crs_idle_ally = {
 		}
 	}
 }
+
+# crs_test_allows_a to _d: the events' first to fourth option may be chosen. True for every ruler in
+# play. A ruler the in-game tests steer holds one of the flags crs_test_option_a to _d
+# (crs_test_pick_*_effect, common/scripted_effects/crs_effects.txt), which leaves it that option
+# alone: an AI can pass over an option weighted thirty to one or more (docs/ck2-notes.md).
+# Scope: the ruler who answers.
+crs_test_steered = {
+	OR = {
+		has_character_flag = crs_test_option_a
+		has_character_flag = crs_test_option_b
+		has_character_flag = crs_test_option_c
+		has_character_flag = crs_test_option_d
+	}
+}
+crs_test_allows_a = {
+	OR = {
+		has_character_flag = crs_test_option_a
+		NOT = { crs_test_steered = yes }
+	}
+}
+crs_test_allows_b = {
+	OR = {
+		has_character_flag = crs_test_option_b
+		NOT = { crs_test_steered = yes }
+	}
+}
+crs_test_allows_c = {
+	OR = {
+		has_character_flag = crs_test_option_c
+		NOT = { crs_test_steered = yes }
+	}
+}
+crs_test_allows_d = {
+	OR = {
+		has_character_flag = crs_test_option_d
+		NOT = { crs_test_steered = yes }
+	}
+}
