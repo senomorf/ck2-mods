@@ -283,6 +283,7 @@ character_event = {
 		save_event_target_as = afl_borrower
 		persistent_event_target:afl_lender_title = { save_event_target_as = afl_lender_title }
 		afl_find_lender_effect = yes
+		afl_army_at_sea_log_effect = yes
 		if = {
 			limit = { has_character_flag = afl_charter }
 			afl_end_charter_effect = yes
