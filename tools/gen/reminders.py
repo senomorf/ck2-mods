@@ -382,9 +382,9 @@ def localisation():
                  (f"rmd_{cat}_all_off_desc", f"All reminders of the group {name}, also those that do not fit you now.")]
     for a in ACTIONS:
         rows += [(f"EVTTITLE_rmd_{a.id}", f"Reminder: {a.name}"), (f"EVTDESC_rmd_{a.id}", a.text),
-                 (f"rmd_off_{a.key}", f"Turn Off Reminder: {a.name}"),
+                 (f"rmd_off_{a.key}", f"Turn Off: {a.name}"),
                  (f"rmd_off_{a.key}_desc", f"This reminder is on. It reads: {a.text}"),
-                 (f"rmd_on_{a.key}", f"Turn On Reminder: {a.name}"),
+                 (f"rmd_on_{a.key}", f"Turn On: {a.name}"),
                  (f"rmd_on_{a.key}_desc", f"This reminder is off. It reads: {a.text}")]
     assert not any(";" in v for _, v in rows)
     return "#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x\n" + "".join(f"{k};{v};;;;;;;;;;;;;x\n" for k, v in rows)

@@ -49,679 +49,679 @@ rmd_soc_all_off;Turn Off This Whole Group;;;;;;;;;;;;;x
 rmd_soc_all_off_desc;All reminders of the group Societies, also those that do not fit you now.;;;;;;;;;;;;;x
 EVTTITLE_rmd_100;Reminder: Hold a Feast;;;;;;;;;;;;;x
 EVTDESC_rmd_100;The feasting season has come and you can hold a great feast: November and December, for 25 gold, with at least 100 prestige.;;;;;;;;;;;;;x
-rmd_off_feast;Turn Off Reminder: Hold a Feast;;;;;;;;;;;;;x
+rmd_off_feast;Turn Off: Hold a Feast;;;;;;;;;;;;;x
 rmd_off_feast_desc;This reminder is on. It reads: The feasting season has come and you can hold a great feast: November and December, for 25 gold, with at least 100 prestige.;;;;;;;;;;;;;x
-rmd_on_feast;Turn On Reminder: Hold a Feast;;;;;;;;;;;;;x
+rmd_on_feast;Turn On: Hold a Feast;;;;;;;;;;;;;x
 rmd_on_feast_desc;This reminder is off. It reads: The feasting season has come and you can hold a great feast: November and December, for 25 gold, with at least 100 prestige.;;;;;;;;;;;;;x
 EVTTITLE_rmd_101;Reminder: Hold a Summer Fair;;;;;;;;;;;;;x
 EVTDESC_rmd_101;You can hold a summer fair: May to July, for 25 gold. A second one in the same summer is possible 60 days after the first.;;;;;;;;;;;;;x
-rmd_off_fair;Turn Off Reminder: Hold a Summer Fair;;;;;;;;;;;;;x
+rmd_off_fair;Turn Off: Hold a Summer Fair;;;;;;;;;;;;;x
 rmd_off_fair_desc;This reminder is on. It reads: You can hold a summer fair: May to July, for 25 gold. A second one in the same summer is possible 60 days after the first.;;;;;;;;;;;;;x
-rmd_on_fair;Turn On Reminder: Hold a Summer Fair;;;;;;;;;;;;;x
+rmd_on_fair;Turn On: Hold a Summer Fair;;;;;;;;;;;;;x
 rmd_on_fair_desc;This reminder is off. It reads: You can hold a summer fair: May to July, for 25 gold. A second one in the same summer is possible 60 days after the first.;;;;;;;;;;;;;x
 EVTTITLE_rmd_102;Reminder: Go on a Grand Hunt;;;;;;;;;;;;;x
 EVTDESC_rmd_102;The hunting season is open and you can go on a grand hunt: September and October, for 25 gold, in good health.;;;;;;;;;;;;;x
-rmd_off_hunt;Turn Off Reminder: Go on a Grand Hunt;;;;;;;;;;;;;x
+rmd_off_hunt;Turn Off: Go on a Grand Hunt;;;;;;;;;;;;;x
 rmd_off_hunt_desc;This reminder is on. It reads: The hunting season is open and you can go on a grand hunt: September and October, for 25 gold, in good health.;;;;;;;;;;;;;x
-rmd_on_hunt;Turn On Reminder: Go on a Grand Hunt;;;;;;;;;;;;;x
+rmd_on_hunt;Turn On: Go on a Grand Hunt;;;;;;;;;;;;;x
 rmd_on_hunt_desc;This reminder is off. It reads: The hunting season is open and you can go on a grand hunt: September and October, for 25 gold, in good health.;;;;;;;;;;;;;x
 EVTTITLE_rmd_103;Reminder: Hold a Tiger Hunt;;;;;;;;;;;;;x
 EVTDESC_rmd_103;You can hold a tiger hunt with your vassals: January to October, for 25 gold.;;;;;;;;;;;;;x
-rmd_off_tiger;Turn Off Reminder: Hold a Tiger Hunt;;;;;;;;;;;;;x
+rmd_off_tiger;Turn Off: Hold a Tiger Hunt;;;;;;;;;;;;;x
 rmd_off_tiger_desc;This reminder is on. It reads: You can hold a tiger hunt with your vassals: January to October, for 25 gold.;;;;;;;;;;;;;x
-rmd_on_tiger;Turn On Reminder: Hold a Tiger Hunt;;;;;;;;;;;;;x
+rmd_on_tiger;Turn On: Hold a Tiger Hunt;;;;;;;;;;;;;x
 rmd_on_tiger_desc;This reminder is off. It reads: You can hold a tiger hunt with your vassals: January to October, for 25 gold.;;;;;;;;;;;;;x
 EVTTITLE_rmd_104;Reminder: Hold the Nerge;;;;;;;;;;;;;x
 EVTDESC_rmd_104;You can call the Nerge, the great hunt of the whole army: September and October, for 50 gold.;;;;;;;;;;;;;x
-rmd_off_nerge;Turn Off Reminder: Hold the Nerge;;;;;;;;;;;;;x
+rmd_off_nerge;Turn Off: Hold the Nerge;;;;;;;;;;;;;x
 rmd_off_nerge_desc;This reminder is on. It reads: You can call the Nerge, the great hunt of the whole army: September and October, for 50 gold.;;;;;;;;;;;;;x
-rmd_on_nerge;Turn On Reminder: Hold the Nerge;;;;;;;;;;;;;x
+rmd_on_nerge;Turn On: Hold the Nerge;;;;;;;;;;;;;x
 rmd_on_nerge_desc;This reminder is off. It reads: You can call the Nerge, the great hunt of the whole army: September and October, for 50 gold.;;;;;;;;;;;;;x
 EVTTITLE_rmd_105;Reminder: Hold a Great Blot;;;;;;;;;;;;;x
 EVTDESC_rmd_105;Nine years have passed and the season is right: you can hold a great blot, November to February, for 50 gold.;;;;;;;;;;;;;x
-rmd_off_blot;Turn Off Reminder: Hold a Great Blot;;;;;;;;;;;;;x
+rmd_off_blot;Turn Off: Hold a Great Blot;;;;;;;;;;;;;x
 rmd_off_blot_desc;This reminder is on. It reads: Nine years have passed and the season is right: you can hold a great blot, November to February, for 50 gold.;;;;;;;;;;;;;x
-rmd_on_blot;Turn On Reminder: Hold a Great Blot;;;;;;;;;;;;;x
+rmd_on_blot;Turn On: Hold a Great Blot;;;;;;;;;;;;;x
 rmd_on_blot_desc;This reminder is off. It reads: Nine years have passed and the season is right: you can hold a great blot, November to February, for 50 gold.;;;;;;;;;;;;;x
 EVTTITLE_rmd_106;Reminder: Worship the Ancestors;;;;;;;;;;;;;x
 EVTDESC_rmd_106;You can worship your ancestors and ask for their aid. It can be done every tenth year.;;;;;;;;;;;;;x
-rmd_off_ancest;Turn Off Reminder: Worship the Ancestors;;;;;;;;;;;;;x
+rmd_off_ancest;Turn Off: Worship the Ancestors;;;;;;;;;;;;;x
 rmd_off_ancest_desc;This reminder is on. It reads: You can worship your ancestors and ask for their aid. It can be done every tenth year.;;;;;;;;;;;;;x
-rmd_on_ancest;Turn On Reminder: Worship the Ancestors;;;;;;;;;;;;;x
+rmd_on_ancest;Turn On: Worship the Ancestors;;;;;;;;;;;;;x
 rmd_on_ancest_desc;This reminder is off. It reads: You can worship your ancestors and ask for their aid. It can be done every tenth year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_107;Reminder: Hold Ukon Juhla Festival;;;;;;;;;;;;;x
 EVTDESC_rmd_107;You can hold the Ukon Juhla festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_off_ukon;Turn Off Reminder: Hold Ukon Juhla Festival;;;;;;;;;;;;;x
+rmd_off_ukon;Turn Off: Hold Ukon Juhla Festival;;;;;;;;;;;;;x
 rmd_off_ukon_desc;This reminder is on. It reads: You can hold the Ukon Juhla festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_on_ukon;Turn On Reminder: Hold Ukon Juhla Festival;;;;;;;;;;;;;x
+rmd_on_ukon;Turn On: Hold Ukon Juhla Festival;;;;;;;;;;;;;x
 rmd_on_ukon_desc;This reminder is off. It reads: You can hold the Ukon Juhla festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_108;Reminder: Hold Uzgavenes Festival;;;;;;;;;;;;;x
 EVTDESC_rmd_108;You can hold the Uzgavenes festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_off_uzgav;Turn Off Reminder: Hold Uzgavenes Festival;;;;;;;;;;;;;x
+rmd_off_uzgav;Turn Off: Hold Uzgavenes Festival;;;;;;;;;;;;;x
 rmd_off_uzgav_desc;This reminder is on. It reads: You can hold the Uzgavenes festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_on_uzgav;Turn On Reminder: Hold Uzgavenes Festival;;;;;;;;;;;;;x
+rmd_on_uzgav;Turn On: Hold Uzgavenes Festival;;;;;;;;;;;;;x
 rmd_on_uzgav_desc;This reminder is off. It reads: You can hold the Uzgavenes festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_109;Reminder: Hold Jarilo Festival;;;;;;;;;;;;;x
 EVTDESC_rmd_109;You can hold the Jarilo festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_off_jarilo;Turn Off Reminder: Hold Jarilo Festival;;;;;;;;;;;;;x
+rmd_off_jarilo;Turn Off: Hold Jarilo Festival;;;;;;;;;;;;;x
 rmd_off_jarilo_desc;This reminder is on. It reads: You can hold the Jarilo festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_on_jarilo;Turn On Reminder: Hold Jarilo Festival;;;;;;;;;;;;;x
+rmd_on_jarilo;Turn On: Hold Jarilo Festival;;;;;;;;;;;;;x
 rmd_on_jarilo_desc;This reminder is off. It reads: You can hold the Jarilo festival again: May to July, for 50 gold, every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_110;Reminder: Pick Patron Deity;;;;;;;;;;;;;x
 EVTDESC_rmd_110;You can pick a patron deity, for 25 piety. The choice can be made every ten years.;;;;;;;;;;;;;x
-rmd_off_deity;Turn Off Reminder: Pick Patron Deity;;;;;;;;;;;;;x
+rmd_off_deity;Turn Off: Pick Patron Deity;;;;;;;;;;;;;x
 rmd_off_deity_desc;This reminder is on. It reads: You can pick a patron deity, for 25 piety. The choice can be made every ten years.;;;;;;;;;;;;;x
-rmd_on_deity;Turn On Reminder: Pick Patron Deity;;;;;;;;;;;;;x
+rmd_on_deity;Turn On: Pick Patron Deity;;;;;;;;;;;;;x
 rmd_on_deity_desc;This reminder is off. It reads: You can pick a patron deity, for 25 piety. The choice can be made every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_111;Reminder: Celebrate Passover;;;;;;;;;;;;;x
 EVTDESC_rmd_111;You can celebrate Passover with your vassals: April to June, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_off_passov;Turn Off Reminder: Celebrate Passover;;;;;;;;;;;;;x
+rmd_off_passov;Turn Off: Celebrate Passover;;;;;;;;;;;;;x
 rmd_off_passov_desc;This reminder is on. It reads: You can celebrate Passover with your vassals: April to June, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_on_passov;Turn On Reminder: Celebrate Passover;;;;;;;;;;;;;x
+rmd_on_passov;Turn On: Celebrate Passover;;;;;;;;;;;;;x
 rmd_on_passov_desc;This reminder is off. It reads: You can celebrate Passover with your vassals: April to June, for 50 gold, every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_112;Reminder: Hold Diwali Feast;;;;;;;;;;;;;x
 EVTDESC_rmd_112;You can hold a Diwali feast: October to December, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
-rmd_off_diwali;Turn Off Reminder: Hold Diwali Feast;;;;;;;;;;;;;x
+rmd_off_diwali;Turn Off: Hold Diwali Feast;;;;;;;;;;;;;x
 rmd_off_diwali_desc;This reminder is on. It reads: You can hold a Diwali feast: October to December, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
-rmd_on_diwali;Turn On Reminder: Hold Diwali Feast;;;;;;;;;;;;;x
+rmd_on_diwali;Turn On: Hold Diwali Feast;;;;;;;;;;;;;x
 rmd_on_diwali_desc;This reminder is off. It reads: You can hold a Diwali feast: October to December, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
 EVTTITLE_rmd_113;Reminder: Hold Kali Puja Feast;;;;;;;;;;;;;x
 EVTDESC_rmd_113;You can hold a Kali Puja feast: October to December, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
-rmd_off_kali;Turn Off Reminder: Hold Kali Puja Feast;;;;;;;;;;;;;x
+rmd_off_kali;Turn Off: Hold Kali Puja Feast;;;;;;;;;;;;;x
 rmd_off_kali_desc;This reminder is on. It reads: You can hold a Kali Puja feast: October to December, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
-rmd_on_kali;Turn On Reminder: Hold Kali Puja Feast;;;;;;;;;;;;;x
+rmd_on_kali;Turn On: Hold Kali Puja Feast;;;;;;;;;;;;;x
 rmd_on_kali_desc;This reminder is off. It reads: You can hold a Kali Puja feast: October to December, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
 EVTTITLE_rmd_114;Reminder: Hold Festival of the Sun;;;;;;;;;;;;;x
 EVTDESC_rmd_114;You can hold a Festival of the Sun: April to September, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
-rmd_off_zun;Turn Off Reminder: Hold Festival of the Sun;;;;;;;;;;;;;x
+rmd_off_zun;Turn Off: Hold Festival of the Sun;;;;;;;;;;;;;x
 rmd_off_zun_desc;This reminder is on. It reads: You can hold a Festival of the Sun: April to September, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
-rmd_on_zun;Turn On Reminder: Hold Festival of the Sun;;;;;;;;;;;;;x
+rmd_on_zun;Turn On: Hold Festival of the Sun;;;;;;;;;;;;;x
 rmd_on_zun_desc;This reminder is off. It reads: You can hold a Festival of the Sun: April to September, with at least 100 prestige. Its price in gold grows with your income.;;;;;;;;;;;;;x
 EVTTITLE_rmd_115;Reminder: Celebrate Bema;;;;;;;;;;;;;x
 EVTDESC_rmd_115;You can celebrate Bema: February and March, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_off_bema;Turn Off Reminder: Celebrate Bema;;;;;;;;;;;;;x
+rmd_off_bema;Turn Off: Celebrate Bema;;;;;;;;;;;;;x
 rmd_off_bema_desc;This reminder is on. It reads: You can celebrate Bema: February and March, for 50 gold, every five years.;;;;;;;;;;;;;x
-rmd_on_bema;Turn On Reminder: Celebrate Bema;;;;;;;;;;;;;x
+rmd_on_bema;Turn On: Celebrate Bema;;;;;;;;;;;;;x
 rmd_on_bema_desc;This reminder is off. It reads: You can celebrate Bema: February and March, for 50 gold, every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_116;Reminder: Hold Jashn-e Sadeh Festival;;;;;;;;;;;;;x
 EVTDESC_rmd_116;You can hold the Sadeh festival: September and October, for 50 gold, with at least 100 prestige, every five years.;;;;;;;;;;;;;x
-rmd_off_sadeh;Turn Off Reminder: Hold Jashn-e Sadeh Festival;;;;;;;;;;;;;x
+rmd_off_sadeh;Turn Off: Hold Jashn-e Sadeh Festival;;;;;;;;;;;;;x
 rmd_off_sadeh_desc;This reminder is on. It reads: You can hold the Sadeh festival: September and October, for 50 gold, with at least 100 prestige, every five years.;;;;;;;;;;;;;x
-rmd_on_sadeh;Turn On Reminder: Hold Jashn-e Sadeh Festival;;;;;;;;;;;;;x
+rmd_on_sadeh;Turn On: Hold Jashn-e Sadeh Festival;;;;;;;;;;;;;x
 rmd_on_sadeh_desc;This reminder is off. It reads: You can hold the Sadeh festival: September and October, for 50 gold, with at least 100 prestige, every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_117;Reminder: Observe Ramadan;;;;;;;;;;;;;x
 EVTDESC_rmd_117;You can keep a solemn Ramadan again, for 100 gold, in peace and good health. It can be done about every five years.;;;;;;;;;;;;;x
-rmd_off_ramad;Turn Off Reminder: Observe Ramadan;;;;;;;;;;;;;x
+rmd_off_ramad;Turn Off: Observe Ramadan;;;;;;;;;;;;;x
 rmd_off_ramad_desc;This reminder is on. It reads: You can keep a solemn Ramadan again, for 100 gold, in peace and good health. It can be done about every five years.;;;;;;;;;;;;;x
-rmd_on_ramad;Turn On Reminder: Observe Ramadan;;;;;;;;;;;;;x
+rmd_on_ramad;Turn On: Observe Ramadan;;;;;;;;;;;;;x
 rmd_on_ramad_desc;This reminder is off. It reads: You can keep a solemn Ramadan again, for 100 gold, in peace and good health. It can be done about every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_118;Reminder: Hold Great Tribal Festival;;;;;;;;;;;;;x
 EVTDESC_rmd_118;You can hold a great tribal festival, for 50 gold, while at peace. It can be done every fifteen years.;;;;;;;;;;;;;x
-rmd_off_tribal;Turn Off Reminder: Hold Great Tribal Festival;;;;;;;;;;;;;x
+rmd_off_tribal;Turn Off: Hold Great Tribal Festival;;;;;;;;;;;;;x
 rmd_off_tribal_desc;This reminder is on. It reads: You can hold a great tribal festival, for 50 gold, while at peace. It can be done every fifteen years.;;;;;;;;;;;;;x
-rmd_on_tribal;Turn On Reminder: Hold Great Tribal Festival;;;;;;;;;;;;;x
+rmd_on_tribal;Turn On: Hold Great Tribal Festival;;;;;;;;;;;;;x
 rmd_on_tribal_desc;This reminder is off. It reads: You can hold a great tribal festival, for 50 gold, while at peace. It can be done every fifteen years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_119;Reminder: Hold Wargames;;;;;;;;;;;;;x
 EVTDESC_rmd_119;You can hold wargames for the warriors of your realm again, for 30 gold, with at least 100 prestige. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_wargam;Turn Off Reminder: Hold Wargames;;;;;;;;;;;;;x
+rmd_off_wargam;Turn Off: Hold Wargames;;;;;;;;;;;;;x
 rmd_off_wargam_desc;This reminder is on. It reads: You can hold wargames for the warriors of your realm again, for 30 gold, with at least 100 prestige. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_wargam;Turn On Reminder: Hold Wargames;;;;;;;;;;;;;x
+rmd_on_wargam;Turn On: Hold Wargames;;;;;;;;;;;;;x
 rmd_on_wargam_desc;This reminder is off. It reads: You can hold wargames for the warriors of your realm again, for 30 gold, with at least 100 prestige. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_120;Reminder: Hold a Grand Tournament;;;;;;;;;;;;;x
 EVTDESC_rmd_120;You can hold a Grand Tournament, for 200 gold, with at least 500 prestige. A ruler holds only one in a lifetime.;;;;;;;;;;;;;x
-rmd_off_tourn;Turn Off Reminder: Hold a Grand Tournament;;;;;;;;;;;;;x
+rmd_off_tourn;Turn Off: Hold a Grand Tournament;;;;;;;;;;;;;x
 rmd_off_tourn_desc;This reminder is on. It reads: You can hold a Grand Tournament, for 200 gold, with at least 500 prestige. A ruler holds only one in a lifetime.;;;;;;;;;;;;;x
-rmd_on_tourn;Turn On Reminder: Hold a Grand Tournament;;;;;;;;;;;;;x
+rmd_on_tourn;Turn On: Hold a Grand Tournament;;;;;;;;;;;;;x
 rmd_on_tourn_desc;This reminder is off. It reads: You can hold a Grand Tournament, for 200 gold, with at least 500 prestige. A ruler holds only one in a lifetime.;;;;;;;;;;;;;x
 EVTTITLE_rmd_121;Reminder: Hold a Furusiyya Tournament;;;;;;;;;;;;;x
 EVTDESC_rmd_121;You can hold a Furusiyya tournament, for 200 gold, with at least 500 prestige. A ruler holds only one in a lifetime.;;;;;;;;;;;;;x
-rmd_off_furus;Turn Off Reminder: Hold a Furusiyya Tournament;;;;;;;;;;;;;x
+rmd_off_furus;Turn Off: Hold a Furusiyya Tournament;;;;;;;;;;;;;x
 rmd_off_furus_desc;This reminder is on. It reads: You can hold a Furusiyya tournament, for 200 gold, with at least 500 prestige. A ruler holds only one in a lifetime.;;;;;;;;;;;;;x
-rmd_on_furus;Turn On Reminder: Hold a Furusiyya Tournament;;;;;;;;;;;;;x
+rmd_on_furus;Turn On: Hold a Furusiyya Tournament;;;;;;;;;;;;;x
 rmd_on_furus_desc;This reminder is off. It reads: You can hold a Furusiyya tournament, for 200 gold, with at least 500 prestige. A ruler holds only one in a lifetime.;;;;;;;;;;;;;x
 EVTTITLE_rmd_122;Reminder: Organize Blood Games;;;;;;;;;;;;;x
 EVTDESC_rmd_122;You can organize blood games again, for 100 piety. They can be held every five years.;;;;;;;;;;;;;x
-rmd_off_blood;Turn Off Reminder: Organize Blood Games;;;;;;;;;;;;;x
+rmd_off_blood;Turn Off: Organize Blood Games;;;;;;;;;;;;;x
 rmd_off_blood_desc;This reminder is on. It reads: You can organize blood games again, for 100 piety. They can be held every five years.;;;;;;;;;;;;;x
-rmd_on_blood;Turn On Reminder: Organize Blood Games;;;;;;;;;;;;;x
+rmd_on_blood;Turn On: Organize Blood Games;;;;;;;;;;;;;x
 rmd_on_blood_desc;This reminder is off. It reads: You can organize blood games again, for 100 piety. They can be held every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_123;Reminder: Perform a Mass Sacrifice;;;;;;;;;;;;;x
 EVTDESC_rmd_123;You are at war and can perform a mass sacrifice, for 200 piety. It can be done once in a hundred years.;;;;;;;;;;;;;x
-rmd_off_masssac;Turn Off Reminder: Perform a Mass Sacrifice;;;;;;;;;;;;;x
+rmd_off_masssac;Turn Off: Perform a Mass Sacrifice;;;;;;;;;;;;;x
 rmd_off_masssac_desc;This reminder is on. It reads: You are at war and can perform a mass sacrifice, for 200 piety. It can be done once in a hundred years.;;;;;;;;;;;;;x
-rmd_on_masssac;Turn On Reminder: Perform a Mass Sacrifice;;;;;;;;;;;;;x
+rmd_on_masssac;Turn On: Perform a Mass Sacrifice;;;;;;;;;;;;;x
 rmd_on_masssac_desc;This reminder is off. It reads: You are at war and can perform a mass sacrifice, for 200 piety. It can be done once in a hundred years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_124;Reminder: Dedicate Temple;;;;;;;;;;;;;x
 EVTDESC_rmd_124;You can dedicate another temple to one of the gods, for 250 gold and 200 piety: use the temple's own holding decisions.;;;;;;;;;;;;;x
-rmd_off_temple;Turn Off Reminder: Dedicate Temple;;;;;;;;;;;;;x
+rmd_off_temple;Turn Off: Dedicate Temple;;;;;;;;;;;;;x
 rmd_off_temple_desc;This reminder is on. It reads: You can dedicate another temple to one of the gods, for 250 gold and 200 piety: use the temple's own holding decisions.;;;;;;;;;;;;;x
-rmd_on_temple;Turn On Reminder: Dedicate Temple;;;;;;;;;;;;;x
+rmd_on_temple;Turn On: Dedicate Temple;;;;;;;;;;;;;x
 rmd_on_temple_desc;This reminder is off. It reads: You can dedicate another temple to one of the gods, for 250 gold and 200 piety: use the temple's own holding decisions.;;;;;;;;;;;;;x
 EVTTITLE_rmd_125;Reminder: Change Focus;;;;;;;;;;;;;x
 EVTDESC_rmd_125;Five years have passed since you chose your focus: you can choose another one.;;;;;;;;;;;;;x
-rmd_off_focus;Turn Off Reminder: Change Focus;;;;;;;;;;;;;x
+rmd_off_focus;Turn Off: Change Focus;;;;;;;;;;;;;x
 rmd_off_focus_desc;This reminder is on. It reads: Five years have passed since you chose your focus: you can choose another one.;;;;;;;;;;;;;x
-rmd_on_focus;Turn On Reminder: Change Focus;;;;;;;;;;;;;x
+rmd_on_focus;Turn On: Change Focus;;;;;;;;;;;;;x
 rmd_on_focus_desc;This reminder is off. It reads: Five years have passed since you chose your focus: you can choose another one.;;;;;;;;;;;;;x
 EVTTITLE_rmd_126;Reminder: Carousing;;;;;;;;;;;;;x
 EVTDESC_rmd_126;Your last party is well behind you: you can invite guests to carouse again.;;;;;;;;;;;;;x
-rmd_off_carous;Turn Off Reminder: Carousing;;;;;;;;;;;;;x
+rmd_off_carous;Turn Off: Carousing;;;;;;;;;;;;;x
 rmd_off_carous_desc;This reminder is on. It reads: Your last party is well behind you: you can invite guests to carouse again.;;;;;;;;;;;;;x
-rmd_on_carous;Turn On Reminder: Carousing;;;;;;;;;;;;;x
+rmd_on_carous;Turn On: Carousing;;;;;;;;;;;;;x
 rmd_on_carous_desc;This reminder is off. It reads: Your last party is well behind you: you can invite guests to carouse again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_127;Reminder: Seduce;;;;;;;;;;;;;x
 EVTDESC_rmd_127;Your last seduction has run its course: you can turn your charm on someone new.;;;;;;;;;;;;;x
-rmd_off_seduce;Turn Off Reminder: Seduce;;;;;;;;;;;;;x
+rmd_off_seduce;Turn Off: Seduce;;;;;;;;;;;;;x
 rmd_off_seduce_desc;This reminder is on. It reads: Your last seduction has run its course: you can turn your charm on someone new.;;;;;;;;;;;;;x
-rmd_on_seduce;Turn On Reminder: Seduce;;;;;;;;;;;;;x
+rmd_on_seduce;Turn On: Seduce;;;;;;;;;;;;;x
 rmd_on_seduce_desc;This reminder is off. It reads: Your last seduction has run its course: you can turn your charm on someone new.;;;;;;;;;;;;;x
 EVTTITLE_rmd_128;Reminder: Spy On;;;;;;;;;;;;;x
 EVTDESC_rmd_128;Your spying has come to an end: you can choose someone new to spy on.;;;;;;;;;;;;;x
-rmd_off_spy;Turn Off Reminder: Spy On;;;;;;;;;;;;;x
+rmd_off_spy;Turn Off: Spy On;;;;;;;;;;;;;x
 rmd_off_spy_desc;This reminder is on. It reads: Your spying has come to an end: you can choose someone new to spy on.;;;;;;;;;;;;;x
-rmd_on_spy;Turn On Reminder: Spy On;;;;;;;;;;;;;x
+rmd_on_spy;Turn On: Spy On;;;;;;;;;;;;;x
 rmd_on_spy_desc;This reminder is off. It reads: Your spying has come to an end: you can choose someone new to spy on.;;;;;;;;;;;;;x
 EVTTITLE_rmd_129;Reminder: Duel;;;;;;;;;;;;;x
 EVTDESC_rmd_129;You have recovered from your last duel and can challenge someone again.;;;;;;;;;;;;;x
-rmd_off_duel;Turn Off Reminder: Duel;;;;;;;;;;;;;x
+rmd_off_duel;Turn Off: Duel;;;;;;;;;;;;;x
 rmd_off_duel_desc;This reminder is on. It reads: You have recovered from your last duel and can challenge someone again.;;;;;;;;;;;;;x
-rmd_on_duel;Turn On Reminder: Duel;;;;;;;;;;;;;x
+rmd_on_duel;Turn On: Duel;;;;;;;;;;;;;x
 rmd_on_duel_desc;This reminder is off. It reads: You have recovered from your last duel and can challenge someone again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_130;Reminder: Strong Claim Duel;;;;;;;;;;;;;x
 EVTDESC_rmd_130;You can challenge another tribal ruler to a duel over a strong claim again.;;;;;;;;;;;;;x
-rmd_off_claimd;Turn Off Reminder: Strong Claim Duel;;;;;;;;;;;;;x
+rmd_off_claimd;Turn Off: Strong Claim Duel;;;;;;;;;;;;;x
 rmd_off_claimd_desc;This reminder is on. It reads: You can challenge another tribal ruler to a duel over a strong claim again.;;;;;;;;;;;;;x
-rmd_on_claimd;Turn On Reminder: Strong Claim Duel;;;;;;;;;;;;;x
+rmd_on_claimd;Turn On: Strong Claim Duel;;;;;;;;;;;;;x
 rmd_on_claimd_desc;This reminder is off. It reads: You can challenge another tribal ruler to a duel over a strong claim again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_131;Reminder: Private Conversation;;;;;;;;;;;;;x
 EVTDESC_rmd_131;You can invite someone to a private conversation in your wonder's secluded place. It can be done every six months.;;;;;;;;;;;;;x
-rmd_off_seclud;Turn Off Reminder: Private Conversation;;;;;;;;;;;;;x
+rmd_off_seclud;Turn Off: Private Conversation;;;;;;;;;;;;;x
 rmd_off_seclud_desc;This reminder is on. It reads: You can invite someone to a private conversation in your wonder's secluded place. It can be done every six months.;;;;;;;;;;;;;x
-rmd_on_seclud;Turn On Reminder: Private Conversation;;;;;;;;;;;;;x
+rmd_on_seclud;Turn On: Private Conversation;;;;;;;;;;;;;x
 rmd_on_seclud_desc;This reminder is off. It reads: You can invite someone to a private conversation in your wonder's secluded place. It can be done every six months.;;;;;;;;;;;;;x
 EVTTITLE_rmd_132;Reminder: Try to Intimidate;;;;;;;;;;;;;x
 EVTDESC_rmd_132;You can use your wonder to intimidate someone. It can be done every two years.;;;;;;;;;;;;;x
-rmd_off_scary;Turn Off Reminder: Try to Intimidate;;;;;;;;;;;;;x
+rmd_off_scary;Turn Off: Try to Intimidate;;;;;;;;;;;;;x
 rmd_off_scary_desc;This reminder is on. It reads: You can use your wonder to intimidate someone. It can be done every two years.;;;;;;;;;;;;;x
-rmd_on_scary;Turn On Reminder: Try to Intimidate;;;;;;;;;;;;;x
+rmd_on_scary;Turn On: Try to Intimidate;;;;;;;;;;;;;x
 rmd_on_scary_desc;This reminder is off. It reads: You can use your wonder to intimidate someone. It can be done every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_133;Reminder: Send Alcohol Gift;;;;;;;;;;;;;x
 EVTDESC_rmd_133;You can send someone a gift from your wonder's brewery. It can be done every year.;;;;;;;;;;;;;x
-rmd_off_drink;Turn Off Reminder: Send Alcohol Gift;;;;;;;;;;;;;x
+rmd_off_drink;Turn Off: Send Alcohol Gift;;;;;;;;;;;;;x
 rmd_off_drink_desc;This reminder is on. It reads: You can send someone a gift from your wonder's brewery. It can be done every year.;;;;;;;;;;;;;x
-rmd_on_drink;Turn On Reminder: Send Alcohol Gift;;;;;;;;;;;;;x
+rmd_on_drink;Turn On: Send Alcohol Gift;;;;;;;;;;;;;x
 rmd_on_drink_desc;This reminder is off. It reads: You can send someone a gift from your wonder's brewery. It can be done every year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_134;Reminder: Recruit Academy Hero;;;;;;;;;;;;;x
 EVTDESC_rmd_134;You can recruit a hero from your training academy. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_hero;Turn Off Reminder: Recruit Academy Hero;;;;;;;;;;;;;x
+rmd_off_hero;Turn Off: Recruit Academy Hero;;;;;;;;;;;;;x
 rmd_off_hero_desc;This reminder is on. It reads: You can recruit a hero from your training academy. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_hero;Turn On Reminder: Recruit Academy Hero;;;;;;;;;;;;;x
+rmd_on_hero;Turn On: Recruit Academy Hero;;;;;;;;;;;;;x
 rmd_on_hero_desc;This reminder is off. It reads: You can recruit a hero from your training academy. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_135;Reminder: Drink from the Fountain of Youth;;;;;;;;;;;;;x
 EVTDESC_rmd_135;You can drink from the Fountain of Youth. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_fount;Turn Off Reminder: Drink from the Fountain of Youth;;;;;;;;;;;;;x
+rmd_off_fount;Turn Off: Drink from the Fountain of Youth;;;;;;;;;;;;;x
 rmd_off_fount_desc;This reminder is on. It reads: You can drink from the Fountain of Youth. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_fount;Turn On Reminder: Drink from the Fountain of Youth;;;;;;;;;;;;;x
+rmd_on_fount;Turn On: Drink from the Fountain of Youth;;;;;;;;;;;;;x
 rmd_on_fount_desc;This reminder is off. It reads: You can drink from the Fountain of Youth. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_136;Reminder: Compose a Book;;;;;;;;;;;;;x
 EVTDESC_rmd_136;You can compose a book. It takes at least 50 gold, more for a rich ruler. Once it is done, twenty years pass before the next.;;;;;;;;;;;;;x
-rmd_off_book;Turn Off Reminder: Compose a Book;;;;;;;;;;;;;x
+rmd_off_book;Turn Off: Compose a Book;;;;;;;;;;;;;x
 rmd_off_book_desc;This reminder is on. It reads: You can compose a book. It takes at least 50 gold, more for a rich ruler. Once it is done, twenty years pass before the next.;;;;;;;;;;;;;x
-rmd_on_book;Turn On Reminder: Compose a Book;;;;;;;;;;;;;x
+rmd_on_book;Turn On: Compose a Book;;;;;;;;;;;;;x
 rmd_on_book_desc;This reminder is off. It reads: You can compose a book. It takes at least 50 gold, more for a rich ruler. Once it is done, twenty years pass before the next.;;;;;;;;;;;;;x
 EVTTITLE_rmd_137;Reminder: Search for a Smith;;;;;;;;;;;;;x
 EVTDESC_rmd_137;You can send out word for a smith again, to have something forged. It can be done every two years.;;;;;;;;;;;;;x
-rmd_off_smith;Turn Off Reminder: Search for a Smith;;;;;;;;;;;;;x
+rmd_off_smith;Turn Off: Search for a Smith;;;;;;;;;;;;;x
 rmd_off_smith_desc;This reminder is on. It reads: You can send out word for a smith again, to have something forged. It can be done every two years.;;;;;;;;;;;;;x
-rmd_on_smith;Turn On Reminder: Search for a Smith;;;;;;;;;;;;;x
+rmd_on_smith;Turn On: Search for a Smith;;;;;;;;;;;;;x
 rmd_on_smith_desc;This reminder is off. It reads: You can send out word for a smith again, to have something forged. It can be done every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_138;Reminder: Recruit Court Physician;;;;;;;;;;;;;x
 EVTDESC_rmd_138;You have no court physician and can send for one. The search can be made every three years, and the candidate will want to be paid.;;;;;;;;;;;;;x
-rmd_off_physic;Turn Off Reminder: Recruit Court Physician;;;;;;;;;;;;;x
+rmd_off_physic;Turn Off: Recruit Court Physician;;;;;;;;;;;;;x
 rmd_off_physic_desc;This reminder is on. It reads: You have no court physician and can send for one. The search can be made every three years, and the candidate will want to be paid.;;;;;;;;;;;;;x
-rmd_on_physic;Turn On Reminder: Recruit Court Physician;;;;;;;;;;;;;x
+rmd_on_physic;Turn On: Recruit Court Physician;;;;;;;;;;;;;x
 rmd_on_physic_desc;This reminder is off. It reads: You have no court physician and can send for one. The search can be made every three years, and the candidate will want to be paid.;;;;;;;;;;;;;x
 EVTTITLE_rmd_139;Reminder: Build Observatory;;;;;;;;;;;;;x
 EVTDESC_rmd_139;You can build an observatory and study the stars, for 25 gold. It is built only once.;;;;;;;;;;;;;x
-rmd_off_observ;Turn Off Reminder: Build Observatory;;;;;;;;;;;;;x
+rmd_off_observ;Turn Off: Build Observatory;;;;;;;;;;;;;x
 rmd_off_observ_desc;This reminder is on. It reads: You can build an observatory and study the stars, for 25 gold. It is built only once.;;;;;;;;;;;;;x
-rmd_on_observ;Turn On Reminder: Build Observatory;;;;;;;;;;;;;x
+rmd_on_observ;Turn On: Build Observatory;;;;;;;;;;;;;x
 rmd_on_observ_desc;This reminder is off. It reads: You can build an observatory and study the stars, for 25 gold. It is built only once.;;;;;;;;;;;;;x
 EVTTITLE_rmd_140;Reminder: Go on a Pilgrimage;;;;;;;;;;;;;x
 EVTDESC_rmd_140;You can go on a pilgrimage, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
-rmd_off_pilgr;Turn Off Reminder: Go on a Pilgrimage;;;;;;;;;;;;;x
+rmd_off_pilgr;Turn Off: Go on a Pilgrimage;;;;;;;;;;;;;x
 rmd_off_pilgr_desc;This reminder is on. It reads: You can go on a pilgrimage, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
-rmd_on_pilgr;Turn On Reminder: Go on a Pilgrimage;;;;;;;;;;;;;x
+rmd_on_pilgr;Turn On: Go on a Pilgrimage;;;;;;;;;;;;;x
 rmd_on_pilgr_desc;This reminder is off. It reads: You can go on a pilgrimage, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
 EVTTITLE_rmd_141;Reminder: Go on Pilgrimage (India);;;;;;;;;;;;;x
 EVTDESC_rmd_141;You can go on a pilgrimage to one of India's holy places, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
-rmd_off_ipilgr;Turn Off Reminder: Go on Pilgrimage (India);;;;;;;;;;;;;x
+rmd_off_ipilgr;Turn Off: Go on Pilgrimage (India);;;;;;;;;;;;;x
 rmd_off_ipilgr_desc;This reminder is on. It reads: You can go on a pilgrimage to one of India's holy places, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
-rmd_on_ipilgr;Turn On Reminder: Go on Pilgrimage (India);;;;;;;;;;;;;x
+rmd_on_ipilgr;Turn On: Go on Pilgrimage (India);;;;;;;;;;;;;x
 rmd_on_ipilgr_desc;This reminder is off. It reads: You can go on a pilgrimage to one of India's holy places, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
 EVTTITLE_rmd_142;Reminder: Go on Hajj to Mecca;;;;;;;;;;;;;x
 EVTDESC_rmd_142;You can go on the Hajj to Mecca, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
-rmd_off_hajj;Turn Off Reminder: Go on Hajj to Mecca;;;;;;;;;;;;;x
+rmd_off_hajj;Turn Off: Go on Hajj to Mecca;;;;;;;;;;;;;x
 rmd_off_hajj_desc;This reminder is on. It reads: You can go on the Hajj to Mecca, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
-rmd_on_hajj;Turn On Reminder: Go on Hajj to Mecca;;;;;;;;;;;;;x
+rmd_on_hajj;Turn On: Go on Hajj to Mecca;;;;;;;;;;;;;x
 rmd_on_hajj_desc;This reminder is off. It reads: You can go on the Hajj to Mecca, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.;;;;;;;;;;;;;x
 EVTTITLE_rmd_143;Reminder: Commission a Runestone;;;;;;;;;;;;;x
 EVTDESC_rmd_143;You can commission a runestone, for 100 gold. It is done once in a lifetime, and only before 1150.;;;;;;;;;;;;;x
-rmd_off_rune;Turn Off Reminder: Commission a Runestone;;;;;;;;;;;;;x
+rmd_off_rune;Turn Off: Commission a Runestone;;;;;;;;;;;;;x
 rmd_off_rune_desc;This reminder is on. It reads: You can commission a runestone, for 100 gold. It is done once in a lifetime, and only before 1150.;;;;;;;;;;;;;x
-rmd_on_rune;Turn On Reminder: Commission a Runestone;;;;;;;;;;;;;x
+rmd_on_rune;Turn On: Commission a Runestone;;;;;;;;;;;;;x
 rmd_on_rune_desc;This reminder is off. It reads: You can commission a runestone, for 100 gold. It is done once in a lifetime, and only before 1150.;;;;;;;;;;;;;x
 EVTTITLE_rmd_144;Reminder: Tell Campfire Story;;;;;;;;;;;;;x
 EVTDESC_rmd_144;You can gather your people around the fire for a story again. It costs some gold, more for a rich ruler, and can be done every five years.;;;;;;;;;;;;;x
-rmd_off_story;Turn Off Reminder: Tell Campfire Story;;;;;;;;;;;;;x
+rmd_off_story;Turn Off: Tell Campfire Story;;;;;;;;;;;;;x
 rmd_off_story_desc;This reminder is on. It reads: You can gather your people around the fire for a story again. It costs some gold, more for a rich ruler, and can be done every five years.;;;;;;;;;;;;;x
-rmd_on_story;Turn On Reminder: Tell Campfire Story;;;;;;;;;;;;;x
+rmd_on_story;Turn On: Tell Campfire Story;;;;;;;;;;;;;x
 rmd_on_story_desc;This reminder is off. It reads: You can gather your people around the fire for a story again. It costs some gold, more for a rich ruler, and can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_145;Reminder: Shut the Gates;;;;;;;;;;;;;x
 EVTDESC_rmd_145;There is an epidemic in the realm and enough time has passed since you last opened your gates: you can shut them again.;;;;;;;;;;;;;x
-rmd_off_gates;Turn Off Reminder: Shut the Gates;;;;;;;;;;;;;x
+rmd_off_gates;Turn Off: Shut the Gates;;;;;;;;;;;;;x
 rmd_off_gates_desc;This reminder is on. It reads: There is an epidemic in the realm and enough time has passed since you last opened your gates: you can shut them again.;;;;;;;;;;;;;x
-rmd_on_gates;Turn On Reminder: Shut the Gates;;;;;;;;;;;;;x
+rmd_on_gates;Turn On: Shut the Gates;;;;;;;;;;;;;x
 rmd_on_gates_desc;This reminder is off. It reads: There is an epidemic in the realm and enough time has passed since you last opened your gates: you can shut them again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_146;Reminder: Go into Hiding;;;;;;;;;;;;;x
 EVTDESC_rmd_146;Someone still plots against your life, and enough time has passed since you last came out of hiding: you can go into hiding again.;;;;;;;;;;;;;x
-rmd_off_hiding;Turn Off Reminder: Go into Hiding;;;;;;;;;;;;;x
+rmd_off_hiding;Turn Off: Go into Hiding;;;;;;;;;;;;;x
 rmd_off_hiding_desc;This reminder is on. It reads: Someone still plots against your life, and enough time has passed since you last came out of hiding: you can go into hiding again.;;;;;;;;;;;;;x
-rmd_on_hiding;Turn On Reminder: Go into Hiding;;;;;;;;;;;;;x
+rmd_on_hiding;Turn On: Go into Hiding;;;;;;;;;;;;;x
 rmd_on_hiding_desc;This reminder is off. It reads: Someone still plots against your life, and enough time has passed since you last came out of hiding: you can go into hiding again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_147;Reminder: Extort Subjects;;;;;;;;;;;;;x
 EVTDESC_rmd_147;You can extort your subjects for your war chest again.;;;;;;;;;;;;;x
-rmd_off_extort;Turn Off Reminder: Extort Subjects;;;;;;;;;;;;;x
+rmd_off_extort;Turn Off: Extort Subjects;;;;;;;;;;;;;x
 rmd_off_extort_desc;This reminder is on. It reads: You can extort your subjects for your war chest again.;;;;;;;;;;;;;x
-rmd_on_extort;Turn On Reminder: Extort Subjects;;;;;;;;;;;;;x
+rmd_on_extort;Turn On: Extort Subjects;;;;;;;;;;;;;x
 rmd_on_extort_desc;This reminder is off. It reads: You can extort your subjects for your war chest again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_148;Reminder: Offer a Donation to your Liege;;;;;;;;;;;;;x
 EVTDESC_rmd_148;Your liege is filling a war chest and you can offer a donation of 200 gold, to be owed a favor. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_donate;Turn Off Reminder: Offer a Donation to your Liege;;;;;;;;;;;;;x
+rmd_off_donate;Turn Off: Offer a Donation to your Liege;;;;;;;;;;;;;x
 rmd_off_donate_desc;This reminder is on. It reads: Your liege is filling a war chest and you can offer a donation of 200 gold, to be owed a favor. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_donate;Turn On Reminder: Offer a Donation to your Liege;;;;;;;;;;;;;x
+rmd_on_donate;Turn On: Offer a Donation to your Liege;;;;;;;;;;;;;x
 rmd_on_donate_desc;This reminder is off. It reads: Your liege is filling a war chest and you can offer a donation of 200 gold, to be owed a favor. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_149;Reminder: Donate to a Holy Order;;;;;;;;;;;;;x
 EVTDESC_rmd_149;You can donate to a holy order again, for 300 gold. It can be done once a year.;;;;;;;;;;;;;x
-rmd_off_order;Turn Off Reminder: Donate to a Holy Order;;;;;;;;;;;;;x
+rmd_off_order;Turn Off: Donate to a Holy Order;;;;;;;;;;;;;x
 rmd_off_order_desc;This reminder is on. It reads: You can donate to a holy order again, for 300 gold. It can be done once a year.;;;;;;;;;;;;;x
-rmd_on_order;Turn On Reminder: Donate to a Holy Order;;;;;;;;;;;;;x
+rmd_on_order;Turn On: Donate to a Holy Order;;;;;;;;;;;;;x
 rmd_on_order_desc;This reminder is off. It reads: You can donate to a holy order again, for 300 gold. It can be done once a year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_150;Reminder: Ask Liege for Land;;;;;;;;;;;;;x
 EVTDESC_rmd_150;You can ask your liege to grant land to your child again. It can be asked every two years.;;;;;;;;;;;;;x
-rmd_off_askland;Turn Off Reminder: Ask Liege for Land;;;;;;;;;;;;;x
+rmd_off_askland;Turn Off: Ask Liege for Land;;;;;;;;;;;;;x
 rmd_off_askland_desc;This reminder is on. It reads: You can ask your liege to grant land to your child again. It can be asked every two years.;;;;;;;;;;;;;x
-rmd_on_askland;Turn On Reminder: Ask Liege for Land;;;;;;;;;;;;;x
+rmd_on_askland;Turn On: Ask Liege for Land;;;;;;;;;;;;;x
 rmd_on_askland_desc;This reminder is off. It reads: You can ask your liege to grant land to your child again. It can be asked every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_151;Reminder: Ask Liege for Title;;;;;;;;;;;;;x
 EVTDESC_rmd_151;You can ask your liege for a title again, with at least 60 prestige. It can be asked every two years.;;;;;;;;;;;;;x
-rmd_off_asktitl;Turn Off Reminder: Ask Liege for Title;;;;;;;;;;;;;x
+rmd_off_asktitl;Turn Off: Ask Liege for Title;;;;;;;;;;;;;x
 rmd_off_asktitl_desc;This reminder is on. It reads: You can ask your liege for a title again, with at least 60 prestige. It can be asked every two years.;;;;;;;;;;;;;x
-rmd_on_asktitl;Turn On Reminder: Ask Liege for Title;;;;;;;;;;;;;x
+rmd_on_asktitl;Turn On: Ask Liege for Title;;;;;;;;;;;;;x
 rmd_on_asktitl_desc;This reminder is off. It reads: You can ask your liege for a title again, with at least 60 prestige. It can be asked every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_152;Reminder: Request Council Position;;;;;;;;;;;;;x
 EVTDESC_rmd_152;You can ask your liege for a seat on the council again, with at least 100 prestige. It can be asked every two years.;;;;;;;;;;;;;x
-rmd_off_askseat;Turn Off Reminder: Request Council Position;;;;;;;;;;;;;x
+rmd_off_askseat;Turn Off: Request Council Position;;;;;;;;;;;;;x
 rmd_off_askseat_desc;This reminder is on. It reads: You can ask your liege for a seat on the council again, with at least 100 prestige. It can be asked every two years.;;;;;;;;;;;;;x
-rmd_on_askseat;Turn On Reminder: Request Council Position;;;;;;;;;;;;;x
+rmd_on_askseat;Turn On: Request Council Position;;;;;;;;;;;;;x
 rmd_on_askseat_desc;This reminder is off. It reads: You can ask your liege for a seat on the council again, with at least 100 prestige. It can be asked every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_153;Reminder: Issue Declaration of Repentance;;;;;;;;;;;;;x
 EVTDESC_rmd_153;You are excommunicated and can issue a declaration of repentance to the head of your church. It can be done every four years.;;;;;;;;;;;;;x
-rmd_off_repent;Turn Off Reminder: Issue Declaration of Repentance;;;;;;;;;;;;;x
+rmd_off_repent;Turn Off: Issue Declaration of Repentance;;;;;;;;;;;;;x
 rmd_off_repent_desc;This reminder is on. It reads: You are excommunicated and can issue a declaration of repentance to the head of your church. It can be done every four years.;;;;;;;;;;;;;x
-rmd_on_repent;Turn On Reminder: Issue Declaration of Repentance;;;;;;;;;;;;;x
+rmd_on_repent;Turn On: Issue Declaration of Repentance;;;;;;;;;;;;;x
 rmd_on_repent_desc;This reminder is off. It reads: You are excommunicated and can issue a declaration of repentance to the head of your church. It can be done every four years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_154;Reminder: Welcome the Jews;;;;;;;;;;;;;x
 EVTDESC_rmd_154;Twenty years have passed since the Jews were expelled from your realm: you can welcome them back.;;;;;;;;;;;;;x
-rmd_off_jews;Turn Off Reminder: Welcome the Jews;;;;;;;;;;;;;x
+rmd_off_jews;Turn Off: Welcome the Jews;;;;;;;;;;;;;x
 rmd_off_jews_desc;This reminder is on. It reads: Twenty years have passed since the Jews were expelled from your realm: you can welcome them back.;;;;;;;;;;;;;x
-rmd_on_jews;Turn On Reminder: Welcome the Jews;;;;;;;;;;;;;x
+rmd_on_jews;Turn On: Welcome the Jews;;;;;;;;;;;;;x
 rmd_on_jews_desc;This reminder is off. It reads: Twenty years have passed since the Jews were expelled from your realm: you can welcome them back.;;;;;;;;;;;;;x
 EVTTITLE_rmd_155;Reminder: Offer to Help with Liege Titles;;;;;;;;;;;;;x
 EVTDESC_rmd_155;Your liege holds far more titles than they can manage: as a councillor you can offer to help hand them out.;;;;;;;;;;;;;x
-rmd_off_helpl;Turn Off Reminder: Offer to Help with Liege Titles;;;;;;;;;;;;;x
+rmd_off_helpl;Turn Off: Offer to Help with Liege Titles;;;;;;;;;;;;;x
 rmd_off_helpl_desc;This reminder is on. It reads: Your liege holds far more titles than they can manage: as a councillor you can offer to help hand them out.;;;;;;;;;;;;;x
-rmd_on_helpl;Turn On Reminder: Offer to Help with Liege Titles;;;;;;;;;;;;;x
+rmd_on_helpl;Turn On: Offer to Help with Liege Titles;;;;;;;;;;;;;x
 rmd_on_helpl_desc;This reminder is off. It reads: Your liege holds far more titles than they can manage: as a councillor you can offer to help hand them out.;;;;;;;;;;;;;x
 EVTTITLE_rmd_156;Reminder: Ask for Help with Managing your Titles;;;;;;;;;;;;;x
 EVTDESC_rmd_156;You hold far more titles than you can manage: you can ask your chancellor to help hand them out.;;;;;;;;;;;;;x
-rmd_off_helpme;Turn Off Reminder: Ask for Help with Managing your Titles;;;;;;;;;;;;;x
+rmd_off_helpme;Turn Off: Ask for Help with Managing your Titles;;;;;;;;;;;;;x
 rmd_off_helpme_desc;This reminder is on. It reads: You hold far more titles than you can manage: you can ask your chancellor to help hand them out.;;;;;;;;;;;;;x
-rmd_on_helpme;Turn On Reminder: Ask for Help with Managing your Titles;;;;;;;;;;;;;x
+rmd_on_helpme;Turn On: Ask for Help with Managing your Titles;;;;;;;;;;;;;x
 rmd_on_helpme_desc;This reminder is off. It reads: You hold far more titles than you can manage: you can ask your chancellor to help hand them out.;;;;;;;;;;;;;x
 EVTTITLE_rmd_157;Reminder: Organize a Coronation Ceremony;;;;;;;;;;;;;x
 EVTDESC_rmd_157;You are not yet crowned and can look for a priest to crown you. After a refusal you can ask again in five months.;;;;;;;;;;;;;x
-rmd_off_crown;Turn Off Reminder: Organize a Coronation Ceremony;;;;;;;;;;;;;x
+rmd_off_crown;Turn Off: Organize a Coronation Ceremony;;;;;;;;;;;;;x
 rmd_off_crown_desc;This reminder is on. It reads: You are not yet crowned and can look for a priest to crown you. After a refusal you can ask again in five months.;;;;;;;;;;;;;x
-rmd_on_crown;Turn On Reminder: Organize a Coronation Ceremony;;;;;;;;;;;;;x
+rmd_on_crown;Turn On: Organize a Coronation Ceremony;;;;;;;;;;;;;x
 rmd_on_crown_desc;This reminder is off. It reads: You are not yet crowned and can look for a priest to crown you. After a refusal you can ask again in five months.;;;;;;;;;;;;;x
 EVTTITLE_rmd_158;Reminder: Request Mass Conversion;;;;;;;;;;;;;x
 EVTDESC_rmd_158;You can ask another ruler to sponsor your baptism again, with at least 500 prestige, while at peace.;;;;;;;;;;;;;x
-rmd_off_baptism;Turn Off Reminder: Request Mass Conversion;;;;;;;;;;;;;x
+rmd_off_baptism;Turn Off: Request Mass Conversion;;;;;;;;;;;;;x
 rmd_off_baptism_desc;This reminder is on. It reads: You can ask another ruler to sponsor your baptism again, with at least 500 prestige, while at peace.;;;;;;;;;;;;;x
-rmd_on_baptism;Turn On Reminder: Request Mass Conversion;;;;;;;;;;;;;x
+rmd_on_baptism;Turn On: Request Mass Conversion;;;;;;;;;;;;;x
 rmd_on_baptism_desc;This reminder is off. It reads: You can ask another ruler to sponsor your baptism again, with at least 500 prestige, while at peace.;;;;;;;;;;;;;x
 EVTTITLE_rmd_159;Reminder: Ask Teutons for Help;;;;;;;;;;;;;x
 EVTDESC_rmd_159;You can ask the Teutonic Order to turn on a pagan ruler of the north again, for 200 piety.;;;;;;;;;;;;;x
-rmd_off_teuton;Turn Off Reminder: Ask Teutons for Help;;;;;;;;;;;;;x
+rmd_off_teuton;Turn Off: Ask Teutons for Help;;;;;;;;;;;;;x
 rmd_off_teuton_desc;This reminder is on. It reads: You can ask the Teutonic Order to turn on a pagan ruler of the north again, for 200 piety.;;;;;;;;;;;;;x
-rmd_on_teuton;Turn On Reminder: Ask Teutons for Help;;;;;;;;;;;;;x
+rmd_on_teuton;Turn On: Ask Teutons for Help;;;;;;;;;;;;;x
 rmd_on_teuton_desc;This reminder is off. It reads: You can ask the Teutonic Order to turn on a pagan ruler of the north again, for 200 piety.;;;;;;;;;;;;;x
 EVTTITLE_rmd_160;Reminder: Negotiate with an Adventurer;;;;;;;;;;;;;x
 EVTDESC_rmd_160;An adventurer is raiding your realm and you can negotiate with them again. It can be done once a year.;;;;;;;;;;;;;x
-rmd_off_advent;Turn Off Reminder: Negotiate with an Adventurer;;;;;;;;;;;;;x
+rmd_off_advent;Turn Off: Negotiate with an Adventurer;;;;;;;;;;;;;x
 rmd_off_advent_desc;This reminder is on. It reads: An adventurer is raiding your realm and you can negotiate with them again. It can be done once a year.;;;;;;;;;;;;;x
-rmd_on_advent;Turn On Reminder: Negotiate with an Adventurer;;;;;;;;;;;;;x
+rmd_on_advent;Turn On: Negotiate with an Adventurer;;;;;;;;;;;;;x
 rmd_on_advent_desc;This reminder is off. It reads: An adventurer is raiding your realm and you can negotiate with them again. It can be done once a year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_161;Reminder: Adopt Religion;;;;;;;;;;;;;x
 EVTDESC_rmd_161;You can adopt the religion of another clan again, for 50 piety. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_adopt;Turn Off Reminder: Adopt Religion;;;;;;;;;;;;;x
+rmd_off_adopt;Turn Off: Adopt Religion;;;;;;;;;;;;;x
 rmd_off_adopt_desc;This reminder is on. It reads: You can adopt the religion of another clan again, for 50 piety. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_adopt;Turn On Reminder: Adopt Religion;;;;;;;;;;;;;x
+rmd_on_adopt;Turn On: Adopt Religion;;;;;;;;;;;;;x
 rmd_on_adopt_desc;This reminder is off. It reads: You can adopt the religion of another clan again, for 50 piety. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_162;Reminder: Change Pagan Branch;;;;;;;;;;;;;x
 EVTDESC_rmd_162;Five years have passed since you chose the branch of your faith: you can change it, once in your life.;;;;;;;;;;;;;x
-rmd_off_branch;Turn Off Reminder: Change Pagan Branch;;;;;;;;;;;;;x
+rmd_off_branch;Turn Off: Change Pagan Branch;;;;;;;;;;;;;x
 rmd_off_branch_desc;This reminder is on. It reads: Five years have passed since you chose the branch of your faith: you can change it, once in your life.;;;;;;;;;;;;;x
-rmd_on_branch;Turn On Reminder: Change Pagan Branch;;;;;;;;;;;;;x
+rmd_on_branch;Turn On: Change Pagan Branch;;;;;;;;;;;;;x
 rmd_on_branch_desc;This reminder is off. It reads: Five years have passed since you chose the branch of your faith: you can change it, once in your life.;;;;;;;;;;;;;x
 EVTTITLE_rmd_163;Reminder: Build Great Pillar;;;;;;;;;;;;;x
 EVTDESC_rmd_163;Thirty years have passed since your great pillar was torn down: you can build a new one in your capital, for 350 gold and 150 piety.;;;;;;;;;;;;;x
-rmd_off_pillar;Turn Off Reminder: Build Great Pillar;;;;;;;;;;;;;x
+rmd_off_pillar;Turn Off: Build Great Pillar;;;;;;;;;;;;;x
 rmd_off_pillar_desc;This reminder is on. It reads: Thirty years have passed since your great pillar was torn down: you can build a new one in your capital, for 350 gold and 150 piety.;;;;;;;;;;;;;x
-rmd_on_pillar;Turn On Reminder: Build Great Pillar;;;;;;;;;;;;;x
+rmd_on_pillar;Turn On: Build Great Pillar;;;;;;;;;;;;;x
 rmd_on_pillar_desc;This reminder is off. It reads: Thirty years have passed since your great pillar was torn down: you can build a new one in your capital, for 350 gold and 150 piety.;;;;;;;;;;;;;x
 EVTTITLE_rmd_164;Reminder: See the Realm Prosper;;;;;;;;;;;;;x
 EVTDESC_rmd_164;You can take the ambition to see your realm prosper again, while at peace.;;;;;;;;;;;;;x
-rmd_off_prosper;Turn Off Reminder: See the Realm Prosper;;;;;;;;;;;;;x
+rmd_off_prosper;Turn Off: See the Realm Prosper;;;;;;;;;;;;;x
 rmd_off_prosper_desc;This reminder is on. It reads: You can take the ambition to see your realm prosper again, while at peace.;;;;;;;;;;;;;x
-rmd_on_prosper;Turn On Reminder: See the Realm Prosper;;;;;;;;;;;;;x
+rmd_on_prosper;Turn On: See the Realm Prosper;;;;;;;;;;;;;x
 rmd_on_prosper_desc;This reminder is off. It reads: You can take the ambition to see your realm prosper again, while at peace.;;;;;;;;;;;;;x
 EVTTITLE_rmd_165;Reminder: Faction Demands;;;;;;;;;;;;;x
 EVTDESC_rmd_165;Ten years have passed since your last failed revolt: you can press that faction's demand again.;;;;;;;;;;;;;x
-rmd_off_faction;Turn Off Reminder: Faction Demands;;;;;;;;;;;;;x
+rmd_off_faction;Turn Off: Faction Demands;;;;;;;;;;;;;x
 rmd_off_faction_desc;This reminder is on. It reads: Ten years have passed since your last failed revolt: you can press that faction's demand again.;;;;;;;;;;;;;x
-rmd_on_faction;Turn On Reminder: Faction Demands;;;;;;;;;;;;;x
+rmd_on_faction;Turn On: Faction Demands;;;;;;;;;;;;;x
 rmd_on_faction_desc;This reminder is off. It reads: Ten years have passed since your last failed revolt: you can press that faction's demand again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_166;Reminder: Repay the Jewish Merchants;;;;;;;;;;;;;x
 EVTDESC_rmd_166;You have enough gold to repay the loan you took from the Jewish merchants.;;;;;;;;;;;;;x
-rmd_off_loanjew;Turn Off Reminder: Repay the Jewish Merchants;;;;;;;;;;;;;x
+rmd_off_loanjew;Turn Off: Repay the Jewish Merchants;;;;;;;;;;;;;x
 rmd_off_loanjew_desc;This reminder is on. It reads: You have enough gold to repay the loan you took from the Jewish merchants.;;;;;;;;;;;;;x
-rmd_on_loanjew;Turn On Reminder: Repay the Jewish Merchants;;;;;;;;;;;;;x
+rmd_on_loanjew;Turn On: Repay the Jewish Merchants;;;;;;;;;;;;;x
 rmd_on_loanjew_desc;This reminder is off. It reads: You have enough gold to repay the loan you took from the Jewish merchants.;;;;;;;;;;;;;x
 EVTTITLE_rmd_167;Reminder: Repay the Banks of Israel;;;;;;;;;;;;;x
 EVTDESC_rmd_167;You have enough gold to repay the 600 gold you owe the Banks of Israel.;;;;;;;;;;;;;x
-rmd_off_loanisr;Turn Off Reminder: Repay the Banks of Israel;;;;;;;;;;;;;x
+rmd_off_loanisr;Turn Off: Repay the Banks of Israel;;;;;;;;;;;;;x
 rmd_off_loanisr_desc;This reminder is on. It reads: You have enough gold to repay the 600 gold you owe the Banks of Israel.;;;;;;;;;;;;;x
-rmd_on_loanisr;Turn On Reminder: Repay the Banks of Israel;;;;;;;;;;;;;x
+rmd_on_loanisr;Turn On: Repay the Banks of Israel;;;;;;;;;;;;;x
 rmd_on_loanisr_desc;This reminder is off. It reads: You have enough gold to repay the 600 gold you owe the Banks of Israel.;;;;;;;;;;;;;x
 EVTTITLE_rmd_168;Reminder: Repay the Radhanites;;;;;;;;;;;;;x
 EVTDESC_rmd_168;You have enough gold to repay the 200 gold you owe the Radhanites.;;;;;;;;;;;;;x
-rmd_off_loanrad;Turn Off Reminder: Repay the Radhanites;;;;;;;;;;;;;x
+rmd_off_loanrad;Turn Off: Repay the Radhanites;;;;;;;;;;;;;x
 rmd_off_loanrad_desc;This reminder is on. It reads: You have enough gold to repay the 200 gold you owe the Radhanites.;;;;;;;;;;;;;x
-rmd_on_loanrad;Turn On Reminder: Repay the Radhanites;;;;;;;;;;;;;x
+rmd_on_loanrad;Turn On: Repay the Radhanites;;;;;;;;;;;;;x
 rmd_on_loanrad_desc;This reminder is off. It reads: You have enough gold to repay the 200 gold you owe the Radhanites.;;;;;;;;;;;;;x
 EVTTITLE_rmd_169;Reminder: Repay the Assassins;;;;;;;;;;;;;x
 EVTDESC_rmd_169;You have enough gold to pay back your debt to the Assassins.;;;;;;;;;;;;;x
-rmd_off_loanass;Turn Off Reminder: Repay the Assassins;;;;;;;;;;;;;x
+rmd_off_loanass;Turn Off: Repay the Assassins;;;;;;;;;;;;;x
 rmd_off_loanass_desc;This reminder is on. It reads: You have enough gold to pay back your debt to the Assassins.;;;;;;;;;;;;;x
-rmd_on_loanass;Turn On Reminder: Repay the Assassins;;;;;;;;;;;;;x
+rmd_on_loanass;Turn On: Repay the Assassins;;;;;;;;;;;;;x
 rmd_on_loanass_desc;This reminder is off. It reads: You have enough gold to pay back your debt to the Assassins.;;;;;;;;;;;;;x
 EVTTITLE_rmd_170;Reminder: Dynastic Meddling;;;;;;;;;;;;;x
 EVTDESC_rmd_170;Your bloodline lets you meddle in a relative's life. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_meddle;Turn Off Reminder: Dynastic Meddling;;;;;;;;;;;;;x
+rmd_off_meddle;Turn Off: Dynastic Meddling;;;;;;;;;;;;;x
 rmd_off_meddle_desc;This reminder is on. It reads: Your bloodline lets you meddle in a relative's life. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_meddle;Turn On Reminder: Dynastic Meddling;;;;;;;;;;;;;x
+rmd_on_meddle;Turn On: Dynastic Meddling;;;;;;;;;;;;;x
 rmd_on_meddle_desc;This reminder is off. It reads: Your bloodline lets you meddle in a relative's life. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_171;Reminder: Obfuscate;;;;;;;;;;;;;x
 EVTDESC_rmd_171;Your bloodline lets you cast doubt on the crimes you are known for. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_obfus;Turn Off Reminder: Obfuscate;;;;;;;;;;;;;x
+rmd_off_obfus;Turn Off: Obfuscate;;;;;;;;;;;;;x
 rmd_off_obfus_desc;This reminder is on. It reads: Your bloodline lets you cast doubt on the crimes you are known for. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_obfus;Turn On Reminder: Obfuscate;;;;;;;;;;;;;x
+rmd_on_obfus;Turn On: Obfuscate;;;;;;;;;;;;;x
 rmd_on_obfus_desc;This reminder is off. It reads: Your bloodline lets you cast doubt on the crimes you are known for. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_172;Reminder: Drill Troops;;;;;;;;;;;;;x
 EVTDESC_rmd_172;Your bloodline lets you drill your troops, for 50 prestige. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_drill;Turn Off Reminder: Drill Troops;;;;;;;;;;;;;x
+rmd_off_drill;Turn Off: Drill Troops;;;;;;;;;;;;;x
 rmd_off_drill_desc;This reminder is on. It reads: Your bloodline lets you drill your troops, for 50 prestige. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_drill;Turn On Reminder: Drill Troops;;;;;;;;;;;;;x
+rmd_on_drill;Turn On: Drill Troops;;;;;;;;;;;;;x
 rmd_on_drill_desc;This reminder is off. It reads: Your bloodline lets you drill your troops, for 50 prestige. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_173;Reminder: Endear Realm;;;;;;;;;;;;;x
 EVTDESC_rmd_173;Your bloodline lets you endear yourself to the realm, for 50 prestige. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_endear;Turn Off Reminder: Endear Realm;;;;;;;;;;;;;x
+rmd_off_endear;Turn Off: Endear Realm;;;;;;;;;;;;;x
 rmd_off_endear_desc;This reminder is on. It reads: Your bloodline lets you endear yourself to the realm, for 50 prestige. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_endear;Turn On Reminder: Endear Realm;;;;;;;;;;;;;x
+rmd_on_endear;Turn On: Endear Realm;;;;;;;;;;;;;x
 rmd_on_endear_desc;This reminder is off. It reads: Your bloodline lets you endear yourself to the realm, for 50 prestige. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_174;Reminder: Dissolve Factions;;;;;;;;;;;;;x
 EVTDESC_rmd_174;Your vassals plot in factions, and your bloodline lets you dissolve them, for 500 prestige and 250 piety. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_dissolv;Turn Off Reminder: Dissolve Factions;;;;;;;;;;;;;x
+rmd_off_dissolv;Turn Off: Dissolve Factions;;;;;;;;;;;;;x
 rmd_off_dissolv_desc;This reminder is on. It reads: Your vassals plot in factions, and your bloodline lets you dissolve them, for 500 prestige and 250 piety. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_dissolv;Turn On Reminder: Dissolve Factions;;;;;;;;;;;;;x
+rmd_on_dissolv;Turn On: Dissolve Factions;;;;;;;;;;;;;x
 rmd_on_dissolv_desc;This reminder is off. It reads: Your vassals plot in factions, and your bloodline lets you dissolve them, for 500 prestige and 250 piety. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_175;Reminder: Inspire Meliorism;;;;;;;;;;;;;x
 EVTDESC_rmd_175;Your faith lets you inspire someone at court, or yourself, to better their skills, for 150 piety. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_melior;Turn Off Reminder: Inspire Meliorism;;;;;;;;;;;;;x
+rmd_off_melior;Turn Off: Inspire Meliorism;;;;;;;;;;;;;x
 rmd_off_melior_desc;This reminder is on. It reads: Your faith lets you inspire someone at court, or yourself, to better their skills, for 150 piety. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_melior;Turn On Reminder: Inspire Meliorism;;;;;;;;;;;;;x
+rmd_on_melior;Turn On: Inspire Meliorism;;;;;;;;;;;;;x
 rmd_on_melior_desc;This reminder is off. It reads: Your faith lets you inspire someone at court, or yourself, to better their skills, for 150 piety. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_176;Reminder: Send Gift to the Emperor;;;;;;;;;;;;;x
 EVTDESC_rmd_176;You can send a gift of gold to the Emperor of China again: 500 gold or more, growing with your income. It can be done every fifteen years.;;;;;;;;;;;;;x
-rmd_off_cgift;Turn Off Reminder: Send Gift to the Emperor;;;;;;;;;;;;;x
+rmd_off_cgift;Turn Off: Send Gift to the Emperor;;;;;;;;;;;;;x
 rmd_off_cgift_desc;This reminder is on. It reads: You can send a gift of gold to the Emperor of China again: 500 gold or more, growing with your income. It can be done every fifteen years.;;;;;;;;;;;;;x
-rmd_on_cgift;Turn On Reminder: Send Gift to the Emperor;;;;;;;;;;;;;x
+rmd_on_cgift;Turn On: Send Gift to the Emperor;;;;;;;;;;;;;x
 rmd_on_cgift_desc;This reminder is off. It reads: You can send a gift of gold to the Emperor of China again: 500 gold or more, growing with your income. It can be done every fifteen years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_177;Reminder: Send a Eunuch to China;;;;;;;;;;;;;x
 EVTDESC_rmd_177;You can offer the Emperor of China a eunuch from your court again. It can be done every twenty years.;;;;;;;;;;;;;x
-rmd_off_ceunuch;Turn Off Reminder: Send a Eunuch to China;;;;;;;;;;;;;x
+rmd_off_ceunuch;Turn Off: Send a Eunuch to China;;;;;;;;;;;;;x
 rmd_off_ceunuch_desc;This reminder is on. It reads: You can offer the Emperor of China a eunuch from your court again. It can be done every twenty years.;;;;;;;;;;;;;x
-rmd_on_ceunuch;Turn On Reminder: Send a Eunuch to China;;;;;;;;;;;;;x
+rmd_on_ceunuch;Turn On: Send a Eunuch to China;;;;;;;;;;;;;x
 rmd_on_ceunuch_desc;This reminder is off. It reads: You can offer the Emperor of China a eunuch from your court again. It can be done every twenty years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_178;Reminder: Send a Concubine to China;;;;;;;;;;;;;x
 EVTDESC_rmd_178;You can offer the Emperor of China a concubine from your court again. It can be done every twenty years.;;;;;;;;;;;;;x
-rmd_off_cconcub;Turn Off Reminder: Send a Concubine to China;;;;;;;;;;;;;x
+rmd_off_cconcub;Turn Off: Send a Concubine to China;;;;;;;;;;;;;x
 rmd_off_cconcub_desc;This reminder is on. It reads: You can offer the Emperor of China a concubine from your court again. It can be done every twenty years.;;;;;;;;;;;;;x
-rmd_on_cconcub;Turn On Reminder: Send a Concubine to China;;;;;;;;;;;;;x
+rmd_on_cconcub;Turn On: Send a Concubine to China;;;;;;;;;;;;;x
 rmd_on_cconcub_desc;This reminder is off. It reads: You can offer the Emperor of China a concubine from your court again. It can be done every twenty years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_179;Reminder: Send a Commander to China;;;;;;;;;;;;;x
 EVTDESC_rmd_179;China is in turmoil and the Emperor would welcome a gifted commander from your court. One can be sent every twenty years.;;;;;;;;;;;;;x
-rmd_off_ccommdr;Turn Off Reminder: Send a Commander to China;;;;;;;;;;;;;x
+rmd_off_ccommdr;Turn Off: Send a Commander to China;;;;;;;;;;;;;x
 rmd_off_ccommdr_desc;This reminder is on. It reads: China is in turmoil and the Emperor would welcome a gifted commander from your court. One can be sent every twenty years.;;;;;;;;;;;;;x
-rmd_on_ccommdr;Turn On Reminder: Send a Commander to China;;;;;;;;;;;;;x
+rmd_on_ccommdr;Turn On: Send a Commander to China;;;;;;;;;;;;;x
 rmd_on_ccommdr_desc;This reminder is off. It reads: China is in turmoil and the Emperor would welcome a gifted commander from your court. One can be sent every twenty years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_180;Reminder: Launch a Relief Expedition;;;;;;;;;;;;;x
 EVTDESC_rmd_180;China suffers a famine and you can send a relief expedition. One can be sent every ten years.;;;;;;;;;;;;;x
-rmd_off_crelief;Turn Off Reminder: Launch a Relief Expedition;;;;;;;;;;;;;x
+rmd_off_crelief;Turn Off: Launch a Relief Expedition;;;;;;;;;;;;;x
 rmd_off_crelief_desc;This reminder is on. It reads: China suffers a famine and you can send a relief expedition. One can be sent every ten years.;;;;;;;;;;;;;x
-rmd_on_crelief;Turn On Reminder: Launch a Relief Expedition;;;;;;;;;;;;;x
+rmd_on_crelief;Turn On: Launch a Relief Expedition;;;;;;;;;;;;;x
 rmd_on_crelief_desc;This reminder is off. It reads: China suffers a famine and you can send a relief expedition. One can be sent every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_181;Reminder: Become Tributary of China;;;;;;;;;;;;;x
 EVTDESC_rmd_181;Thirty years have passed: you can ask to become a tributary of China again.;;;;;;;;;;;;;x
-rmd_off_ctribut;Turn Off Reminder: Become Tributary of China;;;;;;;;;;;;;x
+rmd_off_ctribut;Turn Off: Become Tributary of China;;;;;;;;;;;;;x
 rmd_off_ctribut_desc;This reminder is on. It reads: Thirty years have passed: you can ask to become a tributary of China again.;;;;;;;;;;;;;x
-rmd_on_ctribut;Turn On Reminder: Become Tributary of China;;;;;;;;;;;;;x
+rmd_on_ctribut;Turn On: Become Tributary of China;;;;;;;;;;;;;x
 rmd_on_ctribut_desc;This reminder is off. It reads: Thirty years have passed: you can ask to become a tributary of China again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_182;Reminder: Request a Boon from China;;;;;;;;;;;;;x
 EVTDESC_rmd_182;A year has passed since the Emperor's last favor: you can spend grace on another boon.;;;;;;;;;;;;;x
-rmd_off_cboon;Turn Off Reminder: Request a Boon from China;;;;;;;;;;;;;x
+rmd_off_cboon;Turn Off: Request a Boon from China;;;;;;;;;;;;;x
 rmd_off_cboon_desc;This reminder is on. It reads: A year has passed since the Emperor's last favor: you can spend grace on another boon.;;;;;;;;;;;;;x
-rmd_on_cboon;Turn On Reminder: Request a Boon from China;;;;;;;;;;;;;x
+rmd_on_cboon;Turn On: Request a Boon from China;;;;;;;;;;;;;x
 rmd_on_cboon_desc;This reminder is off. It reads: A year has passed since the Emperor's last favor: you can spend grace on another boon.;;;;;;;;;;;;;x
 EVTTITLE_rmd_183;Reminder: Request Trade Contract;;;;;;;;;;;;;x
 EVTDESC_rmd_183;Your imperial trade contract has run out: you can ask for a new one, for 2000 grace.;;;;;;;;;;;;;x
-rmd_off_ctrade;Turn Off Reminder: Request Trade Contract;;;;;;;;;;;;;x
+rmd_off_ctrade;Turn Off: Request Trade Contract;;;;;;;;;;;;;x
 rmd_off_ctrade_desc;This reminder is on. It reads: Your imperial trade contract has run out: you can ask for a new one, for 2000 grace.;;;;;;;;;;;;;x
-rmd_on_ctrade;Turn On Reminder: Request Trade Contract;;;;;;;;;;;;;x
+rmd_on_ctrade;Turn On: Request Trade Contract;;;;;;;;;;;;;x
 rmd_on_ctrade_desc;This reminder is off. It reads: Your imperial trade contract has run out: you can ask for a new one, for 2000 grace.;;;;;;;;;;;;;x
 EVTTITLE_rmd_184;Reminder: Request a Peace Deal;;;;;;;;;;;;;x
 EVTDESC_rmd_184;Your peace deal with China has run out: you can ask for a new one, for 250 grace.;;;;;;;;;;;;;x
-rmd_off_cpeace;Turn Off Reminder: Request a Peace Deal;;;;;;;;;;;;;x
+rmd_off_cpeace;Turn Off: Request a Peace Deal;;;;;;;;;;;;;x
 rmd_off_cpeace_desc;This reminder is on. It reads: Your peace deal with China has run out: you can ask for a new one, for 250 grace.;;;;;;;;;;;;;x
-rmd_on_cpeace;Turn On Reminder: Request a Peace Deal;;;;;;;;;;;;;x
+rmd_on_cpeace;Turn On: Request a Peace Deal;;;;;;;;;;;;;x
 rmd_on_cpeace_desc;This reminder is off. It reads: Your peace deal with China has run out: you can ask for a new one, for 250 grace.;;;;;;;;;;;;;x
 EVTTITLE_rmd_185;Reminder: Deal with China after Raiding;;;;;;;;;;;;;x
 EVTDESC_rmd_185;China has got over your last raid: you can seek the Emperor's grace, or raid again.;;;;;;;;;;;;;x
-rmd_off_craid;Turn Off Reminder: Deal with China after Raiding;;;;;;;;;;;;;x
+rmd_off_craid;Turn Off: Deal with China after Raiding;;;;;;;;;;;;;x
 rmd_off_craid_desc;This reminder is on. It reads: China has got over your last raid: you can seek the Emperor's grace, or raid again.;;;;;;;;;;;;;x
-rmd_on_craid;Turn On Reminder: Deal with China after Raiding;;;;;;;;;;;;;x
+rmd_on_craid;Turn On: Deal with China after Raiding;;;;;;;;;;;;;x
 rmd_on_craid_desc;This reminder is off. It reads: China has got over your last raid: you can seek the Emperor's grace, or raid again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_186;Reminder: Force Open China;;;;;;;;;;;;;x
 EVTDESC_rmd_186;China has shut itself off, and enough time has passed since your last war to force it open: you can try again.;;;;;;;;;;;;;x
-rmd_off_cforce;Turn Off Reminder: Force Open China;;;;;;;;;;;;;x
+rmd_off_cforce;Turn Off: Force Open China;;;;;;;;;;;;;x
 rmd_off_cforce_desc;This reminder is on. It reads: China has shut itself off, and enough time has passed since your last war to force it open: you can try again.;;;;;;;;;;;;;x
-rmd_on_cforce;Turn On Reminder: Force Open China;;;;;;;;;;;;;x
+rmd_on_cforce;Turn On: Force Open China;;;;;;;;;;;;;x
 rmd_on_cforce_desc;This reminder is off. It reads: China has shut itself off, and enough time has passed since your last war to force it open: you can try again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_187;Reminder: Raise Chinese Honor Guard;;;;;;;;;;;;;x
 EVTDESC_rmd_187;You are at war and can raise the Chinese honor guard.;;;;;;;;;;;;;x
-rmd_off_cguard;Turn Off Reminder: Raise Chinese Honor Guard;;;;;;;;;;;;;x
+rmd_off_cguard;Turn Off: Raise Chinese Honor Guard;;;;;;;;;;;;;x
 rmd_off_cguard_desc;This reminder is on. It reads: You are at war and can raise the Chinese honor guard.;;;;;;;;;;;;;x
-rmd_on_cguard;Turn On Reminder: Raise Chinese Honor Guard;;;;;;;;;;;;;x
+rmd_on_cguard;Turn On: Raise Chinese Honor Guard;;;;;;;;;;;;;x
 rmd_on_cguard_desc;This reminder is off. It reads: You are at war and can raise the Chinese honor guard.;;;;;;;;;;;;;x
 EVTTITLE_rmd_188;Reminder: Raise Chinese Regiment;;;;;;;;;;;;;x
 EVTDESC_rmd_188;You are defending your realm as a tributary of China and can raise a Chinese regiment.;;;;;;;;;;;;;x
-rmd_off_cregim;Turn Off Reminder: Raise Chinese Regiment;;;;;;;;;;;;;x
+rmd_off_cregim;Turn Off: Raise Chinese Regiment;;;;;;;;;;;;;x
 rmd_off_cregim_desc;This reminder is on. It reads: You are defending your realm as a tributary of China and can raise a Chinese regiment.;;;;;;;;;;;;;x
-rmd_on_cregim;Turn On Reminder: Raise Chinese Regiment;;;;;;;;;;;;;x
+rmd_on_cregim;Turn On: Raise Chinese Regiment;;;;;;;;;;;;;x
 rmd_on_cregim_desc;This reminder is off. It reads: You are defending your realm as a tributary of China and can raise a Chinese regiment.;;;;;;;;;;;;;x
 EVTTITLE_rmd_189;Reminder: Request to Rank Up;;;;;;;;;;;;;x
 EVTDESC_rmd_189;You have served your society for three years at this rank and earned enough standing: you can ask to be raised to the next one.;;;;;;;;;;;;;x
-rmd_off_rankup;Turn Off Reminder: Request to Rank Up;;;;;;;;;;;;;x
+rmd_off_rankup;Turn Off: Request to Rank Up;;;;;;;;;;;;;x
 rmd_off_rankup_desc;This reminder is on. It reads: You have served your society for three years at this rank and earned enough standing: you can ask to be raised to the next one.;;;;;;;;;;;;;x
-rmd_on_rankup;Turn On Reminder: Request to Rank Up;;;;;;;;;;;;;x
+rmd_on_rankup;Turn On: Request to Rank Up;;;;;;;;;;;;;x
 rmd_on_rankup_desc;This reminder is off. It reads: You have served your society for three years at this rank and earned enough standing: you can ask to be raised to the next one.;;;;;;;;;;;;;x
 EVTTITLE_rmd_190;Reminder: Summon Familiar;;;;;;;;;;;;;x
 EVTDESC_rmd_190;You can summon a familiar, for 500 dark power. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_famil;Turn Off Reminder: Summon Familiar;;;;;;;;;;;;;x
+rmd_off_famil;Turn Off: Summon Familiar;;;;;;;;;;;;;x
 rmd_off_famil_desc;This reminder is on. It reads: You can summon a familiar, for 500 dark power. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_famil;Turn On Reminder: Summon Familiar;;;;;;;;;;;;;x
+rmd_on_famil;Turn On: Summon Familiar;;;;;;;;;;;;;x
 rmd_on_famil_desc;This reminder is off. It reads: You can summon a familiar, for 500 dark power. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_191;Reminder: Dark Divorce;;;;;;;;;;;;;x
 EVTDESC_rmd_191;You can end a marriage by dark means again, for 150 dark power. It can be done every two years.;;;;;;;;;;;;;x
-rmd_off_divorce;Turn Off Reminder: Dark Divorce;;;;;;;;;;;;;x
+rmd_off_divorce;Turn Off: Dark Divorce;;;;;;;;;;;;;x
 rmd_off_divorce_desc;This reminder is on. It reads: You can end a marriage by dark means again, for 150 dark power. It can be done every two years.;;;;;;;;;;;;;x
-rmd_on_divorce;Turn On Reminder: Dark Divorce;;;;;;;;;;;;;x
+rmd_on_divorce;Turn On: Dark Divorce;;;;;;;;;;;;;x
 rmd_on_divorce_desc;This reminder is off. It reads: You can end a marriage by dark means again, for 150 dark power. It can be done every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_192;Reminder: Dark Healing;;;;;;;;;;;;;x
 EVTDESC_rmd_192;You are in poor health and can heal yourself by dark means again, for 300 dark power. It can be done every year.;;;;;;;;;;;;;x
-rmd_off_heal;Turn Off Reminder: Dark Healing;;;;;;;;;;;;;x
+rmd_off_heal;Turn Off: Dark Healing;;;;;;;;;;;;;x
 rmd_off_heal_desc;This reminder is on. It reads: You are in poor health and can heal yourself by dark means again, for 300 dark power. It can be done every year.;;;;;;;;;;;;;x
-rmd_on_heal;Turn On Reminder: Dark Healing;;;;;;;;;;;;;x
+rmd_on_heal;Turn On: Dark Healing;;;;;;;;;;;;;x
 rmd_on_heal_desc;This reminder is off. It reads: You are in poor health and can heal yourself by dark means again, for 300 dark power. It can be done every year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_193;Reminder: Perform Scrying;;;;;;;;;;;;;x
 EVTDESC_rmd_193;You can look into the future again, for 150 society influence. It can be done every year.;;;;;;;;;;;;;x
-rmd_off_scry;Turn Off Reminder: Perform Scrying;;;;;;;;;;;;;x
+rmd_off_scry;Turn Off: Perform Scrying;;;;;;;;;;;;;x
 rmd_off_scry_desc;This reminder is on. It reads: You can look into the future again, for 150 society influence. It can be done every year.;;;;;;;;;;;;;x
-rmd_on_scry;Turn On Reminder: Perform Scrying;;;;;;;;;;;;;x
+rmd_on_scry;Turn On: Perform Scrying;;;;;;;;;;;;;x
 rmd_on_scry_desc;This reminder is off. It reads: You can look into the future again, for 150 society influence. It can be done every year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_194;Reminder: Invite to Stargazing;;;;;;;;;;;;;x
 EVTDESC_rmd_194;You can invite a fellow Hermetic to a night of stargazing again. It can be done every three years.;;;;;;;;;;;;;x
-rmd_off_stars;Turn Off Reminder: Invite to Stargazing;;;;;;;;;;;;;x
+rmd_off_stars;Turn Off: Invite to Stargazing;;;;;;;;;;;;;x
 rmd_off_stars_desc;This reminder is on. It reads: You can invite a fellow Hermetic to a night of stargazing again. It can be done every three years.;;;;;;;;;;;;;x
-rmd_on_stars;Turn On Reminder: Invite to Stargazing;;;;;;;;;;;;;x
+rmd_on_stars;Turn On: Invite to Stargazing;;;;;;;;;;;;;x
 rmd_on_stars_desc;This reminder is off. It reads: You can invite a fellow Hermetic to a night of stargazing again. It can be done every three years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_195;Reminder: Acquire Ingredients;;;;;;;;;;;;;x
 EVTDESC_rmd_195;You can take your apprentice on a trip to gather rare ingredients. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_ingred;Turn Off Reminder: Acquire Ingredients;;;;;;;;;;;;;x
+rmd_off_ingred;Turn Off: Acquire Ingredients;;;;;;;;;;;;;x
 rmd_off_ingred_desc;This reminder is on. It reads: You can take your apprentice on a trip to gather rare ingredients. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_ingred;Turn On Reminder: Acquire Ingredients;;;;;;;;;;;;;x
+rmd_on_ingred;Turn On: Acquire Ingredients;;;;;;;;;;;;;x
 rmd_on_ingred_desc;This reminder is off. It reads: You can take your apprentice on a trip to gather rare ingredients. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_196;Reminder: Write a Theorem Paper;;;;;;;;;;;;;x
 EVTDESC_rmd_196;You can write a theorem paper for your peers to review. It can be done every five years.;;;;;;;;;;;;;x
-rmd_off_theorem;Turn Off Reminder: Write a Theorem Paper;;;;;;;;;;;;;x
+rmd_off_theorem;Turn Off: Write a Theorem Paper;;;;;;;;;;;;;x
 rmd_off_theorem_desc;This reminder is on. It reads: You can write a theorem paper for your peers to review. It can be done every five years.;;;;;;;;;;;;;x
-rmd_on_theorem;Turn On Reminder: Write a Theorem Paper;;;;;;;;;;;;;x
+rmd_on_theorem;Turn On: Write a Theorem Paper;;;;;;;;;;;;;x
 rmd_on_theorem_desc;This reminder is off. It reads: You can write a theorem paper for your peers to review. It can be done every five years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_197;Reminder: Hold a Grand Debate;;;;;;;;;;;;;x
 EVTDESC_rmd_197;Ten years have passed since the last one: you can hold a grand debate for the whole Hermetic Society, for 100 gold and 400 prestige.;;;;;;;;;;;;;x
-rmd_off_debate;Turn Off Reminder: Hold a Grand Debate;;;;;;;;;;;;;x
+rmd_off_debate;Turn Off: Hold a Grand Debate;;;;;;;;;;;;;x
 rmd_off_debate_desc;This reminder is on. It reads: Ten years have passed since the last one: you can hold a grand debate for the whole Hermetic Society, for 100 gold and 400 prestige.;;;;;;;;;;;;;x
-rmd_on_debate;Turn On Reminder: Hold a Grand Debate;;;;;;;;;;;;;x
+rmd_on_debate;Turn On: Hold a Grand Debate;;;;;;;;;;;;;x
 rmd_on_debate_desc;This reminder is off. It reads: Ten years have passed since the last one: you can hold a grand debate for the whole Hermetic Society, for 100 gold and 400 prestige.;;;;;;;;;;;;;x
 EVTTITLE_rmd_198;Reminder: Do Penance;;;;;;;;;;;;;x
 EVTDESC_rmd_198;Your order asks you to do penance, and enough time has passed since you were last in seclusion.;;;;;;;;;;;;;x
-rmd_off_penance;Turn Off Reminder: Do Penance;;;;;;;;;;;;;x
+rmd_off_penance;Turn Off: Do Penance;;;;;;;;;;;;;x
 rmd_off_penance_desc;This reminder is on. It reads: Your order asks you to do penance, and enough time has passed since you were last in seclusion.;;;;;;;;;;;;;x
-rmd_on_penance;Turn On Reminder: Do Penance;;;;;;;;;;;;;x
+rmd_on_penance;Turn On: Do Penance;;;;;;;;;;;;;x
 rmd_on_penance_desc;This reminder is off. It reads: Your order asks you to do penance, and enough time has passed since you were last in seclusion.;;;;;;;;;;;;;x
 EVTTITLE_rmd_199;Reminder: Begin Secluded Meditation;;;;;;;;;;;;;x
 EVTDESC_rmd_199;Your order asks you to meditate, and enough time has passed since you were last in seclusion.;;;;;;;;;;;;;x
-rmd_off_meditat;Turn Off Reminder: Begin Secluded Meditation;;;;;;;;;;;;;x
+rmd_off_meditat;Turn Off: Begin Secluded Meditation;;;;;;;;;;;;;x
 rmd_off_meditat_desc;This reminder is on. It reads: Your order asks you to meditate, and enough time has passed since you were last in seclusion.;;;;;;;;;;;;;x
-rmd_on_meditat;Turn On Reminder: Begin Secluded Meditation;;;;;;;;;;;;;x
+rmd_on_meditat;Turn On: Begin Secluded Meditation;;;;;;;;;;;;;x
 rmd_on_meditat_desc;This reminder is off. It reads: Your order asks you to meditate, and enough time has passed since you were last in seclusion.;;;;;;;;;;;;;x
 EVTTITLE_rmd_200;Reminder: Donate to Charity;;;;;;;;;;;;;x
 EVTDESC_rmd_200;You can donate to charity in the name of your order again, for 100 gold.;;;;;;;;;;;;;x
-rmd_off_charity;Turn Off Reminder: Donate to Charity;;;;;;;;;;;;;x
+rmd_off_charity;Turn Off: Donate to Charity;;;;;;;;;;;;;x
 rmd_off_charity_desc;This reminder is on. It reads: You can donate to charity in the name of your order again, for 100 gold.;;;;;;;;;;;;;x
-rmd_on_charity;Turn On Reminder: Donate to Charity;;;;;;;;;;;;;x
+rmd_on_charity;Turn On: Donate to Charity;;;;;;;;;;;;;x
 rmd_on_charity_desc;This reminder is off. It reads: You can donate to charity in the name of your order again, for 100 gold.;;;;;;;;;;;;;x
 EVTTITLE_rmd_201;Reminder: Invite Holy Ascetic;;;;;;;;;;;;;x
 EVTDESC_rmd_201;You can invite a holy ascetic of your order to court, for 300 society influence. It can be done every year.;;;;;;;;;;;;;x
-rmd_off_ascetic;Turn Off Reminder: Invite Holy Ascetic;;;;;;;;;;;;;x
+rmd_off_ascetic;Turn Off: Invite Holy Ascetic;;;;;;;;;;;;;x
 rmd_off_ascetic_desc;This reminder is on. It reads: You can invite a holy ascetic of your order to court, for 300 society influence. It can be done every year.;;;;;;;;;;;;;x
-rmd_on_ascetic;Turn On Reminder: Invite Holy Ascetic;;;;;;;;;;;;;x
+rmd_on_ascetic;Turn On: Invite Holy Ascetic;;;;;;;;;;;;;x
 rmd_on_ascetic_desc;This reminder is off. It reads: You can invite a holy ascetic of your order to court, for 300 society influence. It can be done every year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_202;Reminder: Recruit to your Society;;;;;;;;;;;;;x
 EVTDESC_rmd_202;You can try to win someone over to your secret society again.;;;;;;;;;;;;;x
-rmd_off_recruit;Turn Off Reminder: Recruit to your Society;;;;;;;;;;;;;x
+rmd_off_recruit;Turn Off: Recruit to your Society;;;;;;;;;;;;;x
 rmd_off_recruit_desc;This reminder is on. It reads: You can try to win someone over to your secret society again.;;;;;;;;;;;;;x
-rmd_on_recruit;Turn On Reminder: Recruit to your Society;;;;;;;;;;;;;x
+rmd_on_recruit;Turn On: Recruit to your Society;;;;;;;;;;;;;x
 rmd_on_recruit_desc;This reminder is off. It reads: You can try to win someone over to your secret society again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_203;Reminder: Prepare Secret Ceremony;;;;;;;;;;;;;x
 EVTDESC_rmd_203;Your secret community asks for a ceremony, and enough time has passed since the last one.;;;;;;;;;;;;;x
-rmd_off_ceremon;Turn Off Reminder: Prepare Secret Ceremony;;;;;;;;;;;;;x
+rmd_off_ceremon;Turn Off: Prepare Secret Ceremony;;;;;;;;;;;;;x
 rmd_off_ceremon_desc;This reminder is on. It reads: Your secret community asks for a ceremony, and enough time has passed since the last one.;;;;;;;;;;;;;x
-rmd_on_ceremon;Turn On Reminder: Prepare Secret Ceremony;;;;;;;;;;;;;x
+rmd_on_ceremon;Turn On: Prepare Secret Ceremony;;;;;;;;;;;;;x
 rmd_on_ceremon_desc;This reminder is off. It reads: Your secret community asks for a ceremony, and enough time has passed since the last one.;;;;;;;;;;;;;x
 EVTTITLE_rmd_204;Reminder: Blend In;;;;;;;;;;;;;x
 EVTDESC_rmd_204;Your secret community asks you to blend in, and enough time has passed since you last did.;;;;;;;;;;;;;x
-rmd_off_blend;Turn Off Reminder: Blend In;;;;;;;;;;;;;x
+rmd_off_blend;Turn Off: Blend In;;;;;;;;;;;;;x
 rmd_off_blend_desc;This reminder is on. It reads: Your secret community asks you to blend in, and enough time has passed since you last did.;;;;;;;;;;;;;x
-rmd_on_blend;Turn On Reminder: Blend In;;;;;;;;;;;;;x
+rmd_on_blend;Turn On: Blend In;;;;;;;;;;;;;x
 rmd_on_blend_desc;This reminder is off. It reads: Your secret community asks you to blend in, and enough time has passed since you last did.;;;;;;;;;;;;;x
 EVTTITLE_rmd_205;Reminder: Join a Warrior Lodge;;;;;;;;;;;;;x
 EVTDESC_rmd_205;Ten years have passed since a warrior lodge turned you down: you can try to join one again.;;;;;;;;;;;;;x
-rmd_off_joinlod;Turn Off Reminder: Join a Warrior Lodge;;;;;;;;;;;;;x
+rmd_off_joinlod;Turn Off: Join a Warrior Lodge;;;;;;;;;;;;;x
 rmd_off_joinlod_desc;This reminder is on. It reads: Ten years have passed since a warrior lodge turned you down: you can try to join one again.;;;;;;;;;;;;;x
-rmd_on_joinlod;Turn On Reminder: Join a Warrior Lodge;;;;;;;;;;;;;x
+rmd_on_joinlod;Turn On: Join a Warrior Lodge;;;;;;;;;;;;;x
 rmd_on_joinlod_desc;This reminder is off. It reads: Ten years have passed since a warrior lodge turned you down: you can try to join one again.;;;;;;;;;;;;;x
 EVTTITLE_rmd_206;Reminder: Legendary Gathering;;;;;;;;;;;;;x
 EVTDESC_rmd_206;You can call a legendary gathering of your lodge, for 500 society influence. A lodge holds one in a hundred years.;;;;;;;;;;;;;x
-rmd_off_legend;Turn Off Reminder: Legendary Gathering;;;;;;;;;;;;;x
+rmd_off_legend;Turn Off: Legendary Gathering;;;;;;;;;;;;;x
 rmd_off_legend_desc;This reminder is on. It reads: You can call a legendary gathering of your lodge, for 500 society influence. A lodge holds one in a hundred years.;;;;;;;;;;;;;x
-rmd_on_legend;Turn On Reminder: Legendary Gathering;;;;;;;;;;;;;x
+rmd_on_legend;Turn On: Legendary Gathering;;;;;;;;;;;;;x
 rmd_on_legend_desc;This reminder is off. It reads: You can call a legendary gathering of your lodge, for 500 society influence. A lodge holds one in a hundred years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_207;Reminder: War Sacrifice;;;;;;;;;;;;;x
 EVTDESC_rmd_207;You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_off_warsac;Turn Off Reminder: War Sacrifice;;;;;;;;;;;;;x
+rmd_off_warsac;Turn Off: War Sacrifice;;;;;;;;;;;;;x
 rmd_off_warsac_desc;This reminder is on. It reads: You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
-rmd_on_warsac;Turn On Reminder: War Sacrifice;;;;;;;;;;;;;x
+rmd_on_warsac;Turn On: War Sacrifice;;;;;;;;;;;;;x
 rmd_on_warsac_desc;This reminder is off. It reads: You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_208;Reminder: Call of the Steppes;;;;;;;;;;;;;x
 EVTDESC_rmd_208;You can send out the call of the steppes, for 150 society influence. A nomad can do it every ten years.;;;;;;;;;;;;;x
-rmd_off_steppe;Turn Off Reminder: Call of the Steppes;;;;;;;;;;;;;x
+rmd_off_steppe;Turn Off: Call of the Steppes;;;;;;;;;;;;;x
 rmd_off_steppe_desc;This reminder is on. It reads: You can send out the call of the steppes, for 150 society influence. A nomad can do it every ten years.;;;;;;;;;;;;;x
-rmd_on_steppe;Turn On Reminder: Call of the Steppes;;;;;;;;;;;;;x
+rmd_on_steppe;Turn On: Call of the Steppes;;;;;;;;;;;;;x
 rmd_on_steppe_desc;This reminder is off. It reads: You can send out the call of the steppes, for 150 society influence. A nomad can do it every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_209;Reminder: Enter Battle Trance;;;;;;;;;;;;;x
 EVTDESC_rmd_209;Your last battle trance has worn off: you can enter another, for 150 society influence.;;;;;;;;;;;;;x
-rmd_off_trance;Turn Off Reminder: Enter Battle Trance;;;;;;;;;;;;;x
+rmd_off_trance;Turn Off: Enter Battle Trance;;;;;;;;;;;;;x
 rmd_off_trance_desc;This reminder is on. It reads: Your last battle trance has worn off: you can enter another, for 150 society influence.;;;;;;;;;;;;;x
-rmd_on_trance;Turn On Reminder: Enter Battle Trance;;;;;;;;;;;;;x
+rmd_on_trance;Turn On: Enter Battle Trance;;;;;;;;;;;;;x
 rmd_on_trance_desc;This reminder is off. It reads: Your last battle trance has worn off: you can enter another, for 150 society influence.;;;;;;;;;;;;;x
 EVTTITLE_rmd_210;Reminder: Summon Warriors of Ukko;;;;;;;;;;;;;x
 EVTDESC_rmd_210;You are at war and can summon the warriors of Ukko, for 300 society influence. It can be done once a war.;;;;;;;;;;;;;x
-rmd_off_ukko;Turn Off Reminder: Summon Warriors of Ukko;;;;;;;;;;;;;x
+rmd_off_ukko;Turn Off: Summon Warriors of Ukko;;;;;;;;;;;;;x
 rmd_off_ukko_desc;This reminder is on. It reads: You are at war and can summon the warriors of Ukko, for 300 society influence. It can be done once a war.;;;;;;;;;;;;;x
-rmd_on_ukko;Turn On Reminder: Summon Warriors of Ukko;;;;;;;;;;;;;x
+rmd_on_ukko;Turn On: Summon Warriors of Ukko;;;;;;;;;;;;;x
 rmd_on_ukko_desc;This reminder is off. It reads: You are at war and can summon the warriors of Ukko, for 300 society influence. It can be done once a war.;;;;;;;;;;;;;x
 EVTTITLE_rmd_211;Reminder: Stand Together;;;;;;;;;;;;;x
 EVTDESC_rmd_211;You are at war and can ask your lodge to stand together with you, for 300 society influence. It can be done once a war.;;;;;;;;;;;;;x
-rmd_off_stand;Turn Off Reminder: Stand Together;;;;;;;;;;;;;x
+rmd_off_stand;Turn Off: Stand Together;;;;;;;;;;;;;x
 rmd_off_stand_desc;This reminder is on. It reads: You are at war and can ask your lodge to stand together with you, for 300 society influence. It can be done once a war.;;;;;;;;;;;;;x
-rmd_on_stand;Turn On Reminder: Stand Together;;;;;;;;;;;;;x
+rmd_on_stand;Turn On: Stand Together;;;;;;;;;;;;;x
 rmd_on_stand_desc;This reminder is off. It reads: You are at war and can ask your lodge to stand together with you, for 300 society influence. It can be done once a war.;;;;;;;;;;;;;x
 EVTTITLE_rmd_212;Reminder: Create Fetish;;;;;;;;;;;;;x
 EVTDESC_rmd_212;You can have your lodge's shamans make a fetish, for 500 society influence.;;;;;;;;;;;;;x
-rmd_off_fetish;Turn Off Reminder: Create Fetish;;;;;;;;;;;;;x
+rmd_off_fetish;Turn Off: Create Fetish;;;;;;;;;;;;;x
 rmd_off_fetish_desc;This reminder is on. It reads: You can have your lodge's shamans make a fetish, for 500 society influence.;;;;;;;;;;;;;x
-rmd_on_fetish;Turn On Reminder: Create Fetish;;;;;;;;;;;;;x
+rmd_on_fetish;Turn On: Create Fetish;;;;;;;;;;;;;x
 rmd_on_fetish_desc;This reminder is off. It reads: You can have your lodge's shamans make a fetish, for 500 society influence.;;;;;;;;;;;;;x
