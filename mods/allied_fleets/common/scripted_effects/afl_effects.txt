@@ -394,24 +394,33 @@ afl_end_war_loan_effect = {
 	}
 }
 
-# afl_fleet_stays_effect: disband_event_forces left the fleet standing (seen once in some 420 ends
-# in CI's game years, run 51659816441). The contract stays open, so that nobody signs another with
-# either ruler and the lender doesn't have the ships back while the borrower still sails them:
-# "Ships away" is renewed, and afl.25 tries again every five days. No margin is due meanwhile; the
-# game goes on charging the crews' wages.
+# afl_fleet_stays_effect: disband_event_forces left the fleet standing. In CI's game years it did so
+# at each of six tries that found the borrower's army at sea (docs/ck2-notes.md). The contract stays open, so that nobody signs another with either ruler and
+# the lender doesn't have the ships back while the borrower still sails them: "Ships away" is
+# renewed, and afl.25 tries again every five days. No margin is due meanwhile; the game goes on
+# charging the crews' wages.
 # Scope: the borrower.
 afl_fleet_stays_effect = {
 	if = {
 		limit = { NOT = { has_character_flag = afl_ending } }
 		set_character_flag = afl_ending
 		log = "afl: the fleet of [afl_borrower.GetBestName] ([afl_borrower.GetID]) did not disband; the contract with [afl_lender.GetBestName] ([afl_lender.GetID]) stays open until it does"
+		afl_army_at_sea_log_effect = yes
 	}
+	event_target:afl_lender = { afl_ships_away_effect = yes }
+	character_event = { id = afl.25 days = 5 }
+}
+
+# afl_army_at_sea_log_effect: a log line on whether the borrower has an army at sea, at each try to
+# disband a fleet that stayed. Scope: the borrower.
+afl_army_at_sea_log_effect = {
 	if = {
 		limit = { any_army = { location = { is_land = no } } }
 		log = "afl: [afl_borrower.GetBestName] ([afl_borrower.GetID]) has an army at sea"
 	}
-	event_target:afl_lender = { afl_ships_away_effect = yes }
-	character_event = { id = afl.25 days = 5 }
+	else = {
+		log = "afl: [afl_borrower.GetBestName] ([afl_borrower.GetID]) has no army at sea"
+	}
 }
 
 # afl_close_war_loan_effect: the ships are home. "Ships away" comes off the lender's holdings, and
