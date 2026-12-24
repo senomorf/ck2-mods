@@ -421,7 +421,8 @@ namespace = rmdtest
 # tests call each action's check, the same effect the player's week calls. The rest is tested in
 # rmdtest_events.txt.
 
-# rmdtest.2, on every ruler: the first ruler each action fits (rmd_<action>_relevant_trigger, which
+# rmdtest.2, on every ruler no other mod's test has taken (flag ck2test_ruler, docs/test-pipeline.md):
+# the first ruler each action fits (rmd_<action>_relevant_trigger, which
 # reads ROOT) takes that action's test, rmdtest.<notice id>.
 character_event = {
 	id = rmdtest.2
@@ -432,7 +433,7 @@ character_event = {
 """]
     for a in ACTIONS:
         s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key} }} rmd_{a.key}_relevant_trigger = yes }}\n"
-                 f"\t\t\tset_global_flag = rmdtest_{a.key}\n\t\t\tcharacter_event = {{ id = rmdtest.{a.id} }}\n\t\t}}\n")
+                 f"\t\t\tset_global_flag = rmdtest_{a.key}\n\t\t\tset_character_flag = ck2test_ruler\n\t\t\tcharacter_event = {{ id = rmdtest.{a.id} }}\n\t\t}}\n")
     s.append("\t}\n}\n")
     for a in ACTIONS:
         flag = state(a)
@@ -491,9 +492,9 @@ character_event = {
 """)
     for a in ACTIONS:
         if a.key in SETUP:
-            who_may = " ".join(["age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used }", SETUP[a.key][0]]).strip()
+            who_may = " ".join(["age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler }", SETUP[a.key][0]]).strip()
             s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key} }} }}\n\t\t\trandom_playable_ruler = {{\n"
-                     f"\t\t\t\tlimit = {{ {who_may} }}\n\t\t\t\tset_character_flag = rmdtest_used\n"
+                     f"\t\t\t\tlimit = {{ {who_may} }}\n\t\t\t\tset_character_flag = ck2test_ruler\n"
                      f"\t\t\t\tcharacter_event = {{ id = rmdtest.{a.id + 200} }}\n\t\t\t}}\n\t\t}}\n")
     s.append("\t}\n}\n")
     for a in ACTIONS:

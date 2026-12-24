@@ -18,6 +18,9 @@ namespace = rmdtest
 #   October  rmdtest.27   nothing of the feast before November
 #   November rmdtest.29   and hears of it in November
 
+# Every mod's tests can share one game, so a ruler a test uses gets the character flag ck2test_ruler, and
+# only rulers without it are taken (docs/test-pipeline.md).
+
 # rmdtest.1: the first ruler on_startup reaches runs the tests, once.
 character_event = {
 	id = rmdtest.1
@@ -30,10 +33,12 @@ character_event = {
 		NOT = { age = 45 }
 		NOT = { dynasty = none }
 		NOT = { has_global_flag = rmd_test_started }
+		NOT = { has_character_flag = ck2test_ruler }
 	}
 
 	immediate = {
 		set_global_flag = rmd_test_started
+		set_character_flag = ck2test_ruler
 		character_event = { id = rmdtest.5 days = 1 }
 		character_event = { id = rmdtest.7 days = 2 }
 		character_event = { id = rmdtest.3 days = 3 }
@@ -51,6 +56,7 @@ character_event = {
 
 	immediate = {
 		any_playable_ruler = {
+			limit = { NOT = { has_character_flag = ck2test_ruler } }
 			character_event = { id = rmdtest.2 }
 		}
 	}
@@ -147,7 +153,9 @@ character_event = {
 				rmd_is_free_trigger = yes
 				is_ill = no
 				NOT = { dynasty = none }
+				NOT = { has_character_flag = ck2test_ruler }
 			}
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.20 }
 		}
 	}

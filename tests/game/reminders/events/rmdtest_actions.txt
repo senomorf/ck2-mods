@@ -7,7 +7,8 @@ namespace = rmdtest
 # tests call each action's check, the same effect the player's week calls. The rest is tested in
 # rmdtest_events.txt.
 
-# rmdtest.2, on every ruler: the first ruler each action fits (rmd_<action>_relevant_trigger, which
+# rmdtest.2, on every ruler no other mod's test has taken (flag ck2test_ruler, docs/test-pipeline.md):
+# the first ruler each action fits (rmd_<action>_relevant_trigger, which
 # reads ROOT) takes that action's test, rmdtest.<notice id>.
 character_event = {
 	id = rmdtest.2
@@ -18,566 +19,679 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_feast } rmd_feast_relevant_trigger = yes }
 			set_global_flag = rmdtest_feast
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.100 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_fair } rmd_fair_relevant_trigger = yes }
 			set_global_flag = rmdtest_fair
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.101 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_hunt } rmd_hunt_relevant_trigger = yes }
 			set_global_flag = rmdtest_hunt
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.102 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_tiger } rmd_tiger_relevant_trigger = yes }
 			set_global_flag = rmdtest_tiger
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.103 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_nerge } rmd_nerge_relevant_trigger = yes }
 			set_global_flag = rmdtest_nerge
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.104 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_blot } rmd_blot_relevant_trigger = yes }
 			set_global_flag = rmdtest_blot
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.105 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ancest } rmd_ancest_relevant_trigger = yes }
 			set_global_flag = rmdtest_ancest
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.106 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ukon } rmd_ukon_relevant_trigger = yes }
 			set_global_flag = rmdtest_ukon
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.107 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_uzgav } rmd_uzgav_relevant_trigger = yes }
 			set_global_flag = rmdtest_uzgav
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.108 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_jarilo } rmd_jarilo_relevant_trigger = yes }
 			set_global_flag = rmdtest_jarilo
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.109 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_deity } rmd_deity_relevant_trigger = yes }
 			set_global_flag = rmdtest_deity
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.110 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_passov } rmd_passov_relevant_trigger = yes }
 			set_global_flag = rmdtest_passov
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.111 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_diwali } rmd_diwali_relevant_trigger = yes }
 			set_global_flag = rmdtest_diwali
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.112 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_kali } rmd_kali_relevant_trigger = yes }
 			set_global_flag = rmdtest_kali
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.113 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_zun } rmd_zun_relevant_trigger = yes }
 			set_global_flag = rmdtest_zun
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.114 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_bema } rmd_bema_relevant_trigger = yes }
 			set_global_flag = rmdtest_bema
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.115 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_sadeh } rmd_sadeh_relevant_trigger = yes }
 			set_global_flag = rmdtest_sadeh
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.116 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ramad } rmd_ramad_relevant_trigger = yes }
 			set_global_flag = rmdtest_ramad
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.117 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_tribal } rmd_tribal_relevant_trigger = yes }
 			set_global_flag = rmdtest_tribal
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.118 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_wargam } rmd_wargam_relevant_trigger = yes }
 			set_global_flag = rmdtest_wargam
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.119 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_tourn } rmd_tourn_relevant_trigger = yes }
 			set_global_flag = rmdtest_tourn
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.120 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_furus } rmd_furus_relevant_trigger = yes }
 			set_global_flag = rmdtest_furus
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.121 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_blood } rmd_blood_relevant_trigger = yes }
 			set_global_flag = rmdtest_blood
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.122 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_masssac } rmd_masssac_relevant_trigger = yes }
 			set_global_flag = rmdtest_masssac
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.123 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_temple } rmd_temple_relevant_trigger = yes }
 			set_global_flag = rmdtest_temple
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.124 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_focus } rmd_focus_relevant_trigger = yes }
 			set_global_flag = rmdtest_focus
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.125 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_carous } rmd_carous_relevant_trigger = yes }
 			set_global_flag = rmdtest_carous
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.126 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_seduce } rmd_seduce_relevant_trigger = yes }
 			set_global_flag = rmdtest_seduce
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.127 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_spy } rmd_spy_relevant_trigger = yes }
 			set_global_flag = rmdtest_spy
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.128 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_duel } rmd_duel_relevant_trigger = yes }
 			set_global_flag = rmdtest_duel
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.129 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_claimd } rmd_claimd_relevant_trigger = yes }
 			set_global_flag = rmdtest_claimd
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.130 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_seclud } rmd_seclud_relevant_trigger = yes }
 			set_global_flag = rmdtest_seclud
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.131 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_scary } rmd_scary_relevant_trigger = yes }
 			set_global_flag = rmdtest_scary
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.132 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_drink } rmd_drink_relevant_trigger = yes }
 			set_global_flag = rmdtest_drink
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.133 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_hero } rmd_hero_relevant_trigger = yes }
 			set_global_flag = rmdtest_hero
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.134 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_fount } rmd_fount_relevant_trigger = yes }
 			set_global_flag = rmdtest_fount
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.135 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_book } rmd_book_relevant_trigger = yes }
 			set_global_flag = rmdtest_book
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.136 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_smith } rmd_smith_relevant_trigger = yes }
 			set_global_flag = rmdtest_smith
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.137 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_physic } rmd_physic_relevant_trigger = yes }
 			set_global_flag = rmdtest_physic
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.138 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_observ } rmd_observ_relevant_trigger = yes }
 			set_global_flag = rmdtest_observ
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.139 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_pilgr } rmd_pilgr_relevant_trigger = yes }
 			set_global_flag = rmdtest_pilgr
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.140 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ipilgr } rmd_ipilgr_relevant_trigger = yes }
 			set_global_flag = rmdtest_ipilgr
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.141 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_hajj } rmd_hajj_relevant_trigger = yes }
 			set_global_flag = rmdtest_hajj
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.142 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_rune } rmd_rune_relevant_trigger = yes }
 			set_global_flag = rmdtest_rune
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.143 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_story } rmd_story_relevant_trigger = yes }
 			set_global_flag = rmdtest_story
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.144 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_gates } rmd_gates_relevant_trigger = yes }
 			set_global_flag = rmdtest_gates
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.145 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_hiding } rmd_hiding_relevant_trigger = yes }
 			set_global_flag = rmdtest_hiding
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.146 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_extort } rmd_extort_relevant_trigger = yes }
 			set_global_flag = rmdtest_extort
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.147 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_donate } rmd_donate_relevant_trigger = yes }
 			set_global_flag = rmdtest_donate
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.148 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_order } rmd_order_relevant_trigger = yes }
 			set_global_flag = rmdtest_order
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.149 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_askland } rmd_askland_relevant_trigger = yes }
 			set_global_flag = rmdtest_askland
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.150 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_asktitl } rmd_asktitl_relevant_trigger = yes }
 			set_global_flag = rmdtest_asktitl
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.151 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_askseat } rmd_askseat_relevant_trigger = yes }
 			set_global_flag = rmdtest_askseat
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.152 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_repent } rmd_repent_relevant_trigger = yes }
 			set_global_flag = rmdtest_repent
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.153 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_jews } rmd_jews_relevant_trigger = yes }
 			set_global_flag = rmdtest_jews
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.154 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_helpl } rmd_helpl_relevant_trigger = yes }
 			set_global_flag = rmdtest_helpl
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.155 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_helpme } rmd_helpme_relevant_trigger = yes }
 			set_global_flag = rmdtest_helpme
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.156 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_crown } rmd_crown_relevant_trigger = yes }
 			set_global_flag = rmdtest_crown
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.157 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_baptism } rmd_baptism_relevant_trigger = yes }
 			set_global_flag = rmdtest_baptism
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.158 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_teuton } rmd_teuton_relevant_trigger = yes }
 			set_global_flag = rmdtest_teuton
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.159 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_advent } rmd_advent_relevant_trigger = yes }
 			set_global_flag = rmdtest_advent
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.160 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_adopt } rmd_adopt_relevant_trigger = yes }
 			set_global_flag = rmdtest_adopt
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.161 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_branch } rmd_branch_relevant_trigger = yes }
 			set_global_flag = rmdtest_branch
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.162 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_pillar } rmd_pillar_relevant_trigger = yes }
 			set_global_flag = rmdtest_pillar
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.163 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_prosper } rmd_prosper_relevant_trigger = yes }
 			set_global_flag = rmdtest_prosper
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.164 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_faction } rmd_faction_relevant_trigger = yes }
 			set_global_flag = rmdtest_faction
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.165 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanjew } rmd_loanjew_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanjew
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.166 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanisr } rmd_loanisr_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanisr
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.167 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanrad } rmd_loanrad_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanrad
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.168 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanass } rmd_loanass_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanass
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.169 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_meddle } rmd_meddle_relevant_trigger = yes }
 			set_global_flag = rmdtest_meddle
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.170 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_obfus } rmd_obfus_relevant_trigger = yes }
 			set_global_flag = rmdtest_obfus
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.171 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_drill } rmd_drill_relevant_trigger = yes }
 			set_global_flag = rmdtest_drill
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.172 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_endear } rmd_endear_relevant_trigger = yes }
 			set_global_flag = rmdtest_endear
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.173 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_dissolv } rmd_dissolv_relevant_trigger = yes }
 			set_global_flag = rmdtest_dissolv
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.174 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_melior } rmd_melior_relevant_trigger = yes }
 			set_global_flag = rmdtest_melior
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.175 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cgift } rmd_cgift_relevant_trigger = yes }
 			set_global_flag = rmdtest_cgift
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.176 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ceunuch } rmd_ceunuch_relevant_trigger = yes }
 			set_global_flag = rmdtest_ceunuch
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.177 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cconcub } rmd_cconcub_relevant_trigger = yes }
 			set_global_flag = rmdtest_cconcub
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.178 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ccommdr } rmd_ccommdr_relevant_trigger = yes }
 			set_global_flag = rmdtest_ccommdr
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.179 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_crelief } rmd_crelief_relevant_trigger = yes }
 			set_global_flag = rmdtest_crelief
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.180 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ctribut } rmd_ctribut_relevant_trigger = yes }
 			set_global_flag = rmdtest_ctribut
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.181 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cboon } rmd_cboon_relevant_trigger = yes }
 			set_global_flag = rmdtest_cboon
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.182 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ctrade } rmd_ctrade_relevant_trigger = yes }
 			set_global_flag = rmdtest_ctrade
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.183 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cpeace } rmd_cpeace_relevant_trigger = yes }
 			set_global_flag = rmdtest_cpeace
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.184 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_craid } rmd_craid_relevant_trigger = yes }
 			set_global_flag = rmdtest_craid
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.185 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cforce } rmd_cforce_relevant_trigger = yes }
 			set_global_flag = rmdtest_cforce
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.186 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cguard } rmd_cguard_relevant_trigger = yes }
 			set_global_flag = rmdtest_cguard
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.187 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cregim } rmd_cregim_relevant_trigger = yes }
 			set_global_flag = rmdtest_cregim
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.188 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_rankup } rmd_rankup_relevant_trigger = yes }
 			set_global_flag = rmdtest_rankup
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.189 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_famil } rmd_famil_relevant_trigger = yes }
 			set_global_flag = rmdtest_famil
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.190 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_divorce } rmd_divorce_relevant_trigger = yes }
 			set_global_flag = rmdtest_divorce
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.191 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_heal } rmd_heal_relevant_trigger = yes }
 			set_global_flag = rmdtest_heal
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.192 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_scry } rmd_scry_relevant_trigger = yes }
 			set_global_flag = rmdtest_scry
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.193 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_stars } rmd_stars_relevant_trigger = yes }
 			set_global_flag = rmdtest_stars
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.194 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ingred } rmd_ingred_relevant_trigger = yes }
 			set_global_flag = rmdtest_ingred
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.195 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_theorem } rmd_theorem_relevant_trigger = yes }
 			set_global_flag = rmdtest_theorem
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.196 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_debate } rmd_debate_relevant_trigger = yes }
 			set_global_flag = rmdtest_debate
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.197 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_penance } rmd_penance_relevant_trigger = yes }
 			set_global_flag = rmdtest_penance
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.198 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_meditat } rmd_meditat_relevant_trigger = yes }
 			set_global_flag = rmdtest_meditat
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.199 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_charity } rmd_charity_relevant_trigger = yes }
 			set_global_flag = rmdtest_charity
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.200 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ascetic } rmd_ascetic_relevant_trigger = yes }
 			set_global_flag = rmdtest_ascetic
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.201 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_recruit } rmd_recruit_relevant_trigger = yes }
 			set_global_flag = rmdtest_recruit
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.202 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ceremon } rmd_ceremon_relevant_trigger = yes }
 			set_global_flag = rmdtest_ceremon
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.203 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_blend } rmd_blend_relevant_trigger = yes }
 			set_global_flag = rmdtest_blend
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.204 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_joinlod } rmd_joinlod_relevant_trigger = yes }
 			set_global_flag = rmdtest_joinlod
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.205 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_legend } rmd_legend_relevant_trigger = yes }
 			set_global_flag = rmdtest_legend
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.206 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_warsac } rmd_warsac_relevant_trigger = yes }
 			set_global_flag = rmdtest_warsac
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.207 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_steppe } rmd_steppe_relevant_trigger = yes }
 			set_global_flag = rmdtest_steppe
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.208 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_trance } rmd_trance_relevant_trigger = yes }
 			set_global_flag = rmdtest_trance
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.209 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ukko } rmd_ukko_relevant_trigger = yes }
 			set_global_flag = rmdtest_ukko
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.210 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_stand } rmd_stand_relevant_trigger = yes }
 			set_global_flag = rmdtest_stand
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.211 }
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_fetish } rmd_fetish_relevant_trigger = yes }
 			set_global_flag = rmdtest_fetish
+			set_character_flag = ck2test_ruler
 			character_event = { id = rmdtest.212 }
 		}
 	}
@@ -5547,408 +5661,408 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_passov } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_feudal = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.311 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_zun } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_feudal = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.314 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_blood } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_feudal = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.322 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_masssac } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_feudal = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.323 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_temple } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes higher_tier_than = BARON }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_feudal = yes higher_tier_than = BARON }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.324 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_carous } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.326 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_seduce } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.327 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_spy } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.328 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_duel } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.329 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_observ } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } NOR = { trait = scholar trait = mystic } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } NOR = { trait = scholar trait = mystic } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.339 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_extort } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes higher_tier_than = BARON }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_feudal = yes higher_tier_than = BARON }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.347 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_donate } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } liege = { NOT = { has_character_flag = ck2test_ruler } } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.348 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_askland } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.350 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_asktitl } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.351 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_askseat } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.352 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_jews } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian is_feudal = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } religion_group = christian is_feudal = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.354 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_teuton } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.359 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanjew } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } religion_group = christian }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.366 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanisr } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } religion_group = christian }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.367 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanrad } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } religion_group = christian }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.368 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanass } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = muslim }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } religion_group = muslim }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.369 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_meddle } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.370 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_obfus } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.371 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_drill } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } higher_tier_than = BARON }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } higher_tier_than = BARON }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.372 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_endear } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } higher_tier_than = BARON }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } higher_tier_than = BARON }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.373 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_dissolv } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } higher_tier_than = BARON }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } higher_tier_than = BARON }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.374 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cguard } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_married = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } is_married = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.387 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cregim } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.388 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_rankup } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.389 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_famil } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.390 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_divorce } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic is_married = yes }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic is_married = yes }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.391 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_heal } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.392 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_scry } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.393 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_stars } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.394 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ingred } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.395 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_theorem } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.396 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_debate } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.397 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_penance } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.398 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_meditat } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = hindu }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = hindu }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.399 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_charity } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.400 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ascetic } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.401 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_recruit } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.402 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ceremon } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = sunni }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = sunni }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.403 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_blend } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = sunni }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no religion = sunni }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.404 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_legend } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.406 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_warsac } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.407 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_steppe } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.408 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_trance } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.409 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_ukko } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.410 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_stand } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.411 }
 			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_fetish } }
 			random_playable_ruler = {
-				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
-				set_character_flag = rmdtest_used
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler } independent = yes is_in_society = no }
+				set_character_flag = ck2test_ruler
 				character_event = { id = rmdtest.412 }
 			}
 		}
@@ -6149,7 +6263,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		liege = { add_ambition = obj_build_a_war_chest }
+		liege = { set_character_flag = ck2test_ruler add_ambition = obj_build_a_war_chest }
 		if = {
 			limit = { rmd_donate_relevant_trigger = yes }
 			set_global_flag = rmdtest_donate
