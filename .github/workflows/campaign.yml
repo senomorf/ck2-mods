@@ -36,7 +36,7 @@ on:
   workflow_dispatch:
     inputs:
       mods:
-        description: "Mod folders to run, separated by spaces (empty: every mod together, then each alone)"
+        description: "Mod folders to run, separated by spaces (empty: every mod together, then those that failed alone)"
         required: false
       ui:
         description: "Only UI tests, no year: a mod folder, then test names (none: all its tests); every mod is loaded"
@@ -48,7 +48,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: campaign-${{ github.ref }}
+  group: campaign-${{ github.ref }}-${{ inputs.dlc && 'dlc' || 'any' }}
   cancel-in-progress: true
 jobs:
   campaign:
@@ -135,14 +135,14 @@ jobs:
         run: |
           export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
           tools/campaign.sh --together
-      # Each mod without the others. On a pull request only the mods that failed above, to tell whether
-      # they fail on their own or because of another; on main and by hand all the chosen ones, and one
-      # that the base commit already has plays a year in that version first, whose save this version then
-      # loads (tools/campaign.sh, CAMPAIGN_BASE).
+      # Each mod without the others: only the mods that failed above, to tell whether they fail on their
+      # own or because of another; the mods named by hand; and on main all the changed ones, where one that
+      # the base commit already has plays a year in that version first, whose save this version then loads
+      # (tools/campaign.sh, CAMPAIGN_BASE).
       - name: Play a year with each mod alone
         if: >-
           ${{ !cancelled() && steps.choose.outputs.ran == 'true' && !inputs.ui &&
-              (github.event_name != 'pull_request' || steps.together.outcome == 'failure') }}
+              (github.event_name == 'push' || inputs.mods || steps.together.outcome == 'failure') }}
         env:
           MODS: ${{ steps.choose.outputs.mods }}
           BASE: ${{ steps.choose.outputs.base }}
@@ -151,7 +151,7 @@ jobs:
         run: |
           export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/alone
           failed=campaign-reports/all-mods/_together/failed.txt
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" != push ] && [ -z "$NAMED" ]; then
             if ! [ -s "$failed" ]; then echo 'no mod failed its own checks'; exit 0; fi
             MODS=$(tr '\n' ' ' < "$failed")
           elif [ -n "$BASE" ]; then

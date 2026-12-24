@@ -133,13 +133,14 @@ Two machines serve every pull request and the live test box, so the game runs (`
 - **Marked ready:** the game runs start, and start again on every push after that. Push in batches.
 - **By hand:** `gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
   -f ref=<branch> -f 'inputs[mods]=<folder>'` (or `smoke.yml`) runs the mods named on any branch, for a
-  draft that needs the game. With no `mods` it runs all of them together, then each alone.
+  draft that needs the game. With no `mods` it runs all of them together. `-F 'inputs[dlc]=true'` waits
+  for the runner that has the DLC (`docs/dlc-testing.md`).
 - **Several changes at once:** when many pull requests wait, put their commits on one branch and run
   that (owner, 2026-12-24: joint testing first). One run tests them all, each thread gets its mod's
   failures, and one merge brings them in.
 
-The campaign job plays the game with every mod first. On a pull request it then plays alone only the
-mods that failed there, which tells a mod's own fault from one that another mod brings. On `main` it
+The campaign job plays the game with every mod first, then alone only the mods that failed there, which
+tells a mod's own fault from one that another mod brings. On `main` it
 plays every changed mod alone too, from a save made with its previous version as well.
 
 CI goes before the test box, which pauses while a job runs on its host.
@@ -190,6 +191,7 @@ slows down. Then it starts the game from the save it ended with and plays one mo
   repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
   Nothing starts it by itself: it holds a runner for an hour or more [Inference: from the year times in
   #40], and vanilla's same years come first on a host that has not played them yet.
+- **With DLC:** the input `dlc` (`-F 'inputs[dlc]=true'`) waits for the runner that has them.
 - **Another start date:** the input `from` (`-f 'inputs[from]=1337.1.1'`), or `CAMPAIGN_FROM` for the
   script. Rulers, titles and wars differ from 1066's, and the vanilla side is played and cached per date.
   1337.1.1 is the last bookmark, and like 1066 it needs no DLC [Inference: only the Charlemagne and Old Gods

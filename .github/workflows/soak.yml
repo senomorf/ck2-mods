@@ -17,15 +17,19 @@ on:
       mods:
         description: "Mod folders, separated by spaces (empty: every mod)"
         required: false
+      dlc:
+        description: "Wait for the runner that has the DLC (docs/dlc-testing.md)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: soak-${{ github.ref }}
+  group: soak-${{ github.ref }}-${{ inputs.from }}-${{ inputs.dlc && 'dlc' || 'any' }}
   cancel-in-progress: false
 jobs:
   soak:
     name: long game
-    runs-on: [self-hosted, linux, ck2]
+    runs-on: ${{ fromJSON(inputs.dlc && '["self-hosted", "linux", "ck2", "ck2-dlc"]' || '["self-hosted", "linux", "ck2"]') }}
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
@@ -43,7 +47,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .campaign-cache
-          key: soak-v1-${{ steps.host.outputs.sig }}-${{ inputs.years }}-${{ inputs.from }}-${{ hashFiles('tools/campaign/**') }}
+          key: soak-v1-${{ steps.host.outputs.sig }}-${{ inputs.dlc && 'dlc' || 'any' }}-${{ inputs.years }}-${{ inputs.from }}-${{ hashFiles('tools/campaign/**') }}
       - name: Play the long game
         env:
           YEARS: ${{ inputs.years }}
