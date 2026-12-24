@@ -65,8 +65,9 @@ library or live `steam.pid`, but fails without a word when Steam gives no connec
 user (2026-12-24, `tools/steam_check.py` with the game's `libsteam_api.so` and a stand-in Steam).
 
 How long an offline login lasts is not known. Valve says it has no limit; some users report being
-asked to go online after two weeks to three months [Unverified]. The one of 2026-12-05 gave 16 of 16
-that day; on 2026-12-24 Steam answered without a signed-in user, cause not yet known (#88).
+asked to go online after two weeks to three months [Unverified]. The one of 2026-12-05 was
+still good on 2026-12-24: runs that day found no signed-in user, but because Steam had failed to
+start properly, and repairing the host brought the account back without a new sign-in (homelab#3274).
 
 ## Sources
 
