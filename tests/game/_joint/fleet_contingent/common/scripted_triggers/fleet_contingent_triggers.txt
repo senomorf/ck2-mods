@@ -1,0 +1,45 @@
+# fleet_contingent_free: an AI ruler that no test has taken and no contract of either mod binds.
+# Scope: a character.
+fleet_contingent_free = {
+	ai = yes
+	is_landed = yes
+	NOT = { has_character_flag = ck2test_ruler }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { afl_in_contract_trigger = yes }
+	NOT = { has_character_flag = alc_sending }
+	NOT = { has_character_flag = alc_hosting }
+}
+
+# fleet_contingent_ships_away: a holding of this ruler carries Allied Fleets' "Ships away". Scope: a character.
+fleet_contingent_ships_away = {
+	any_demesne_title = {
+		OR = {
+			has_holding_modifier = afl_ships_away_10
+			has_holding_modifier = afl_ships_away_1
+		}
+	}
+}
+
+# fleet_contingent_men_away: this ruler's levy is cut for the men it sent. Scope: a character.
+fleet_contingent_men_away = {
+	OR = {
+		has_character_modifier = alc_men_away_1
+		has_character_modifier = alc_men_away_2
+		has_character_modifier = alc_men_away_3
+		has_character_modifier = alc_men_away_4
+		has_character_modifier = alc_men_away_5
+		has_character_modifier = alc_men_away_6
+		has_character_modifier = alc_men_away_7
+		has_character_modifier = alc_men_away_8
+		has_character_modifier = alc_men_away_9
+		has_character_modifier = alc_men_away_10
+		has_character_modifier = alc_men_away_11
+		has_character_modifier = alc_men_away_12
+		has_character_modifier = alc_men_away_13
+		has_character_modifier = alc_men_away_14
+		has_character_modifier = alc_men_away_15
+		has_character_modifier = alc_men_away_16
+		has_character_modifier = alc_men_away_17
+		has_character_modifier = alc_men_away_18
+	}
+}
