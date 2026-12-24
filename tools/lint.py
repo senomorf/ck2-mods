@@ -12,6 +12,8 @@ Errors (exit 1):
   - unbalanced braces in a script file
   - duplicate event id, or duplicate localisation key, inside the mod
   - localisation line without ';' separators
+  - the same file path in two mods: loaded together, the game keeps one of the two files and
+    drops the other without a word (checked against every mod, whichever ones are linted)
 Warnings:
   - non-ASCII characters (check they show correctly in game)
   - UTF-8 byte order mark
@@ -37,6 +39,7 @@ MODS = ROOT / "mods"
 VANILLA = ROOT / "vanilla"
 SCRIPT_SUFFIXES = {".txt", ".gui", ".gfx", ".lua"}
 ENCODING = "cp1252"
+NOT_GAME_FILES = {"README.md", "PREFIX", ".gitkeep"}
 
 EVENT_ID = re.compile(r"^\s*id\s*=\s*([A-Za-z0-9_]+\.[0-9]+)\b", re.M)
 LOC_REF = re.compile(r"\b(?:desc|name|title)\s*=\s*([A-Za-z][A-Za-z0-9_]*)\s*(?:#|$)", re.M)
@@ -190,6 +193,24 @@ def lint_mod(folder: str, vanilla_keys: dict[str, Path], rep: Report) -> None:
             rep.warn(path, f"line {n}: localisation key {key} not found in {where}")
 
 
+def check_shared_files(folders: list[str], rep: Report) -> None:
+    """Two mods holding a file at the same path, a vanilla override for one: only one would load.
+
+    Paths compare without case, as Windows does. README, PREFIX and .gitkeep are not game files."""
+    where: dict[str, list[Path]] = {}
+    for mod in sorted(p for p in MODS.iterdir() if p.is_dir() and not p.name.startswith("_")):
+        for path in sorted(mod.rglob("*")):
+            if path.is_file() and path.name not in NOT_GAME_FILES:
+                where.setdefault(str(path.relative_to(mod)).lower(), []).append(path)
+    for paths in where.values():
+        for path in paths:
+            folder = path.relative_to(MODS).parts[0]
+            others = [p for p in paths if p != path]
+            if others and folder in folders:
+                rep.error(path, "same path in another mod, so only one of them loads when both are on: "
+                          + ", ".join(rel(p) for p in others))
+
+
 def main(argv: list[str]) -> int:
     use_cwtools = "--cwtools" in argv
     argv = [a for a in argv if a != "--cwtools"]
@@ -202,6 +223,7 @@ def main(argv: list[str]) -> int:
         lint_mod(folder, vanilla_keys, rep)
         if (MODS / folder).is_dir():
             xref.check_mod(folder, lambda kind, path, line, msg: (rep.error if kind == "error" else rep.warn)(path, f"line {line}: {msg}"))
+    check_shared_files(folders, rep)
     print(f"{len(folders)} mod(s) checked: {rep.errors} error(s), {rep.warnings} warning(s)")
     if use_cwtools and folders:
         import cwtools_check

@@ -4,6 +4,8 @@
 # tools/smoke.ps1, for the `linux smoke` job (docs/test-pipeline.md).
 #
 # Usage: tools/smoke.sh [mod...]      no mod named: every mod under mods/ but _template
+#        tools/smoke.sh --together [mod...]  the same mods, all loaded in one boot (_together/):
+#                                     its version label is the one players of the bundle compare
 #
 # Env: CK2_GAME_DIR   game folder (default /game, the runner's read-only mount)
 #      CK2_USER_DIR   CK2 user folder (default ~/.paradoxinteractive/Crusader Kings II)
@@ -39,6 +41,8 @@ limit=${SMOKE_TIMEOUT:-300} settle=${SMOKE_SETTLE:-15}
 
 [ -x "$game/ck2" ] || { echo "smoke: no executable ck2 in $game (set CK2_GAME_DIR)" >&2; exit 2; }
 command -v Xvfb >/dev/null || { echo "smoke: Xvfb is not installed" >&2; exit 2; }
+together=
+if [ "${1:-}" = --together ]; then together=1; shift; fi
 if [ "$#" -gt 0 ]; then
   mods=("$@")
 else
@@ -160,29 +164,34 @@ if [ -n "$vanilla_code" ]; then echo "baseline: version label $vanilla_code ($ou
 [ "$status" = booted ] || { echo "smoke: vanilla did not boot ($status); see $out/_baseline" >&2; exit 1; }
 norm "$out/_baseline/error.log" 2>/dev/null | sort -u > "$out/_baseline/error.norm"
 
+# One boot per mod, or one with all of them.
+runs=("${mods[@]}")
+if [ -n "$together" ]; then runs=(_together); fi
 failed=()
-for m in "${mods[@]}"; do
-  "$repo/tools/install.sh" "$m" "$ud" >/dev/null
-  boot "$m" "-mod=mod/$m.mod"
+for m in "${runs[@]}"; do
+  loads=() with=("$m")
+  if [ -n "$together" ]; then with=("${mods[@]}"); fi
+  for x in "${with[@]}"; do "$repo/tools/install.sh" "$x" "$ud" >/dev/null; loads+=("-mod=mod/$x.mod"); done
+  boot "$m" "${loads[@]}"
   if [ -z "$vanilla_code" ] || [ -z "$code" ]; then
     mp="not read (no version label in vanilla's or this boot)"
   elif [ "$code" = "$vanilla_code" ]; then
     mp="same as vanilla's ($code)"
   else
-    mp="$code, differs from vanilla's $vanilla_code: players need this mod's same version; label the pull request mp-checksum"
-    echo "::warning title=multiplayer checksum::$m changes the multiplayer checksum (main menu label)"
+    mp="$code, differs from vanilla's $vanilla_code: players need the same version of ${with[*]}; label the pull request mp-checksum"
+    [ -n "$together" ] || echo "::warning title=multiplayer checksum::$m changes the multiplayer checksum (main menu label)"
   fi
-  rm -f "$ud/mod/$m" "$ud/mod/$m.mod"
+  for x in "${with[@]}"; do rm -f "$ud/mod/$x" "$ud/mod/$x.mod"; done
   dest="$out/$m"
   norm "$dest/error.log" 2>/dev/null | grep -vxF -f "$out/_baseline/error.norm" | sort | uniq -c | sort -rn > "$dest/new-errors.txt" || true
   n=$(grep -c . "$dest/new-errors.txt" || true)
   # system.log names mod/<folder> when the game loads it, and a vanilla boot does not, so a mod
   # that never loaded cannot pass with no errors.
-  seen=false
-  if grep -aqsF "mod/$m" "$dest/system.log"; then seen=true; fi
+  seen=true
+  for x in "${with[@]}"; do grep -aqsF "mod/$x" "$dest/system.log" || seen="false ($x)"; done
   {
-    echo "CK2 smoke test: $m"
-    echo "result: $status after ${secs}s; args: -skiplauncher -debugscripts -mod=mod/$m.mod"
+    echo "CK2 smoke test: ${with[*]}"
+    echo "result: $status after ${secs}s; args: -skiplauncher -debugscripts ${loads[*]}"
     echo "mod named in logs: $seen"
     echo "new error.log lines vs baseline: $n"
     echo "multiplayer checksum (main menu label; _baseline/version.png and $m/version.png): $mp"

@@ -85,7 +85,7 @@ Fallback without Steam: zip those folders from your install (Steam > Crusader Ki
 
 ## Multiplayer
 
-Every player needs the same version of the mod, since mods change the game checksum. Install from the same GitHub release (tags `<mod>-v<version>`, built by CI) and compare the checksum in the launcher before hosting.
+Every player needs the same version of the mod, since mods change the game checksum. Install from the same GitHub release (tags `<mod>-v<version>`, or `bundle-v<version>` for all the mods in one zip, built by CI) and compare the checksum in the launcher before hosting.
 
 ## Contributing
 

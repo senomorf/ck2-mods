@@ -114,6 +114,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Smoke changed mods
+        id: smoke
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           EVENT: ${{ github.event_name }}
@@ -130,7 +131,12 @@ jobs:
             done
             if [ "${#mods[@]}" -eq 0 ]; then echo 'no mod changed'; exit 0; fi
           fi
+          echo ran=true >> "$GITHUB_OUTPUT"
           tools/smoke.sh "${mods[@]}"
+      # The version label in all-mods/_together/version.png is the one players of the bundle compare.
+      - name: Boot with every mod at once
+        if: ${{ !cancelled() && steps.smoke.outputs.ran == 'true' }}
+        run: SMOKE_OUT=$PWD/smoke-reports/all-mods tools/smoke.sh --together
       - uses: actions/upload-artifact@v7
         if: always()
         with:

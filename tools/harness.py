@@ -32,6 +32,8 @@ Test events write their own lines:
                                                per load by a probe every install adds
                                                (DLC_NAMES; docs/dlc-testing.md)
 A check that a file under tests/game/MOD/ names but that never reports fails the run (#38, step 2).
+install names the mod in the copy's own pass, fail and done lines (`CK2TEST:MOD pass <name>`), so
+when several mods run in one game (tools/campaign.sh --together), report MOD skips the others'.
 
 tests/game/MOD/log_checks.txt holds checks on the counts above, one per line ('#' at the start
 or after a space starts a comment):
@@ -229,6 +231,11 @@ def instrument_effects(text: str) -> tuple[str, list[str]]:
     return _insert(text, [(b + 1, f'\n\tlog = "{MARK} ran {n}"{NOTE}\n') for n, b in found]), [f[0] for f in found]
 
 
+def tag(text: str, mod: str) -> str:
+    """Name the mod in a test file's pass, fail and done lines: `CK2TEST:MOD pass <name>`."""
+    return re.sub(rf'(log\s*=\s*"){MARK} (pass|fail|done)\b', rf"\g<1>{MARK}:{mod} \g<2>", text)
+
+
 def _files(mod: Path, sub: str) -> list[Path]:
     return sorted((mod / sub).glob("*.txt"))
 
@@ -307,7 +314,10 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
                 print(f"harness: tests/game/{mod}/{f.relative_to(tests)} would replace a mod file", file=sys.stderr)
                 return 2
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(f, target)
+            if f.suffix == ".txt":
+                target.write_text(tag(f.read_text(encoding="latin-1"), mod), encoding="latin-1", newline="")
+            else:
+                shutil.copy2(f, target)
             added += 1
     for rel, text in dlc_probe_files().items():
         target = dest / rel
@@ -321,7 +331,7 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
     return 0
 
 
-LINE = re.compile(r"(?:EVENT \[([0-9.]+)\]:)?" + re.escape(MARK) + r" (fired|chose|took|ran|pass|fail|done|dlc)\b ?(.*)")
+LINE = re.compile(r"(?:EVENT \[([0-9.]+)\]:)?" + re.escape(MARK) + r"(?::(\w+))? (fired|chose|took|ran|pass|fail|done|dlc)\b ?(.*)")
 DLC_LINE = re.compile(r"(.+) (on|off)$")
 
 
@@ -407,7 +417,9 @@ def report(mod: str, log: Path) -> int:
         m = LINE.search(line)
         if not m:
             continue
-        date, kind, rest = m.group(1), m.group(2), m.group(3).strip()
+        date, whose, kind, rest = m.group(1), m.group(2), m.group(3), m.group(4).strip()
+        if whose and whose != mod:
+            continue  # another mod's test, in a run with several mods
         if kind == "done":
             done = True
             continue

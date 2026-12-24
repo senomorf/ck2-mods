@@ -4,6 +4,7 @@
 # driven through its menus with xdotool clicks from steps files, with a screenshot at each `shot`.
 #
 # Usage: tools/campaign.sh [mod...]      no mod named: every mod under mods/ but _template
+#        tools/campaign.sh --together [mod...]  the same mods, all loaded in one game (flow, 4)
 #        tools/campaign.sh --steps FILE  probe: boot vanilla, follow one steps file, keep everything
 #
 # Flow:
@@ -32,6 +33,10 @@
 #     in tests/game/<mod>/save_checks.txt, if there is one (save-checks.txt), and, when this
 #     version loaded the base version's save, the mod's names that save holds and this version
 #     no longer mentions (dangling.txt). A failed check or a dangling name fails the run.
+#  4. with --together: one year, from vanilla's save, with all the mods loaded in the same game, each
+#     with its in-game tests, to catch mods that break each other. Each mod's checks (3) then read
+#     the shared logs and save: reports in _together/, each mod's part in _together/<mod>/. An error
+#     line that names no mod is a warning, as in 3. CAMPAIGN_BASE does not apply.
 #
 # Steps files, one step per line ('#' starts a comment):
 #   shot NAME               screenshot to <report>/NN-NAME.png
@@ -90,8 +95,9 @@ start_date=${CAMPAIGN_START:-1067.1.1} end_date=${CAMPAIGN_END:-1068.1.1}
 limit=${CAMPAIGN_TIMEOUT:-1500}
 steps_dir=$repo/tools/campaign
 
-probe=
+probe='' together=''
 if [ "${1:-}" = --steps ]; then probe=${2:?usage: tools/campaign.sh --steps FILE}; shift 2; fi
+if [ "${1:-}" = --together ]; then together=1; shift; fi
 if [ "$#" -gt 0 ]; then
   mods=("$@")
 elif [ -n "$probe" ]; then
@@ -554,12 +560,165 @@ else
   fi
 fi
 
+# play NAME [game args...]: load the save in "save games" with these arguments, follow continue.txt
+# and run to $to; sets $year and $mcpu (the year's wall and CPU seconds, empty when it failed) and
+# keeps the last save in $work/last.ck2.
+play() {
+  local name=$1; shift
+  mapfile -t args < <(launch_args "$steps_dir/continue.txt")
+  year='' mcpu=''
+  rm -f "$work/last.ck2"
+  start "$name" "$@" "${args[@]}"
+  if run_steps "$steps_dir/continue.txt"; then
+    year_start
+    if wait_save "$to" "$limit" any; then
+      cp -p "$save" "$work/last.ck2"; year=$((SECONDS - t0)); year_end; mcpu=$ycpu
+    else
+      fail "did not reach $to"
+    fi
+  fi
+  stop
+}
+
+# speed_report WHAT: set $speed, the run in $dest against vanilla (#40): milliseconds per game day
+# over the year's second half (tick_rate), against vanilla's measured the same way from the same save
+# on this host (the workflow keys the cache on the host). Above CAMPAIGN_SLOW_RATIO, when vanilla's
+# figure came from another job's cache, vanilla plays the year again in this job (control_year), and
+# only that ratio warns. It never fails the run. The year's wall and CPU seconds are reported for
+# information only: they include continue.txt's steps at lower speeds, which on the faster host hid a
+# mod that touched every character 15 times a day.
+speed_report() {
+  local run=$dest mday mdays vd vy vc slow info ratio
+  read -r mday mdays _ <<< "$(tick_rate "$dest/ticks.txt" "$to")" || true
+  vd=$(cat "$out/_vanilla/day-ms" 2>/dev/null || true)
+  vy=$(cat "$out/_vanilla/year-seconds" 2>/dev/null || true)
+  vc=$(cat "$out/_vanilla/year-cpu" 2>/dev/null || true)
+  slow=${CAMPAIGN_SLOW_RATIO:-1.5}
+  info="the year took ${year:-?}s (vanilla's ${vy:-?}s), game CPU ${mcpu:-?}s (vanilla's ${vc:-?}s)"
+  if [ -n "${mday:-}" ] && [ -n "$vd" ] && [ "$vd" -gt 0 ]; then
+    ratio=$(awk -v a="$mday" -v b="$vd" 'BEGIN { printf "%.2f", a / b }')
+    speed="a game day took ${mday} ms over ${mdays} days, vanilla's ${vd} ms: ratio $ratio"
+    [ ! -f "$out/_vanilla/cached-steps.log" ] || speed="$speed (vanilla's from the cache: another job on this host)"
+    cday=''
+    if [ -f "$out/_vanilla/cached-steps.log" ] && awk -v r="$ratio" -v t="$slow" 'BEGIN { exit !(r > t) }'; then
+      control_year; dest=$run
+      if [ -n "$cday" ] && [ "$cday" -gt 0 ]; then
+        ratio=$(awk -v a="$mday" -v b="$cday" 'BEGIN { printf "%.2f", a / b }')
+        speed="$speed; vanilla again from the same save in this job: ${cday} ms, ratio $ratio"
+      else
+        speed="$speed; vanilla's second run measured no game days (see _vanilla.control), so this ratio stands"
+      fi
+    fi
+    if awk -v r="$ratio" -v t="$slow" 'BEGIN { exit !(r > t) }'; then
+      speed="$speed; warning: slower than $slow times vanilla"
+      echo "::warning title=campaign speed::$1: a game day took $ratio times vanilla's (${mday} ms against ${cday:-$vd} ms)"
+    fi
+  else
+    speed="not measured (no game days from this run or vanilla's)"
+  fi
+  speed="$speed; $info"
+}
+
+# check_mod MOD DIR: MOD's checks on the run in $dest, written to DIR: the harness's report
+# (harness.txt), the save's state (save-checks.txt: tests/game/MOD/save_checks.txt on the last save,
+# and names the base version's save $loaded holds that this version dropped, #20: the game logs
+# nothing for those), and the new error lines that name the mod (mod-errors.txt; names.txt holds the
+# names). Sets $nm, their number, and $seen, and returns 1 when any of it fails.
+check_mod() {
+  local m=$1 dir=$2 prefix hs=0 ss=0 dirs
+  prefix=$(tr -d '[:space:]' < "$repo/mods/$m/PREFIX" 2>/dev/null || true)
+  mkdir -p "$dir"
+  python3 "$repo/tools/harness.py" report "$m" "$dest/game.log" > "$dir/harness.txt" || hs=$?
+  {
+    echo "Save checks: $m"
+    if [ -f "$repo/tests/game/$m/save_checks.txt" ]; then
+      if [ -f "$work/last.ck2" ]; then
+        python3 "$repo/tools/ck2save.py" "$work/last.ck2" check "$repo/tests/game/$m/save_checks.txt" || ss=1
+      else
+        echo "CK2SAVE fail no save from this run to check"; ss=1
+      fi
+    else
+      echo "no tests/game/$m/save_checks.txt"
+    fi
+    if [ -n "$loaded" ] && [ -n "$prefix" ]; then
+      dirs=("$repo/mods/$m"); [ ! -d "$repo/tests/game/$m" ] || dirs+=("$repo/tests/game/$m")
+      if python3 "$repo/tools/ck2save.py" "$loaded" dangling "$prefix" "${dirs[@]}" > "$dir/dangling.txt"; then
+        echo "dangling names in the base version's save: none"
+      else
+        echo "CK2SAVE fail dangling names: the base version's save holds these, and this version no longer mentions them"
+        echo "(remove nothing old saves hold, or label the pull request save-breaking):"
+        cat "$dir/dangling.txt"; ss=1
+      fi
+    fi
+  } > "$dir/save-checks.txt"
+  {
+    printf '%s\n' "$m"
+    [ -z "$prefix" ] || printf '%s_\n%s.\n' "$prefix" "$prefix"
+    (cd "$repo/mods/$m" && find . -type f ! -name PREFIX ! -name README.md ! -name .gitkeep -printf '%f\n')
+    [ ! -d "$repo/tests/game/$m" ] || find "$repo/tests/game/$m" -type f ! -name log_checks.txt ! -name save_checks.txt -printf '%f\n'
+  } | grep -v '^$' | sort -u > "$dir/names.txt"
+  grep -iF -f "$dir/names.txt" "$dest/new-errors.txt" > "$dir/mod-errors.txt" || true
+  nm=$(grep -c . "$dir/mod-errors.txt" || true) seen=false
+  if grep -aqsF "mod/$m" "$dest/system.log"; then seen=true; fi
+  [ "$nm" -eq 0 ] && [ "$seen" = true ] && [ "$hs" -eq 0 ] && [ "$ss" -eq 0 ]
+}
+# new_errors: the run's error.log lines that vanilla's run does not have, in $dest/new-errors.txt.
+new_errors() {
+  norm "$dest/error.log" 2>/dev/null | grep -vxF -f "$out/_vanilla/error.norm" | sort | uniq -c | sort -rn > "$dest/new-errors.txt" || true
+}
+
 # 2. each mod, from vanilla's save
 dates
 [ "$first" = "$start_date" ] || log "vanilla's start save is dated $first, not $start_date: the runs go to $end instead of $end_date"
+# Every mod at once (--together): one game from vanilla's save, then each mod's own checks.
+if [ -n "$together" ]; then
+  rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work"/*.ck2 "$saves/"
+  to=$end loaded='' loads=() bad=()
+  for m in "${mods[@]}"; do
+    python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
+    cp "$repo/mods/$m.mod" "$ud/mod/"; loads+=("-mod=mod/$m.mod")
+  done
+  rm -rf "${ud:?}/mod/ck2tick"; cp -r "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
+  play _together "${loads[@]}" "-mod=mod/ck2tick.mod"
+  for m in "${mods[@]}" ck2tick; do rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"; done
+  speed_report "all mods together"
+  new_errors
+  for m in "${mods[@]}"; do
+    ok=ok; check_mod "$m" "$dest/$m" || { ok=FAILED; bad+=("$m"); }
+    {
+      echo "== $m, loaded with the others: $ok"
+      echo "mod named in logs: $seen"
+      echo "new error.log lines that name the mod: $nm"
+      cat "$dest/$m/mod-errors.txt"
+      echo
+      cat "$dest/$m/harness.txt"
+      echo
+      cat "$dest/$m/save-checks.txt"
+      echo
+    } > "$dest/$m/report.txt"
+  done
+  rm -f "$work/last.ck2"
+  sort -u "$dest"/*/names.txt > "$dest/names.txt"
+  grep -viF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
+  {
+    echo "CK2 campaign test, all mods in one game: ${mods[*]}"
+    echo "result: $result (vanilla's $first save loaded with every mod, run to $to)"
+    echo "speed: $speed"
+    echo "new error.log lines that name no mod (warnings): $(grep -c . "$dest/other-errors.txt" || true)"
+    head -n 50 "$dest/other-errors.txt"
+    echo
+    for m in "${mods[@]}"; do cat "$dest/$m/report.txt"; done
+  } > "$dest/report.txt"
+  cat "$dest/report.txt"
+  if [ "$result" != ok ] || [ "${#bad[@]}" -gt 0 ]; then
+    echo "failed together: ${bad[*]:-the run itself ($result)}"; exit 1
+  fi
+  echo "all mods clean together: ${mods[*]}"
+  exit
+fi
+
 failed=()
 for m in "${mods[@]}"; do
-  prefix=$(tr -d '[:space:]' < "$repo/mods/$m/PREFIX" 2>/dev/null || true)
   rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work"/*.ck2 "$saves/"
   from="vanilla's $first save" to=$end loaded=
   # 2a. a mod that CAMPAIGN_BASE has and this version changes: play the year with the base version
@@ -603,94 +762,14 @@ for m in "${mods[@]}"; do
   python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
   cp -r "$ticks"/. "$ud/mod/$m/"   # the game-day clock; the harness neither traces nor counts it
   cp "$repo/mods/$m.mod" "$ud/mod/"
-  mapfile -t args < <(launch_args "$steps_dir/continue.txt")
-  start "$m" "-mod=mod/$m.mod" "${args[@]}"
-  if run_steps "$steps_dir/continue.txt"; then
-    year_start
-    if wait_save "$to" "$limit" any; then
-      cp -p "$save" "$work/last.ck2"; year=$((SECONDS - t0)); year_end; mcpu=$ycpu
-    else
-      fail "did not reach $to"
-    fi
-  fi
-  stop
+  play "$m" "-mod=mod/$m.mod"
   rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"
-  dest="$out/$m"
-  hs=0; python3 "$repo/tools/harness.py" report "$m" "$dest/game.log" > "$dest/harness.txt" || hs=$?
-  # The save's state: checks from tests/game/$m/save_checks.txt on the last save, and names the
-  # base version's save holds that this version dropped (#20: the game logs nothing for those).
-  # Speed (#40): milliseconds per game day over the year's second half (tick_rate), against vanilla's
-  # measured the same way from the same save on this host (the workflow keys the cache on the host).
-  # Above CAMPAIGN_SLOW_RATIO, when vanilla's figure came from another job's cache, vanilla plays the
-  # year again in this job (control_year), and only that ratio warns. It never fails the run. The
-  # year's wall and CPU seconds are reported for information only: they include continue.txt's steps
-  # at lower speeds, which on the faster host hid a mod that touched every character 15 times a day.
-  read -r mday mdays _ <<< "$(tick_rate "$dest/ticks.txt" "$to")" || true
-  vd=$(cat "$out/_vanilla/day-ms" 2>/dev/null || true)
-  vy=$(cat "$out/_vanilla/year-seconds" 2>/dev/null || true)
-  vc=$(cat "$out/_vanilla/year-cpu" 2>/dev/null || true)
-  slow=${CAMPAIGN_SLOW_RATIO:-1.5}
-  info="the year took ${year:-?}s (vanilla's ${vy:-?}s), game CPU ${mcpu:-?}s (vanilla's ${vc:-?}s)"
-  if [ -n "${mday:-}" ] && [ -n "$vd" ] && [ "$vd" -gt 0 ]; then
-    ratio=$(awk -v a="$mday" -v b="$vd" 'BEGIN { printf "%.2f", a / b }')
-    speed="a game day took ${mday} ms over ${mdays} days, vanilla's ${vd} ms: ratio $ratio"
-    [ ! -f "$out/_vanilla/cached-steps.log" ] || speed="$speed (vanilla's from the cache: another job on this host)"
-    cday=''
-    if [ -f "$out/_vanilla/cached-steps.log" ] && awk -v r="$ratio" -v t="$slow" 'BEGIN { exit !(r > t) }'; then
-      control_year; dest="$out/$m"
-      if [ -n "$cday" ] && [ "$cday" -gt 0 ]; then
-        ratio=$(awk -v a="$mday" -v b="$cday" 'BEGIN { printf "%.2f", a / b }')
-        speed="$speed; vanilla again from the same save in this job: ${cday} ms, ratio $ratio"
-      else
-        speed="$speed; vanilla's second run measured no game days (see _vanilla.control), so this ratio stands"
-      fi
-    fi
-    if awk -v r="$ratio" -v t="$slow" 'BEGIN { exit !(r > t) }'; then
-      speed="$speed; warning: slower than $slow times vanilla"
-      echo "::warning title=campaign speed::$m: a game day took $ratio times vanilla's (${mday} ms against ${cday:-$vd} ms)"
-    fi
-  else
-    speed="not measured (no game days from this run or vanilla's)"
-  fi
-  speed="$speed; $info"
-  year='' mcpu='' mday='' mdays=''
-  ss=0
-  {
-    echo "Save checks: $m"
-    if [ -f "$repo/tests/game/$m/save_checks.txt" ]; then
-      if [ -f "$work/last.ck2" ]; then
-        python3 "$repo/tools/ck2save.py" "$work/last.ck2" check "$repo/tests/game/$m/save_checks.txt" || ss=1
-      else
-        echo "CK2SAVE fail no save from this run to check"; ss=1
-      fi
-    else
-      echo "no tests/game/$m/save_checks.txt"
-    fi
-    if [ -n "$loaded" ] && [ -n "$prefix" ]; then
-      dirs=("$repo/mods/$m"); [ ! -d "$repo/tests/game/$m" ] || dirs+=("$repo/tests/game/$m")
-      if python3 "$repo/tools/ck2save.py" "$loaded" dangling "$prefix" "${dirs[@]}" > "$dest/dangling.txt"; then
-        echo "dangling names in the base version's save: none"
-      else
-        echo "CK2SAVE fail dangling names: the base version's save holds these, and this version no longer mentions them"
-        echo "(remove nothing old saves hold, or label the pull request save-breaking):"
-        cat "$dest/dangling.txt"; ss=1
-      fi
-    fi
-  } > "$dest/save-checks.txt"
+  speed_report "$m"
+  # 3. the run's new error lines, split by whether they name the mod, and its checks
+  new_errors
+  ok=yes; check_mod "$m" "$dest" || ok=''
   rm -f "$work/last.ck2"
-  # 3. new lines, split by whether they name the mod
-  norm "$dest/error.log" 2>/dev/null | grep -vxF -f "$out/_vanilla/error.norm" | sort | uniq -c | sort -rn > "$dest/new-errors.txt" || true
-  {
-    printf '%s\n' "$m"
-    [ -z "$prefix" ] || printf '%s_\n%s.\n' "$prefix" "$prefix"
-    (cd "$repo/mods/$m" && find . -type f ! -name PREFIX ! -name README.md -printf '%f\n')
-    [ ! -d "$repo/tests/game/$m" ] || find "$repo/tests/game/$m" -type f -printf '%f\n'
-  } | grep -v '^$' | sort -u > "$dest/names.txt"
-  grep -iF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/mod-errors.txt" || true
   grep -viF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
-  nm=$(grep -c . "$dest/mod-errors.txt" || true) no=$(grep -c . "$dest/other-errors.txt" || true)
-  seen=false
-  if grep -aqsF "mod/$m" "$dest/system.log"; then seen=true; fi
   {
     echo "CK2 campaign test: $m"
     echo "result: $result ($from loaded with this version, run to $to)"
@@ -698,7 +777,7 @@ for m in "${mods[@]}"; do
     echo "speed: $speed"
     echo "new error.log lines that name the mod: $nm"
     cat "$dest/mod-errors.txt"
-    echo "other new error.log lines (warnings; the game's own runtime errors vary between runs): $no"
+    echo "other new error.log lines (warnings; the game's own runtime errors vary between runs): $(grep -c . "$dest/other-errors.txt" || true)"
     head -n 50 "$dest/other-errors.txt"
     echo
     cat "$dest/harness.txt"
@@ -706,7 +785,7 @@ for m in "${mods[@]}"; do
     cat "$dest/save-checks.txt"
   } > "$dest/report.txt"
   cat "$dest/report.txt"
-  if [ "$result" != ok ] || [ "$nm" -gt 0 ] || [ "$seen" != true ] || [ "$hs" -ne 0 ] || [ "$ss" -ne 0 ]; then failed+=("$m"); fi
+  if [ "$result" != ok ] || [ -z "$ok" ]; then failed+=("$m"); fi
 done
 [ "${#failed[@]}" -eq 0 ] || { echo "failed: ${failed[*]}"; exit 1; }
 echo "all mods clean: ${mods[*]}"
