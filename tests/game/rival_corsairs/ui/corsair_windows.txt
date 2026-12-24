@@ -73,10 +73,10 @@ key grave
 seetext 15 Demand that he call them off
 shot named
 movetext 5 Demand that he call them off
-seetext 10 recall the corsairs
+seetext 10 paymaster.    # one word, since the ruler's name before it decides where the line breaks
 shot named_a
 movetext 5 Let every court know what he has done.
-seetext 10 You think worse of
+seetext 10 prestige.
 shot named_b
 movetext 5 Say nothing, and remember.
 wait 3
@@ -101,7 +101,7 @@ movetext 5 Pay, and recall them.
 seetext 10 The corsairs leave his coast.
 shot demand_a
 movetext 5 I know nothing of any corsairs.
-seetext 10 The corsairs stay.
+seetext 10 opinion,
 shot demand_b
 clicktext 5 Pay, and recall them.
 until 20 CK2TEST chose crs.6 EVTOPTA_crs_6 root=101515
