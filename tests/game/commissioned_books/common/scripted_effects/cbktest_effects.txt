@@ -12,7 +12,7 @@ cbktest_make_soldier_effect = {
 		culture = ROOT
 		female = no
 		age = 35
-		attributes = { martial = 22 diplomacy = 5 stewardship = 5 intrigue = 5 learning = 9 }
+		attributes = { martial = 22 diplomacy = 1 stewardship = 1 intrigue = 1 learning = 9 }
 	}
 	new_character = { save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
 }

@@ -19,9 +19,11 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 3 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 1 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
 	if = { limit = { check_variable = { which = global_cbktest_paid value = 29.5 } NOT = { check_variable = { which = global_cbktest_paid value = 600.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 29.5 } NOT = { check_variable = { which = global_cbktest_paid value = 600.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 29.5 } NOT = { check_variable = { which = global_cbktest_paid value = 600.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = cbk_grade value = 2 }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_before value = wealth } }
@@ -32,9 +34,11 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 2 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 1 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
 	if = { limit = { check_variable = { which = global_cbktest_paid value = 39.5 } NOT = { check_variable = { which = global_cbktest_paid value = 800.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 39.5 } NOT = { check_variable = { which = global_cbktest_paid value = 800.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 39.5 } NOT = { check_variable = { which = global_cbktest_paid value = 800.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = cbk_grade value = 3 }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_before value = wealth } }
@@ -44,10 +48,12 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
-	multiply_variable = { which = global_cbktest_off value = 1.5714 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 54.5 } NOT = { check_variable = { which = global_cbktest_paid value = 1100.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 54.5 } NOT = { check_variable = { which = global_cbktest_paid value = 1100.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	multiply_variable = { which = global_cbktest_off value = 11 }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 7 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
+	if = { limit = { check_variable = { which = global_cbktest_paid value = 54.5 } NOT = { check_variable = { which = global_cbktest_paid value = 1100.5 } } check_variable = { which = global_cbktest_off value = -7 } NOT = { check_variable = { which = global_cbktest_off value = 7 } } } log = "CK2TEST pass a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 54.5 } NOT = { check_variable = { which = global_cbktest_paid value = 1100.5 } } check_variable = { which = global_cbktest_off value = -7 } NOT = { check_variable = { which = global_cbktest_off value = 7 } } } } log = "CK2TEST fail a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_before value = wealth } }
 	cbk_pay_extra_effect = yes
@@ -67,9 +73,11 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 1 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
 	if = { limit = { check_variable = { which = global_cbktest_paid value = 7.5 } NOT = { check_variable = { which = global_cbktest_paid value = 160.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 7.5 } NOT = { check_variable = { which = global_cbktest_paid value = 160.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 7.5 } NOT = { check_variable = { which = global_cbktest_paid value = 160.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -97,9 +105,11 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 1 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
 	if = { limit = { check_variable = { which = global_cbktest_paid value = 11.5 } NOT = { check_variable = { which = global_cbktest_paid value = 240.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 11.5 } NOT = { check_variable = { which = global_cbktest_paid value = 240.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 11.5 } NOT = { check_variable = { which = global_cbktest_paid value = 240.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -127,9 +137,11 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 1 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
 	if = { limit = { check_variable = { which = global_cbktest_paid value = 19.5 } NOT = { check_variable = { which = global_cbktest_paid value = 400.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 19.5 } NOT = { check_variable = { which = global_cbktest_paid value = 400.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 19.5 } NOT = { check_variable = { which = global_cbktest_paid value = 400.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -157,9 +169,11 @@ cbktest_prices_effect = {
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
-	subtract_variable = { which = global_cbktest_off which = global_cbktest_paid }
+	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
+	multiply_variable = { which = global_cbktest_due value = 1 }
+	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
 	if = { limit = { check_variable = { which = global_cbktest_paid value = 31.5 } NOT = { check_variable = { which = global_cbktest_paid value = 640.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 31.5 } NOT = { check_variable = { which = global_cbktest_paid value = 640.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 31.5 } NOT = { check_variable = { which = global_cbktest_paid value = 640.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -1734,8 +1748,8 @@ cbktest_copies_effect = {
 	if = { limit = { is_variable_equal = { which = cbktest_bad value = 0 } } log = "CK2TEST pass every book has its own copy" }
 }
 
-# Every work: ordered worst first, each comes out as asked, one the patron already has comes out one
-# better, and only the best on a subject counts. Scope and ROOT: a character without books, of a dynasty.
+# Every work: ordered worst first, each comes out as asked, and one the patron already has comes out one
+# better. Scope and ROOT: a character without books, of a dynasty.
 cbktest_works_effect = {
 	save_event_target_as = cbk_author
 	set_variable = { which = cbk_subject value = 1 }
@@ -1751,9 +1765,8 @@ cbktest_works_effect = {
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
 	cbk_give_work_effect = yes
-	if = { limit = { has_artifact = cbk_war_1 has_artifact = cbk_war_2 has_artifact = cbk_war_3 has_artifact = cbk_war_4 any_artifact = { artifact_type = cbk_war_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_war_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_war_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_war_4 is_artifact_active = yes } } log = "CK2TEST pass works on subject 1 climb to the best, and only the best counts" }
-	if = { limit = { NAND = { has_artifact = cbk_war_1 has_artifact = cbk_war_2 has_artifact = cbk_war_3 has_artifact = cbk_war_4 any_artifact = { artifact_type = cbk_war_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_war_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_war_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_war_4 is_artifact_active = yes } } } log = "CK2TEST fail works on subject 1 climb to the best, and only the best counts: quality [Root.cbk_quality.GetValue] at the end" }
-	any_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }
+	if = { limit = { has_artifact = cbk_war_1 has_artifact = cbk_war_2 has_artifact = cbk_war_3 has_artifact = cbk_war_4 } log = "CK2TEST pass works on subject 1 climb to the best" }
+	if = { limit = { NAND = { has_artifact = cbk_war_1 has_artifact = cbk_war_2 has_artifact = cbk_war_3 has_artifact = cbk_war_4 } } log = "CK2TEST fail works on subject 1 climb to the best: quality [Root.cbk_quality.GetValue] at the end" }
 	set_variable = { which = cbk_subject value = 2 }
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
@@ -1767,9 +1780,8 @@ cbktest_works_effect = {
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
 	cbk_give_work_effect = yes
-	if = { limit = { has_artifact = cbk_court_1 has_artifact = cbk_court_2 has_artifact = cbk_court_3 has_artifact = cbk_court_4 any_artifact = { artifact_type = cbk_court_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_court_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_court_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_court_4 is_artifact_active = yes } } log = "CK2TEST pass works on subject 2 climb to the best, and only the best counts" }
-	if = { limit = { NAND = { has_artifact = cbk_court_1 has_artifact = cbk_court_2 has_artifact = cbk_court_3 has_artifact = cbk_court_4 any_artifact = { artifact_type = cbk_court_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_court_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_court_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_court_4 is_artifact_active = yes } } } log = "CK2TEST fail works on subject 2 climb to the best, and only the best counts: quality [Root.cbk_quality.GetValue] at the end" }
-	any_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }
+	if = { limit = { has_artifact = cbk_court_1 has_artifact = cbk_court_2 has_artifact = cbk_court_3 has_artifact = cbk_court_4 } log = "CK2TEST pass works on subject 2 climb to the best" }
+	if = { limit = { NAND = { has_artifact = cbk_court_1 has_artifact = cbk_court_2 has_artifact = cbk_court_3 has_artifact = cbk_court_4 } } log = "CK2TEST fail works on subject 2 climb to the best: quality [Root.cbk_quality.GetValue] at the end" }
 	set_variable = { which = cbk_subject value = 3 }
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
@@ -1783,9 +1795,8 @@ cbktest_works_effect = {
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
 	cbk_give_work_effect = yes
-	if = { limit = { has_artifact = cbk_realm_1 has_artifact = cbk_realm_2 has_artifact = cbk_realm_3 has_artifact = cbk_realm_4 any_artifact = { artifact_type = cbk_realm_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_realm_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_realm_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_realm_4 is_artifact_active = yes } } log = "CK2TEST pass works on subject 3 climb to the best, and only the best counts" }
-	if = { limit = { NAND = { has_artifact = cbk_realm_1 has_artifact = cbk_realm_2 has_artifact = cbk_realm_3 has_artifact = cbk_realm_4 any_artifact = { artifact_type = cbk_realm_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_realm_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_realm_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_realm_4 is_artifact_active = yes } } } log = "CK2TEST fail works on subject 3 climb to the best, and only the best counts: quality [Root.cbk_quality.GetValue] at the end" }
-	any_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }
+	if = { limit = { has_artifact = cbk_realm_1 has_artifact = cbk_realm_2 has_artifact = cbk_realm_3 has_artifact = cbk_realm_4 } log = "CK2TEST pass works on subject 3 climb to the best" }
+	if = { limit = { NAND = { has_artifact = cbk_realm_1 has_artifact = cbk_realm_2 has_artifact = cbk_realm_3 has_artifact = cbk_realm_4 } } log = "CK2TEST fail works on subject 3 climb to the best: quality [Root.cbk_quality.GetValue] at the end" }
 	set_variable = { which = cbk_subject value = 4 }
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
@@ -1799,9 +1810,8 @@ cbktest_works_effect = {
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
 	cbk_give_work_effect = yes
-	if = { limit = { has_artifact = cbk_faith_1 has_artifact = cbk_faith_2 has_artifact = cbk_faith_3 has_artifact = cbk_faith_4 any_artifact = { artifact_type = cbk_faith_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_faith_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_faith_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_faith_4 is_artifact_active = yes } } log = "CK2TEST pass works on subject 4 climb to the best, and only the best counts" }
-	if = { limit = { NAND = { has_artifact = cbk_faith_1 has_artifact = cbk_faith_2 has_artifact = cbk_faith_3 has_artifact = cbk_faith_4 any_artifact = { artifact_type = cbk_faith_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_faith_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_faith_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_faith_4 is_artifact_active = yes } } } log = "CK2TEST fail works on subject 4 climb to the best, and only the best counts: quality [Root.cbk_quality.GetValue] at the end" }
-	any_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }
+	if = { limit = { has_artifact = cbk_faith_1 has_artifact = cbk_faith_2 has_artifact = cbk_faith_3 has_artifact = cbk_faith_4 } log = "CK2TEST pass works on subject 4 climb to the best" }
+	if = { limit = { NAND = { has_artifact = cbk_faith_1 has_artifact = cbk_faith_2 has_artifact = cbk_faith_3 has_artifact = cbk_faith_4 } } log = "CK2TEST fail works on subject 4 climb to the best: quality [Root.cbk_quality.GetValue] at the end" }
 	set_variable = { which = cbk_subject value = 5 }
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
@@ -1815,8 +1825,48 @@ cbktest_works_effect = {
 	set_variable = { which = cbk_quality value = 1 }
 	cbk_improve_quality_effect = yes
 	cbk_give_work_effect = yes
-	if = { limit = { has_artifact = cbk_house_1 has_artifact = cbk_house_2 has_artifact = cbk_house_3 has_artifact = cbk_house_4 any_artifact = { artifact_type = cbk_house_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_house_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_house_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_house_4 is_artifact_active = yes } } log = "CK2TEST pass works on subject 5 climb to the best, and only the best counts" }
-	if = { limit = { NAND = { has_artifact = cbk_house_1 has_artifact = cbk_house_2 has_artifact = cbk_house_3 has_artifact = cbk_house_4 any_artifact = { artifact_type = cbk_house_1 is_artifact_active = no } any_artifact = { artifact_type = cbk_house_2 is_artifact_active = no } any_artifact = { artifact_type = cbk_house_3 is_artifact_active = no } any_artifact = { artifact_type = cbk_house_4 is_artifact_active = yes } } } log = "CK2TEST fail works on subject 5 climb to the best, and only the best counts: quality [Root.cbk_quality.GetValue] at the end" }
+	if = { limit = { has_artifact = cbk_house_1 has_artifact = cbk_house_2 has_artifact = cbk_house_3 has_artifact = cbk_house_4 } log = "CK2TEST pass works on subject 5 climb to the best" }
+	if = { limit = { NAND = { has_artifact = cbk_house_1 has_artifact = cbk_house_2 has_artifact = cbk_house_3 has_artifact = cbk_house_4 } } log = "CK2TEST fail works on subject 5 climb to the best: quality [Root.cbk_quality.GetValue] at the end" }
+}
+
+# A day after cbktest_works_effect only the best work on each subject counts (on the same day the older
+# ones still did). Then the works go. Scope and ROOT: as there.
+cbktest_works_rest_effect = {
+	set_variable = { which = cbktest_active value = 0 }
+	if = { limit = { any_artifact = { artifact_type = cbk_war_1 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_war_2 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 10 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_war_3 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 100 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_war_4 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1000 } }
+	if = { limit = { is_variable_equal = { which = cbktest_active value = 1000 } } log = "CK2TEST pass only the best work on subject 1 counts" }
+	if = { limit = { NAND = { is_variable_equal = { which = cbktest_active value = 1000 } } } log = "CK2TEST fail only the best work on subject 1 counts: [Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)" }
+	set_variable = { which = cbktest_active value = 0 }
+	if = { limit = { any_artifact = { artifact_type = cbk_court_1 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_court_2 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 10 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_court_3 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 100 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_court_4 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1000 } }
+	if = { limit = { is_variable_equal = { which = cbktest_active value = 1000 } } log = "CK2TEST pass only the best work on subject 2 counts" }
+	if = { limit = { NAND = { is_variable_equal = { which = cbktest_active value = 1000 } } } log = "CK2TEST fail only the best work on subject 2 counts: [Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)" }
+	set_variable = { which = cbktest_active value = 0 }
+	if = { limit = { any_artifact = { artifact_type = cbk_realm_1 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_realm_2 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 10 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_realm_3 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 100 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_realm_4 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1000 } }
+	if = { limit = { is_variable_equal = { which = cbktest_active value = 1000 } } log = "CK2TEST pass only the best work on subject 3 counts" }
+	if = { limit = { NAND = { is_variable_equal = { which = cbktest_active value = 1000 } } } log = "CK2TEST fail only the best work on subject 3 counts: [Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)" }
+	set_variable = { which = cbktest_active value = 0 }
+	if = { limit = { any_artifact = { artifact_type = cbk_faith_1 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_faith_2 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 10 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_faith_3 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 100 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_faith_4 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1000 } }
+	if = { limit = { is_variable_equal = { which = cbktest_active value = 1000 } } log = "CK2TEST pass only the best work on subject 4 counts" }
+	if = { limit = { NAND = { is_variable_equal = { which = cbktest_active value = 1000 } } } log = "CK2TEST fail only the best work on subject 4 counts: [Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)" }
+	set_variable = { which = cbktest_active value = 0 }
+	if = { limit = { any_artifact = { artifact_type = cbk_house_1 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_house_2 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 10 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_house_3 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 100 } }
+	if = { limit = { any_artifact = { artifact_type = cbk_house_4 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1000 } }
+	if = { limit = { is_variable_equal = { which = cbktest_active value = 1000 } } log = "CK2TEST pass only the best work on subject 5 counts" }
+	if = { limit = { NAND = { is_variable_equal = { which = cbktest_active value = 1000 } } } log = "CK2TEST fail only the best work on subject 5 counts: [Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)" }
 	any_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }
 }
 

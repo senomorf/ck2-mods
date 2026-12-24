@@ -107,7 +107,17 @@ character_event = {
 		cbktest_copies_effect = yes
 		cbktest_works_effect = yes
 		cbktest_odds_effect = yes
+		character_event = { id = cbktest.72 days = 1 }
 	}
+}
+
+# cbktest.72: which works count, a day later. ROOT: the same courtier.
+character_event = {
+	id = cbktest.72
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = { cbktest_works_rest_effect = yes }
 }
 
 # cbktest.10: a work on war by a master at court, through the menu.
@@ -121,8 +131,14 @@ character_event = {
 		cbktest_make_soldier_effect = yes
 		if = { limit = { event_target:cbktest_scholar = { cbk_war_author_3_trigger = yes cbk_writes_for_root_trigger = yes NOT = { cbk_war_author_2_trigger = yes } } } log = "CK2TEST pass a scholar with martial 22 is a master on war" }
 		if = { limit = { NAND = { event_target:cbktest_scholar = { cbk_war_author_3_trigger = yes cbk_writes_for_root_trigger = yes NOT = { cbk_war_author_2_trigger = yes } } } } log = "CK2TEST fail a scholar with martial 22 is a master on war: [cbktest_scholar.GetID]" }
-		if = { limit = { event_target:cbktest_scholar = { NOT = { cbk_court_author_trigger = yes } NOT = { cbk_realm_author_trigger = yes } NOT = { cbk_faith_author_trigger = yes } } } log = "CK2TEST pass a scholar can't write on what they don't know" }
-		if = { limit = { NAND = { event_target:cbktest_scholar = { NOT = { cbk_court_author_trigger = yes } NOT = { cbk_realm_author_trigger = yes } NOT = { cbk_faith_author_trigger = yes } } } } log = "CK2TEST fail a scholar can't write on what they don't know: [cbktest_scholar.GetID]" }
+		export_to_variable = { which = cbktest_diplomacy value = diplomacy who = event_target:cbktest_scholar }
+		export_to_variable = { which = cbktest_stewardship value = stewardship who = event_target:cbktest_scholar }
+		export_to_variable = { which = cbktest_learning value = learning who = event_target:cbktest_scholar }
+		if = { limit = { event_target:cbktest_scholar = { NOT = { cbk_court_author_trigger = yes } NOT = { cbk_realm_author_trigger = yes } } } log = "CK2TEST pass a scholar can't write on what they don't know" }
+		if = { limit = { NAND = { event_target:cbktest_scholar = { NOT = { cbk_court_author_trigger = yes } NOT = { cbk_realm_author_trigger = yes } } } } log = "CK2TEST fail a scholar can't write on what they don't know: diplomacy [Root.cbktest_diplomacy.GetValue], stewardship [Root.cbktest_stewardship.GetValue]" }
+		if = { limit = { event_target:cbktest_scholar = { OR = { AND = { learning = 10 cbk_faith_author_trigger = yes } NOR = { learning = 10 cbk_faith_author_trigger = yes } } } } log = "CK2TEST pass a scholar writes on faith only with the learning for it" }
+		if = { limit = { NAND = { event_target:cbktest_scholar = { OR = { AND = { learning = 10 cbk_faith_author_trigger = yes } NOR = { learning = 10 cbk_faith_author_trigger = yes } } } } } log = "CK2TEST fail a scholar writes on faith only with the learning for it: learning [Root.cbktest_learning.GetValue]" }
+		log = "cbktest: a soldier made with diplomacy 1, stewardship 1, learning 9 has [Root.cbktest_diplomacy.GetValue], [Root.cbktest_stewardship.GetValue], [Root.cbktest_learning.GetValue]"
 		# the scholar is the only master on war at court, so the search must find them
 		any_courtier = {
 			limit = { cbk_war_author_trigger = yes NOT = { has_character_flag = cbktest_scholar } }
@@ -253,7 +269,7 @@ character_event = {
 	}
 }
 
-# cbktest.17: delivered. Then the menu, and not now.
+# cbktest.17: delivered. Then the menu, and not now; and the subject of estates, and no author.
 character_event = {
 	id = cbktest.17
 	hide_window = yes
@@ -264,6 +280,9 @@ character_event = {
 		if = { limit = { NAND = { any_artifact = { has_artifact_flag = cbk_work has_artifact_flag = about_religion original_owner = { character = event_target:cbktest_dead } NOT = { quality = 3 } } cbk_free_to_order_trigger = yes } } log = "CK2TEST fail a pupil's work is delivered, and plain: quality [Root.cbk_quality.GetValue]" }
 		set_variable = { which = cbk_pick_1 value = 4 }
 		character_event = { id = cbk.1 }
+		set_variable = { which = cbk_pick_2 value = 3 }
+		set_variable = { which = cbk_pick_4 value = 4 }
+		character_event = { id = cbk.2 }
 		character_event = { id = cbktest.18 days = 1 }
 	}
 }
@@ -275,6 +294,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		if = { limit = { cbk_free_to_order_trigger = yes NOR = { has_character_flag = cbk_found_1 has_character_flag = cbk_found_2 has_character_flag = cbk_found_3 has_character_flag = cbk_book_found_1 has_character_flag = cbk_book_found_2 has_character_flag = cbk_author_chosen has_character_flag = cbk_one_library } } log = "CK2TEST pass leaving the first page or the authors orders nothing" }
+		if = { limit = { NAND = { cbk_free_to_order_trigger = yes NOR = { has_character_flag = cbk_found_1 has_character_flag = cbk_found_2 has_character_flag = cbk_found_3 has_character_flag = cbk_book_found_1 has_character_flag = cbk_book_found_2 has_character_flag = cbk_author_chosen has_character_flag = cbk_one_library } } } log = "CK2TEST fail leaving the first page or the authors orders nothing: subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue], [Root.GetBestName] ([Root.GetID])" }
 		random_playable_ruler = {
 			limit = {
 				cbk_elsewhere_from_root_trigger = yes
@@ -394,13 +415,15 @@ character_event = {
 		}
 		if = { limit = { event_target:cbktest_lender = { cbk_lends_to_root_trigger = yes } } log = "CK2TEST pass a ruler who thinks well of the patron lends" }
 		if = { limit = { NAND = { event_target:cbktest_lender = { cbk_lends_to_root_trigger = yes } } } log = "CK2TEST fail a ruler who thinks well of the patron lends: [cbktest_lender.GetID]" }
+		event_target:cbktest_lender = { character_event = { id = cbktest.60 } }
 		event_target:cbktest_lender = { opinion = { modifier = opinion_evil_tyrant who = ROOT } }
 		if = { limit = { event_target:cbktest_lender = { NOT = { cbk_lends_to_root_trigger = yes } } } log = "CK2TEST pass a ruler who dislikes the patron does not lend" }
 		if = { limit = { NAND = { event_target:cbktest_lender = { NOT = { cbk_lends_to_root_trigger = yes } } } } log = "CK2TEST fail a ruler who dislikes the patron does not lend: [cbktest_lender.GetID]" }
 		event_target:cbktest_lender = { remove_opinion = { modifier = opinion_evil_tyrant who = ROOT } }
 		if = { limit = { event_target:cbktest_book = { cbk_wanted_by_root_trigger = yes } } log = "CK2TEST pass a book the patron has no copy of is wanted" }
 		if = { limit = { NAND = { event_target:cbktest_book = { cbk_wanted_by_root_trigger = yes } } } log = "CK2TEST fail a book the patron has no copy of is wanted: [Root.GetBestName] ([Root.GetID])" }
-		event_target:cbktest_lender = { character_event = { id = cbktest.60 } }
+		if = { limit = { event_target:cbktest_lender = { cbk_lends_to_root_trigger = yes } } log = "cbktest: an opinion taken back is gone the same day" }
+		if = { limit = { event_target:cbktest_lender = { NOT = { cbk_lends_to_root_trigger = yes } } } log = "cbktest: an opinion taken back still counts the same day" }
 		event_target:cbktest_lender = { save_event_target_as = cbk_library }
 		set_character_flag = cbk_one_library
 		set_variable = { which = cbk_pick_6 value = 3 }
@@ -510,6 +533,7 @@ character_event = {
 	immediate = {
 		if = { limit = { any_artifact = { has_artifact_flag = cbk_copy is_artifact_active = no } cbk_free_to_order_trigger = yes } log = "CK2TEST pass a copy does nothing beside one's own book" }
 		if = { limit = { NAND = { any_artifact = { has_artifact_flag = cbk_copy is_artifact_active = no } cbk_free_to_order_trigger = yes } } log = "CK2TEST fail a copy does nothing beside one's own book: [Root.GetBestName] ([Root.GetID])" }
+		any_artifact = { limit = { artifact_type = cbk_court_3 } destroy_artifact = yes }
 		event_target:cbktest_book = { save_event_target_as = cbk_book }
 		event_target:cbktest_lender = { save_event_target_as = cbk_owner }
 		add_character_modifier = { name = cbk_awaiting_answer duration = 60 }
@@ -526,6 +550,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		if = { limit = { any_artifact = { artifact_type = cbk_copy_court_3 is_artifact_active = yes } } log = "CK2TEST pass a copy of one's own book counts once the book is gone" }
+		if = { limit = { NAND = { any_artifact = { artifact_type = cbk_copy_court_3 is_artifact_active = yes } } } log = "CK2TEST fail a copy of one's own book counts once the book is gone: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { has_character_modifier = cbk_copy_ordered is_variable_equal = { which = cbk_copy value = 10 } NOT = { has_character_modifier = cbk_awaiting_answer } } log = "CK2TEST pass an owner who agrees gets the copy started" }
 		if = { limit = { NAND = { has_character_modifier = cbk_copy_ordered is_variable_equal = { which = cbk_copy value = 10 } NOT = { has_character_modifier = cbk_awaiting_answer } } } log = "CK2TEST fail an owner who agrees gets the copy started: copy number [Root.cbk_copy.GetValue]" }
 		character_event = { id = cbk.15 }
@@ -713,8 +739,12 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { cbk_lends_to_from_trigger = yes any_artifact = { cbk_wanted_by_from_trigger = yes } FROM = { cbk_can_pay_copy_1_trigger = yes } } log = "CK2TEST pass the decision to copy a book opens for a willing owner" }
-		if = { limit = { NAND = { cbk_lends_to_from_trigger = yes any_artifact = { cbk_wanted_by_from_trigger = yes } FROM = { cbk_can_pay_copy_1_trigger = yes } } } log = "CK2TEST fail the decision to copy a book opens for a willing owner: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { cbk_lends_to_from_trigger = yes } log = "CK2TEST pass the decision to copy a book opens for a willing owner" }
+		if = { limit = { NAND = { cbk_lends_to_from_trigger = yes } } log = "CK2TEST fail the decision to copy a book opens for a willing owner: [Root.GetBestName] ([Root.GetID]), asked by [From.GetBestName] ([From.GetID])" }
+		if = { limit = { any_artifact = { cbk_wanted_by_from_trigger = yes } } log = "CK2TEST pass the decision to copy a book opens for an owner with a book to copy" }
+		if = { limit = { NAND = { any_artifact = { cbk_wanted_by_from_trigger = yes } } } log = "CK2TEST fail the decision to copy a book opens for an owner with a book to copy: [Root.GetBestName] ([Root.GetID]), asked by [From.GetBestName] ([From.GetID])" }
+		if = { limit = { FROM = { cbk_can_pay_copy_1_trigger = yes } } log = "CK2TEST pass the decision to copy a book opens for a patron who can pay" }
+		if = { limit = { NAND = { FROM = { cbk_can_pay_copy_1_trigger = yes } } } log = "CK2TEST fail the decision to copy a book opens for a patron who can pay: [Root.GetBestName] ([Root.GetID]), asked by [From.GetBestName] ([From.GetID])" }
 		opinion = { modifier = opinion_evil_tyrant who = FROM }
 		if = { limit = { NOT = { cbk_lends_to_from_trigger = yes } } log = "CK2TEST pass the decision to copy a book closes for an unwilling owner" }
 		if = { limit = { NAND = { NOT = { cbk_lends_to_from_trigger = yes } } } log = "CK2TEST fail the decision to copy a book closes for an unwilling owner: [Root.GetBestName] ([Root.GetID])" }
