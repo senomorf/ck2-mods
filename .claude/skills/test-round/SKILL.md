@@ -22,7 +22,7 @@ Expect:
 - [ ] <observable result 1>
 - [ ] <observable result 2>
 Save check: load an existing save with the mod on; it loads and <thing> works
-DLC (CI plays without any):
+DLC (what CI's DLC runs don't check):
 - [ ] <behaviour that depends on a DLC, e.g. "with Conclave: the council vote shows">, or "none"
 Multiplayer (CI cannot host a game):
 - [ ] Main menu label reads <code from the smoke report>, the same on every player's machine
@@ -36,13 +36,15 @@ Keep it under ten steps and each expectation observable on screen.
 
 ### DLC and multiplayer
 
-CI covers neither, so these go to the owner (owner's choice, 2026-11-13: tests stay DLC-free).
-The runner's game has no Steam client, so it loads no DLC: a save that needs one is refused, and
-Multiplayer is greyed out (#21 item 10).
+CI hosts no multiplayer game. It has DLC only when the campaign job lands on the runner with the
+owner's offline Steam (`docs/dlc-testing.md`): its report then says `DLC active: 16 of 16`. The other
+runner and the live test box load no DLC: a save that needs one is refused, and Multiplayer is
+greyed out (#21 item 10).
 
 - **DLC.** List what the change does differently with a DLC: a trigger like `has_dlc`, content
   gated by a DLC's game rule or mechanic (societies, artifacts, Conclave council), or vanilla files
-  that only matter with a DLC. Name the DLC and what to look for. If nothing depends on one, write
+  that only matter with a DLC. Test in `tests/game/<mod>/` what a script can check, and give the
+  owner the rest: name the DLC and what to look for. If nothing depends on one, write
   "none" so the owner knows it was checked.
 - **Multiplayer.** Every player needs the same release: the smoke job's report gives the main menu's
   version label (e.g. `3.3.5.1 (SOHY)` for vanilla) with and without the mod, so put the expected
