@@ -1,0 +1,11 @@
+# Marks with no effect of their own, so players see an order's state on the character sheet, as
+# vanilla's uninspired (vanilla/common/event_modifiers/00_event_modifiers.txt; icon 16 from its
+# writing_magnum_opus).
+
+# The patron waits for a new work, for a copy, or for a book owner's answer.
+cbk_new_work_ordered = { icon = 16 }
+cbk_copy_ordered = { icon = 16 }
+cbk_awaiting_answer = { icon = 16 }
+
+# The author is writing a book on order, and takes no other.
+cbk_at_work = { icon = 16 }

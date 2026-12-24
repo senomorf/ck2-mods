@@ -1,0 +1,134 @@
+# Commissioned Books scripted triggers. The decisions, the events and the in-game tests
+# (tests/game/commissioned_books/) all use these. The ones that depend on a table (attribute bands,
+# prices, which books can be copied) are in cbk_gen_triggers.txt.
+# Pattern: vanilla/common/scripted_triggers/00_scripted_triggers.txt, called as `NAME = yes`.
+
+# May this ruler place an order now? One order at a time. Scope: the patron.
+cbk_free_to_order_trigger = {
+	custom_tooltip = {
+		text = cbk_free_to_order_tt
+		NOR = {
+			has_character_modifier = cbk_new_work_ordered
+			has_character_modifier = cbk_copy_ordered
+			has_character_modifier = cbk_awaiting_answer
+		}
+	}
+	prisoner = no
+	NOT = { trait = incapable }
+}
+
+# Fit to write a book on order, whatever the subject: a grown, free, learned character who is not
+# already writing one. Rulers write for themselves (write_a_book, vanilla/decisions/jd_decisions.txt),
+# except bishops and other clergy up to a count's rank, who were many of the period's authors.
+# Scope: the author.
+cbk_author_trigger = {
+	ai = yes
+	is_adult = yes
+	learning = 8
+	prisoner = no
+	NOT = { trait = incapable }
+	is_inaccessible_trigger = no
+	OR = {
+		is_ruler = no
+		AND = {
+			government = theocracy_government
+			NOT = { higher_tier_than = COUNT }
+		}
+	}
+	NOT = { has_character_flag = currently_working_on_a_book }
+	NOT = { has_character_modifier = cbk_at_work }
+}
+
+# Would the author write for the patron, ROOT? Scope: the author, in an event of the patron.
+cbk_writes_for_root_trigger = {
+	NOT = { character = ROOT }
+	opinion = { who = ROOT value = -25 }
+	NOT = { is_rival = ROOT }
+	NOT = { host = { war_with = ROOT } }
+}
+
+# The same for the patron as FROM. Scope: the author, in a decision the patron takes.
+cbk_writes_for_from_trigger = {
+	NOT = { character = FROM }
+	opinion = { who = FROM value = -25 }
+	NOT = { is_rival = FROM }
+	NOT = { host = { war_with = FROM } }
+}
+
+# A ruler outside the patron's own realm whose courtiers the patron, ROOT, can write to. For a vassal
+# that includes the liege's court. Scope: the ruler.
+cbk_elsewhere_from_root_trigger = {
+	NOT = { character = ROOT }
+	NOT = { is_vassal_or_below_of = ROOT }
+	is_within_diplo_range = ROOT
+}
+
+# Would this ruler lend a book to the patron, ROOT, for copying? A player decides by letter
+# (cbk.14). Scope: the book's owner, in an event of the patron.
+cbk_lends_to_root_trigger = {
+	NOT = { character = ROOT }
+	prisoner = no
+	NOT = { trait = incapable }
+	NOT = { war_with = ROOT }
+	OR = {
+		ai = no
+		AND = {
+			opinion = { who = ROOT value = 0 }
+			NOT = { is_rival = ROOT }
+		}
+	}
+	is_within_diplo_range = ROOT
+}
+
+# The same for the patron as FROM. Scope: the book's owner, in a decision the patron takes.
+cbk_lends_to_from_trigger = {
+	prisoner = no
+	NOT = { trait = incapable }
+	NOT = { war_with = FROM }
+	OR = {
+		ai = no
+		AND = {
+			opinion = { who = FROM value = 0 }
+			NOT = { is_rival = FROM }
+		}
+	}
+}
+
+# Is subject N open to the patron? Not while the library already holds the best work on it, and with
+# an author picked in person (flag cbk_author_chosen), only what that author can write.
+# Scope and ROOT: the patron.
+cbk_war_open_trigger = {
+	NOT = { has_artifact = cbk_war_4 }
+	OR = {
+		NOT = { has_character_flag = cbk_author_chosen }
+		event_target:cbk_author_1 = { cbk_war_author_trigger = yes }
+	}
+}
+cbk_court_open_trigger = {
+	NOT = { has_artifact = cbk_court_4 }
+	OR = {
+		NOT = { has_character_flag = cbk_author_chosen }
+		event_target:cbk_author_1 = { cbk_court_author_trigger = yes }
+	}
+}
+cbk_realm_open_trigger = {
+	NOT = { has_artifact = cbk_realm_4 }
+	OR = {
+		NOT = { has_character_flag = cbk_author_chosen }
+		event_target:cbk_author_1 = { cbk_realm_author_trigger = yes }
+	}
+}
+cbk_faith_open_trigger = {
+	NOT = { has_artifact = cbk_faith_4 }
+	OR = {
+		NOT = { has_character_flag = cbk_author_chosen }
+		event_target:cbk_author_1 = { cbk_faith_author_trigger = yes }
+	}
+}
+cbk_house_open_trigger = {
+	NOT = { has_artifact = cbk_house_4 }
+	OR = {
+		NOT = { has_character_flag = cbk_author_chosen }
+		event_target:cbk_author_1 = { cbk_house_author_trigger = yes }
+	}
+}

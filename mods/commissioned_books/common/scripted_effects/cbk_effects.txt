@@ -1,0 +1,204 @@
+# Commissioned Books scripted effects: the steps of an order. The decisions, the events and the
+# in-game tests (tests/game/commissioned_books/) call them, so the tests run the code players do.
+# The ones that depend on a table (prices, odds, which book has which copy) are in cbk_gen_effects.txt.
+# `log` lines reach game.log only with -debugscripts or -scriptlog, so players see nothing.
+#
+# An order's state is kept on the patron:
+#   modifiers  cbk_new_work_ordered, cbk_copy_ordered, cbk_awaiting_answer (a book owner's letter)
+#   variables  cbk_subject (1 war, 2 court, 3 realm, 4 faith, 5 house), cbk_grade (1 to 3; 4 for a
+#              master sent more money), cbk_quality, cbk_copy (the copy ordered, by number)
+#   flags      cbk_pupil (the author died, a pupil writes on), cbk_inherited (from the last ruler)
+#   target     persistent_event_target:cbk_writer, the author of the work or of the book copied
+# Persistent targets live on a character until cleared (vanilla/ChangeLog.txt), so the heir's
+# event can still read the author. Events show it as event_target:cbk_author.
+
+# Forget what the last search for authors found. Scope: the patron.
+cbk_forget_authors_effect = {
+	clr_character_flag = cbk_found_1
+	clr_character_flag = cbk_found_2
+	clr_character_flag = cbk_found_3
+}
+
+# The menus are done: clear their marks. Scope and ROOT: the patron.
+cbk_end_choice_effect = {
+	cbk_forget_authors_effect = yes
+	clr_character_flag = cbk_author_chosen
+	if = {
+		limit = { has_character_flag = cbk_one_library }
+		event_target:cbk_library = {
+			any_artifact = {
+				limit = { has_artifact_flag = cbk_shown@ROOT }
+				clr_artifact_flag = cbk_shown@ROOT
+			}
+		}
+	}
+	clr_character_flag = cbk_one_library
+	clr_character_flag = cbk_book_found_1
+	clr_character_flag = cbk_book_found_2
+	any_playable_ruler = {
+		limit = { any_artifact = { has_artifact_flag = cbk_shown@ROOT } }
+		any_artifact = {
+			limit = { has_artifact_flag = cbk_shown@ROOT }
+			clr_artifact_flag = cbk_shown@ROOT
+		}
+	}
+}
+
+# Read the author kept on the patron into event_target:cbk_author. Scope: the patron.
+cbk_recall_author_effect = {
+	persistent_event_target:cbk_writer = { save_event_target_as = cbk_author }
+}
+
+# A new work: pay, keep the terms, and set the first check (cbk.9) 8 to 16 months ahead.
+# Scope and ROOT: the patron, with event_target:cbk_author, cbk_subject and cbk_grade set.
+cbk_begin_work_effect = {
+	cbk_pay_work_effect = yes
+	cbk_mark_author_effect = yes
+	save_persistent_event_target = { name = cbk_writer scope = event_target:cbk_author }
+	event_target:cbk_author = {
+		add_character_modifier = { name = cbk_at_work duration = 1500 }
+	}
+	clr_character_flag = cbk_pupil
+	clr_character_flag = cbk_inherited
+	add_character_modifier = { name = cbk_new_work_ordered duration = -1 }
+	character_event = { id = cbk.9 days = 240 random = 240 }
+	log = "cbk: new work for [Root.GetBestName] ([Root.GetID]) by [cbk_author.GetBestName] ([cbk_author.GetID]), subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue]"
+}
+
+# Set the day the work is delivered (cbk.13): 1 to 2 years ahead, or half a year more if a pupil has
+# to take over. Scope: the patron.
+cbk_set_delivery_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = cbk_pupil } }
+		character_event = { id = cbk.13 days = 365 random = 365 }
+	}
+	if = {
+		limit = { has_character_flag = cbk_pupil }
+		character_event = { id = cbk.13 days = 540 random = 365 }
+	}
+}
+
+# The finished work: roll its quality, give it and close the order. Scope and ROOT: the patron.
+cbk_deliver_work_effect = {
+	cbk_recall_author_effect = yes
+	cbk_roll_quality_effect = yes
+	cbk_improve_quality_effect = yes
+	cbk_give_work_effect = yes
+	event_target:cbk_author = { remove_character_modifier = cbk_at_work }
+	log = "cbk: work delivered to [Root.GetBestName] ([Root.GetID]): [cbk_new_book.GetName], quality [Root.cbk_quality.GetValue]"
+	cbk_close_order_effect = yes
+}
+
+# What a finished work earns: prestige for the patron, prestige and thanks for the author if alive.
+# Sizes for the author as vanilla's JD.10070 (vanilla/events/jd_artifact_events.txt).
+# Scope and ROOT: the patron, with cbk_quality set.
+cbk_reward_work_effect = {
+	if = {
+		limit = { is_variable_equal = { which = cbk_quality value = 1 } }
+		prestige = 10
+		event_target:cbk_author = { if = { limit = { is_alive = yes } prestige = 20 opinion = { modifier = opinion_grateful who = ROOT } } }
+	}
+	if = {
+		limit = { is_variable_equal = { which = cbk_quality value = 2 } }
+		prestige = 25
+		event_target:cbk_author = { if = { limit = { is_alive = yes } prestige = 50 opinion = { modifier = opinion_grateful who = ROOT } } }
+	}
+	if = {
+		limit = { is_variable_equal = { which = cbk_quality value = 3 } }
+		prestige = 50
+		event_target:cbk_author = { if = { limit = { is_alive = yes } prestige = 100 opinion = { modifier = opinion_grateful who = ROOT } } }
+	}
+	if = {
+		limit = { is_variable_equal = { which = cbk_quality value = 4 } }
+		prestige = 100
+		event_target:cbk_author = { if = { limit = { is_alive = yes } prestige = 100 opinion = { modifier = opinion_grateful who = ROOT } } }
+	}
+}
+
+# A book was chosen for copying: the patron's own and an AI ruler's are copied at once, a player is
+# asked first (cbk.14, which has 60 days to come back).
+# Scope and ROOT: the patron, with event_target:cbk_book and event_target:cbk_owner.
+cbk_order_copy_effect = {
+	if = {
+		limit = { event_target:cbk_owner = { OR = { ai = yes character = ROOT } } }
+		cbk_begin_copy_effect = yes
+	}
+	if = {
+		limit = { event_target:cbk_owner = { ai = no NOT = { character = ROOT } } }
+		add_character_modifier = { name = cbk_awaiting_answer duration = 60 }
+		event_target:cbk_owner = { letter_event = { id = cbk.14 } }
+	}
+}
+
+# A copy: pay, keep which copy and whose book, and set the delivery (cbk.15) 6 to 12 months ahead.
+# Scope and ROOT: the patron, with event_target:cbk_book and event_target:cbk_owner.
+cbk_begin_copy_effect = {
+	remove_character_modifier = cbk_awaiting_answer
+	cbk_pay_copy_effect = yes
+	cbk_note_copy_effect = yes
+	event_target:cbk_owner = { save_event_target_as = cbk_author }
+	event_target:cbk_book = {
+		original_owner = { save_event_target_as = cbk_author }
+	}
+	save_persistent_event_target = { name = cbk_writer scope = event_target:cbk_author }
+	clr_character_flag = cbk_inherited
+	add_character_modifier = { name = cbk_copy_ordered duration = -1 }
+	character_event = { id = cbk.15 days = 180 random = 180 }
+	log = "cbk: copy for [Root.GetBestName] ([Root.GetID]) of [cbk_book.GetName] owned by [cbk_owner.GetBestName] ([cbk_owner.GetID]), number [Root.cbk_copy.GetValue]"
+}
+
+# The finished copy: give it and close the order. Scope and ROOT: the patron.
+cbk_deliver_copy_effect = {
+	cbk_recall_author_effect = yes
+	cbk_give_copy_effect = yes
+	log = "cbk: copy delivered to [Root.GetBestName] ([Root.GetID]): [cbk_new_book.GetName]"
+	cbk_close_order_effect = yes
+}
+
+# The order is over: the patron may place another. The flags stay for the event that reports it (cbk.11,
+# cbk.15), whose option clears them. Scope: the patron.
+cbk_close_order_effect = {
+	remove_character_modifier = cbk_new_work_ordered
+	remove_character_modifier = cbk_copy_ordered
+	clear_persistent_event_target = cbk_writer
+}
+
+# The patron dies: the heir takes the order over and gets the book within a year. An heir with an order
+# of their own keeps that one, and this one is lost. PREV in current_heir is the dying patron, whose
+# variables set_variable copies (docs/ck2-notes.md). Scope and ROOT: the dying patron.
+cbk_pass_order_effect = {
+	cbk_recall_author_effect = yes
+	current_heir = {
+		if = {
+			limit = {
+				NOR = {
+					has_character_modifier = cbk_new_work_ordered
+					has_character_modifier = cbk_copy_ordered
+					has_character_modifier = cbk_awaiting_answer
+				}
+			}
+			save_persistent_event_target = { name = cbk_writer scope = event_target:cbk_author }
+			set_character_flag = cbk_inherited
+			clr_character_flag = cbk_pupil
+			if = {
+				limit = { ROOT = { has_character_modifier = cbk_new_work_ordered } }
+				set_variable = { which = cbk_subject which = PREV }
+				set_variable = { which = cbk_grade which = PREV }
+				if = {
+					limit = { ROOT = { has_character_flag = cbk_pupil } }
+					set_character_flag = cbk_pupil
+				}
+				add_character_modifier = { name = cbk_new_work_ordered duration = -1 }
+				character_event = { id = cbk.13 days = 180 random = 180 }
+			}
+			if = {
+				limit = { ROOT = { has_character_modifier = cbk_copy_ordered } }
+				set_variable = { which = cbk_copy which = PREV }
+				add_character_modifier = { name = cbk_copy_ordered duration = -1 }
+				character_event = { id = cbk.15 days = 60 random = 120 }
+			}
+			log = "cbk: [This.GetBestName] ([This.GetID]) inherits the order of [Root.GetBestName] ([Root.GetID])"
+		}
+	}
+	cbk_close_order_effect = yes
+}

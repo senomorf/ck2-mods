@@ -1,0 +1,10 @@
+# Commissioned Books on_actions. Several files may add to one on_action
+# (vanilla/common/on_actions/_on_actions.info).
+
+# A patron's death passes the order to the heir (cbk.20). on_death fires before succession, while the
+# dying character still has modifiers and variables (.cwtools/on_actions.cwt).
+on_death = {
+	events = {
+		cbk.20
+	}
+}

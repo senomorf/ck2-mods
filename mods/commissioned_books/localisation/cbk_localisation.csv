@@ -1,0 +1,95 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+cbk_commission_book;Commission a Book;;;;;;;;;;;;;x
+cbk_commission_book_desc;Pay a learned author to write a new book for your library, or have a copy made of an existing one.;;;;;;;;;;;;;x
+cbk_commission_book_tt;You choose the book, and see its price before you pay.;;;;;;;;;;;;;x
+cbk_commission_author;Commission a Book;;;;;;;;;;;;;x
+cbk_commission_author_desc;Ask [Root.GetTitledFirstName] to write a new book for your library.;;;;;;;;;;;;;x
+cbk_commission_author_tt;You choose the subject, and see the price before you pay.;;;;;;;;;;;;;x
+cbk_copy_book;Order a Copy of a Book;;;;;;;;;;;;;x
+cbk_copy_book_desc;Pay for a copy of a book from the library of [Root.GetTitledFirstName]. A quarter of the price goes to [Root.GetHerHim].;;;;;;;;;;;;;x
+cbk_copy_book_tt;You choose the book, and see its price before you pay.;;;;;;;;;;;;;x
+cbk_free_to_order_tt;No other book is on order;;;;;;;;;;;;;x
+cbk_no_better_work_tt;Owner has no better work on this subject;;;;;;;;;;;;;x
+cbk_not_own_book_tt;Owner does not have the book itself;;;;;;;;;;;;;x
+cbk_new_work_ordered;New Book on Order;;;;;;;;;;;;;x
+cbk_new_work_ordered_desc;An author is writing a book for this ruler's library.;;;;;;;;;;;;;x
+cbk_copy_ordered;Copy on Order;;;;;;;;;;;;;x
+cbk_copy_ordered_desc;Scribes are copying a book for this ruler's library.;;;;;;;;;;;;;x
+cbk_awaiting_answer;Asked to Copy a Book;;;;;;;;;;;;;x
+cbk_awaiting_answer_desc;This ruler has asked the owner of a book to let it be copied, and waits up to 60 days for an answer.;;;;;;;;;;;;;x
+cbk_at_work;Writing a Book;;;;;;;;;;;;;x
+cbk_at_work_desc;This author is writing a book on order, and takes no other until it is done.;;;;;;;;;;;;;x
+cbk_new_work_tt;Takes about two to three years. You choose the subject, then the author.;;;;;;;;;;;;;x
+cbk_copy_tt;Takes six months to a year. A copy does half of what the book does. Its owner gets a quarter of the price.;;;;;;;;;;;;;x
+cbk_copy_own_tt;Takes six months to a year. A copy does nothing for you while you have the book itself, but you can give it away or leave it to another heir.;;;;;;;;;;;;;x
+cbk_war_tt;Written by an author with martial 10 or more. Raises the morale of your armies, and a good one your martial skill.;;;;;;;;;;;;;x
+cbk_court_tt;Written by an author with diplomacy 10 or more. Improves your vassals' opinion of you, and a good one your diplomacy skill.;;;;;;;;;;;;;x
+cbk_realm_tt;Written by an author with stewardship 10 or more. Raises your taxes, and a good one your stewardship skill.;;;;;;;;;;;;;x
+cbk_faith_tt;Written by an author of your religion with learning 10 or more. Brings piety and the clergy's favor, and a good one learning.;;;;;;;;;;;;;x
+cbk_house_tt;Written by an author with learning 10 or more. Brings prestige and your kin's favor, for your dynasty only.;;;;;;;;;;;;;x
+cbk_extra_tt;The book is likely to turn out better.;;;;;;;;;;;;;x
+cbk_no_extra_tt;The book is finished as agreed.;;;;;;;;;;;;;x
+cbk_pupil_tt;The book arrives about half a year late, and is unlikely to be as good.;;;;;;;;;;;;;x
+cbk_refuse_tt;No copy is made.;;;;;;;;;;;;;x
+EVTTITLE_cbk_1;A Book for the Library;;;;;;;;;;;;;x
+EVTDESC_cbk_1;A ruler's library grows by the pen of others. I can send for a learned author and have a new book written, or pay scribes to copy a book that already exists. Which shall it be?;;;;;;;;;;;;;x
+EVTOPTA_cbk_1;Have a new book written.;;;;;;;;;;;;;x
+EVTOPTB_cbk_1;Have another ruler's book copied.;;;;;;;;;;;;;x
+EVTOPTC_cbk_1;Have one of my own books copied.;;;;;;;;;;;;;x
+EVTOPTD_cbk_1;Not now.;;;;;;;;;;;;;x
+EVTTITLE_cbk_2;The Subject;;;;;;;;;;;;;x
+EVTDESC_cbk_2;What should the new book be about? Each subject needs an author who knows it.;;;;;;;;;;;;;x
+EVTDESC_cbk_2_chosen;What should [cbk_author_1.GetTitledFirstName] write about? Only the subjects [cbk_author_1.GetSheHe] knows well enough, and has not yet written on, are offered.;;;;;;;;;;;;;x
+EVTOPTA_cbk_2;War.;;;;;;;;;;;;;x
+EVTOPTB_cbk_2;The conduct of a ruler.;;;;;;;;;;;;;x
+EVTOPTC_cbk_2;Estates and rents.;;;;;;;;;;;;;x
+EVTOPTD_cbk_2;Something else.;;;;;;;;;;;;;x
+EVTDESC_cbk_3;A work of faith, or the history of my family?;;;;;;;;;;;;;x
+EVTOPTA_cbk_3;Faith.;;;;;;;;;;;;;x
+EVTOPTB_cbk_3;The history of my family.;;;;;;;;;;;;;x
+EVTOPTC_cbk_3;Back to the other subjects.;;;;;;;;;;;;;x
+EVTTITLE_cbk_4;The Author;;;;;;;;;;;;;x
+EVTDESC_cbk_4;These are the best authors I can afford who would take the work. The price covers parchment, scribes and binding, and the author's own fee.;;;;;;;;;;;;;x
+EVTDESC_cbk_4_none;I know of no one who can write such a book, is free and willing to write it for me, and asks a price I can pay.;;;;;;;;;;;;;x
+EVTOPTA_cbk_4;[cbk_author_1.GetTitledFirstName], from my court.;;;;;;;;;;;;;x
+EVTOPTA_cbk_4_chosen;[cbk_author_1.GetTitledFirstName] shall write it.;;;;;;;;;;;;;x
+EVTOPTB_cbk_4;[cbk_author_2.GetTitledFirstName], from my realm.;;;;;;;;;;;;;x
+EVTOPTC_cbk_4;[cbk_author_3.GetTitledFirstName], from another court.;;;;;;;;;;;;;x
+EVTTITLE_cbk_6;The Book to Copy;;;;;;;;;;;;;x
+EVTDESC_cbk_6;The best books I could have copied, and can pay for, come first.;;;;;;;;;;;;;x
+EVTDESC_cbk_6_none;I know of no other book that I could have copied, that I have no copy of yet, and whose price I can pay.;;;;;;;;;;;;;x
+EVTOPTA_cbk_6;[cbk_book_1.GetName].;;;;;;;;;;;;;x
+EVTOPTB_cbk_6;[cbk_book_2.GetName].;;;;;;;;;;;;;x
+EVTOPTC_cbk_6;Show me others.;;;;;;;;;;;;;x
+EVTTITLE_cbk_10;A Letter from the Author;;;;;;;;;;;;;x
+EVTDESC_cbk_10;[cbk_author.GetTitledFirstName] writes that the book is well under way. With more money for books to consult and for better scribes, [cbk_author.GetSheHe] could make it a finer one.;;;;;;;;;;;;;x
+EVTOPTA_cbk_10;Send what is needed.;;;;;;;;;;;;;x
+EVTOPTB_cbk_10;The price was agreed. Finish it.;;;;;;;;;;;;;x
+EVTTITLE_cbk_11;The Book Is Finished;;;;;;;;;;;;;x
+EVTDESC_cbk_11;[cbk_author.GetTitledFirstName] has finished the book I ordered. '[cbk_new_book.GetName]' now stands in my library.;;;;;;;;;;;;;x
+EVTDESC_cbk_11_pupil;A pupil of the late [cbk_author.GetTitledFirstName] has finished the book I ordered. '[cbk_new_book.GetName]' now stands in my library.;;;;;;;;;;;;;x
+EVTDESC_cbk_11_inherited;Messengers bring a book by [cbk_author.GetTitledFirstName], ordered and paid for by the ruler before me. '[cbk_new_book.GetName]' now stands in my library.;;;;;;;;;;;;;x
+EVTOPTA_cbk_11_1;It will do.;;;;;;;;;;;;;x
+EVTOPTA_cbk_11_2;A useful book.;;;;;;;;;;;;;x
+EVTOPTA_cbk_11_3;Worth every coin.;;;;;;;;;;;;;x
+EVTOPTA_cbk_11_4;A masterpiece!;;;;;;;;;;;;;x
+EVTTITLE_cbk_12;The Author Is Dead;;;;;;;;;;;;;x
+EVTDESC_cbk_12;[cbk_author.GetTitledFirstName] has died with my book unfinished. A pupil has the notes, and promises to complete it.;;;;;;;;;;;;;x
+EVTOPTA_cbk_12;Then let the pupil finish it.;;;;;;;;;;;;;x
+EVTDESC_cbk_14;I hear that your library holds '[cbk_book.GetName]'. Lend it to my scribes, and I will pay you a quarter of what the copy costs me. The book itself will come back to you unharmed.;;;;;;;;;;;;;x
+EVTOPTA_cbk_14;Your scribes may copy it.;;;;;;;;;;;;;x
+EVTOPTB_cbk_14;The book stays on its shelf.;;;;;;;;;;;;;x
+EVTTITLE_cbk_15;The Copy Is Finished;;;;;;;;;;;;;x
+EVTDESC_cbk_15;The scribes have finished, and the bound pages have arrived. '[cbk_new_book.GetName]' now stands in my library.;;;;;;;;;;;;;x
+EVTDESC_cbk_15_inherited;Scribes bring a book ordered and paid for by the ruler before me. '[cbk_new_book.GetName]' now stands in my library.;;;;;;;;;;;;;x
+EVTOPTA_cbk_15;Put it on the shelf.;;;;;;;;;;;;;x
+EVTDESC_cbk_16;You may have '[cbk_book.GetName]' copied, on the terms you offered. Send your scribes.;;;;;;;;;;;;;x
+EVTOPTA_cbk_16;Pay, and start the copy.;;;;;;;;;;;;;x
+EVTOPTB_cbk_16;I have changed my mind.;;;;;;;;;;;;;x
+EVTDESC_cbk_17;I will not let '[cbk_book.GetName]' out of my library. Look for your copy elsewhere.;;;;;;;;;;;;;x
+EVTOPTA_cbk_17;A pity.;;;;;;;;;;;;;x
+cbk_war_made_desc;A work on raising, leading and feeding armies, written by [cbk_author.GetBestName] for [Root.GetBestName].;;;;;;;;;;;;;x
+cbk_court_made_desc;Advice on ruling justly and keeping vassals loyal, written by [cbk_author.GetBestName] for [Root.GetBestName].;;;;;;;;;;;;;x
+cbk_realm_made_desc;A work on estates, rents and those who collect them, written by [cbk_author.GetBestName] for [Root.GetBestName].;;;;;;;;;;;;;x
+cbk_faith_made_desc;A work of faith and learning, written by [cbk_author.GetBestName] for [Root.GetBestName].;;;;;;;;;;;;;x
+cbk_house_made_desc;The history of the House of [Root.GetOnlyDynastyName], written by [cbk_author.GetBestName] for [Root.GetBestName].;;;;;;;;;;;;;x
