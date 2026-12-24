@@ -11,3 +11,5 @@ count ran chs_run_slot3_effect == 2
 count fired chs.5 == 16                             # a result after each search
 count line takes mark 1 == 1                        # the first searcher took mark 1, once
 count line takes mark 2 == 1                        # the second, mark 2
+count ran chs_clear_all_effect == 2                 # Clear Search Marks: a living owner's, then a dead one's
+count line chstest: stray mark == 0                 # nobody got a mark at random

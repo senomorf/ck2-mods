@@ -108,8 +108,74 @@ chs_clear_marks_effect = {
 			remove_trait = chs_sought_8
 		}
 	}
-	clr_character_flag = chs_marked
 	set_variable = { which = chs_found value = 0 }
+}
+
+# chs_clear_all_effect: the Clear Search Marks decision. Removes the searcher's marks and any whose
+# owner has died; other living players keep theirs. The global flag chs_marks_out (set by
+# chs_after_search_effect, shows the decision) goes once no mark is left.
+chs_clear_all_effect = {
+	chs_clear_marks_effect = yes
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_1 } } }
+		any_character = {
+			limit = { trait = chs_sought_1 }
+			remove_trait = chs_sought_1
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_2 } } }
+		any_character = {
+			limit = { trait = chs_sought_2 }
+			remove_trait = chs_sought_2
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_3 } } }
+		any_character = {
+			limit = { trait = chs_sought_3 }
+			remove_trait = chs_sought_3
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_4 } } }
+		any_character = {
+			limit = { trait = chs_sought_4 }
+			remove_trait = chs_sought_4
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_5 } } }
+		any_character = {
+			limit = { trait = chs_sought_5 }
+			remove_trait = chs_sought_5
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_6 } } }
+		any_character = {
+			limit = { trait = chs_sought_6 }
+			remove_trait = chs_sought_6
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_7 } } }
+		any_character = {
+			limit = { trait = chs_sought_7 }
+			remove_trait = chs_sought_7
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { has_character_flag = chs_owner_8 } } }
+		any_character = {
+			limit = { trait = chs_sought_8 }
+			remove_trait = chs_sought_8
+		}
+	}
+	if = {
+		limit = { NOT = { any_character = { chs_any_mark_trigger = yes } } }
+		clr_global_flag = chs_marks_out
+	}
 }
 
 # chs_mark_effect: give a character found the searcher's mark. Scope: the candidate; ROOT = the

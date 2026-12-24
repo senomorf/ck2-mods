@@ -26,7 +26,7 @@ There is no historical model to follow here: this is a convenience mod, and it c
 1. Take the decision **Find Characters by Traits**. A short menu offers the ready searches and your saved ones.
 2. Choose a search. Everyone alive who fits it gets a mark, a trait named **Sought** that only you can see, and a window says how many were found.
 3. Open Find Characters (the `.` key), choose **Search All**, and type `sought` in its search box. Only the marked characters are listed. Narrow them with the window's own filters and sort them as usual.
-4. The next search replaces the marks. The decision **Clear Search Marks** removes them.
+4. The next search replaces the marks. The decision **Clear Search Marks** removes them, along with any left by rulers who have died.
 
 To set up a saved search: in the menu, choose *My saved searches*, a search, then *Choose traits in the Decisions list*. While you choose, your Decisions list shows an *Add* decision for each trait that search does not look for yet and a *Remove* decision for each one it does. Take *Finish Choosing Traits* to go back to the search and run it.
 
@@ -34,7 +34,7 @@ Why the Decisions list: an event window shows only four options, so picking amon
 
 ## Balance
 
-- No effect on play. The Sought mark has no modifiers, no opinion effects, and nothing in the game reacts to it. Searches cost nothing. Other players never see your marks.
+- No effect on play. The Sought mark has no modifiers, no opinion effects, and nothing in the game reacts to it. The game may not hand it out by itself or offer it in the ruler designer. Searches cost nothing. Other players never see your marks.
 - Searches only look; they don't change whether anyone would marry you or join your court. The window's *Join Court* filter is the game's own answer to who would accept an invitation now [Inference: from its name, not tested].
 - AI rulers never use the mod (its decisions are for players only).
 
@@ -42,11 +42,11 @@ Why the Decisions list: an event window shows only four options, so picking amon
 
 - **Typing `sought` each time.** The mod cannot open Find Characters or fill its search box for you [Inference: no effect or GUI hook for either found in `.cwtools/` or `vanilla/interface/`]. Whether the window's *Save Filters* keeps the search text is not yet known.
 - **Search All.** The window opens on *Search Realm*, which hides marked characters outside your realm until you press *Search All*.
-- **"Would join after a gift"** (a character who refuses an invitation now but would accept after you send gold) is not covered. The game decides invitations in code that script cannot read [Inference]. Options are in issue #72.
+- **"Would join after a gift"** (a character who refuses an invitation now but would accept after you send gold): the mod adds nothing for this, and leaves it to the invitation icon that Find Characters already shows on each row (owner's choice, 2026-12-24). The game decides invitations in code that script cannot read [Inference], so a search cannot use the answer as a condition.
 - **Multiplayer:** each player who searches gets a mark of their own, shown only to them, so players don't see or replace each other's results. There are eight marks; a ninth player searching at the same time is told that none is free. A mark is tied to the character, so after succession the heir takes a new one on their first search.
 - **Speed:** each search checks every living character once [Inference: a few seconds at most even late in a game; to confirm in play].
-- **Removing the mod:** a save stores traits by number (seen in a 1067 save), so a save that still holds Sought marks may load wrongly without the mod [Inference]. Take *Clear Search Marks* before removing it.
-- **Other trait mods:** the mark's number depends on load order, so adding or removing another mod that adds traits mid-game can scramble traits in a save. This is true of every mod that adds traits.
+- **Removing the mod:** the game's own notes warn that removing traits breaks old saves (`vanilla/common/traits/traits.info`), because a save stores traits by number. Take *Clear Search Marks* and save before removing the mod; with no mark left in the save it should load [Inference, not tested].
+- **Other mods that add traits:** the same notes say new traits must come last. This mod's file sorts after vanilla's, so existing saves keep their traits. Adding or removing another trait mod in the middle of a game can still shift the numbers.
 
 ## Files
 
@@ -64,5 +64,5 @@ The generated files come from `tools/gen/character_search.py`; edit its trait ta
 
 ## Save and multiplayer impact
 
-- Loads into an existing save: it only adds a trait, decisions and events [Inference].
+- Loads into an existing save: it only adds traits, decisions and events, and the campaign test loads a save made without the mod and plays a year.
 - All multiplayer players need the same version; it changes the checksum.

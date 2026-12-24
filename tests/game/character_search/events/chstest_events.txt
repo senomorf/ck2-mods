@@ -8,8 +8,9 @@ namespace = chstest
 # step below sets chs_test_pick and fires one menu event. Two days later the next step runs the
 # same search again directly and checks it at once, since who fits a search changes daily.
 # Every option of every menu event is taken once, and every search is checked: everyone it marks
-# fits its trigger, everyone who fits is marked, and it counted what it found. Last, a second
-# ruler searches, to check that each searcher has marks of its own.
+# fits its trigger, everyone who fits is marked, and it counted what it found. Then a second ruler
+# searches, to check that each searcher has marks of its own, and Clear Search Marks' effect runs.
+# Last, 250 days on, nobody may have a mark, since nobody has searched.
 # Constructs: on_startup, character_event with days, set_variable, is_variable_equal (vanilla
 # 3.3.5.1 and mods/allied_fleets' tests).
 
@@ -618,6 +619,44 @@ character_event = {
 		if = { limit = { NOT = { has_character_flag = chs_owner_2 } } log = "CK2TEST fail a second searcher gets a mark of its own: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { any_character = { trait = chs_sought_1 } } log = "CK2TEST pass a second search keeps the first searcher's marks" }
 		if = { limit = { NOT = { any_character = { trait = chs_sought_1 } } } log = "CK2TEST fail a second search keeps the first searcher's marks" }
-		log = "CK2TEST done"
+		# Clear Search Marks: this searcher's marks go, the other's stay while their owner lives.
+		chs_clear_all_effect = yes
+		if = { limit = { NOT = { any_character = { trait = chs_sought_2 } } any_character = { trait = chs_sought_1 } has_global_flag = chs_marks_out } log = "CK2TEST pass clearing keeps a living searcher's marks" }
+		if = { limit = { NAND = { NOT = { any_character = { trait = chs_sought_2 } } any_character = { trait = chs_sought_1 } has_global_flag = chs_marks_out } } log = "CK2TEST fail clearing keeps a living searcher's marks" }
+		# With their owner gone (as after a death), it takes them too, and no mark is left at all.
+		any_character = {
+			limit = { has_character_flag = chs_owner_1 }
+			clr_character_flag = chs_owner_1
+		}
+		chs_clear_all_effect = yes
+		if = { limit = { NOT = { any_character = { chs_any_mark_trigger = yes } } NOT = { has_global_flag = chs_marks_out } } log = "CK2TEST pass clearing takes a dead searcher's marks" }
+		if = { limit = { OR = { any_character = { chs_any_mark_trigger = yes } has_global_flag = chs_marks_out } } log = "CK2TEST fail clearing takes a dead searcher's marks" }
+		# Sent to every independent ruler, since any one of them may die before the day comes.
+		any_independent_ruler = {
+			character_event = { id = chstest.91 days = 250 }
+		}
+	}
+}
+
+# chstest.91: 250 days without a search, nobody has a mark. The game gives traits at random to the
+# characters it generates and to children coming of age unless the trait says random = no. The first
+# ruler reached reports, once.
+character_event = {
+	id = chstest.91
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_global_flag = chs_test_stray_checked } }
+			set_global_flag = chs_test_stray_checked
+			any_character = {
+				limit = { chs_any_mark_trigger = yes }
+				log = "chstest: stray mark on [This.GetBestName] ([This.GetID])"
+			}
+			if = { limit = { NOT = { any_character = { chs_any_mark_trigger = yes } } } log = "CK2TEST pass nobody gets a mark without a search" }
+			if = { limit = { any_character = { chs_any_mark_trigger = yes } } log = "CK2TEST fail nobody gets a mark without a search" }
+			log = "CK2TEST done"
+		}
 	}
 }

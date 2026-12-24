@@ -109,6 +109,12 @@ chs_has_mark_trigger = {
 """ + "".join(f"\t\tAND = {{ ROOT = {{ has_character_flag = chs_owner_{n} }} trait = chs_sought_{n} }}\n" for n in MARKS) + """	}
 }
 
+# chs_any_mark_trigger: the character has a mark, whoever's it is. Scope: any character.
+chs_any_mark_trigger = {
+	OR = {
+""" + "".join(f"\t\ttrait = chs_sought_{n}\n" for n in MARKS) + """	}
+}
+
 # chs_has_own_mark_trigger: the searcher owns a mark. Scope: the searcher.
 chs_has_own_mark_trigger = {
 	OR = {
@@ -187,12 +193,19 @@ def marks_traits():
 # its player's mark to everyone it finds, so typing its name, "Sought", in Find Characters' search
 # box lists them. The box only finds a trait its viewer may see (box probe, issue #72), and
 # is_visible (ROOT = the viewer, FROM = the holder; vanilla/common/traits/traits.info) shows each
-# mark to its owner only. No modifiers: a mark changes nothing in play.
+# mark to its owner only. No modifiers: a mark changes nothing in play. random = no: a trait is
+# otherwise given at random to characters the game generates (.cwtools/common/traits.cwt, default
+# yes); customizer = no keeps it out of the ruler designer. Both as vanilla's own marker traits
+# (cannot_marry, disinherited, vanilla/common/traits/02_traits.txt).
+# Keep this file last among the trait files, and never remove or reorder a mark: saves store traits by
+# number (traits.info's warning).
 """]
     for n in MARKS:
         s.append(f"""
 chs_sought_{n} = {{
 	is_visible = {{ has_character_flag = chs_owner_{n} }}
+	random = no
+	customizer = no
 }}
 """)
     return "".join(s)
@@ -250,8 +263,28 @@ chs_clear_marks_effect = {
 		}}
 	}}
 """)
-    s.append("""	clr_character_flag = chs_marked
-	set_variable = { which = chs_found value = 0 }
+    s.append("""	set_variable = { which = chs_found value = 0 }
+}
+
+# chs_clear_all_effect: the Clear Search Marks decision. Removes the searcher's marks and any whose
+# owner has died; other living players keep theirs. The global flag chs_marks_out (set by
+# chs_after_search_effect, shows the decision) goes once no mark is left.
+chs_clear_all_effect = {
+	chs_clear_marks_effect = yes
+""")
+    for n in MARKS:
+        s.append(f"""	if = {{
+		limit = {{ NOT = {{ any_character = {{ has_character_flag = chs_owner_{n} }} }} }}
+		any_character = {{
+			limit = {{ trait = chs_sought_{n} }}
+			remove_trait = chs_sought_{n}
+		}}
+	}}
+""")
+    s.append("""	if = {
+		limit = { NOT = { any_character = { chs_any_mark_trigger = yes } } }
+		clr_global_flag = chs_marks_out
+	}
 }
 
 # chs_mark_effect: give a character found the searcher's mark. Scope: the candidate; ROOT = the
