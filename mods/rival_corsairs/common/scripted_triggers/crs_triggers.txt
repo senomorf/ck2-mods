@@ -10,6 +10,33 @@ crs_has_port = {
 	}
 }
 
+# crs_can_pay_corsairs: the scoped ruler holds the captain's price or the same sum in damages: a
+# tenth of its yearly income, at least 5 gold and at most 100 (crs_pay_corsairs_effect and
+# crs_pay_damages_effect, common/scripted_effects/crs_effects.txt).
+# Scope: a ruler. scaled_wealth as a condition: vanilla/events/friends_rivals_events.txt.
+crs_can_pay_corsairs = {
+	OR = {
+		wealth = 100
+		AND = {
+			wealth = 5
+			scaled_wealth = 0.1
+		}
+	}
+}
+
+# crs_can_pay_hunters: the scoped ruler holds the hunters' price: 3% of its yearly income, at least
+# 1 gold and at most 30 (crs_pay_hunters_effect).
+# Scope: a ruler.
+crs_can_pay_hunters = {
+	OR = {
+		wealth = 30
+		AND = {
+			wealth = 1
+			scaled_wealth = 0.03
+		}
+	}
+}
+
 # crs_tributary_tie: the scoped ruler and ROOT are bound by tribute: the scoped ruler pays tribute
 # to ROOT or to a vassal of ROOT, or ROOT pays tribute to the scoped ruler.
 # Scope: a character; ROOT = the other ruler. suzerain/any_liege as vanilla's ZE.9100;
@@ -38,7 +65,7 @@ crs_tributary_tie = {
 }
 
 # crs_can_back_corsairs: the scoped ruler has the means and a motive to pay corsairs to raid ROOT's
-# coast: a port to sail from, 40 gold, no alliance, pact or tribute tie with ROOT, not already at
+# coast: a port to sail from, the captain's price, no alliance, pact or tribute tie with ROOT, not already at
 # war with ROOT (then it can raid openly), and either ROOT is its rival or its opinion of ROOT is
 # below -25.
 # Scope: an independent ruler; ROOT = the ruler raided. is_rival and opinion from
@@ -48,7 +75,7 @@ crs_can_back_corsairs = {
 	NOT = { character = ROOT }
 	is_within_diplo_range = ROOT
 	crs_has_port = yes
-	wealth = 40
+	crs_can_pay_corsairs = yes
 	NOT = { is_allied_with = ROOT }
 	NOT = { has_non_aggression_pact_with = ROOT }
 	NOT = { crs_tributary_tie = yes }

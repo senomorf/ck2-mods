@@ -8,7 +8,34 @@
 # vanilla/events/ze_ambition_events.txt); remove_province_modifier
 # (vanilla/events/HFP_crusade_events.txt); random_list with modifier blocks and job_spymaster /
 # job_treasurer (vanilla/events/ze_spymaster_events.txt, vanilla/events/wol_business_events.txt);
-# delayed character_event and letter_event with days (vanilla/events/HF_sainthood_events.txt).
+# delayed character_event and letter_event with days (vanilla/events/HF_sainthood_events.txt);
+# scaled_wealth with value, min and max (vanilla/events/LT_wonder_flavor_events.txt);
+# transfer_scaled_wealth to an event target (vanilla/events/HF_tribal_events.txt).
+
+# Prices follow the payer's nominal yearly income (vanilla/ChangeLog.txt: scaled wealth is based
+# on nominal peacetime income), with a floor and a cap. The options call these three effects
+# outside hidden_tooltip, so the player sees the exact sum. crs_can_pay_corsairs and
+# crs_can_pay_hunters (common/scripted_triggers/crs_triggers.txt) test the same sums: change them
+# together.
+
+# crs_pay_corsairs_effect: the captain's price, a tenth of a year's income, 5 to 100 gold.
+# Scope: the backer.
+crs_pay_corsairs_effect = {
+	scaled_wealth = { value = -0.1 min = -5 max = -100 }
+}
+
+# crs_pay_hunters_effect: ships and men to hunt the corsairs, 3% of a year's income, 1 to 30 gold.
+# Scope: the ruler raided.
+crs_pay_hunters_effect = {
+	scaled_wealth = { value = -0.03 min = -1 max = -30 }
+}
+
+# crs_pay_damages_effect: the backer pays crs_victim as much as the captain cost: a tenth of the
+# backer's yearly income, 5 to 100 gold.
+# Scope: the backer.
+crs_pay_damages_effect = {
+	transfer_scaled_wealth = { to = event_target:crs_victim value = 0.1 min = 5 max = 100 }
+}
 
 # crs_offer_corsairs_effect: a corsair captain offers the scoped ruler to raid crs_victim's coast.
 # Scope: the backer.
@@ -18,11 +45,10 @@ crs_offer_corsairs_effect = {
 	character_event = { id = crs.1 }
 }
 
-# crs_hire_corsairs_effect: the backer pays 40 gold and the corsairs sail for crs_victim's coast.
-# crs.2 tells crs_victim, with the backer as FROM.
+# crs_hire_corsairs_effect: the corsairs, paid by crs_pay_corsairs_effect, sail for crs_victim's
+# coast. crs.2 tells crs_victim, with the backer as FROM.
 # Scope: the backer.
 crs_hire_corsairs_effect = {
-	wealth = -40
 	log = "crs: [This.GetBestName] ([This.GetID]) paid corsairs to raid [crs_victim.GetBestName] ([crs_victim.GetID])"
 	event_target:crs_victim = {
 		character_event = { id = crs.2 }
@@ -63,11 +89,10 @@ crs_end_raids_effect = {
 	log = "crs: corsairs gone from the coast of [This.GetBestName] ([This.GetID])"
 }
 
-# crs_hunt_corsairs_effect: the ruler raided pays 25 gold to fit out ships and men; in 30 days the
-# corsairs are driven off (crs.3).
+# crs_hunt_corsairs_effect: the hunters, paid by crs_pay_hunters_effect, drive the corsairs off in
+# 30 days (crs.3).
 # Scope: the ruler raided.
 crs_hunt_corsairs_effect = {
-	wealth = -25
 	log = "crs: [This.GetBestName] ([This.GetID]) paid to hunt the corsairs"
 	character_event = { id = crs.3 days = 30 }
 }
@@ -137,7 +162,7 @@ crs_harbour_watch_effect = {
 }
 
 # crs_demand_effect: the ruler raided, now knowing the backer, demands it call off its corsairs
-# and pay 40 gold for the damage (crs.6, with the ruler raided as FROM).
+# and pay for the damage (crs.6, with the ruler raided as FROM).
 # Scope: the ruler raided.
 crs_demand_effect = {
 	log = "crs: [This.GetBestName] ([This.GetID]) demands that [crs_backer.GetBestName] ([crs_backer.GetID]) call off the corsairs"
@@ -161,13 +186,11 @@ crs_denounce_effect = {
 	log = "crs: [This.GetBestName] ([This.GetID]) denounced [crs_backer.GetBestName] ([crs_backer.GetID])"
 }
 
-# crs_pay_off_effect: the backer gives in: it pays crs_victim 40 gold and recalls the corsairs.
-# crs.7 tells crs_victim.
+# crs_pay_off_effect: the backer gives in: having paid damages (crs_pay_damages_effect), it recalls
+# the corsairs. crs.7 tells crs_victim.
 # Scope: the backer.
 crs_pay_off_effect = {
-	wealth = -40
 	event_target:crs_victim = {
-		wealth = 40
 		crs_end_raids_effect = yes
 		letter_event = { id = crs.7 days = 10 }
 	}
