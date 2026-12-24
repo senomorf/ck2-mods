@@ -25,9 +25,15 @@ afltest_expected_cut_effect = {
 	}
 }
 
-# afltest_take_ruler_effect: marks a ruler these tests do something to (afltest_free_ruler_trigger).
-# Scope: the ruler.
+# afltest_take_ruler_effect: marks a ruler these tests do something to (afltest_free_ruler_trigger),
+# and gives it health once, so that it seldom dies of itself before its checks: in a CI game (run
+# 51669948017) the doge of Pisa died nine days into the company scenario. `health`:
+# vanilla/events/bastard_events.txt. Scope: the ruler.
 afltest_take_ruler_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = afltest_ruler } }
+		health = 5
+	}
 	set_character_flag = ck2test_ruler
 	set_character_flag = afltest_ruler
 }

@@ -31,6 +31,7 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes check_variable = { which = afl_base value = 50 } }
+			preferred_limit = { NOT = { age = 50 } } # it has to live fifty days
 			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_f
 		}
@@ -147,6 +148,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		if = { limit = { event_target:afltest_f = { is_alive = no } } log = "afltest: company scenario: the founder [afltest_f.GetBestName] ([afltest_f.GetID]) has died, so its checks can't pass" }
 		if = { limit = { event_target:afltest_f = { has_character_flag = afl_company any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } log = "CK2TEST pass the monthly check renews Ships away while the company exists" }
 		if = { limit = { NAND = { event_target:afltest_f = { has_character_flag = afl_company any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } } log = "CK2TEST fail the monthly check renews Ships away while the company exists: the company, the flag or Ships away is gone" }
 		if = {
