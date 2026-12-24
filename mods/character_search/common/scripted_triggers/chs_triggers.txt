@@ -73,6 +73,20 @@ chs_has_mark_trigger = {
 	}
 }
 
+# chs_any_mark_trigger: the character has a mark, whoever's it is. Scope: any character.
+chs_any_mark_trigger = {
+	OR = {
+		trait = chs_sought_1
+		trait = chs_sought_2
+		trait = chs_sought_3
+		trait = chs_sought_4
+		trait = chs_sought_5
+		trait = chs_sought_6
+		trait = chs_sought_7
+		trait = chs_sought_8
+	}
+}
+
 # chs_has_own_mark_trigger: the searcher owns a mark. Scope: the searcher.
 chs_has_own_mark_trigger = {
 	OR = {

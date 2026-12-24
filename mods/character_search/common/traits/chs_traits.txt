@@ -4,36 +4,57 @@
 # its player's mark to everyone it finds, so typing its name, "Sought", in Find Characters' search
 # box lists them. The box only finds a trait its viewer may see (box probe, issue #72), and
 # is_visible (ROOT = the viewer, FROM = the holder; vanilla/common/traits/traits.info) shows each
-# mark to its owner only. No modifiers: a mark changes nothing in play.
+# mark to its owner only. No modifiers: a mark changes nothing in play. random = no: a trait is
+# otherwise given at random to characters the game generates (.cwtools/common/traits.cwt, default
+# yes); customizer = no keeps it out of the ruler designer. Both as vanilla's own marker traits
+# (cannot_marry, disinherited, vanilla/common/traits/02_traits.txt).
+# Keep this file last among the trait files, and never remove or reorder a mark: saves store traits by
+# number (traits.info's warning).
 
 chs_sought_1 = {
 	is_visible = { has_character_flag = chs_owner_1 }
+	random = no
+	customizer = no
 }
 
 chs_sought_2 = {
 	is_visible = { has_character_flag = chs_owner_2 }
+	random = no
+	customizer = no
 }
 
 chs_sought_3 = {
 	is_visible = { has_character_flag = chs_owner_3 }
+	random = no
+	customizer = no
 }
 
 chs_sought_4 = {
 	is_visible = { has_character_flag = chs_owner_4 }
+	random = no
+	customizer = no
 }
 
 chs_sought_5 = {
 	is_visible = { has_character_flag = chs_owner_5 }
+	random = no
+	customizer = no
 }
 
 chs_sought_6 = {
 	is_visible = { has_character_flag = chs_owner_6 }
+	random = no
+	customizer = no
 }
 
 chs_sought_7 = {
 	is_visible = { has_character_flag = chs_owner_7 }
+	random = no
+	customizer = no
 }
 
 chs_sought_8 = {
 	is_visible = { has_character_flag = chs_owner_8 }
+	random = no
+	customizer = no
 }

@@ -26,7 +26,7 @@ decisions = {
 	chs_clear_marks = {
 		potential = {
 			ai = no
-			has_character_flag = chs_marked
+			has_global_flag = chs_marks_out # an heir may clear a dead ruler's marks too
 		}
 		allow = {
 			always = yes
@@ -34,7 +34,7 @@ decisions = {
 		effect = {
 			custom_tooltip = { text = chs_clear_marks_tt }
 			hidden_tooltip = {
-				chs_clear_marks_effect = yes
+				chs_clear_all_effect = yes
 				log = "chs: [Root.GetBestName] ([Root.GetID]) cleared the marks"
 			}
 		}

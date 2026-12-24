@@ -5,11 +5,12 @@
 # Constructs: any_character as an effect (vanilla/events/HFP_crusade_events.txt), add_trait and
 # remove_trait, set_variable and change_variable (mods/allied_fleets), character_event.
 
-# chs_after_search_effect: note the marks and show the result.
+# chs_after_search_effect: note that marks are out (the flag shows the Clear Search Marks decision)
+# and show the result.
 chs_after_search_effect = {
 	if = {
 		limit = { check_variable = { which = chs_found value = 1 } }
-		set_character_flag = chs_marked
+		set_global_flag = chs_marks_out
 	}
 	log = "chs: [Root.GetBestName] ([Root.GetID]) marked [Root.chs_found.GetValue]"
 	character_event = { id = chs.5 }
