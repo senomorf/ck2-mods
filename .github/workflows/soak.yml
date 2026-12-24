@@ -10,6 +10,10 @@ on:
         description: "Years to play (1 to 99)"
         default: "20"
         required: true
+      from:
+        description: "Date the new game starts on (1066.9.15; 1337.1.1 is the last bookmark)"
+        default: "1066.9.15"
+        required: true
       mods:
         description: "Mod folders, separated by spaces (empty: every mod)"
         required: false
@@ -39,11 +43,12 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .campaign-cache
-          key: soak-v1-${{ steps.host.outputs.sig }}-${{ inputs.years }}-${{ hashFiles('tools/campaign/**') }}
+          key: soak-v1-${{ steps.host.outputs.sig }}-${{ inputs.years }}-${{ inputs.from }}-${{ hashFiles('tools/campaign/**') }}
       - name: Play the long game
         env:
           YEARS: ${{ inputs.years }}
           MODS: ${{ inputs.mods }}
+          CAMPAIGN_FROM: ${{ inputs.from }}
         run: |
           read -ra mods <<<"$MODS"
           export CAMPAIGN_CACHE=$PWD/.campaign-cache

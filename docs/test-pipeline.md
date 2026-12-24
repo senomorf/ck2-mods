@@ -183,6 +183,10 @@ slows down. Then it starts the game from the save it ended with and plays one mo
   repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
   Nothing starts it by itself: it holds a runner for an hour or more [Inference: from the year times in
   #40], and vanilla's same years come first on a host that has not played them yet.
+- **Another start date:** the input `from` (`-f 'inputs[from]=1337.1.1'`), or `CAMPAIGN_FROM` for the
+  script. Rulers, titles and wars differ from 1066's, and the vanilla side is played and cached per date.
+  1337.1.1 is the last bookmark, and like 1066 it needs no DLC [Inference: only the Charlemagne and Old Gods
+  bookmarks belong to expansions].
 - **It fails** when the game stops short, when an `error.log` line names a mod, or when the last save
   does not load and play on.
 - **Read by hand:** milliseconds per game day in each year next to vanilla's; how often each event,
