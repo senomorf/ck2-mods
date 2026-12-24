@@ -12,8 +12,8 @@ namespace = crs
 # crs.0: once a year (the mod's own random list on on_yearly_pulse, common/on_actions/
 # crs_on_actions.txt), hidden. ROOT = an independent ruler at peace with
 # a coast and no corsairs raiding it (crs_can_be_raided). If some ruler has the means and a motive
-# (crs_can_back_corsairs: a rival of ROOT, or one whose opinion of ROOT is below -25, and never an
-# ally or pact partner), a corsair captain offers it his services (crs.1), a rival first.
+# (crs_can_back_corsairs: a rival of ROOT, or one nearby whose opinion of ROOT is below -25, and
+# never an ally or pact partner), a corsair captain offers it his services (crs.1), a rival first.
 # It replaces vanilla's ZE.9100, which was gated on Conclave (has_dlc = "Zeus"); this needs no DLC.
 character_event = {
 	id = crs.0
@@ -107,7 +107,7 @@ character_event = {
 		crs_start_raids_effect = yes
 	}
 
-	# Hunt them down: 3% of a year's income (1 to 30 gold), done in 30 days
+	# Hunt them down: 2% of a year's income (1 to 20 gold), done in 30 days
 	option = {
 		name = EVTOPTA_crs_2
 		trigger = {

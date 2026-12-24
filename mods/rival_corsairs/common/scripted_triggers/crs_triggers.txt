@@ -24,15 +24,15 @@ crs_can_pay_corsairs = {
 	}
 }
 
-# crs_can_pay_hunters: the scoped ruler holds the hunters' price: 3% of its yearly income, at least
-# 1 gold and at most 30 (crs_pay_hunters_effect).
+# crs_can_pay_hunters: the scoped ruler holds the hunters' price: 2% of its yearly income, at least
+# 1 gold and at most 20 (crs_pay_hunters_effect).
 # Scope: a ruler.
 crs_can_pay_hunters = {
 	OR = {
-		wealth = 30
+		wealth = 20
 		AND = {
 			wealth = 1
-			scaled_wealth = 0.03
+			scaled_wealth = 0.02
 		}
 	}
 }
@@ -66,8 +66,11 @@ crs_tributary_tie = {
 
 # crs_can_back_corsairs: the scoped ruler has the means and a motive to pay corsairs to raid ROOT's
 # coast: a port to sail from, the captain's price, no alliance, pact or tribute tie with ROOT, not already at
-# war with ROOT (then it can raid openly), and either ROOT is its rival or its opinion of ROOT is
-# below -25.
+# war with ROOT (then it can raid openly), and either ROOT is its rival, or its opinion of ROOT is
+# below -25 and ROOT's realm lies within 300 map units of its own. Without that limit, difference of
+# faith alone set the emir of Toledo on the kings of Ireland (campaign run, 2026-12-24); vanilla
+# keeps seaborne missions within 250 in the same way
+# (vanilla/events/HF_warrior_lodge_mission_events.txt, NOT = { distance_from_realm = ... }).
 # Scope: an independent ruler; ROOT = the ruler raided. is_rival and opinion from
 # vanilla/events/ze_ambition_events.txt; any_current_enemy = { character = ... } sees current
 # enemies where war_with = event_target does not (docs/ck2-notes.md).
@@ -86,10 +89,18 @@ crs_can_back_corsairs = {
 	}
 	OR = {
 		is_rival = ROOT
-		NOT = {
-			opinion = {
-				who = ROOT
-				value = -25
+		AND = {
+			NOT = {
+				opinion = {
+					who = ROOT
+					value = -25
+				}
+			}
+			NOT = {
+				distance_from_realm = {
+					who = ROOT
+					value = 300
+				}
 			}
 		}
 	}
