@@ -158,6 +158,33 @@ character_event = {
 			limit = { NOT = { is_variable_equal = { which = cinvtest_sum which = cinv_invited } } }
 			log = "CK2TEST fail every invitation gets an answer or a letter: [Root.cinv_invited.GetValue] invited, [Root.cinv_yes.GetValue] yes, [Root.cinv_no.GetValue] no, [Root.cinv_letters.GetValue] letters"
 		}
+		# the summary names at most 8 guests of each kind and counts the rest
+		set_variable = { which = cinvtest_yes_sum which = cinv_yes_named }
+		change_variable = { which = cinvtest_yes_sum which = cinv_yes_more }
+		set_variable = { which = cinvtest_no_sum which = cinv_no_named }
+		change_variable = { which = cinvtest_no_sum which = cinv_no_more }
+		if = {
+			limit = {
+				is_variable_equal = { which = cinvtest_yes_sum which = cinv_yes }
+				is_variable_equal = { which = cinvtest_no_sum which = cinv_no }
+				NOT = { check_variable = { which = cinv_yes_named value = 9 } }
+				NOT = { check_variable = { which = cinv_no_named value = 9 } }
+				check_variable = { which = cinv_no_named value = 1 }
+			}
+			log = "CK2TEST pass the summary names up to 8 guests of each kind and counts the rest: [Root.cinv_yes_named.GetValue] and [Root.cinv_yes_more.GetValue] yes, [Root.cinv_no_named.GetValue] and [Root.cinv_no_more.GetValue] no"
+		}
+		if = {
+			limit = {
+				NAND = {
+					is_variable_equal = { which = cinvtest_yes_sum which = cinv_yes }
+					is_variable_equal = { which = cinvtest_no_sum which = cinv_no }
+					NOT = { check_variable = { which = cinv_yes_named value = 9 } }
+					NOT = { check_variable = { which = cinv_no_named value = 9 } }
+					check_variable = { which = cinv_no_named value = 1 }
+				}
+			}
+			log = "CK2TEST fail the summary names up to 8 guests of each kind and counts the rest: [Root.cinv_yes_named.GetValue] and [Root.cinv_yes_more.GetValue] of [Root.cinv_yes.GetValue] yes, [Root.cinv_no_named.GetValue] and [Root.cinv_no_more.GetValue] of [Root.cinv_no.GetValue] no"
+		}
 		if = {
 			limit = {
 				has_character_modifier = organizing_party
@@ -244,6 +271,7 @@ character_event = {
 							has_character_flag = cinv_said_yes
 							has_character_flag = cinv_said_no
 							has_character_flag = cinv_letter
+							has_character_flag = cinv_named
 						}
 					}
 				}
@@ -259,6 +287,7 @@ character_event = {
 								has_character_flag = cinv_said_yes
 								has_character_flag = cinv_said_no
 								has_character_flag = cinv_letter
+								has_character_flag = cinv_named
 							}
 						}
 					}
