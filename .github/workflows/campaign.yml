@@ -15,7 +15,10 @@ on:
       - tools/ck2save.py
       - tests/game/**
       - .github/workflows/campaign.yml
+  # A draft runs lint only: the game runs start when it is marked ready, and on each push after that.
+  # On a draft, start them by hand on its branch (workflow_dispatch).
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - mods/**
       - tools/campaign.sh
@@ -25,6 +28,10 @@ on:
       - tests/game/**
       - .github/workflows/campaign.yml
   workflow_dispatch:
+    inputs:
+      mods:
+        description: "Mod folders to run, separated by spaces (empty: every mod, then all of them together)"
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -37,7 +44,8 @@ jobs:
     # Renovate's are skipped.
     if: >-
       github.event_name != 'pull_request' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
+      (!github.event.pull_request.draft &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.user.login != 'renovate[bot]' &&
        !startsWith(github.head_ref, 'renovate/'))
     runs-on: [self-hosted, linux, ck2]
@@ -70,6 +78,7 @@ jobs:
         id: play
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MODS: ${{ inputs.mods }}
           EVENT: ${{ github.event_name }}
           # DLC the harness report requires active (docs/dlc-testing.md); unset, DLC never fails a run.
           CK2_EXPECT_DLC: ${{ vars.CK2_EXPECT_DLC }}
@@ -78,7 +87,9 @@ jobs:
           # say what changed; otherwise the mods whose files or in-game tests changed, and nothing when
           # none did.
           mods=()
-          if [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
+          if [ -n "$MODS" ]; then
+            read -ra mods <<<"$MODS"
+          elif [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
              changed=$(git diff --name-only "$BASE_SHA" HEAD) &&
              ! grep -qE '^(tools/campaign(\.sh|/)|tools/harness\.py$|\.github/workflows/campaign\.yml$)' <<<"$changed"; then
             for d in mods/*/; do
@@ -99,9 +110,7 @@ jobs:
       # Vanilla's part comes from the cache the step above just filled. Runs even when a mod failed
       # on its own: the reports then say whether the others mind.
       - name: Play a year with every mod at once
-        if: ${{ !cancelled() && steps.play.outputs.ran == 'true' }}
-        env:
-          CK2_EXPECT_DLC: ${{ vars.CK2_EXPECT_DLC }}
+        if: ${{ !cancelled() && steps.play.outputs.ran == 'true' && !inputs.mods }}
         run: |
           export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
           tools/campaign.sh --together

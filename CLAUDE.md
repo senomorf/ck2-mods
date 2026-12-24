@@ -50,7 +50,7 @@ Workspace for Crusader Kings II mods. Each mod is `mods/<folder>/` plus its laun
 ## Git workflow
 
 - `main` is protected: linear history, PRs only, `lint` must pass, rebase merge only (settings in `docs/repo-settings.md`).
-- One branch per change, named `<mod>/<topic>` or `tooling/<topic>`. Keep commits small and self-contained; each should pass lint, since rebase merge keeps them all on `main`.
+- One branch per change, named `<mod>/<topic>` or `tooling/<topic>`. Keep commits small and self-contained; each should pass lint, since rebase merge keeps them all on `main`. Keep the pull request a draft until it is complete: a draft runs lint only, and marking it ready starts the game runs (`docs/test-pipeline.md`, When the game runs start).
 - Commit subjects start with the mod folder or area: `allied_fleets: add transport request decision`, `tooling: ...`, `docs: ...`.
 - Stay current by rebasing: `git fetch origin main && git rebase origin/main`, then `git push --force-with-lease`. Force-push only your own branches. The session hook sets `pull.rebase` for this checkout.
 - Sessions cannot delete remote branches: the session's GitHub proxy refuses `git push --delete` (HTTP 403) and the REST delete (2026-11-14), and the auto-mode check refused a workflow that would delete for them. List leftover throwaway branches for the owner to delete at https://github.com/senomorf/ck2-mods/branches.
@@ -80,5 +80,5 @@ Here: the self-hosted `linux smoke` runner is the homelab fleet's, so anything i
 
 1. Plan the mod's design in `mods/<folder>/README.md` (what it adds, save and multiplayer impact).
 2. Write script, run lint, open a PR with a test checklist for the user (`test-round` skill).
-3. The user tests on their PC and reports with the "Test report" issue form or `error.log`.
+3. The owner plays only the finished package: all eight mods, tested by agents, handed over once (owner, 2026-12-24; #97). So automate a mod's checklist (in-game tests, log and save checks, UI tests), and put on #97's play-test list only what needs a person. Reports come back with the "Test report" issue form or `error.log`.
 4. Record anything confirmed in game or from vanilla in `docs/ck2-notes.md` with its source, so later sessions don't re-derive it.
