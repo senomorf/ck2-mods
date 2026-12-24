@@ -1,0 +1,66 @@
+# UI test (#72): as King Svend II of Denmark, take Find Characters by Traits from the decisions list
+# (Intrigue, F7), run the Spouses search from its menu, find those marked by typing "sought" in Find
+# Characters, then take Clear Search Marks. The setup makes Svend's daughter Ingrid a Genius, so the
+# search has someone to find at his own court. The search box is a fixed place in the game's own
+# window. It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand,
+# on the box:
+#   tools/box-run.sh tools/campaign.sh --ui character_search spouses
+launch -startgame -start_save=%SAVE%
+effects genius_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 101515       # play Svend
+key Return
+wait 3
+key grave
+wait 4
+key F7                 # Intrigue: the decisions list
+scrolltext 60 250 200 Find Characters by Traits
+clicktext 5 @470 Find Characters by Traits   # the button at the right end of its row
+until 20 CK2TEST took chs_find_characters root=101515
+movetext 15 Spouses: unmarried, with a trait children can inherit
+seetext 10 Everyone alive who fits is marked Sought   # its tooltip
+shot menu
+clicktext 5 Spouses: unmarried, with a trait children can inherit
+until 60 chs: .*\(101515\) marked [1-9]
+seetext 15 characters are now marked
+shot result
+clicktext 5 Good
+until 20 CK2TEST chose chs.5 EVTOPTA_chs_5
+key F7                 # close Intrigue
+wait 3
+key period             # Find Characters
+wait 5
+hold 640 62            # its search box
+type sought
+move 1110 481          # off the windows: a tooltip would cover the list
+seetext 20 Ingrid, Princess    # on Search Realm, the scope the window opens with
+shot realm
+click 450 69           # Search All
+wait 5
+shot all
+move 424 354           # the first rows' invitation icons; the tooltip says whether they would come
+wait 3
+shot invitation1
+move 424 418
+wait 3
+shot invitation2
+move 424 482
+wait 3
+shot invitation3
+click 889 34           # close Find Characters
+wait 3
+move 1110 481
+key F7
+scrolltext 60 250 200 Clear Search Marks
+clicktext 5 @470 Clear Search Marks
+until 60 chs: .*\(101515\) cleared the marks
+wait 3
+shot cleared
