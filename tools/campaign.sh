@@ -187,6 +187,9 @@ unshare -rn true 2>/dev/null || { echo "campaign: cannot give the game a network
 steam_start campaign || { echo "::error title=no Steam on this runner::the DLC can't be tested (docs/dlc-testing.md, When DLC is missing)"; exit 2; }
 if [ "$steam" = on ]; then
   export CK2_EXPECT_DLC=${CK2_EXPECT_DLC:-all}
+  # Ask Steam first: a run without the DLC takes an hour on that runner and fails at its end.
+  (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" timeout 60 "${in_net[@]}" python3 "$repo/tools/steam_check.py" "$game") ||
+    { echo "::error title=no DLC from this runner's Steam::no mod was tested (docs/dlc-testing.md, When DLC is missing)"; exit 2; }
   echo "campaign: the game uses this runner's offline Steam; DLC expected: $CK2_EXPECT_DLC"
 fi
 
