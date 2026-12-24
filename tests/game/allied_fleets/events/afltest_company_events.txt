@@ -534,9 +534,11 @@ character_event = {
 	}
 }
 
-# afltest.69 (from afltest.38, near the year's end): a 50-galley company whose title is in the
-# year's last save (save_checks.txt). Any free ruler with ships founds it: by then few rulers'
-# own ports spare 50 and are free (the CI run of 1068 found none), and founding does not count.
+# afltest.69 (from afltest.38, near the year's end): up to three 50-galley companies, so that one's
+# title is in the year's last save (save_checks.txt). Any free ruler with ships founds one: by then
+# few rulers' own ports spare 50 and are free (the CI run of 1068 found none), and founding does not
+# count. Rulers above a count and at peace come first: a lone count founded the only one in a CI run
+# (51652404945), lost his land within the month, and his company dissolved before the save.
 character_event = {
 	id = afltest.69
 	hide_window = yes
@@ -544,12 +546,17 @@ character_event = {
 
 	immediate = {
 		clear_event_target = afltest_late
-		random_independent_ruler = {
-			limit = { afltest_free_ruler_trigger = yes is_landed = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-			afltest_take_ruler_effect = yes
-			save_event_target_as = afltest_late
-			set_variable = { which = afl_ask value = 50 }
-			afl_found_company_effect = yes
+		while = {
+			count = 3
+			limit = { always = yes }
+			random_independent_ruler = {
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
+				preferred_limit = { war = no higher_tier_than = COUNT }
+				afltest_take_ruler_effect = yes
+				save_event_target_as = afltest_late
+				set_variable = { which = afl_ask value = 50 }
+				afl_found_company_effect = yes
+			}
 		}
 		if = { limit = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_late } } } log = "CK2TEST pass a late company runs into the year's last save" }
 		if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_late } } } } log = "CK2TEST fail a late company runs into the year's last save: no free ruler with ships founded one" }
