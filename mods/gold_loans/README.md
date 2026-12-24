@@ -2,7 +2,7 @@
 
 Rulers can lend each other gold on agreed terms: a sum, a time, interest and a pledge. A borrower who doesn't repay loses the pledge or a good name, and the lender can go to war for the debt.
 
-**Status:** v0.1, built from issue #80. The in-game tests in `tests/game/gold_loans/` go through every page, answer and outcome in a running game, without DLC. Still to come: UI tests of what a player sees and clicks, and a run with DLC. No player has tried it.
+**Status:** v0.1, built from issue #80. The in-game tests in `tests/game/gold_loans/` go through every page, answer and outcome in a running game, and its UI tests click through what a player sees, all without DLC. Still to come: a run with DLC. No player has tried it.
 
 ## What it does
 

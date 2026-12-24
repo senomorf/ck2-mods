@@ -1,0 +1,26 @@
+# Setup for the ai_asks_player UI test: Svend is in debt and likes Harold, who has gold. The mod's yearly
+# draw (gln.50) would come some year; here it comes tomorrow, and gln_test_player skips the draw.
+# The ids are characters of the 1066 start: King Harold II of England (122) and King Svend II of
+# Denmark (101515). Syntax: request_ships_effects.txt (tests/game/allied_fleets/ui/) and the mod's own
+# effects (mods/gold_loans/common/scripted_effects/).
+log = "uitest: start"
+random_independent_ruler = {
+	limit = { character = 122 }
+	save_event_target_as = uit_harold
+}
+random_independent_ruler = {
+	limit = { character = 101515 }
+	save_event_target_as = uit_svend
+}
+event_target:uit_svend = {
+	clear_wealth = yes
+	wealth = -50
+	opinion = { who = event_target:uit_harold modifier = gln_opinion_forgave_debt years = 1 }
+}
+event_target:uit_harold = {
+	clear_wealth = yes
+	wealth = 1000
+	gln_test_player_effect = yes
+	character_event = { id = gln.50 days = 1 }
+	log = "uitest: ready"
+}
