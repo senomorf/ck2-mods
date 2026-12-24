@@ -11,6 +11,7 @@ namespace = crstest
 #   keep quiet, the steward's watch (crs.9, crs.10) and enduring; each step checks the raid's
 #   modifiers. crstest.14 measures the gold and prestige the answers move. crstest.13 logs
 #   CK2TEST done.
+#   Ten days later crstest.15 lets AI rulers across the map play the chain on their own.
 # - V2, with B2 its rival, runs the yearly start (crs.0) and the backer's refusal, lifts a
 #   planted vanilla "Marauding Pirates" on load's event (crs.100), and fires the retired letters
 #   (ZE.9101 to ZE.9132) and ZE.9001 (crstest.20, crstest.21, in zz_crstest_ze_events.txt).
@@ -96,6 +97,8 @@ character_event = {
 		if = { limit = { NAND = { crs_can_be_raided = yes } } log = "CK2TEST fail a ruler at peace with a coast can be raided: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { NOT = { event_target:crstest_b = { crs_tributary_tie = yes } } } log = "CK2TEST pass a new rival is not tied by tribute" }
 		if = { limit = { NAND = { NOT = { event_target:crstest_b = { crs_tributary_tie = yes } } } } log = "CK2TEST fail a new rival is not tied by tribute: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { NOT = { any_independent_ruler = { distance_from_realm = { who = ROOT value = 300 } NOT = { is_rival = ROOT } crs_can_back_corsairs = yes } } } log = "CK2TEST pass no far-off ruler backs corsairs over opinion alone" }
+		if = { limit = { NAND = { NOT = { any_independent_ruler = { distance_from_realm = { who = ROOT value = 300 } NOT = { is_rival = ROOT } crs_can_back_corsairs = yes } } } } log = "CK2TEST fail no far-off ruler backs corsairs over opinion alone: [Root.GetBestName] ([Root.GetID])" }
 		event_target:crstest_b = { crs_test_pick_a_effect = yes }
 		crs_test_pick_a_effect = yes
 		save_event_target_as = crs_victim
@@ -266,7 +269,7 @@ character_event = {
 # crstest.14 (day 108, ROOT = V): the gold and prestige each answer moves, measured around the mod's
 # own effects within one day, so no income or other spending falls in between. Prices follow the
 # payer's yearly income between a floor and a cap (crs_effects.txt); damages equal the captain's
-# price, since B pays both the same day. Then B's gold is run down below nothing and raised again,
+# price, since B pays both the same day, but the game moves only whole tenths. Then B's gold is run down below nothing and raised again,
 # to check who can pay.
 character_event = {
 	id = crstest.14
@@ -304,10 +307,10 @@ character_event = {
 		log = "crstest: prices: captain [global_crstest_price.GetValue], damages [global_crstest_damages.GetValue] of a yearly income of [global_crstest_b_income.GetValue]; hunters [global_crstest_hunt.GetValue] of [global_crstest_v_income.GetValue]"
 		if = { limit = { check_variable = { which = global_crstest_price value = 4.999 } NOT = { check_variable = { which = global_crstest_price value = 100.001 } } } log = "CK2TEST pass the captain's price is between 5 and 100 gold" }
 		if = { limit = { NAND = { check_variable = { which = global_crstest_price value = 4.999 } NOT = { check_variable = { which = global_crstest_price value = 100.001 } } } } log = "CK2TEST fail the captain's price is between 5 and 100 gold: [global_crstest_price.GetValue]" }
-		if = { limit = { check_variable = { which = global_crstest_hunt value = 0.999 } NOT = { check_variable = { which = global_crstest_hunt value = 30.001 } } } log = "CK2TEST pass the hunters' price is between 1 and 30 gold" }
-		if = { limit = { NAND = { check_variable = { which = global_crstest_hunt value = 0.999 } NOT = { check_variable = { which = global_crstest_hunt value = 30.001 } } } } log = "CK2TEST fail the hunters' price is between 1 and 30 gold: [global_crstest_hunt.GetValue]" }
-		if = { limit = { check_variable = { which = global_crstest_gap value = -0.01 } NOT = { check_variable = { which = global_crstest_gap value = 0.01 } } } log = "CK2TEST pass damages cost the backer as much as the captain did" }
-		if = { limit = { NAND = { check_variable = { which = global_crstest_gap value = -0.01 } NOT = { check_variable = { which = global_crstest_gap value = 0.01 } } } } log = "CK2TEST fail damages cost the backer as much as the captain did: [global_crstest_damages.GetValue] against [global_crstest_price.GetValue]" }
+		if = { limit = { check_variable = { which = global_crstest_hunt value = 0.999 } NOT = { check_variable = { which = global_crstest_hunt value = 20.001 } } } log = "CK2TEST pass the hunters' price is between 1 and 20 gold" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_hunt value = 0.999 } NOT = { check_variable = { which = global_crstest_hunt value = 20.001 } } } } log = "CK2TEST fail the hunters' price is between 1 and 20 gold: [global_crstest_hunt.GetValue]" }
+		if = { limit = { check_variable = { which = global_crstest_gap value = -0.101 } NOT = { check_variable = { which = global_crstest_gap value = 0.101 } } } log = "CK2TEST pass damages cost the backer as much as the captain did, to a tenth" }
+		if = { limit = { NAND = { check_variable = { which = global_crstest_gap value = -0.101 } NOT = { check_variable = { which = global_crstest_gap value = 0.101 } } } } log = "CK2TEST fail damages cost the backer as much as the captain did, to a tenth: [global_crstest_damages.GetValue] against [global_crstest_price.GetValue]" }
 		if = { limit = { check_variable = { which = global_crstest_lost value = -0.01 } NOT = { check_variable = { which = global_crstest_lost value = 0.01 } } } log = "CK2TEST pass the raided ruler gets all the damages paid" }
 		if = { limit = { NAND = { check_variable = { which = global_crstest_lost value = -0.01 } NOT = { check_variable = { which = global_crstest_lost value = 0.01 } } } } log = "CK2TEST fail the raided ruler gets all the damages paid: [global_crstest_got.GetValue] of [global_crstest_damages.GetValue]" }
 		if = { limit = { check_variable = { which = global_crstest_shame value = 49.99 } NOT = { check_variable = { which = global_crstest_shame value = 50.01 } } } log = "CK2TEST pass denouncing costs the backer 50 prestige" }
@@ -336,6 +339,24 @@ character_event = {
 	immediate = {
 		crs_test_pick_none_effect = yes
 		event_target:crstest_b = { crs_test_pick_none_effect = yes }
+		character_event = { id = crstest.15 days = 10 }
 		log = "CK2TEST done"
+	}
+}
+
+# crstest.15 (day 120): every ruler who can be raided meets the mod's yearly start at once, so AI
+# rulers across the map get offers, hire, raid and answer as they would in play, with no test hook.
+# The `crs:` lines in game.log then show who hires against whom.
+character_event = {
+	id = crstest.15
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { crs_can_be_raided = yes }
+			log = "crstest: raidable [This.GetBestName] ([This.GetID])"
+			character_event = { id = crs.0 }
+		}
 	}
 }

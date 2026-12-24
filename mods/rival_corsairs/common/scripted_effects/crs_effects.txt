@@ -24,14 +24,15 @@ crs_pay_corsairs_effect = {
 	scaled_wealth = { value = -0.1 min = -5 max = -100 }
 }
 
-# crs_pay_hunters_effect: ships and men to hunt the corsairs, 3% of a year's income, 1 to 30 gold.
+# crs_pay_hunters_effect: ships and men to hunt the corsairs, 2% of a year's income, 1 to 20 gold.
 # Scope: the ruler raided.
 crs_pay_hunters_effect = {
-	scaled_wealth = { value = -0.03 min = -1 max = -30 }
+	scaled_wealth = { value = -0.02 min = -1 max = -20 }
 }
 
 # crs_pay_damages_effect: the backer pays crs_victim as much as the captain cost: a tenth of the
-# backer's yearly income, 5 to 100 gold.
+# backer's yearly income, 5 to 100 gold. The game moves whole tenths of a gold piece here: a price
+# of 9.882 was paid as 9.8 in damages (campaign run, 2026-12-24).
 # Scope: the backer.
 crs_pay_damages_effect = {
 	transfer_scaled_wealth = { to = event_target:crs_victim value = 0.1 min = 5 max = 100 }
