@@ -334,7 +334,9 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
   save them as event targets, set what the case needs (gold, flags), run the step, and check the
   result. Measure before and after with `export_to_variable` into `global_` variables and print
   them in the failure (`[global_afltest_paid.GetValue]`). Check each condition of a trigger alone:
-  everything else true, that one false.
+  everything else true, that one false. A war between AI rulers can end any day (Norway's against
+  England did, six days into campaign run 51670162728), so a test that joins one starts again with
+  another pair, or runs two (`tests/game/allied_contingents/events/alctest_events.txt`).
 - **Name each check once, values after `: `.** `CK2TEST pass <name>` and `CK2TEST fail <name>:
   <values>`. A check that never reports fails the run, so a branch the test never reached shows.
 - **Time.** `character_event = { id = ... days = N }` checks something later (the lent fleet five
