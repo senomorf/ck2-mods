@@ -366,7 +366,7 @@ def localisation():
     rows = []
     for n in MARKS:
         rows.append((f"chs_sought_{n}", "Sought"))
-        rows.append((f"chs_sought_{n}_desc", "Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it."))
+        rows.append((f"chs_sought_{n}_desc", "Found by your last character search. Only you see this mark, and it has no effect. Your next search or the Clear Search Marks decision removes it."))
     rows += [("chs_done_picking", "Finish Choosing Traits"),
             ("chs_done_picking_desc", "Stop choosing traits and go back to the saved search.")]
     for k in SLOTS:
