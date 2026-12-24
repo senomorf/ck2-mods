@@ -747,6 +747,7 @@ character_event = {
 			set_character_flag = afl_test_requester
 			log = "afltest: the charter and company tests run on [This.GetBestName] ([This.GetID])"
 			character_event = { id = afltest.30 days = 1 }
+			character_event = { id = afltest.130 days = 10 } # afltest_pay_events.txt
 		}
 		random_independent_ruler = {
 			limit = { afltest_free_ruler_trigger = yes is_landed = yes age = 16 NOT = { age = 40 } }
