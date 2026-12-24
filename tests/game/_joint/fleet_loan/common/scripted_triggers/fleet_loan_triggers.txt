@@ -1,0 +1,27 @@
+# fleet_loan_free: an AI ruler at peace that no test has taken and no contract of either mod binds.
+# Scope: a character.
+fleet_loan_free = {
+	ai = yes
+	is_landed = yes
+	war = no
+	age = 16
+	NOT = { age = 50 }
+	is_theocracy = no
+	is_tributary = no
+	NOT = { controls_religion = yes }
+	NOT = { has_character_flag = ck2test_ruler }
+	NOT = { has_character_flag = afl_test_requester }
+	gln_can_borrow = yes
+	NOT = { has_character_modifier = gln_lending }
+	NOT = { afl_in_contract_trigger = yes }
+}
+
+# fleet_loan_ships_away: a holding of this ruler carries Allied Fleets' "Ships away". Scope: a character.
+fleet_loan_ships_away = {
+	any_demesne_title = {
+		OR = {
+			has_holding_modifier = afl_ships_away_10
+			has_holding_modifier = afl_ships_away_1
+		}
+	}
+}

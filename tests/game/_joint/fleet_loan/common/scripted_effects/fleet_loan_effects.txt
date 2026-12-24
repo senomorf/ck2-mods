@@ -1,0 +1,6 @@
+# fleet_loan_zero_effect: no gold and no debt (clear_wealth leaves a debt; docs/ck2-notes.md). Scope: a character.
+fleet_loan_zero_effect = {
+	export_to_variable = { which = fleet_loan_w value = wealth }
+	multiply_variable = { which = fleet_loan_w value = -1 }
+	wealth = fleet_loan_w
+}
