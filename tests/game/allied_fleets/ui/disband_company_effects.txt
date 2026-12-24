@@ -1,0 +1,11 @@
+# Setup for the disband_company UI test (disband_company.txt), run by the console's `run`: King Svend
+# II of Denmark (101515) founds a galley company of 50, as the last page of his decision does, so
+# that the test starts from an idle company.
+# Syntax: allied_fleets' own effects (common/scripted_effects/afl_effects.txt).
+log = "uitest: start"
+random_playable_ruler = {
+	limit = { character = 101515 afl_can_found_trigger = yes }
+	set_variable = { which = afl_ask value = 50 }
+	afl_found_company_effect = yes
+	log = "uitest: ready"
+}
