@@ -7,40 +7,30 @@ namespace = cinv
 # guests cinv_pick_names_effect chose and counts the rest. ROOT: the host.
 character_event = {
 	id = cinv.1
-	desc = EVTDESC_cinv_1
+	desc = {
+		trigger = { NOT = { check_variable = { which = cinv_letters value = 1 } } }
+		text = EVTDESC_cinv_1
+	}
+	desc = {
+		trigger = { check_variable = { which = cinv_letters value = 1 } }
+		text = EVTDESC_cinv_1_letters
+	}
 	picture = GFX_evt_feast
 	border = GFX_event_normal_frame_diplomacy
+	hide_from = yes # FROM is no guest, so its portrait would only puzzle
 	is_triggered_only = yes
 
 	option = {
 		name = EVTOPTA_cinv_1
-		top_liege = {
-			any_realm_character = {
-				limit = {
-					has_character_flag = cinv_said_yes
-					has_character_flag = cinv_named
-				}
-				custom_tooltip = { text = cinv_coming_tt }
-			}
-			any_realm_character = {
-				limit = {
-					has_character_flag = cinv_said_no
-					has_character_flag = cinv_named
-					NOT = { has_character_flag = cinv_condemned }
-				}
-				custom_tooltip = { text = cinv_declined_tt }
-			}
-			any_realm_character = {
-				limit = {
-					has_character_flag = cinv_condemned
-					has_character_flag = cinv_named
-				}
-				custom_tooltip = { text = cinv_condemned_tt }
-			}
-			any_realm_character = {
-				limit = { has_character_flag = cinv_letter }
-				custom_tooltip = { text = cinv_letter_tt }
-			}
+		# straight from ROOT when it rules the realm: under top_liege the tooltip's first line
+		# starts with the liege's name
+		if = {
+			limit = { independent = yes }
+			cinv_list_guests_effect = yes
+		}
+		if = {
+			limit = { independent = no }
+			top_liege = { cinv_list_guests_effect = yes }
 		}
 		if = {
 			limit = { check_variable = { which = cinv_yes_more value = 1 } }

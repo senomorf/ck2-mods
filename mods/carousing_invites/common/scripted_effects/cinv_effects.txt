@@ -377,6 +377,37 @@ cinv_name_no_effect = {
 	}
 }
 
+# cinv_list_guests_effect: the summary's tooltip lines for the guests it names. It changes nothing.
+# Scope: the ruler of the realm.
+cinv_list_guests_effect = {
+	any_realm_character = {
+		limit = {
+			has_character_flag = cinv_said_yes
+			has_character_flag = cinv_named
+		}
+		custom_tooltip = { text = cinv_coming_tt }
+	}
+	any_realm_character = {
+		limit = {
+			has_character_flag = cinv_said_no
+			has_character_flag = cinv_named
+			NOT = { has_character_flag = cinv_condemned }
+		}
+		custom_tooltip = { text = cinv_declined_tt }
+	}
+	any_realm_character = {
+		limit = {
+			has_character_flag = cinv_condemned
+			has_character_flag = cinv_named
+		}
+		custom_tooltip = { text = cinv_condemned_tt }
+	}
+	any_realm_character = {
+		limit = { has_character_flag = cinv_letter }
+		custom_tooltip = { text = cinv_letter_tt }
+	}
+}
+
 # cinv_clear_answer_effect: forget the guest's answer once the summary has listed it. Scope: the
 # guest.
 cinv_clear_answer_effect = {

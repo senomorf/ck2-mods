@@ -19,6 +19,7 @@ until 20 cinv: .* invited [0-9]+
 until 20 CK2TEST fired cinv.1
 key grave
 seetext 15 Let the wine flow!
+seetext 5 The refusals cost us   # the text's last line
 shot summary           # how many were invited, accepted and declined, and the prestige lost
 movetext 5 Let the wine flow!
 seetext 10 more are coming   # the tooltip names up to 8 of each kind and counts the rest
