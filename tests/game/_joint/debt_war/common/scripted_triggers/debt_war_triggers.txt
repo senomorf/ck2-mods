@@ -1,0 +1,48 @@
+# debt_war_free: an AI ruler at peace that no test has taken and no contract of either mod binds, with an
+# heir of whom the same is true. Scope: a character.
+debt_war_free = {
+	ai = yes
+	is_landed = yes
+	war = no
+	age = 16
+	NOT = { age = 50 }
+	is_theocracy = no
+	is_tributary = no
+	NOT = { controls_religion = yes }
+	NOT = { has_character_flag = ck2test_ruler }
+	gln_can_borrow = yes
+	NOT = { has_character_modifier = gln_lending }
+	NOT = { has_character_flag = alc_sending }
+	NOT = { has_character_flag = alc_hosting }
+	current_heir = {
+		is_alive = yes
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_character_flag = gln_in_debt }
+		NOT = { has_character_flag = alc_sending }
+	}
+}
+
+# debt_war_men_away: the ruler's levy is smaller for the men it sent
+# (mods/allied_contingents/common/event_modifiers/alc_modifiers.txt). Scope: a character.
+debt_war_men_away = {
+	OR = {
+		has_character_modifier = alc_men_away_1
+		has_character_modifier = alc_men_away_2
+		has_character_modifier = alc_men_away_3
+		has_character_modifier = alc_men_away_4
+		has_character_modifier = alc_men_away_5
+		has_character_modifier = alc_men_away_6
+		has_character_modifier = alc_men_away_7
+		has_character_modifier = alc_men_away_8
+		has_character_modifier = alc_men_away_9
+		has_character_modifier = alc_men_away_10
+		has_character_modifier = alc_men_away_11
+		has_character_modifier = alc_men_away_12
+		has_character_modifier = alc_men_away_13
+		has_character_modifier = alc_men_away_14
+		has_character_modifier = alc_men_away_15
+		has_character_modifier = alc_men_away_16
+		has_character_modifier = alc_men_away_17
+		has_character_modifier = alc_men_away_18
+	}
+}

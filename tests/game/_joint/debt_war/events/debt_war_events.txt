@@ -1,0 +1,728 @@
+namespace = debt_war
+
+# Joint test of Allied Contingents and Gold Loans (#97; docs/test-pipeline.md, "All mods together"): men
+# sent to an ally whose war is over a refused debt, while the two allies owe each other gold as well.
+# In both cases E refuses to repay H, H goes to war for it (gln_debt_collection), and S, at peace, joins H.
+#   debt_war.10 to .17  S lends H gold and sends men under H's command. E pays, which ends the war without a
+#                       victor: the men must go home, and H still owes S.
+#   debt_war.20 to .29  S owes H gold and sends men under its own banner. H dies: its heir must take over both
+#                       claims, the war and the ally's men. S dies: its heir must owe the debt, and the men go
+#                       home, since the heir of a ruler who only joined a war is not in it (docs/ck2-notes.md).
+#                       Then H's heir wins.
+# The mods' own effects run as in play, on the event targets they use there. The tests call the monthly check
+# (alc_month_effect) themselves, so that the men arrive within days. ck2test_ruler marks the rulers taken.
+# Constructs: tests/game/gold_loans/events/glntest_events.txt and
+# tests/game/allied_contingents/events/alctest_events.txt.
+
+# debt_war.1: the first ruler on_startup reaches starts both cases, once.
+character_event = {
+	id = debt_war.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		age = 16
+		NOT = { age = 45 }
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_global_flag = debt_war_started }
+	}
+
+	immediate = {
+		set_global_flag = debt_war_started
+		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events start the cases
+		character_event = { id = debt_war.10 days = 4 }
+		character_event = { id = debt_war.20 days = 5 }
+		character_event = { id = debt_war.40 days = 60 }
+	}
+}
+
+# debt_war.10: S lends gold and men. Finds H and E.
+character_event = {
+	id = debt_war.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+				debt_war_free = yes
+				realm_levies = 800
+			}
+			set_character_flag = ck2test_ruler
+			current_heir = { set_character_flag = ck2test_ruler }
+			save_event_target_as = debt_war_h
+		}
+		random_independent_ruler = {
+			limit = {
+				debt_war_free = yes
+				is_within_diplo_range = event_target:debt_war_h
+				NOT = { is_allied_with = event_target:debt_war_h }
+				NOT = { has_non_aggression_pact_with = event_target:debt_war_h }
+				NOT = { has_truce = event_target:debt_war_h }
+				NOT = { reverse_has_truce = event_target:debt_war_h }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = debt_war_e
+		}
+		event_target:debt_war_h = {
+			character_event = { id = debt_war.11 }
+		}
+	}
+}
+
+# debt_war.11: E refuses to repay H, who goes to war for it. ROOT = H.
+character_event = {
+	id = debt_war.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:debt_war_h = {
+			save_event_target_as = gln_lender
+			debt_war_zero_effect = yes
+			wealth = 1000
+		}
+		event_target:debt_war_e = {
+			save_event_target_as = gln_borrower
+			debt_war_zero_effect = yes
+			debt_war_borrow_effect = yes
+		}
+		gln_test_pick_a_effect = yes # gln.36: collect
+		event_target:debt_war_e = {
+			gln_default_effect = yes
+		}
+		war = { target = event_target:debt_war_e casus_belli = gln_debt_collection }
+		character_event = { id = debt_war.12 days = 1 }
+	}
+}
+
+# debt_war.12: A day later, S joins the war. Not every ruler asked does, so it asks up to five. ROOT = H.
+character_event = {
+	id = debt_war.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		while = {
+			count = 5
+			limit = { NOT = { has_character_flag = debt_war_joined } }
+			random_independent_ruler = {
+				limit = {
+					debt_war_free = yes
+					realm_levies = 800
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					is_within_diplo_range = event_target:debt_war_h
+					NOT = { is_allied_with = event_target:debt_war_e }
+					NOT = { has_non_aggression_pact_with = event_target:debt_war_e }
+					NOT = { has_truce = event_target:debt_war_e }
+					NOT = { reverse_has_truce = event_target:debt_war_e }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = debt_war_s
+				join_attacker_wars = event_target:debt_war_h
+				if = {
+					limit = {
+						event_target:debt_war_h = {
+							any_war = {
+								any_attacker = { character = event_target:debt_war_h }
+								any_attacker = { character = event_target:debt_war_s }
+							}
+						}
+					}
+					event_target:debt_war_h = { set_character_flag = debt_war_joined }
+				}
+			}
+		}
+		log = "debt_war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])"
+		event_target:debt_war_s = {
+			character_event = { id = debt_war.13 }
+		}
+	}
+}
+
+# debt_war.13: S lends H 100 gold and sends 400 men under H's command. ROOT = S.
+character_event = {
+	id = debt_war.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				event_target:debt_war_h = { any_current_enemy = { character = event_target:debt_war_e } }
+			}
+			log = "CK2TEST pass S lends gold and men: a refused debt brings the war"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: a refused debt brings the war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				event_target:debt_war_h = {
+					any_war = {
+						any_attacker = { character = event_target:debt_war_h }
+						any_attacker = { character = event_target:debt_war_s }
+					}
+				}
+			}
+			log = "CK2TEST pass S lends gold and men: a third ruler joins it"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: a third ruler joins it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		event_target:debt_war_s = {
+			save_event_target_as = gln_lender
+			debt_war_zero_effect = yes
+			wealth = 1000
+		}
+		event_target:debt_war_h = {
+			save_event_target_as = gln_borrower
+			debt_war_zero_effect = yes
+			debt_war_borrow_effect = yes
+		}
+		current_heir = { set_character_flag = ck2test_ruler }
+		event_target:debt_war_h = {
+			save_event_target_as = alc_host
+			alc_test_pick_b_effect = yes # alc.20: welcome, at their own lord's cost
+		}
+		save_event_target_as = alc_sender
+		alc_test_pick_b_effect = yes # alc.11: the ally's command
+		set_character_flag = alc_sending
+		alc_find_war_effect = yes
+		alc_find_place_effect = yes
+		alc_find_way_effect = yes
+		set_variable = { which = alc_m25 value = 400 }
+		set_variable = { which = alc_share value = 25 }
+		alc_choose_share_effect = yes
+		if = {
+			limit = {
+				has_character_flag = alc_month
+				debt_war_men_away = yes
+				persistent_event_target:alc_host_ruler = { character = event_target:debt_war_h }
+				persistent_event_target:alc_foe = { character = event_target:debt_war_e }
+				is_variable_equal = { which = alc_kind value = 2 }
+				event_target:debt_war_h = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_s }
+				}
+				event_target:debt_war_s = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S lends gold and men: one ally can lend another both"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: one ally can lend another both: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		character_event = { id = debt_war.14 days = 2 }
+	}
+}
+
+# debt_war.14: Two days later: the men arrive. ROOT = S.
+character_event = {
+	id = debt_war.14
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_character_flag = alc_mustered
+		set_variable = { which = alc_left value = 30 }
+		alc_month_effect = yes
+		if = {
+			limit = {
+				has_character_flag = alc_month
+				NOT = { has_character_flag = alc_marching }
+				event_target:debt_war_h = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent }
+				event_target:debt_war_h = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_s }
+				}
+				event_target:debt_war_s = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S lends gold and men: the men serve the ruler who owes their lord"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: the men serve the ruler who owes their lord: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		set_variable = { which = alc_spent value = 40 } # as if S had paid for them some months
+		character_event = { id = debt_war.15 days = 1 }
+	}
+}
+
+# debt_war.15: A day later: E pays H, which ends the war. ROOT = S.
+character_event = {
+	id = debt_war.15
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:debt_war_h = {
+			wealth = 500
+		}
+		event_target:debt_war_e = {
+			debt_war_zero_effect = yes
+			wealth = 500
+			gln_repay_effect = yes
+		}
+		character_event = { id = debt_war.16 days = 3 }
+	}
+}
+
+# debt_war.16: Three days later. ROOT = S.
+character_event = {
+	id = debt_war.16
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				NOT = { event_target:debt_war_h = { any_current_enemy = { character = event_target:debt_war_e } } }
+				event_target:debt_war_e = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }
+			}
+			log = "CK2TEST pass S lends gold and men: the debt paid ends the war over it"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: the debt paid ends the war over it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = { has_character_flag = alc_month }
+			log = "debt_war: the war is over, and the men wait for the monthly check"
+		}
+		else = { log = "debt_war: the men went home with the war" }
+		character_event = { id = debt_war.17 days = 32 }
+	}
+}
+
+# debt_war.17: A month later, after the contingent's own monthly check at the latest. ROOT = S.
+character_event = {
+	id = debt_war.17
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_character_flag = alc_month }
+				NOT = { debt_war_men_away = yes }
+				is_variable_equal = { which = alc_result value = 2 }
+				event_target:debt_war_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } }
+			}
+			log = "CK2TEST pass S lends gold and men: the men go home when the debt is paid"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: the men go home when the debt is paid: result [This.alc_result.GetValue], [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				check_variable = { which = alc_gold value = 20 }
+				NOT = { check_variable = { which = alc_gold value = 24 } }
+			}
+			log = "CK2TEST pass S lends gold and men: the ally gives back half of what the men cost"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: the ally gives back half of what the men cost: [This.alc_gold.GetValue] gold, [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				event_target:debt_war_h = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_s }
+				}
+				event_target:debt_war_s = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S lends gold and men: that is no payment on the loan"
+		}
+		else = { log = "CK2TEST fail S lends gold and men: that is no payment on the loan: [debt_war_h.gln_due.GetValue] owed, [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		event_target:debt_war_h = {
+			gln_forgive_effect = yes
+		}
+	}
+}
+
+# debt_war.20: S owes gold and sends men. Finds H and E.
+character_event = {
+	id = debt_war.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+				debt_war_free = yes
+				realm_levies = 800
+			}
+			set_character_flag = ck2test_ruler
+			current_heir = { set_character_flag = ck2test_ruler }
+			save_event_target_as = debt_war_h
+		}
+		random_independent_ruler = {
+			limit = {
+				debt_war_free = yes
+				is_within_diplo_range = event_target:debt_war_h
+				NOT = { is_allied_with = event_target:debt_war_h }
+				NOT = { has_non_aggression_pact_with = event_target:debt_war_h }
+				NOT = { has_truce = event_target:debt_war_h }
+				NOT = { reverse_has_truce = event_target:debt_war_h }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = debt_war_e
+		}
+		event_target:debt_war_h = {
+			character_event = { id = debt_war.21 }
+		}
+	}
+}
+
+# debt_war.21: E refuses to repay H, who goes to war for it. ROOT = H.
+character_event = {
+	id = debt_war.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:debt_war_h = {
+			save_event_target_as = gln_lender
+			debt_war_zero_effect = yes
+			wealth = 1000
+		}
+		event_target:debt_war_e = {
+			save_event_target_as = gln_borrower
+			debt_war_zero_effect = yes
+			debt_war_borrow_effect = yes
+		}
+		gln_test_pick_a_effect = yes # gln.36: collect
+		event_target:debt_war_e = {
+			gln_default_effect = yes
+		}
+		war = { target = event_target:debt_war_e casus_belli = gln_debt_collection }
+		character_event = { id = debt_war.22 days = 1 }
+	}
+}
+
+# debt_war.22: A day later, S joins the war. Not every ruler asked does, so it asks up to five. ROOT = H.
+character_event = {
+	id = debt_war.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		while = {
+			count = 5
+			limit = { NOT = { has_character_flag = debt_war_joined } }
+			random_independent_ruler = {
+				limit = {
+					debt_war_free = yes
+					realm_levies = 800
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					is_within_diplo_range = event_target:debt_war_h
+					NOT = { is_allied_with = event_target:debt_war_e }
+					NOT = { has_non_aggression_pact_with = event_target:debt_war_e }
+					NOT = { has_truce = event_target:debt_war_e }
+					NOT = { reverse_has_truce = event_target:debt_war_e }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = debt_war_s
+				join_attacker_wars = event_target:debt_war_h
+				if = {
+					limit = {
+						event_target:debt_war_h = {
+							any_war = {
+								any_attacker = { character = event_target:debt_war_h }
+								any_attacker = { character = event_target:debt_war_s }
+							}
+						}
+					}
+					event_target:debt_war_h = { set_character_flag = debt_war_joined }
+				}
+			}
+		}
+		log = "debt_war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])"
+		event_target:debt_war_s = {
+			character_event = { id = debt_war.23 }
+		}
+	}
+}
+
+# debt_war.23: S borrows 100 gold from H and sends 400 men under its own banner. ROOT = S.
+character_event = {
+	id = debt_war.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				event_target:debt_war_h = { any_current_enemy = { character = event_target:debt_war_e } }
+			}
+			log = "CK2TEST pass S owes gold and sends men: a refused debt brings the war"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: a refused debt brings the war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				event_target:debt_war_h = {
+					any_war = {
+						any_attacker = { character = event_target:debt_war_h }
+						any_attacker = { character = event_target:debt_war_s }
+					}
+				}
+			}
+			log = "CK2TEST pass S owes gold and sends men: a third ruler joins it"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: a third ruler joins it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		event_target:debt_war_h = {
+			save_event_target_as = gln_lender
+			debt_war_zero_effect = yes
+			wealth = 1000
+		}
+		event_target:debt_war_s = {
+			save_event_target_as = gln_borrower
+			debt_war_zero_effect = yes
+			debt_war_borrow_effect = yes
+		}
+		current_heir = { set_character_flag = ck2test_ruler }
+		event_target:debt_war_h = {
+			save_event_target_as = alc_host
+			alc_test_pick_b_effect = yes # alc.20: welcome, at their own lord's cost
+		}
+		save_event_target_as = alc_sender
+		alc_test_pick_a_effect = yes # alc.11: our own banner
+		set_character_flag = alc_sending
+		alc_find_war_effect = yes
+		alc_find_place_effect = yes
+		alc_find_way_effect = yes
+		set_variable = { which = alc_m25 value = 400 }
+		set_variable = { which = alc_share value = 25 }
+		alc_choose_share_effect = yes
+		if = {
+			limit = {
+				has_character_flag = alc_month
+				debt_war_men_away = yes
+				persistent_event_target:alc_host_ruler = { character = event_target:debt_war_h }
+				persistent_event_target:alc_foe = { character = event_target:debt_war_e }
+				is_variable_equal = { which = alc_kind value = 1 }
+				event_target:debt_war_s = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_h }
+				}
+				event_target:debt_war_h = { has_character_modifier = gln_lending }
+				event_target:debt_war_e = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_h }
+				}
+				event_target:debt_war_h = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S owes gold and sends men: a lender can have two borrowers, one of them its ally"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: a lender can have two borrowers, one of them its ally: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		character_event = { id = debt_war.24 days = 2 }
+	}
+}
+
+# debt_war.24: Two days later: the men arrive, and H has a day to live. ROOT = S.
+character_event = {
+	id = debt_war.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_character_flag = alc_mustered
+		set_variable = { which = alc_left value = 30 }
+		alc_month_effect = yes
+		if = {
+			limit = {
+				has_character_flag = alc_month
+				has_earmarked_regiments = alc_own
+				event_target:debt_war_s = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_h }
+				}
+				event_target:debt_war_h = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S owes gold and sends men: the men serve under their own banner"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: the men serve under their own banner: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		event_target:debt_war_h = {
+			character_event = { id = debt_war.25 days = 1 }
+		}
+		character_event = { id = debt_war.26 days = 4 }
+	}
+}
+
+# debt_war.25: H dies. ROOT = H.
+character_event = {
+	id = debt_war.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		current_heir = { save_event_target_as = debt_war_h2 }
+		log = "debt_war: [Root.GetBestName] ([Root.GetID]) dies; the heir is [debt_war_h2.GetBestName] ([debt_war_h2.GetID])"
+		death = { death_reason = death_natural }
+	}
+}
+
+# debt_war.26: Three days after H's death. ROOT = S.
+character_event = {
+	id = debt_war.26
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		persistent_event_target:gln_creditor = {
+			save_event_target_as = debt_war_h2
+		}
+		if = {
+			limit = {
+				NOT = { character = event_target:debt_war_h2 }
+				event_target:debt_war_s = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_h2 }
+				}
+				event_target:debt_war_h2 = { has_character_modifier = gln_lending }
+				event_target:debt_war_e = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = event_target:debt_war_h2 }
+				}
+				event_target:debt_war_h2 = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S owes gold and sends men: the lender's heir takes over both claims"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: the lender's heir takes over both claims: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				event_target:debt_war_h2 = { any_current_enemy = { character = event_target:debt_war_e } }
+			}
+			log = "CK2TEST pass S owes gold and sends men: the war over the debt goes on under the heir"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: the war over the debt goes on under the heir: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		alc_month_effect = yes
+		if = {
+			limit = {
+				has_character_flag = alc_month
+				has_earmarked_regiments = alc_own
+				persistent_event_target:alc_host_ruler = { character = event_target:debt_war_h2 }
+			}
+			log = "CK2TEST pass S owes gold and sends men: the men stay with the heir"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: the men stay with the heir: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		event_target:debt_war_h2 = {
+			character_event = { id = debt_war.28 days = 4 }
+		}
+		character_event = { id = debt_war.27 days = 1 }
+	}
+}
+
+# debt_war.27: S dies. ROOT = S.
+character_event = {
+	id = debt_war.27
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		current_heir = {
+			save_event_target_as = debt_war_s2
+			set_character_flag = debt_war_heir
+		}
+		log = "debt_war: [Root.GetBestName] ([Root.GetID]) dies; the heir is [debt_war_s2.GetBestName] ([debt_war_s2.GetID])"
+		death = { death_reason = death_natural }
+	}
+}
+
+# debt_war.28: Three days after S's death. ROOT = H's heir, who then wins the war.
+character_event = {
+	id = debt_war.28
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_playable_ruler = {
+			limit = { has_character_flag = debt_war_heir }
+			save_event_target_as = debt_war_s2
+		}
+		if = {
+			limit = {
+				event_target:debt_war_s2 = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = ROOT }
+				}
+				ROOT = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S owes gold and sends men: the heir of borrower and sender owes the debt"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: the heir of borrower and sender owes the debt: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				event_target:debt_war_s2 = {
+					NOT = { has_character_flag = alc_month }
+					NOT = { has_character_flag = alc_sending }
+					NOT = { has_earmarked_regiments = alc_own }
+					NOT = { debt_war_men_away = yes }
+				}
+			}
+			log = "CK2TEST pass S owes gold and sends men: and the men go home"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: and the men go home: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		any_war = {
+			limit = {
+				attacker = { character = ROOT }
+				defender = { character = event_target:debt_war_e }
+			}
+			end_war = success
+		}
+		character_event = { id = debt_war.29 days = 1 }
+	}
+}
+
+# debt_war.29: A day later. ROOT = H's heir.
+character_event = {
+	id = debt_war.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				NOT = { any_current_enemy = { character = event_target:debt_war_e } }
+				event_target:debt_war_e = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }
+			}
+			log = "CK2TEST pass S owes gold and sends men: the heir wins the war over the debt"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: the heir wins the war over the debt: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		if = {
+			limit = {
+				event_target:debt_war_s2 = {
+					has_character_flag = gln_in_debt
+					has_character_modifier = gln_debtor
+					is_variable_equal = { which = gln_due value = 125 }
+					persistent_event_target:gln_creditor = { character = ROOT }
+				}
+				ROOT = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass S owes gold and sends men: which settles nothing else"
+		}
+		else = { log = "CK2TEST fail S owes gold and sends men: which settles nothing else: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		event_target:debt_war_s2 = {
+			if = {
+				limit = { has_character_flag = gln_in_debt }
+				gln_forgive_effect = yes
+			}
+		}
+	}
+}
+
+# debt_war.40: Day 60: both cases have reported. ROOT = the starter.
+character_event = {
+	id = debt_war.40
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "CK2TEST done"
+	}
+}
