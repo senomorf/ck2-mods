@@ -40,6 +40,7 @@ character_event = {
 
 	immediate = {
 		set_global_flag = afl_test_started
+		afltest_take_ruler_effect = yes # its death would stop the chains
 		log = "CK2TEST start allied_fleets"
 		log = "afltest: the tests' chains run on [Root.GetBestName] ([Root.GetID])"
 		character_event = { id = afltest.2 days = 1 }
@@ -71,11 +72,13 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				wealth = 0
 				afl_can_borrow_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_asker
 		}
 		if = {
@@ -85,6 +88,7 @@ character_event = {
 			}
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					check_variable = { which = afl_base value = 50 }
@@ -96,6 +100,7 @@ character_event = {
 					religion_group = event_target:afltest_asker
 					war = no
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 			}
 			if = {
@@ -114,11 +119,13 @@ character_event = {
 			}
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = event_target:afltest_asker }
 					NOT = { any_current_enemy = { character = event_target:afltest_asker } }
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 			}
 		}
@@ -212,15 +219,18 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				wealth = 0
 				afl_can_borrow_trigger = yes
 				# not one whose last request's check is still to come: that check reads its own lender
 				NOT = { has_character_flag = afl_test_awaiting_check }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_asker
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
@@ -230,6 +240,7 @@ character_event = {
 					religion_group = PREV
 					war = no
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 			}
 		}
@@ -328,6 +339,7 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_borrow_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
@@ -345,6 +357,7 @@ character_event = {
 					}
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_b
 			# out of debt first: a borrower 100 gold in debt (the Fatimid caliph, box run 2026-11-15)
 			# left the first month's margin unpaid
@@ -353,11 +366,13 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_borrow_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 				NOT = { character = event_target:afltest_b }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_b2
 			# out of debt first: a borrower 100 gold in debt (the Fatimid caliph, box run 2026-11-15)
 			# left the first month's margin unpaid
@@ -366,6 +381,7 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_lend_trigger = yes
 				check_variable = { which = afl_base value = 50 }
@@ -374,22 +390,27 @@ character_event = {
 				NOT = { any_current_enemy = { character = event_target:afltest_b } }
 				NOT = { any_current_enemy = { character = event_target:afltest_b2 } }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_l
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				war = no
 				NOT = { afl_in_contract_trigger = yes }
 				NOT = { character = event_target:afltest_l }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_p
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_n
 		}
 		if = {
@@ -678,18 +699,21 @@ character_event = {
 		# afltest.34's 30 runs in CI's 1068 (2026-11-18). [Inference] He died.
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				war = no
 				age = 16
 				NOT = { age = 40 }
 				NOT = { has_character_flag = afl_test_requester }
 			}
+			afltest_take_ruler_effect = yes
 			set_character_flag = afl_test_requester
 			log = "afltest: the charter and company tests run on [This.GetBestName] ([This.GetID])"
 			character_event = { id = afltest.30 days = 1 }
 		}
 		random_independent_ruler = {
-			limit = { is_landed = yes age = 16 NOT = { age = 40 } }
+			limit = { afltest_free_ruler_trigger = yes is_landed = yes age = 16 NOT = { age = 40 } }
+			afltest_take_ruler_effect = yes
 			character_event = { id = afltest.13 days = 240 }
 		}
 	}
@@ -715,26 +739,31 @@ character_event = {
 			limit = { always = yes }
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_borrow_trigger = yes
 					any_independent_ruler = {
+						afltest_free_ruler_trigger = yes
 						is_landed = yes
 						afl_can_lend_trigger = yes
 						NOT = { character = PREV }
 						NOT = { war_with = PREV }
 					}
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_borrower
 				set_character_flag = afl_request_pending
 				set_variable = { which = afl_ask value = 50 }
 				random_independent_ruler = {
 					limit = {
+						afltest_free_ruler_trigger = yes
 						is_landed = yes
 						afl_can_lend_trigger = yes
 						NOT = { character = PREV }
 						NOT = { war_with = PREV }
 					}
 					preferred_limit = { check_variable = { which = afl_base value = 50 } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afl_lender
 				}
 				afl_set_terms_effect = yes

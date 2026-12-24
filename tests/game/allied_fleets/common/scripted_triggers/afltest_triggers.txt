@@ -147,3 +147,15 @@ afltest_ai_need_right_trigger = {
 		}
 	}
 }
+
+# afltest_free_ruler_trigger: no other mod's test has taken this ruler. Every mod's tests set the flag
+# ck2test_ruler on the rulers they take and leave flagged ones alone (docs/test-pipeline.md): in a
+# game with all mods these tests once drowned a ruler that Rival Corsairs' tests were still watching
+# (CI run 51647984195). These tests take most rulers with ships several times a year, so their own
+# (afltest_ruler) stay free to them. Scope: a ruler.
+afltest_free_ruler_trigger = {
+	OR = {
+		NOT = { has_character_flag = ck2test_ruler }
+		has_character_flag = afltest_ruler
+	}
+}

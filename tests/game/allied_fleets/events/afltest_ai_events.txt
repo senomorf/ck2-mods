@@ -33,11 +33,13 @@ character_event = {
 	immediate = {
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				war = no
 				NOT = { afl_in_contract_trigger = yes }
 				NOT = { has_character_flag = afl_test_requester }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_ac
 		}
 		event_target:afltest_ac = {
@@ -171,6 +173,7 @@ character_event = {
 		# Christian, so its religion group suits the king's (below)
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_lend_trigger = yes
 				check_variable = { which = afl_base value = 50 }
@@ -184,6 +187,7 @@ character_event = {
 			limit = { event_target:afltest_al = { always = yes } }
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					higher_tier_than = DUKE
 					war = no
@@ -211,6 +215,7 @@ character_event = {
 			limit = { event_target:afltest_ab = { always = yes } }
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					war = no
 					NOT = { character = event_target:afltest_ab }
@@ -231,8 +236,9 @@ character_event = {
 		}
 		if = {
 			limit = { event_target:afltest_at = { always = yes } }
-			event_target:afltest_at = { set_character_flag = afl_test_requester }
+			event_target:afltest_at = { afltest_take_ruler_effect = yes set_character_flag = afl_test_requester }
 			event_target:afltest_ab = {
+				afltest_take_ruler_effect = yes
 				# kept out of the other tests until afltest.93 (afltest.2, .6, the charter tests)
 				set_character_flag = afl_test_requester
 				set_character_flag = afl_test_awaiting_check
@@ -349,12 +355,14 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				wealth = 0
 				afl_can_borrow_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 				NOT = { character = ROOT }
 				any_independent_ruler = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					check_variable = { which = afl_base value = 50 }
@@ -362,16 +370,19 @@ character_event = {
 					NOT = { war_with = PREV }
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_aw
 			random_current_enemy = { save_event_target_as = afl_front }
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					check_variable = { which = afl_base value = 50 }
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 			}
 		}
@@ -499,6 +510,7 @@ character_event = {
 			limit = { NOT = { afl_ai_cap_trigger = yes } }
 			random_playable_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					ai = yes
 					NOT = { character = ROOT }
 					NOT = { has_character_flag = afl_borrowing }
@@ -538,10 +550,12 @@ character_event = {
 		if = { limit = { NOT = { event_target:afltest_pw = { NOT = { afl_ai_player_may_be_asked_trigger = yes } } } } log = "CK2TEST fail a player at war with the asker's enemy is not asked: [afltest_pw.GetBestName] ([afltest_pw.GetID]) against [afl_front.GetBestName] ([afl_front.GetID])" }
 		random_playable_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				war = no
 				NOT = { character = ROOT }
 				NOT = { has_character_flag = afl_ai_asked }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_pp
 		}
 		event_target:afltest_pp = {
@@ -568,20 +582,24 @@ character_event = {
 		# and a refusal (afl_refuse_war_loan_effect) each stop it asking again.
 		random_playable_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				ai = yes
 				NOT = { character = ROOT }
 				NOT = { afl_in_contract_trigger = yes }
 				NOT = { has_character_flag = afl_test_requester }
 				afl_ai_may_ask_again_trigger = yes
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_aq
 		}
 		random_playable_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				NOT = { character = ROOT }
 				NOT = { character = event_target:afltest_aq }
 				NOT = { afl_in_contract_trigger = yes }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_aql
 		}
 		if = {

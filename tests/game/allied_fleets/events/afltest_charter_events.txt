@@ -33,11 +33,13 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				war = no
 				afl_can_charter_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 				any_independent_ruler = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					check_variable = { which = afl_base value = 50 }
@@ -45,26 +47,31 @@ character_event = {
 					NOT = { war_with = PREV }
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_cb
 			set_character_flag = afl_test_requester
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					check_variable = { which = afl_base value = 50 }
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_cl
 			}
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				NOT = { afl_in_contract_trigger = yes }
 				NOT = { character = event_target:afltest_cb }
 				NOT = { character = event_target:afltest_cl }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_cp
 		}
 		if = {
@@ -276,20 +283,24 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				afl_can_charter_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 				any_independent_ruler = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_asker
 			set_character_flag = afl_test_requester
 			wealth = 100
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
@@ -306,6 +317,7 @@ character_event = {
 					religion_group = PREV
 					war = no
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 			}
 			# The lender's score (v0.2): requests 1, 4, 7 and 10 come with the lender's opinion raised.
@@ -414,19 +426,23 @@ character_event = {
 		clear_event_target = afl_port
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				afl_can_charter_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 				any_independent_ruler = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afl_borrower
 			set_character_flag = afl_test_requester
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
@@ -436,6 +452,7 @@ character_event = {
 					religion_group = PREV
 					war = no
 				}
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 				set_character_flag = afl_request_incoming
 			}
@@ -568,15 +585,18 @@ character_event = {
 		clear_event_target = afl_port
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				afl_can_charter_trigger = yes
 				NOT = { has_character_flag = afl_test_requester }
 				any_independent_ruler = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afl_borrower
 			set_character_flag = afl_test_requester
 			set_character_flag = afl_offer_in
@@ -643,11 +663,13 @@ character_event = {
 			}
 random_independent_ruler = {
 	limit = {
+		afltest_free_ruler_trigger = yes
 		is_landed = yes
 		afl_can_lend_trigger = yes
 		NOT = { character = PREV }
 		NOT = { war_with = PREV }
 	}
+	afltest_take_ruler_effect = yes
 	save_event_target_as = afl_lender
 	set_character_flag = afl_offer_out
 				if = {
@@ -808,14 +830,17 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				afl_can_charter_trigger = yes
 				any_independent_ruler = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afl_borrower
 			save_event_target_as = afltest_latec
 			wealth = 100
@@ -824,12 +849,14 @@ character_event = {
 			set_variable = { which = afl_ask value = 50 }
 			random_independent_ruler = {
 				limit = {
+					afltest_free_ruler_trigger = yes
 					is_landed = yes
 					afl_can_lend_trigger = yes
 					NOT = { character = PREV }
 					NOT = { war_with = PREV }
 				}
 				preferred_limit = { check_variable = { which = afl_base value = 50 } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 				set_character_flag = afl_request_incoming
 			}
