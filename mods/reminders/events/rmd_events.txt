@@ -1,0 +1,53 @@
+namespace = rmd
+
+# Reminders' weekly check and the focus date. ROOT = the character. The notices themselves are in
+# rmd_notices.txt. Constructs: hide_window, character_event with days, set_character_flag,
+# had_character_flag (vanilla/events/, vanilla/decisions/minor_decisions.txt).
+
+# rmd.1: the weekly check. It calls itself again seven days later, since the game has no monthly or
+# weekly on_action. on_actions start it on every load, at a new game, on succession and every year
+# (common/on_actions/rmd_on_actions.txt); flag rmd_week, set each time, keeps a second start within
+# six days from starting a second chain. It ends when its character is no longer played.
+character_event = {
+	id = rmd.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		rmd_player_trigger = yes
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				rmd_player_trigger = yes
+				OR = {
+					NOT = { has_character_flag = rmd_week }
+					had_character_flag = { flag = rmd_week days = 6 }
+				}
+			}
+			clr_character_flag = rmd_week
+			set_character_flag = rmd_week
+			rmd_check_all_effect = yes
+			character_event = { id = rmd.1 days = 7 }
+		}
+	}
+}
+
+# rmd.2: remember when an adult chose a focus: script cannot read the game's own five-year wait
+# (CHANGE_FOCUS_YEARS, vanilla/common/defines.lua). For everyone, so that an heir's date is known.
+# ROOT = the character (vanilla/events/, HF.25506 on the same on_action).
+character_event = {
+	id = rmd.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_adult = yes
+	}
+
+	immediate = {
+		clr_character_flag = rmd_focus_chosen
+		set_character_flag = rmd_focus_chosen
+	}
+}

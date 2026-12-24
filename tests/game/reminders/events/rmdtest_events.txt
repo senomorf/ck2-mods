@@ -1,0 +1,224 @@
+namespace = rmdtest
+
+# In-game tests for reminders, run by tools/campaign.sh through tools/harness.py (see
+# docs/test-pipeline.md, "Writing testable mods"). The run loads a 1067 save in observe mode, so
+# every character is AI and nobody gets reminders of their own accord. Each check logs
+# `CK2TEST pass <name>` or `CK2TEST fail <name>: <values>`.
+#   day 0    rmdtest.1    starts the tests, once
+#   day 1    rmdtest.2    each reminder's own test (rmdtest_actions.txt, generated)
+#   day 3    rmdtest.3    reminders no ruler fits, reported as not checked
+#   day 4    rmdtest.4    every notice, sent to one ruler
+#   day 5    rmdtest.10   the switches
+#   day 6    rmdtest.20   the weekly check, on a vassal who stands in for a player
+#   day 45   rmdtest.21   it noticed a cooldown that ran out by itself, once
+#   day 60   rmdtest.22   it stopped once its character was no longer "played", and restarts
+
+# rmdtest.1: the first ruler on_startup reaches runs the tests, once.
+character_event = {
+	id = rmdtest.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		is_adult = yes
+		NOT = { age = 45 }
+		NOT = { dynasty = none }
+		NOT = { has_global_flag = rmd_test_started }
+	}
+
+	immediate = {
+		set_global_flag = rmd_test_started
+		character_event = { id = rmdtest.5 days = 1 }
+		character_event = { id = rmdtest.3 days = 3 }
+		character_event = { id = rmdtest.4 days = 4 }
+		character_event = { id = rmdtest.10 days = 5 }
+		character_event = { id = rmdtest.6 days = 6 }
+	}
+}
+
+# rmdtest.5: every ruler looks for the reminders that fit them.
+character_event = {
+	id = rmdtest.5
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_playable_ruler = {
+			character_event = { id = rmdtest.2 }
+		}
+	}
+}
+
+# rmdtest.10: the switches and the focus date. The switches are flags on the dynasty, so a kinsman
+# sees them, as an heir will.
+character_event = {
+	id = rmdtest.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		rmd_fst_off_effect = yes
+		rmd_prs_off_effect = yes
+		rmd_rlm_off_effect = yes
+		rmd_chn_off_effect = yes
+		rmd_soc_off_effect = yes
+		if = {
+			limit = {
+				has_dynasty_flag = rmd_off_feast
+				has_dynasty_flag = rmd_off_carous
+				has_dynasty_flag = rmd_off_extort
+				has_dynasty_flag = rmd_off_cgift
+				has_dynasty_flag = rmd_off_fetish
+			}
+			log = "CK2TEST pass the group switches turn reminders off"
+		}
+		else = { log = "CK2TEST fail the group switches turn reminders off: [Root.GetBestName] ([Root.GetID])" }
+		if = {
+			limit = { NOT = { any_dynasty_member = { NOT = { character = ROOT } } } }
+			log = "CK2TEST pass a kinsman shares the switches: not checked, [Root.GetBestName] ([Root.GetID]) has no living kin"
+		}
+		else_if = {
+			limit = { NOT = { any_dynasty_member = { NOT = { has_dynasty_flag = rmd_off_feast } } } }
+			log = "CK2TEST pass a kinsman shares the switches"
+		}
+		else = { log = "CK2TEST fail a kinsman shares the switches: [Root.GetBestName] ([Root.GetID])" }
+		rmd_fst_on_effect = yes
+		rmd_prs_on_effect = yes
+		rmd_rlm_on_effect = yes
+		rmd_chn_on_effect = yes
+		rmd_soc_on_effect = yes
+		if = {
+			limit = {
+				NOR = {
+					has_dynasty_flag = rmd_off_feast
+					has_dynasty_flag = rmd_off_carous
+					has_dynasty_flag = rmd_off_extort
+					has_dynasty_flag = rmd_off_cgift
+					has_dynasty_flag = rmd_off_fetish
+				}
+			}
+			log = "CK2TEST pass the group switches turn reminders on"
+		}
+		else = { log = "CK2TEST fail the group switches turn reminders on: [Root.GetBestName] ([Root.GetID])" }
+		clr_character_flag = rmd_focus_chosen
+		character_event = { id = rmd.2 }
+		character_event = { id = rmdtest.11 days = 1 }
+	}
+}
+
+character_event = {
+	id = rmdtest.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = rmd_focus_chosen rmd_focus_waiting_trigger = yes }
+			log = "CK2TEST pass choosing a focus starts its five years"
+		}
+		else = { log = "CK2TEST fail choosing a focus starts its five years: [Root.GetBestName] ([Root.GetID])" }
+	}
+}
+
+# rmdtest.6: pick a vassal to stand in for a player (variable rmd_test_player,
+# rmd_player_trigger). The faction reminder fits any vassal, in any DLC.
+character_event = {
+	id = rmdtest.6
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_playable_ruler = {
+			limit = {
+				age = 20
+				NOT = { age = 40 }
+				independent = no
+				rmd_is_free_trigger = yes
+				is_ill = no
+				NOT = { dynasty = none }
+			}
+			character_event = { id = rmdtest.20 }
+		}
+	}
+}
+
+# rmdtest.20: a faction timer with 20 days to go, then the weekly check starts, twice over.
+character_event = {
+	id = rmdtest.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) stands in for a player"
+		add_character_modifier = { name = faction_independence_ultimatum_timer duration = 20 hidden = yes }
+		set_variable = { which = rmd_test_player value = 1 }
+		clr_character_flag = rmd_wait_faction
+		character_event = { id = rmd.1 }
+		character_event = { id = rmd.1 days = 2 }
+		character_event = { id = rmdtest.21 days = 45 }
+	}
+}
+
+# rmdtest.21: by now the timer has run out and the check has come by twice since.
+character_event = {
+	id = rmdtest.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = rmd_week NOT = { had_character_flag = { flag = rmd_week days = 8 } } }
+			log = "CK2TEST pass the weekly check keeps running"
+		}
+		else = { log = "CK2TEST fail the weekly check keeps running: [Root.GetBestName] ([Root.GetID])" }
+		if = {
+			limit = { NOT = { rmd_faction_relevant_trigger = yes } }
+			log = "CK2TEST pass a cooldown that runs out is noticed: not checked, [Root.GetBestName] ([Root.GetID]) became independent"
+		}
+		else_if = {
+			limit = { rmd_faction_waiting_trigger = no NOT = { has_character_flag = rmd_wait_faction } }
+			log = "CK2TEST pass a cooldown that runs out is noticed"
+		}
+		else_if = {
+			limit = { rmd_faction_ready_trigger = no }
+			log = "CK2TEST pass a cooldown that runs out is noticed: not checked, [Root.GetBestName] ([Root.GetID]) is not free"
+		}
+		else = { log = "CK2TEST fail a cooldown that runs out is noticed: [Root.GetBestName] ([Root.GetID])" }
+		set_variable = { which = rmd_test_player value = 0 }
+		character_event = { id = rmdtest.22 days = 15 }
+	}
+}
+
+# rmdtest.22: the check stopped, and an on_action's start brings it back.
+character_event = {
+	id = rmdtest.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { had_character_flag = { flag = rmd_week days = 14 } }
+			log = "CK2TEST pass the weekly check stops for a character nobody plays"
+		}
+		else = { log = "CK2TEST fail the weekly check stops for a character nobody plays: [Root.GetBestName] ([Root.GetID])" }
+		set_variable = { which = rmd_test_player value = 1 }
+		character_event = { id = rmd.1 }
+		character_event = { id = rmdtest.23 days = 1 }
+	}
+}
+
+character_event = {
+	id = rmdtest.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { had_character_flag = { flag = rmd_week days = 2 } } }
+			log = "CK2TEST pass the weekly check starts again"
+		}
+		else = { log = "CK2TEST fail the weekly check starts again: [Root.GetBestName] ([Root.GetID])" }
+		log = "CK2TEST done"
+	}
+}

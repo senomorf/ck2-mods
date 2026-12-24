@@ -1,0 +1,6 @@
+# Checks on the campaign run's game.log for reminders (tools/harness.py report; format there).
+count fired rmdtest.20 == 1                         # one vassal stood in for a player
+count fired rmd.1 >= 8                              # and the weekly check ran for them, week after week
+count ran rmd_check_all_effect >= 7                 # 40 days of weekly checks, then one restart
+count ran rmd_fst_off_effect == 1                   # the switches ran once each way
+count ran rmd_fst_on_effect == 1
