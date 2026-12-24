@@ -1,0 +1,7 @@
+# gold_contingent_take_effect: marks a ruler the test takes, and gives it gold, and health, so that it seldom
+# dies of itself before its checks (as tests/game/allied_fleets/common/scripted_effects/). Scope: the ruler.
+gold_contingent_take_effect = {
+	set_character_flag = ck2test_ruler
+	health = 5
+	wealth = 500 # for the loan, the men and their passage
+}

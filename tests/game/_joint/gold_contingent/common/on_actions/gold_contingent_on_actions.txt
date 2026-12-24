@@ -1,0 +1,6 @@
+# Starts the joint test of Allied Contingents and Gold Loans (events/gold_contingent_events.txt).
+on_startup = {
+	events = {
+		gold_contingent.1
+	}
+}
