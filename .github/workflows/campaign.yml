@@ -107,7 +107,11 @@ jobs:
               d=${d%/}; d=${d#mods/}
               if [[ $d != _* ]] && grep -qE "^(mods/$d(/|\.mod$)|tests/game/$d/)" <<<"$changed"; then mods+=("$d"); fi
             done
-            if [ "${#mods[@]}" -eq 0 ]; then echo 'no mod changed'; exit 0; fi
+            if [ "${#mods[@]}" -eq 0 ]; then
+              # A joint test (tests/game/_joint/) needs only the next step, and no UI tests.
+              if grep -q '^tests/game/_joint/' <<<"$changed"; then { echo ran=true; echo ui=none; } >> "$GITHUB_OUTPUT"; fi
+              echo 'no mod changed'; exit 0
+            fi
           fi
           # A mod the base commit already has plays a year in that version first; this version
           # then loads its save (tools/campaign.sh, CAMPAIGN_BASE).

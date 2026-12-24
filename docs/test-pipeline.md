@@ -160,7 +160,17 @@ else happens in the game. Fix the first in the mod and the second in the test.
 
 Two mods' tests must not share a ruler: Allied Fleets' tests once killed the ruler that Rival Corsairs'
 tests were still watching (campaign run 51647984195). So a test that takes a ruler sets the character
-flag `ck2test_ruler` on it, and only takes rulers without that flag.
+flag `ck2test_ruler` on it, and only takes rulers without that flag. A test that changes a ruler's faith,
+land or wars puts it back, and logs the ruler's name, so a failure elsewhere can be traced to it.
+
+**Joint tests** cover what two or more mods do to each other on purpose, such as a loan and a ship
+charter between the same two rulers (the list is in #97). Each is a folder `tests/game/_joint/<case>/`,
+laid out like a mod's tests (`events/`, `common/`, `log_checks.txt`, `save_checks.txt`), plus a `mods.txt`
+that names the mod folders it needs, one per line. `tools/campaign.sh --together` installs it as a small
+mod of its own when all of them are loaded, and checks and reports it like a mod; no other run has it. So
+its events can call any of those mods' effects and triggers. Its files start with the case's name, and so
+does its event namespace. `CK2TEST pass`, `fail` and `done` work as in "Writing testable mods" below. Lint
+checks the names, since a wrong one in `mods.txt` would leave the test out of every run.
 
 ## The long game
 
