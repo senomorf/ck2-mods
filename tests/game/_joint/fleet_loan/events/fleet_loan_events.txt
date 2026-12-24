@@ -22,11 +22,13 @@ character_event = {
 		is_ruler = yes
 		age = 16
 		NOT = { age = 45 }
+		NOT = { has_character_flag = ck2test_ruler }
 		NOT = { has_global_flag = fleet_loan_started }
 	}
 
 	immediate = {
 		set_global_flag = fleet_loan_started
+		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events start the cases
 		character_event = { id = fleet_loan.10 days = 2 }
 		character_event = { id = fleet_loan.20 days = 3 }
 	}
