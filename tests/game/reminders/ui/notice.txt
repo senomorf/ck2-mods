@@ -21,5 +21,10 @@ until 10 uitest: King Svend II of Denmark \(101515\) is ready, at peace
 key grave
 until 20 CK2TEST fired rmd.120 
 wait 5
-shot notice
+shot notice            # the high-priority tab counts one message more
+click 1266 98          # that tab, at the right edge: its list of messages
 seetext 15 Reminder: Hold a Grand Tournament
+shot list
+clicktext 5 Reminder: Hold a Grand Tournament   # the message itself
+wait 3
+shot message

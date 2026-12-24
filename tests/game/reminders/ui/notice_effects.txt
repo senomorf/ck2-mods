@@ -1,10 +1,10 @@
 # Setup for the notice UI test (notice.txt), run by the console's `run` once King Svend II of
-# Denmark (101515, vanilla/history/characters/danish.txt) is the player: gold and prestige for a
-# Grand Tournament, then the weekly check (rmd.1).
+# Denmark (101515, vanilla/history/characters/danish.txt) is the player, whose scope such a run has
+# (docs/ck2-notes.md): gold and prestige for a Grand Tournament, then the weekly check (rmd.1).
 # Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth, prestige and
 # character_event (vanilla/decisions/realm_decisions.txt, hold_a_epic_tournament).
-log = "uitest: start"
-random_independent_ruler = {
+log = "uitest: start for [This.GetBestName] ([This.GetID])"
+if = {
 	limit = { character = 101515 war = no }
 	wealth = 500
 	prestige = 1000
