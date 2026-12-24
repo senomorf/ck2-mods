@@ -182,3 +182,11 @@ afltest_ending_right_trigger = {
 		}
 	}
 }
+
+# afltest_no_company_trigger: ROOT's galley company is gone, with its flag and Ships away. Scope: ROOT,
+# the founder.
+afltest_no_company_trigger = {
+	NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = ROOT } } }
+	NOT = { has_character_flag = afl_company }
+	NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } }
+}

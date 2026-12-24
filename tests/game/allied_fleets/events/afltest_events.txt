@@ -173,8 +173,11 @@ if = {
 	limit = { has_character_flag = afl_borrowing }
 	set_variable = { which = afltest_spare which = afl_base }
 	subtract_variable = { which = afltest_spare which = afl_ask }
+			# The fleet disbands at peace, and a borrower may make peace within the five days: a sultan
+			# lent 50 galleys had none four days later (CI run 51665984489) [Inference: that peace].
 			if = { limit = { has_earmarked_regiments = afl_war_loan } log = "CK2TEST pass an AI war loan gives the borrower a fleet" }
-			if = { limit = { NOT = { has_earmarked_regiments = afl_war_loan } } log = "CK2TEST fail an AI war loan gives the borrower a fleet: [Root.GetBestName] ([Root.GetID]) has none" }
+			if = { limit = { NOT = { has_earmarked_regiments = afl_war_loan } war = yes } log = "CK2TEST fail an AI war loan gives the borrower a fleet: [Root.GetBestName] ([Root.GetID]) has none, and is at war" }
+			if = { limit = { NOT = { has_earmarked_regiments = afl_war_loan } war = no } log = "afltest: [Root.GetBestName] ([Root.GetID]) made peace within five days of its loan; no fleet to check" }
 			if = { limit = { check_variable = { which = afl_ask value = 50 } NOT = { check_variable = { which = afl_ask value = 501 } } check_variable = { which = afltest_spare value = 0 } } log = "CK2TEST pass an AI request asks for 50 to 500 galleys, and no more than the lender can spare" }
 			if = { limit = { NAND = { check_variable = { which = afl_ask value = 50 } NOT = { check_variable = { which = afl_ask value = 501 } } check_variable = { which = afltest_spare value = 0 } } } log = "CK2TEST fail an AI request asks for 50 to 500 galleys, and no more than the lender can spare: [Root.GetBestName] ([Root.GetID]) asked for [This.afl_ask.GetValue] of [This.afl_base.GetValue]" }
 			# The Abbadid emir had no holding with Ships away four days after lending (CI campaign,

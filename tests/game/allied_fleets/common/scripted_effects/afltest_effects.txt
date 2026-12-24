@@ -40,3 +40,25 @@ afltest_ending_check_effect = {
 	if = { limit = { afltest_ending_right_trigger = yes } log = "CK2TEST pass a contract at its end closes, or waits for a fleet that stays" }
 	if = { limit = { NOT = { afltest_ending_right_trigger = yes } } log = "CK2TEST fail a contract at its end closes, or waits for a fleet that stays: neither for [This.GetBestName] ([This.GetID]) and [afl_lender.GetBestName] ([afl_lender.GetID])" }
 }
+
+# afltest_ai_charter_check_effect, afltest_ai_charter_ended_check_effect: afltest.33's checks, before
+# and after a charter is ended, for afltest.35 and .36 too: of afltest.33's twelve cases only one had
+# signed a charter in one CI game, so a year could pass with none. A lender that holds no ships any
+# more, or a new holder of its title who has not taken the charter over yet, is not checked.
+# Scope: the borrower; event_target:afl_lender = the lender.
+afltest_ai_charter_check_effect = {
+	if = { limit = { has_earmarked_regiments = afl_charter } log = "CK2TEST pass an AI charter's borrower has the fleet" }
+	if = { limit = { NOT = { has_earmarked_regiments = afl_charter } } log = "CK2TEST fail an AI charter's borrower has the fleet: [This.GetBestName] ([This.GetID]) has no fleet" }
+	if = {
+		limit = { event_target:afl_lender = { has_character_flag = afl_lending any_demesne_title = { afl_has_ships_trigger = yes } } }
+		if = { limit = { event_target:afl_lender = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } log = "CK2TEST pass an AI charter puts Ships away on the lender's own holdings" }
+		if = { limit = { event_target:afl_lender = { NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST fail an AI charter puts Ships away on the lender's own holdings: none on [afl_lender.GetBestName] ([afl_lender.GetID])" }
+	}
+}
+afltest_ai_charter_ended_check_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = afl_ending } }
+		if = { limit = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending an AI charter takes Ships away off the lender's holdings" }
+		if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI charter takes Ships away off the lender's holdings: the fleet or a modifier of [afl_lender.GetBestName] ([afl_lender.GetID]) is still there" }
+	}
+}

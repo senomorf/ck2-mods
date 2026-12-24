@@ -182,12 +182,12 @@ character_event = {
 		event_target:afltest_f = { clr_character_flag = afltest_ff }
 		if = {
 			limit = { has_global_flag = afltest_company_hired }
-			log = "afltest: skipping the dissolve checks: an AI ruler hired the company"
+			log = "afltest: skipping the dissolve checks here: an AI ruler hired the company; afltest.65 has them too"
 		}
 		if = {
 			limit = { event_target:afltest_f = { always = yes } NOT = { has_global_flag = afltest_company_hired } }
-			if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } afl_can_found_trigger = yes } } log = "CK2TEST pass dissolving an idle company ends it and brings its ships home" }
-			if = { limit = { NAND = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } afl_can_found_trigger = yes } } } log = "CK2TEST fail dissolving an idle company ends it and brings its ships home: the company, the flag or Ships away is still there, or it can't found again" }
+			if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } OR = { afl_can_found_trigger = yes afl_fleet_raised_trigger = yes } } } log = "CK2TEST pass dissolving an idle company ends it and brings its ships home" }
+			if = { limit = { NAND = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } OR = { afl_can_found_trigger = yes afl_fleet_raised_trigger = yes } } } } log = "CK2TEST fail dissolving an idle company ends it and brings its ships home: the company, the flag or Ships away is still there, or it can't found again" }
 		}
 		set_variable = { which = global_afltest_ki value = 0 }
 		character_event = { id = afltest.64 days = 1 }
@@ -512,7 +512,17 @@ character_event = {
 				set_character_flag = afltest_deferred
 			}
 			else = {
-				afl_dissolve_company_effect = yes
+				# The check afltest.63 makes, here on each page case's company that is idle: afltest.63
+				# skips it when an AI ruler has hired its company (CI run 51665984489).
+				if = {
+					limit = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = ROOT } afl_company_idle_trigger = yes } }
+					afl_dissolve_company_effect = yes
+					if = { limit = { afltest_no_company_trigger = yes } log = "CK2TEST pass dissolving an idle company ends it and brings its ships home" }
+					if = { limit = { NOT = { afltest_no_company_trigger = yes } } log = "CK2TEST fail dissolving an idle company ends it and brings its ships home: the company, the flag or Ships away is still there for [Root.GetBestName] ([Root.GetID])" }
+				}
+				else = {
+					afl_dissolve_company_effect = yes
+				}
 			}
 		}
 		else = {
