@@ -64,3 +64,6 @@
 # flags vanilla sets inside a targeted decision's effect: vanilla/decisions/way_of_life_decisions.txt (invite_to_party),
 # vanilla/decisions/HFP_holy_order_decisions.txt (ask_teutonic_for_help_teutonic)
 ^Expected defined value of character_flag, got (inviting_guests_to_party_timer|northern_crusade_asked_for_help)$
+# portrait in an event: vanilla/events/HFP_eldership_events.txt (HFP.24006, a character_event);
+# vanilla/events/HF_warrior_lodge_mission_events.txt (HF.10514, a letter_event)
+^portrait is unexpected in (character|letter)_event$
