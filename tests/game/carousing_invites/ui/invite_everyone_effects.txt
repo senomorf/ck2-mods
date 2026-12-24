@@ -1,0 +1,5 @@
+# Setup for the invite_everyone UI test (invite_everyone.txt), run by the console's `run` as the
+# player, whose scope such a run has (docs/ck2-notes.md): the player takes the Carousing focus.
+# Syntax: set_focus (vanilla/events/jd_chinese_diplomacy_events.txt).
+set_focus = focus_carousing
+log = "uitest: ready [This.GetBestName] ([This.GetID])"
