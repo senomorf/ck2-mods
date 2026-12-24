@@ -13,10 +13,10 @@ on_startup = {
 
 # Once a year each character may draw crs.0, the start of backed corsairs, from the mod's own
 # named random list: a named list is drawn on its own, beside vanilla's
-# (vanilla/common/on_actions/_on_actions.info). Weight 300 against 5000 for nothing, the weights
-# vanilla's "Pirates!" had in its list (vanilla/common/on_actions/00_on_actions.txt), so a ruler who
-# meets crs.0's trigger draws it about one year in 18 [Inference: if this list's draw works as that
-# file describes].
+# (vanilla/common/on_actions/_on_actions.info). Weight 300 against 5000 for nothing: a ruler who
+# meets crs.0's trigger draws it about one year in 18 [Inference: if the draw works as that file
+# describes]. Vanilla's "Pirates!" had the same 300, but in a list whose weights add up to 56000
+# (vanilla/common/on_actions/00_on_actions.txt), so it came less often than that.
 on_yearly_pulse = {
 	random_events = {
 		crs_corsairs = {
