@@ -283,15 +283,15 @@ cbktest_prices_effect = {
             fx.append("\tset_variable = { which = cbk_quality value = 1 }\n\tcbk_improve_quality_effect = yes\n\tcbk_give_work_effect = yes\n")
         fx.append(check(f"works on subject {n} climb to the best", " ".join(f"has_artifact = cbk_{s}_{q}" for q in range(1, 5)),
                         "quality [Root.cbk_quality.GetValue] at the end"))
-    fx.append("}\n\n# A day after cbktest_works_effect only the best work on each subject counts (on the same day the older\n"
-              "# ones still did). Then the works go. Scope and ROOT: as there.\ncbktest_works_rest_effect = {\n")
+    fx.append("}\n\n# A few days after cbktest_works_effect only the best work on each subject counts (the next day the\n"
+              "# older ones still did). Scope and ROOT: as there.\ncbktest_works_rest_effect = {\n")
     for n, (s, _) in enumerate(SUBJECTS, 1):
         fx.append("\tset_variable = { which = cbktest_active value = 0 }\n")
         for q in range(1, 5):
             fx.append(f"\tif = {{ limit = {{ any_artifact = {{ artifact_type = cbk_{s}_{q} is_artifact_active = yes }} }} change_variable = {{ which = cbktest_active value = {10 ** (q - 1)} }} }}\n")
         fx.append(check(f"only the best work on subject {n} counts", "is_variable_equal = { which = cbktest_active value = 1000 }",
                         "[Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)"))
-    fx.append("\tany_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }\n}\n\n# The odds: 100 books by each kind of author; none outside the qualities it can reach. The counts\n# are logged, to compare with the generator's ODDS. Scope: any character.\ncbktest_odds_effect = {\n")
+    fx.append("}\n\n# The odds: 100 books by each kind of author; none outside the qualities it can reach. The counts\n# are logged, to compare with the generator's ODDS. Scope: any character.\ncbktest_odds_effect = {\n")
     for g, odds in ODDS.items():
         fx.append("".join(f"\tset_variable = {{ which = cbktest_q{q} value = 0 }}\n" for q in range(1, 5))
                   + ("\tset_character_flag = cbk_pupil\n" if g == 0 else f"\tclr_character_flag = cbk_pupil\n\tset_variable = {{ which = cbk_grade value = {g} }}\n")

@@ -42,7 +42,7 @@ Books that can be copied: this mod's works, except family histories, and the boo
 
 ### The books
 
-Effects and pictures follow the base game's books of the same quality. Only your best work on a subject counts, and the same copy never counts twice, so orders can't be stacked. The base game's four library slots remain the real limit.
+Effects and pictures follow the base game's books of the same quality. Only your best work on a subject counts (the game sets the older ones aside two days after a better one arrives), and the same copy never counts twice, so orders can't be stacked. The base game's four library slots remain the real limit.
 
 | Subject | Quality 1 | Quality 4 |
 | --- | --- | --- |

@@ -12,13 +12,17 @@ namespace = cbktest
 #   cbktest.50-53   a patron dies with a new work on order, and the heir gets it
 #   cbktest.55-57   the same for a copy
 #   cbktest.60-62   the conditions of the two targeted decisions, where the patron is FROM
-#   cbktest.70      every price, copy, work and the odds (cbktest_gen_effects.txt)
+#   cbktest.70-73   every price, copy, work and the odds (cbktest_gen_effects.txt), and which works count
 #   cbktest.90      the end
 # Constructs: random_independent_ruler with save_event_target_as (allied_fleets' tests), death
-# (vanilla/events/jd_CB_events.txt), remove_opinion (vanilla/events/HFP_crusade_events.txt).
+# (vanilla/events/jd_CB_events.txt). The bad opinions given here stay: one can't be given and taken back
+# in one event (docs/ck2-notes.md).
 
-# cbktest.1: the first ruler on_startup reaches picks four patrons and a lender. A check that never
+# cbktest.1: the first ruler on_startup reaches picks four patrons, a lender and an owner of
+# works. A check that never
 # reports fails the run, so a character not found shows there.
+# The flag ck2test_ruler keeps two mods' tests off the same ruler when all mods run together
+# (docs/test-pipeline.md).
 character_event = {
 	id = cbktest.1
 	hide_window = yes
@@ -33,47 +37,56 @@ character_event = {
 		set_global_flag = cbk_test_started
 		random_independent_ruler = {
 			limit = {
-				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = cbktest_used } NOT = { age = 60 }
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
 				higher_tier_than = DUKE any_vassal = { count = 3 is_adult = yes higher_tier_than = BARON war = no }
 			}
-			set_character_flag = cbktest_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p1
 		}
 		random_independent_ruler = {
 			limit = {
-				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = cbktest_used } NOT = { age = 60 }
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
 				higher_tier_than = COUNT
 			}
-			set_character_flag = cbktest_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p2
 		}
 		random_independent_ruler = {
 			limit = {
-				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = cbktest_used } NOT = { age = 60 }
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
 				higher_tier_than = COUNT is_within_diplo_range = event_target:cbktest_p2 opinion = { who = event_target:cbktest_p2 value = 0 }
 			}
-			set_character_flag = cbktest_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_lender
 		}
 		random_independent_ruler = {
 			limit = {
-				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = cbktest_used } NOT = { age = 60 }
-				higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = cbktest_used } NOT = { age = 60 } }
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+				higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
 			}
-			set_character_flag = cbktest_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p3
-			current_heir = { set_character_flag = cbktest_used }
+			current_heir = { set_character_flag = ck2test_ruler }
 		}
 		random_independent_ruler = {
 			limit = {
-				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = cbktest_used } NOT = { age = 60 }
-				higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = cbktest_used } NOT = { age = 60 } }
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+				higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
 			}
-			set_character_flag = cbktest_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p4
-			current_heir = { set_character_flag = cbktest_used }
+			current_heir = { set_character_flag = ck2test_ruler }
+		}
+		random_independent_ruler = {
+			limit = {
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 50 }
+				higher_tier_than = COUNT NOT = { any_artifact = { has_artifact_flag = book } }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = cbktest_p5
 		}
 		event_target:cbktest_p1 = { character_event = { id = cbktest.70 } }
+		event_target:cbktest_p5 = { character_event = { id = cbktest.72 } }
 		event_target:cbktest_p2 = { character_event = { id = cbktest.30 } }
 		event_target:cbktest_p3 = { character_event = { id = cbktest.50 } }
 		event_target:cbktest_p4 = { character_event = { id = cbktest.55 } }
@@ -105,15 +118,26 @@ character_event = {
 
 	immediate = {
 		cbktest_copies_effect = yes
-		cbktest_works_effect = yes
 		cbktest_odds_effect = yes
-		character_event = { id = cbktest.72 days = 1 }
 	}
 }
 
-# cbktest.72: which works count, a day later. ROOT: the same courtier.
+# cbktest.72: every work, and which of them count later. ROOT: a ruler without books.
 character_event = {
 	id = cbktest.72
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "cbktest: owner of every work [Root.GetBestName] ([Root.GetID])"
+		cbktest_works_effect = yes
+		character_event = { id = cbktest.73 days = 5 }
+	}
+}
+
+# cbktest.73: five days later; the game takes two to put the older works aside.
+character_event = {
+	id = cbktest.73
 	hide_window = yes
 	is_triggered_only = yes
 
@@ -419,11 +443,8 @@ character_event = {
 		event_target:cbktest_lender = { opinion = { modifier = opinion_evil_tyrant who = ROOT } }
 		if = { limit = { event_target:cbktest_lender = { NOT = { cbk_lends_to_root_trigger = yes } } } log = "CK2TEST pass a ruler who dislikes the patron does not lend" }
 		if = { limit = { NAND = { event_target:cbktest_lender = { NOT = { cbk_lends_to_root_trigger = yes } } } } log = "CK2TEST fail a ruler who dislikes the patron does not lend: [cbktest_lender.GetID]" }
-		event_target:cbktest_lender = { remove_opinion = { modifier = opinion_evil_tyrant who = ROOT } }
 		if = { limit = { event_target:cbktest_book = { cbk_wanted_by_root_trigger = yes } } log = "CK2TEST pass a book the patron has no copy of is wanted" }
 		if = { limit = { NAND = { event_target:cbktest_book = { cbk_wanted_by_root_trigger = yes } } } log = "CK2TEST fail a book the patron has no copy of is wanted: [Root.GetBestName] ([Root.GetID])" }
-		if = { limit = { event_target:cbktest_lender = { cbk_lends_to_root_trigger = yes } } log = "cbktest: an opinion taken back is gone the same day" }
-		if = { limit = { event_target:cbktest_lender = { NOT = { cbk_lends_to_root_trigger = yes } } } log = "cbktest: an opinion taken back still counts the same day" }
 		event_target:cbktest_lender = { save_event_target_as = cbk_library }
 		set_character_flag = cbk_one_library
 		set_variable = { which = cbk_pick_6 value = 3 }
@@ -748,7 +769,6 @@ character_event = {
 		opinion = { modifier = opinion_evil_tyrant who = FROM }
 		if = { limit = { NOT = { cbk_lends_to_from_trigger = yes } } log = "CK2TEST pass the decision to copy a book closes for an unwilling owner" }
 		if = { limit = { NAND = { NOT = { cbk_lends_to_from_trigger = yes } } } log = "CK2TEST fail the decision to copy a book closes for an unwilling owner: [Root.GetBestName] ([Root.GetID])" }
-		remove_opinion = { modifier = opinion_evil_tyrant who = FROM }
 	}
 }
 
@@ -764,6 +784,5 @@ character_event = {
 		opinion = { modifier = opinion_evil_tyrant who = FROM }
 		if = { limit = { NOT = { cbk_writes_for_from_trigger = yes } } log = "CK2TEST pass the decision to commission closes for an unwilling author" }
 		if = { limit = { NAND = { NOT = { cbk_writes_for_from_trigger = yes } } } log = "CK2TEST fail the decision to commission closes for an unwilling author: [Root.GetBestName] ([Root.GetID])" }
-		remove_opinion = { modifier = opinion_evil_tyrant who = FROM }
 	}
 }

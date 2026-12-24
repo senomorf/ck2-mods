@@ -1829,8 +1829,8 @@ cbktest_works_effect = {
 	if = { limit = { NAND = { has_artifact = cbk_house_1 has_artifact = cbk_house_2 has_artifact = cbk_house_3 has_artifact = cbk_house_4 } } log = "CK2TEST fail works on subject 5 climb to the best: quality [Root.cbk_quality.GetValue] at the end" }
 }
 
-# A day after cbktest_works_effect only the best work on each subject counts (on the same day the older
-# ones still did). Then the works go. Scope and ROOT: as there.
+# A few days after cbktest_works_effect only the best work on each subject counts (the next day the
+# older ones still did). Scope and ROOT: as there.
 cbktest_works_rest_effect = {
 	set_variable = { which = cbktest_active value = 0 }
 	if = { limit = { any_artifact = { artifact_type = cbk_war_1 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1 } }
@@ -1867,7 +1867,6 @@ cbktest_works_rest_effect = {
 	if = { limit = { any_artifact = { artifact_type = cbk_house_4 is_artifact_active = yes } } change_variable = { which = cbktest_active value = 1000 } }
 	if = { limit = { is_variable_equal = { which = cbktest_active value = 1000 } } log = "CK2TEST pass only the best work on subject 5 counts" }
 	if = { limit = { NAND = { is_variable_equal = { which = cbktest_active value = 1000 } } } log = "CK2TEST fail only the best work on subject 5 counts: [Root.cbktest_active.GetValue] (1 stands for the worst, 1000 for the best)" }
-	any_artifact = { limit = { has_artifact_flag = cbk_work } destroy_artifact = yes }
 }
 
 # The odds: 100 books by each kind of author; none outside the qualities it can reach. The counts
