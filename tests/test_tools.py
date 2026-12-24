@@ -346,6 +346,11 @@ class HarnessTest(unittest.TestCase):
             r = run("tools/harness.py", "report", "zz_one", str(log))
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertNotIn("(x2)", r.stdout)
+            quiet = Path(tmp) / "quiet.log"   # a long game: no test events, so only counts
+            quiet.write_text("")
+            self.assertEqual(run("tools/harness.py", "report", "zz_one", str(quiet)).returncode, 1)
+            r = run("tools/harness.py", "report", "zz_one", str(quiet), "--no-tests")
+            self.assertEqual(r.returncode, 0, r.stdout)
             r = run("tools/harness.py", "report", "zz_two", str(log))
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("FAIL: b", r.stdout)
