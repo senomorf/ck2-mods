@@ -484,7 +484,7 @@ control_year() {
   local keep=$result
   cy='' ccpu='' cday=''
   rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/start.ck2" "$saves/"
-  rm -rf "${ud:?}/mod/ck2tick"; cp -r "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
+  rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
   mapfile -t args < <(launch_args "$steps_dir/continue.txt")
   start _vanilla.control "-mod=mod/ck2tick.mod" "${args[@]}"
   log "vanilla again, from its start save, to time a year the way the mod runs are (with the game-day clock)"
@@ -678,7 +678,7 @@ if [ -n "$together" ]; then
     python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
     cp "$repo/mods/$m.mod" "$ud/mod/"; loads+=("-mod=mod/$m.mod")
   done
-  rm -rf "${ud:?}/mod/ck2tick"; cp -r "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
+  rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
   play _together "${loads[@]}" "-mod=mod/ck2tick.mod"
   for m in "${mods[@]}" ck2tick; do rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"; done
   speed_report "all mods together"
@@ -735,7 +735,7 @@ for m in "${mods[@]}"; do
     else
       rm -rf "$work/base" "${ud:?}/mod/$m"; mkdir -p "$work/base" "$ud/mod"
       git -C "$repo" archive "$CAMPAIGN_BASE" "mods/$m" "mods/$m.mod" | tar -x -C "$work/base"
-      cp -r "$work/base/mods/$m" "$ud/mod/$m"; cp "$work/base/mods/$m.mod" "$ud/mod/"
+      cp -R "$work/base/mods/$m" "$ud/mod/$m"; cp "$work/base/mods/$m.mod" "$ud/mod/"
       mapfile -t args < <(launch_args "$steps_dir/continue.txt")
       start "$m.base" "-mod=mod/$m.mod" "${args[@]}"
       log "the version in ${CAMPAIGN_BASE:0:12}, to make a save with its state"
@@ -760,7 +760,7 @@ for m in "${mods[@]}"; do
   # 2b. this version. A copy, not install.sh's link: tools/harness.py marks each event and adds
   # tests/game/$m.
   python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
-  cp -r "$ticks"/. "$ud/mod/$m/"   # the game-day clock; the harness neither traces nor counts it
+  cp -R "$ticks"/. "$ud/mod/$m/"   # the game-day clock; the harness neither traces nor counts it
   cp "$repo/mods/$m.mod" "$ud/mod/"
   play "$m" "-mod=mod/$m.mod"
   rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"
