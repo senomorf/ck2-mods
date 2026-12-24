@@ -1,0 +1,5 @@
+# Checks on the save the campaign test's allied_contingents run ends with (tools/ck2save.py check).
+present alc_test_started                            # the tests ran
+present alc_own                                     # case 8's contingent is in the field when the year ends
+absent alc_lent                                     # and no other one is left
+count character/*/dmn/army/sub_unit[earmark=alc_own] >= 4 # its 1,300 men: one thousand and three hundreds

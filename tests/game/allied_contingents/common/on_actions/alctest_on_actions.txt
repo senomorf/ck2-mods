@@ -1,0 +1,7 @@
+# Starts the allied_contingents in-game tests on load (tests/game/allied_contingents/events/alctest_events.txt).
+# on_startup fires for every character when a save loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		alctest.1
+	}
+}

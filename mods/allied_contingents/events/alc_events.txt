@@ -1,0 +1,406 @@
+namespace = alc
+
+# Allied Contingents events (README.md, "Design"). Event targets as in
+# common/scripted_effects/alc_effects.txt: alc_sender, alc_host, alc_leader, alc_foe, alc_place. In
+# the ally's events (alc.20, alc.32, alc.43) FROM is the sender, whose variables hold the figures:
+# [From.<variable>.GetValue], as vanilla prints [Root.<variable>.GetValue].
+# Constructs: desc blocks with text and trigger (vanilla/events/HFP_health_events.txt), pictures
+# (vanilla/interface/eventwindow.gfx), option with trigger (vanilla/events/on_action_events.txt).
+# Options run their effects in hidden_tooltip, with a custom_tooltip saying what happens
+# (vanilla/events/HFP_crusade_events.txt), since an option's tooltip otherwise lists every variable
+# the effects set. An event window shows four options at most (docs/ck2-notes.md).
+# Only players send men, so the AI chances of alc.10 and alc.11 serve the in-game tests
+# (tests/game/allied_contingents/), which choose an option with a flag, alc_test_option_a (the first)
+# to _d, set only by the test hooks alc_test_pick_*_effect. The other options then have no chance at
+# all, since an AI can pass over an option that is merely the heaviest (docs/ck2-notes.md).
+
+# --- The offer -----------------------------------------------------------------------------------
+
+# alc.10: how many men to send. ROOT = the sender.
+character_event = {
+	id = alc.10
+	desc = {
+		text = EVTDESC_alc_10
+		trigger = {
+			check_variable = { which = alc_m75 value = 100 }
+			NOT = { has_character_flag = alc_by_sea }
+		}
+	}
+	desc = {
+		text = EVTDESC_alc_10_sea
+		trigger = {
+			check_variable = { which = alc_m75 value = 100 }
+			has_character_flag = alc_by_sea
+		}
+	}
+	desc = {
+		text = EVTDESC_alc_10_few
+		trigger = { NOT = { check_variable = { which = alc_m75 value = 100 } } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_10 # a quarter
+		trigger = { check_variable = { which = alc_m25 value = 100 } }
+		custom_tooltip = { text = alc_choose_command_tt }
+		hidden_tooltip = {
+			set_variable = { which = alc_share value = 25 }
+			alc_choose_share_effect = yes
+		}
+		ai_chance = { factor = 10 modifier = { factor = 0 alc_test_not_a_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTB_alc_10 # half
+		trigger = { check_variable = { which = alc_m50 value = 100 } }
+		custom_tooltip = { text = alc_choose_command_tt }
+		hidden_tooltip = {
+			set_variable = { which = alc_share value = 50 }
+			alc_choose_share_effect = yes
+		}
+		ai_chance = { factor = 30 modifier = { factor = 0 alc_test_not_b_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTC_alc_10 # three quarters
+		trigger = { check_variable = { which = alc_m75 value = 100 } }
+		custom_tooltip = { text = alc_choose_command_tt }
+		hidden_tooltip = {
+			set_variable = { which = alc_share value = 75 }
+			alc_choose_share_effect = yes
+		}
+		ai_chance = { factor = 10 modifier = { factor = 0 alc_test_not_c_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTD_alc_10 # never mind
+		hidden_tooltip = { alc_withdraw_effect = yes }
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { has_character_flag = alc_test_option_d } } }
+	}
+}
+
+# alc.11: under whose command. ROOT = the sender.
+character_event = {
+	id = alc.11
+	desc = {
+		text = EVTDESC_alc_11
+		trigger = { NOT = { has_character_flag = alc_by_sea } }
+	}
+	desc = {
+		text = EVTDESC_alc_11_sea
+		trigger = {
+			has_character_flag = alc_by_sea
+			alc_can_pay_passage_trigger = yes
+		}
+	}
+	desc = {
+		text = EVTDESC_alc_11_poor
+		trigger = {
+			has_character_flag = alc_by_sea
+			NOT = { alc_can_pay_passage_trigger = yes }
+		}
+	}
+	picture = GFX_evt_large_army
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_11 # our own banner
+		trigger = { alc_can_pay_passage_trigger = yes }
+		custom_tooltip = { text = alc_own_banner_tt }
+		hidden_tooltip = {
+			set_variable = { which = alc_kind value = 1 }
+			alc_offer_effect = yes
+		}
+		ai_chance = { factor = 10 modifier = { factor = 0 alc_test_not_a_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTB_alc_11 # the ally's command
+		trigger = {
+			alc_can_pay_passage_trigger = yes
+			event_target:alc_host = { alc_host_free_trigger = yes }
+		}
+		custom_tooltip = { text = alc_ally_command_tt }
+		hidden_tooltip = {
+			set_variable = { which = alc_kind value = 2 }
+			alc_offer_effect = yes
+		}
+		ai_chance = { factor = 10 modifier = { factor = 0 alc_test_not_b_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTC_alc_11 # never mind
+		hidden_tooltip = { alc_withdraw_effect = yes }
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { has_character_flag = alc_test_option_c } } }
+	}
+}
+
+# alc.20: the ally answers. It is asked to pay only for a war it started itself. ROOT = the ally,
+# FROM = the sender.
+character_event = {
+	id = alc.20
+	desc = {
+		text = EVTDESC_alc_20_own
+		trigger = { FROM = { is_variable_equal = { which = alc_kind value = 1 } } }
+	}
+	desc = {
+		text = EVTDESC_alc_20_lent
+		trigger = { FROM = { is_variable_equal = { which = alc_kind value = 2 } } }
+	}
+	picture = GFX_evt_recieve_letter
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_20 # we pay them from the third month
+		trigger = { FROM = { has_character_flag = alc_offensive } }
+		custom_tooltip = { text = alc_host_pays_tt }
+		hidden_tooltip = {
+			FROM = { set_character_flag = alc_host_pays }
+			alc_accept_effect = yes
+		}
+		ai_chance = {
+			factor = 100
+			# Not without half a year's pay in the treasury.
+			modifier = {
+				factor = 0
+				NOT = { alc_can_pay_men_trigger = yes }
+			}
+			modifier = { factor = 0 alc_test_not_a_trigger = yes }
+		}
+	}
+	option = {
+		name = EVTOPTB_alc_20 # welcome, at their own lord's cost
+		custom_tooltip = { text = alc_sender_pays_tt }
+		hidden_tooltip = { alc_accept_effect = yes }
+		ai_chance = { factor = 1 modifier = { factor = 0 alc_test_not_b_trigger = yes } }
+	}
+	option = {
+		name = EVTOPTC_alc_20 # no, thank you
+		custom_tooltip = { text = alc_refuse_tt }
+		hidden_tooltip = { alc_refuse_effect = yes }
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { has_character_flag = alc_test_option_c } } }
+	}
+}
+
+# alc.21: the men are on their way. ROOT = the sender.
+character_event = {
+	id = alc.21
+	desc = {
+		text = EVTDESC_alc_21_paid
+		trigger = { has_character_flag = alc_host_pays }
+	}
+	desc = {
+		text = EVTDESC_alc_21
+		trigger = { NOT = { has_character_flag = alc_host_pays } }
+	}
+	picture = GFX_evt_large_army
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_21
+	}
+}
+
+# alc.22: the ally wants no men. ROOT = the sender.
+character_event = {
+	id = alc.22
+	desc = EVTDESC_alc_22
+	picture = GFX_evt_recieve_letter
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_22
+	}
+}
+
+# --- Service -------------------------------------------------------------------------------------
+
+# alc.31: the men arrived. ROOT = the sender.
+character_event = {
+	id = alc.31
+	desc = {
+		text = EVTDESC_alc_31_own
+		trigger = { is_variable_equal = { which = alc_kind value = 1 } }
+	}
+	desc = {
+		text = EVTDESC_alc_31_lent
+		trigger = { is_variable_equal = { which = alc_kind value = 2 } }
+	}
+	picture = GFX_evt_large_army
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_31
+	}
+}
+
+# alc.32: the men the ally commands arrived. ROOT = the ally, FROM = the sender.
+character_event = {
+	id = alc.32
+	desc = EVTDESC_alc_32
+	picture = GFX_evt_large_army
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_32
+	}
+}
+
+# alc.35: a sender died. ROOT = the dying sender.
+character_event = {
+	id = alc.35
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = alc_month }
+
+	immediate = { alc_inherit_effect = yes }
+}
+
+# alc.36: the day after, its heir takes over. ROOT = the heir.
+character_event = {
+	id = alc.36
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = { alc_take_over_effect = yes }
+}
+
+# alc.40: the monthly check, from the departure to the end. ROOT = the sender.
+character_event = {
+	id = alc.40
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { alc_month_due_trigger = yes }
+
+	immediate = { alc_month_effect = yes }
+}
+
+# --- The end -------------------------------------------------------------------------------------
+
+# alc.41: the war is over, alc_result says how. ROOT = the sender.
+character_event = {
+	id = alc.41
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		alc_find_host_effect = yes
+		alc_settle_effect = yes
+	}
+}
+
+# alc.42: how it went. ROOT = the sender.
+character_event = {
+	id = alc.42
+	desc = {
+		text = EVTDESC_alc_42_won_own
+		trigger = { is_variable_equal = { which = alc_result value = 1 } is_variable_equal = { which = alc_kind value = 1 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_won_lent
+		trigger = { is_variable_equal = { which = alc_result value = 1 } is_variable_equal = { which = alc_kind value = 2 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_drawn_own
+		trigger = { is_variable_equal = { which = alc_result value = 2 } is_variable_equal = { which = alc_kind value = 1 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_drawn_lent
+		trigger = { is_variable_equal = { which = alc_result value = 2 } is_variable_equal = { which = alc_kind value = 2 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_beaten_own
+		trigger = { is_variable_equal = { which = alc_result value = 3 } is_variable_equal = { which = alc_kind value = 1 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_beaten_lent
+		trigger = { is_variable_equal = { which = alc_result value = 3 } is_variable_equal = { which = alc_kind value = 2 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_lost_own
+		trigger = { is_variable_equal = { which = alc_result value = 4 } is_variable_equal = { which = alc_kind value = 1 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_lost_lent
+		trigger = { is_variable_equal = { which = alc_result value = 4 } is_variable_equal = { which = alc_kind value = 2 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_recalled
+		trigger = { is_variable_equal = { which = alc_result value = 5 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_turned_back
+		trigger = { is_variable_equal = { which = alc_result value = 6 } }
+	}
+	desc = {
+		text = EVTDESC_alc_42_raised
+		trigger = { is_variable_equal = { which = alc_result value = 7 } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_42
+	}
+}
+
+# alc.43: the men the ally commanded go home. ROOT = the ally, FROM = the sender.
+character_event = {
+	id = alc.43
+	desc = {
+		text = EVTDESC_alc_43
+		trigger = { FROM = { NOT = { check_variable = { which = alc_result value = 4 } } } }
+	}
+	desc = {
+		text = EVTDESC_alc_43_lost
+		trigger = { FROM = { is_variable_equal = { which = alc_result value = 4 } } }
+	}
+	desc = {
+		text = EVTDESC_alc_43_recalled
+		trigger = { FROM = { check_variable = { which = alc_result value = 5 } } }
+	}
+	picture = GFX_evt_council
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_alc_43
+	}
+}
+
+# alc.50, alc.51, alc.52: a war ended, for the attacker, for the defender, or for neither
+# (common/on_actions/alc_on_actions.txt). ROOT = the defender, FROM = the attacker.
+character_event = {
+	id = alc.50
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_defender
+		FROM = {
+			save_event_target_as = alc_attacker
+			save_event_target_as = alc_victor
+		}
+		alc_war_won_effect = yes
+	}
+}
+character_event = {
+	id = alc.51
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_defender
+		save_event_target_as = alc_victor
+		FROM = { save_event_target_as = alc_attacker }
+		alc_war_won_effect = yes
+	}
+}
+character_event = {
+	id = alc.52
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_defender
+		FROM = { save_event_target_as = alc_attacker }
+		alc_war_drawn_effect = yes
+	}
+}

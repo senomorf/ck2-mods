@@ -1,0 +1,86 @@
+# Allied Contingents character modifiers, all on the ruler who sent the men; icon 31, as vanilla's other
+# modifier that takes a quarter of a ruler's levy (vanilla/common/event_modifiers/00_event_modifiers.txt).
+
+# Men away: the part of the levy that serves an ally, in 18 steps of a tenth (alc_men_away_effect).
+# global_levy_size changes the levies of the ruler's own holdings, not of the vassals', and adds up
+# with other levy bonuses before they are applied, so -0.1 takes between 4 and 10 percent of the full
+# levy, 6 on average (docs/ck2-notes.md). Renewed every month while the contingent is out.
+alc_men_away_1 = {
+	icon = 31
+	global_levy_size = -0.1
+}
+alc_men_away_2 = {
+	icon = 31
+	global_levy_size = -0.2
+}
+alc_men_away_3 = {
+	icon = 31
+	global_levy_size = -0.3
+}
+alc_men_away_4 = {
+	icon = 31
+	global_levy_size = -0.4
+}
+alc_men_away_5 = {
+	icon = 31
+	global_levy_size = -0.5
+}
+alc_men_away_6 = {
+	icon = 31
+	global_levy_size = -0.6
+}
+alc_men_away_7 = {
+	icon = 31
+	global_levy_size = -0.7
+}
+alc_men_away_8 = {
+	icon = 31
+	global_levy_size = -0.8
+}
+alc_men_away_9 = {
+	icon = 31
+	global_levy_size = -0.9
+}
+alc_men_away_10 = {
+	icon = 31
+	global_levy_size = -1.0
+}
+alc_men_away_11 = {
+	icon = 31
+	global_levy_size = -1.1
+}
+alc_men_away_12 = {
+	icon = 31
+	global_levy_size = -1.2
+}
+alc_men_away_13 = {
+	icon = 31
+	global_levy_size = -1.3
+}
+alc_men_away_14 = {
+	icon = 31
+	global_levy_size = -1.4
+}
+alc_men_away_15 = {
+	icon = 31
+	global_levy_size = -1.5
+}
+alc_men_away_16 = {
+	icon = 31
+	global_levy_size = -1.6
+}
+alc_men_away_17 = {
+	icon = 31
+	global_levy_size = -1.7
+}
+alc_men_away_18 = {
+	icon = 31
+	global_levy_size = -1.8
+}
+
+# Coming home: about 15 percent of the full levy a month, instead of 3 (docs/ck2-notes.md), for as many
+# months as the men need (alc_refill_effect).
+alc_men_return = {
+	icon = 31
+	levy_reinforce_rate = 4
+}

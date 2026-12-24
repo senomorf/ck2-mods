@@ -1,0 +1,33 @@
+# Allied Contingents on_actions. Several files may add to one on_action:
+# vanilla/common/on_actions/_on_actions.info.
+
+# A war's end sends its contingents home. FROM = the attacker, ROOT = the defender; victory and defeat
+# are the attacker's (vanilla/common/on_actions/00_on_actions.txt).
+on_war_ended_victory = {
+	events = {
+		alc.50
+	}
+}
+on_war_ended_defeat = {
+	events = {
+		alc.51
+	}
+}
+on_war_ended_whitepeace = {
+	events = {
+		alc.52
+	}
+}
+on_war_ended_invalid = {
+	events = {
+		alc.52
+	}
+}
+
+# A dead sender's heir takes the contingent over. on_death fires before the succession, while the
+# dying character still has flags and titles (.cwtools/on_actions.cwt).
+on_death = {
+	events = {
+		alc.35
+	}
+}
