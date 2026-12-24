@@ -276,7 +276,11 @@ against 134 s on #24's. The two must be measured alike:
   of the host's hardware (CPU count and model, memory), so vanilla's cached figure comes from the
   same machine.
 - **Same job, when in doubt.** Above the threshold, if vanilla's figure came from the cache, vanilla
-  plays the year again in this job, and only that ratio warns. `report.txt` gives both.
+  plays the year again in this job, and that ratio counts. Still above it, the mod plays its year
+  again too, from the same save, and the faster of its two readings counts: other work on the host
+  slows a year, never speeds it up. On `main` the same mod had read 2.66 and 1.70 in two jobs and 0.70
+  to 1.22 in others (#89). Only that last ratio warns. `report.txt` gives every reading; the second
+  run's logs are in `<mod>.again/`.
 
 For information, `report.txt` also gives the year's wall seconds and the game's CPU seconds for it (user and
 system, all its threads, from `/proc`), and `steps.log` has a line per year with the host's load

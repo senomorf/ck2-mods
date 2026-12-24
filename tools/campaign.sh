@@ -119,7 +119,8 @@
 #      CAMPAIGN_BASE               a commit with the previous version of the mods (the pull
 #                                  request's base); unset, each mod loads vanilla's save
 #      CAMPAIGN_SLOW_RATIO         warn when a mod's game days take this many times vanilla's (default
-#                                  1.5); above it, vanilla first plays the year again in the same job
+#                                  1.5) in both of two readings: above it, vanilla and then the mod
+#                                  play the year again in the same job (speed_report)
 #      CAMPAIGN_UI                 the mods whose UI tests run, separated by spaces (`none`: no mod's);
 #                                  unset, every mod in the run
 #      CAMPAIGN_PROBE_SAVE         --steps only: a save to put in "save games" first
@@ -610,28 +611,39 @@ dates() {
   end=$((10#${end_date%%.*} + 10#${first%%.*} - 10#${start_date%%.*})).${end_date#*.}
 }
 
-# control_year: vanilla again, without a mod, loading vanilla's start save in this job and timed as
-# the mod runs are (from the end of continue.txt to the next yearly save); sets $cy, empty when it
-# fails. A mod's year starts from a freshly loaded save, while vanilla's own year runs in the game it
-# started, so on PR #34's run vanilla's year took 73 s and the mod's 204 s (2.79), against 214 s and
-# 184 s (0.86) on #31's: the job can't see what else the host runs.
-control_year() {
-  local keep=$result
+# mod_args MOD...: sets $loads, the game arguments that load these mods from the user folder.
+mod_args() { local x; loads=(); for x; do loads+=("-mod=mod/$x.mod"); done; }
+
+# time_year NAME TO MOD...: load the save in "save games" with these mods, follow continue.txt and run
+# to TO, to time that year: sets $cy and $ccpu (its wall and CPU seconds) and $cday (milliseconds per game
+# day), each empty when it failed. $result stays as it was, and nothing else of the run is checked.
+time_year() {
+  local name=$1 till=$2 keep=$result; shift 2
   cy='' ccpu='' cday=''
-  rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/start.ck2" "$saves/"
-  rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
+  mod_args "$@"
   mapfile -t args < <(launch_args "$steps_dir/continue.txt")
-  start _vanilla.control "-mod=mod/ck2tick.mod" "${args[@]}"
-  log "vanilla again, from its start save, to time a year the way the mod runs are (with the game-day clock)"
+  start "$name" "${loads[@]}" "${args[@]}"
+  log "the year again from the same save, to time it"
   if run_steps "$steps_dir/continue.txt"; then
     year_start
-    if wait_save "$end" "$limit" any; then cy=$((SECONDS - t0)); year_end; ccpu=$ycpu; fi
+    if wait_save "$till" "$limit" any; then cy=$((SECONDS - t0)); year_end; ccpu=$ycpu; fi
   fi
   stop
-  read -r cday _ <<< "$(tick_rate "$dest/ticks.txt" "$end")" || true
+  read -r cday _ <<< "$(tick_rate "$dest/ticks.txt" "$till")" || true
   log "  game days: ${cday:-?} ms each (ticks: $(grep -c . "$dest/ticks.txt" 2>/dev/null || echo 0))"
-  rm -rf "${ud:?}/mod/ck2tick" "$ud/mod/ck2tick.mod"
   result=$keep
+}
+
+# control_year: vanilla again, without a mod but with the game-day clock, loading vanilla's start save
+# in this job and timed as the mod runs are (time_year). A mod's year starts from a freshly loaded
+# save, while vanilla's own year runs in the game it started, so on PR #34's run vanilla's year took
+# 73 s and the mod's 204 s (2.79), against 214 s and 184 s (0.86) on #31's: the job can't see what
+# else the host runs.
+control_year() {
+  rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/start.ck2" "$saves/"
+  rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
+  time_year _vanilla.control "$end" ck2tick
+  rm -rf "${ud:?}/mod/ck2tick" "$ud/mod/ck2tick.mod"
 }
 
 cache=${CAMPAIGN_CACHE:-}
@@ -797,15 +809,19 @@ else
   fi
 fi
 
-# play NAME [game args...]: load the save in "save games" with these arguments, follow continue.txt
-# and run to $to; sets $year and $mcpu (the year's wall and CPU seconds, empty when it failed) and
-# keeps the last save in $work/last.ck2.
+# play NAME MOD...: load the save in "save games" with these mods, which the user folder holds, follow
+# continue.txt and run to $to; sets $year and $mcpu (the year's wall and CPU seconds, empty when it
+# failed) and keeps the last save in $work/last.ck2. The mods then leave the user folder: they and the
+# save the run started from stay in $work/again, for year_again.
 play() {
-  local name=$1; shift
+  local name=$1 x; shift
+  played=("$@")
+  rm -rf "$work/again"; mkdir -p "$work/again/mod"; cp -Rp "$saves" "$work/again/saves"
   mapfile -t args < <(launch_args "$steps_dir/continue.txt")
   year='' mcpu=''
   rm -f "$work/last.ck2"
-  start "$name" "$@" "${args[@]}"
+  mod_args "$@"
+  start "$name" "${loads[@]}" "${args[@]}"
   if run_steps "$steps_dir/continue.txt"; then
     year_start
     if wait_save "$to" "$limit" any; then
@@ -815,40 +831,65 @@ play() {
     fi
   fi
   stop
+  for x in "${played[@]}"; do mv "$ud/mod/$x" "$ud/mod/$x.mod" "$work/again/mod/"; done
 }
 
+# year_again NAME: the year of the last play once more, with the same mods from the same save, for its
+# speed only (time_year).
+year_again() {
+  local x
+  rm -rf "$saves"; cp -Rp "$work/again/saves" "$saves"
+  cp -R "$work/again/mod/." "$ud/mod/"
+  time_year "$1" "$to" "${played[@]}"
+  for x in "${played[@]}"; do rm -rf "${ud:?}/mod/$x" "$ud/mod/$x.mod"; done
+}
+
+# over RATIO: whether it is above CAMPAIGN_SLOW_RATIO. ratio A B: A / B, to two decimals.
+over() { awk -v r="$1" -v t="${CAMPAIGN_SLOW_RATIO:-1.5}" 'BEGIN { exit !(r > t) }'; }
+ratio() { awk -v a="$1" -v b="$2" 'BEGIN { printf "%.2f", a / b }'; }
 # speed_report WHAT: set $speed, the run in $dest against vanilla (#40): milliseconds per game day
 # over the year's second half (tick_rate), against vanilla's measured the same way from the same save
 # on this host (the workflow keys the cache on the host). Above CAMPAIGN_SLOW_RATIO, when vanilla's
 # figure came from another job's cache, vanilla plays the year again in this job (control_year), and
-# only that ratio warns. It never fails the run. The year's wall and CPU seconds are reported for
-# information only: they include continue.txt's steps at lower speeds, which on the faster host hid a
-# mod that touched every character 15 times a day.
+# that ratio counts. Still above it, the mod plays its year again too, and the faster of its two
+# readings counts: whatever else the host runs during one of the years only ever slows it (#89: the
+# same mod read 2.66 and 1.70 in two jobs, and 0.70 to 1.22 in others). Only that last ratio warns,
+# and it never fails the run. The year's wall and CPU seconds are reported for information only: they
+# include continue.txt's steps at lower speeds, which on the faster host hid a mod that touched every
+# character 15 times a day.
 speed_report() {
-  local run=$dest mday mdays vd vy vc slow info ratio
+  local run=$dest mday mdays vd vy vc info r
   read -r mday mdays _ <<< "$(tick_rate "$dest/ticks.txt" "$to")" || true
   vd=$(cat "$out/_vanilla/day-ms" 2>/dev/null || true)
   vy=$(cat "$out/_vanilla/year-seconds" 2>/dev/null || true)
   vc=$(cat "$out/_vanilla/year-cpu" 2>/dev/null || true)
-  slow=${CAMPAIGN_SLOW_RATIO:-1.5}
   info="the year took ${year:-?}s (vanilla's ${vy:-?}s), game CPU ${mcpu:-?}s (vanilla's ${vc:-?}s)"
   if [ -n "${mday:-}" ] && [ -n "$vd" ] && [ "$vd" -gt 0 ]; then
-    ratio=$(awk -v a="$mday" -v b="$vd" 'BEGIN { printf "%.2f", a / b }')
-    speed="a game day took ${mday} ms over ${mdays} days, vanilla's ${vd} ms: ratio $ratio"
+    r=$(ratio "$mday" "$vd")
+    speed="a game day took ${mday} ms over ${mdays} days, vanilla's ${vd} ms: ratio $r"
     [ ! -f "$out/_vanilla/cached-steps.log" ] || speed="$speed (vanilla's from the cache: another job on this host)"
-    cday=''
-    if [ -f "$out/_vanilla/cached-steps.log" ] && awk -v r="$ratio" -v t="$slow" 'BEGIN { exit !(r > t) }'; then
+    if [ -f "$out/_vanilla/cached-steps.log" ] && over "$r"; then
       control_year; dest=$run
       if [ -n "$cday" ] && [ "$cday" -gt 0 ]; then
-        ratio=$(awk -v a="$mday" -v b="$cday" 'BEGIN { printf "%.2f", a / b }')
-        speed="$speed; vanilla again from the same save in this job: ${cday} ms, ratio $ratio"
+        vd=$cday r=$(ratio "$mday" "$cday")
+        speed="$speed; vanilla again from the same save in this job: ${vd} ms, ratio $r"
       else
         speed="$speed; vanilla's second run measured no game days (see _vanilla.control), so this ratio stands"
       fi
     fi
-    if awk -v r="$ratio" -v t="$slow" 'BEGIN { exit !(r > t) }'; then
-      speed="$speed; warning: slower than $slow times vanilla"
-      echo "::warning title=campaign speed::$1: a game day took $ratio times vanilla's (${mday} ms against ${cday:-$vd} ms)"
+    if [ "$result" = ok ] && over "$r"; then
+      year_again "${run##*/}.again"; dest=$run
+      if [ -n "$cday" ] && [ "$cday" -gt 0 ]; then
+        speed="$speed; $1 again from the same save: ${cday} ms, ratio $(ratio "$cday" "$vd"); the faster of the two counts"
+        [ "$cday" -ge "$mday" ] || mday=$cday
+        r=$(ratio "$mday" "$vd")
+      else
+        speed="$speed; $1's second run measured no game days (see ${run##*/}.again), so this ratio stands"
+      fi
+    fi
+    if over "$r"; then
+      speed="$speed; warning: slower than ${CAMPAIGN_SLOW_RATIO:-1.5} times vanilla"
+      echo "::warning title=campaign speed::$1: a game day took $r times vanilla's (${mday} ms against ${vd} ms)"
     fi
   else
     speed="not measured (no game days from this run or vanilla's)"
@@ -905,13 +946,11 @@ dates
 # Every mod at once (--together): one game from vanilla's save, then each mod's own checks.
 if [ -n "$together" ]; then
   rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work"/*.ck2 "$saves/"
-  to=$end loaded='' loads=() bad=()
+  to=$end loaded='' bad=() joints=()
   for m in "${mods[@]}"; do
-    python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
-    cp "$repo/mods/$m.mod" "$ud/mod/"; loads+=("-mod=mod/$m.mod")
+    python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"; cp "$repo/mods/$m.mod" "$ud/mod/"
   done
   # The joint tests whose mods are all here, each a mod of test files only (tools/harness.py).
-  joints=()
   for d in "$repo"/tests/game/_joint/*/mods.txt; do
     [ -f "$d" ] || continue
     m=${d%/mods.txt}; m=${m##*/}; missing=''
@@ -920,11 +959,10 @@ if [ -n "$together" ]; then
     done < "$d"
     if [ -n "$missing" ]; then log "joint test $m left out: not loaded:$missing"; continue; fi
     python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
-    joints+=("$m"); loads+=("-mod=mod/$m.mod")
+    joints+=("$m")
   done
   rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
-  play _together "${loads[@]}" "-mod=mod/ck2tick.mod"
-  for m in "${mods[@]}" "${joints[@]}" ck2tick; do rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"; done
+  play _together "${mods[@]}" "${joints[@]}" ck2tick
   speed_report "all mods together"
   new_errors
   for m in "${mods[@]}" "${joints[@]}"; do
@@ -1113,8 +1151,7 @@ for m in "${mods[@]}"; do
   python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
   cp -R "$ticks"/. "$ud/mod/$m/"   # the game-day clock; the harness neither traces nor counts it
   cp "$repo/mods/$m.mod" "$ud/mod/"
-  play "$m" "-mod=mod/$m.mod"
-  rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"
+  play "$m" "$m"
   speed_report "$m"
   # 3. the run's new error lines, split by whether they name the mod, and its checks
   new_errors
