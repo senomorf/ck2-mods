@@ -6,12 +6,17 @@ namespace = rmdtest
 # `CK2TEST pass <name>` or `CK2TEST fail <name>: <values>`.
 #   day 0    rmdtest.1    starts the tests, once
 #   day 1    rmdtest.2    each reminder's own test (rmdtest_actions.txt, generated)
-#   day 3    rmdtest.3    reminders no ruler fits, reported as not checked
+#   day 2    rmdtest.7    reminders no ruler fits, tried on rulers made to fit (generated)
+#   day 3    rmdtest.3    reminders still untried, reported as not checked
 #   day 4    rmdtest.4    every notice, sent to one ruler
 #   day 5    rmdtest.10   the switches
 #   day 6    rmdtest.20   the weekly check, on a vassal who stands in for a player
 #   day 45   rmdtest.21   it noticed a cooldown that ran out by itself, once
 #   day 60   rmdtest.22   it stopped once its character was no longer "played", and restarts
+#   April    rmdtest.24   the same vassal hears nothing of the summer fair before May
+#   May      rmdtest.26   and hears of it in May
+#   October  rmdtest.27   nothing of the feast before November
+#   November rmdtest.29   and hears of it in November
 
 # rmdtest.1: the first ruler on_startup reaches runs the tests, once.
 character_event = {
@@ -30,6 +35,7 @@ character_event = {
 	immediate = {
 		set_global_flag = rmd_test_started
 		character_event = { id = rmdtest.5 days = 1 }
+		character_event = { id = rmdtest.7 days = 2 }
 		character_event = { id = rmdtest.3 days = 3 }
 		character_event = { id = rmdtest.4 days = 4 }
 		character_event = { id = rmdtest.10 days = 5 }
@@ -122,7 +128,8 @@ character_event = {
 }
 
 # rmdtest.6: pick a vassal to stand in for a player (variable rmd_test_player,
-# rmd_player_trigger). The faction reminder fits any vassal, in any DLC.
+# rmd_player_trigger). The faction reminder fits any vassal, in any DLC; a Christian feudal lord with a
+# vassal of his own also gets the summer fair and the feast.
 character_event = {
 	id = rmdtest.6
 	hide_window = yes
@@ -132,8 +139,11 @@ character_event = {
 		random_playable_ruler = {
 			limit = {
 				age = 20
-				NOT = { age = 40 }
+				NOT = { age = 35 }
 				independent = no
+				religion_group = christian
+				is_feudal = yes
+				num_of_vassals = 1
 				rmd_is_free_trigger = yes
 				is_ill = no
 				NOT = { dynasty = none }
@@ -220,5 +230,108 @@ character_event = {
 		}
 		else = { log = "CK2TEST fail the weekly check starts again: [Root.GetBestName] ([Root.GetID])" }
 		log = "CK2TEST done"
+		character_event = { id = rmdtest.24 days = 50 }
+	}
+}
+
+# rmdtest.24, late April: the season has not come, whatever the gold. rmdtest.25 and 26, eight days apart
+# in May: a vassal free to hold a fair at both has been told by the weekly check between them.
+character_event = {
+	id = rmdtest.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		wealth = 500
+		prestige = 500
+		if = {
+			limit = { NOT = { has_character_flag = rmd_told_fair } }
+			log = "CK2TEST pass no word of the summer fair before May"
+		}
+		else = { log = "CK2TEST fail no word of the summer fair before May: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = rmdtest.25 days = 15 }
+		character_event = { id = rmdtest.26 days = 23 }
+		character_event = { id = rmdtest.27 days = 184 }
+	}
+}
+
+character_event = {
+	id = rmdtest.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { rmd_fair_waiting_trigger = no rmd_fair_ready_trigger = yes }
+			set_character_flag = rmdtest_free_fair
+		}
+	}
+}
+
+character_event = {
+	id = rmdtest.26
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = rmd_told_fair }
+			log = "CK2TEST pass the summer fair is announced in May"
+		}
+		else_if = {
+			limit = { has_character_flag = rmdtest_free_fair rmd_fair_waiting_trigger = no rmd_fair_ready_trigger = yes }
+			log = "CK2TEST fail the summer fair is announced in May: [Root.GetBestName] ([Root.GetID])"
+		}
+		else = { log = "CK2TEST pass the summer fair is announced in May: not checked, [Root.GetBestName] ([Root.GetID]) is not free" }
+	}
+}
+
+# rmdtest.27, late October, and rmdtest.28 and 29, in November: the same for the great feast.
+character_event = {
+	id = rmdtest.27
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		wealth = 500
+		prestige = 500
+		if = {
+			limit = { NOT = { has_character_flag = rmd_told_feast } }
+			log = "CK2TEST pass no word of the feast before November"
+		}
+		else = { log = "CK2TEST fail no word of the feast before November: [Root.GetBestName] ([Root.GetID])" }
+		character_event = { id = rmdtest.28 days = 15 }
+		character_event = { id = rmdtest.29 days = 23 }
+	}
+}
+
+character_event = {
+	id = rmdtest.28
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { rmd_feast_waiting_trigger = no rmd_feast_ready_trigger = yes }
+			set_character_flag = rmdtest_free_feast
+		}
+	}
+}
+
+character_event = {
+	id = rmdtest.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = rmd_told_feast }
+			log = "CK2TEST pass the feast is announced in November"
+		}
+		else_if = {
+			limit = { has_character_flag = rmdtest_free_feast rmd_feast_waiting_trigger = no rmd_feast_ready_trigger = yes }
+			log = "CK2TEST fail the feast is announced in November: [Root.GetBestName] ([Root.GetID])"
+		}
+		else = { log = "CK2TEST pass the feast is announced in November: not checked, [Root.GetBestName] ([Root.GetID]) is not free" }
 	}
 }

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reminders_table import ACTIONS, CATS  # noqa: E402
+from reminders_table import ACTIONS, CATS, SETUP  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 MOD = REPO / "mods" / "reminders"
@@ -479,6 +479,42 @@ character_event = {{
 		rmd_check_{a.key}_effect = yes
 """ + check(f"{a.key} stays quiet when off", f"NOT = {{ has_character_flag = {flag} }}", who)
                  + f"\t\tclr_dynasty_flag = rmd_off_{a.key}\n\t}}\n}}\n")
+    s.append("""
+# rmdtest.7, once, a day later: an action that fitted nobody is tried on a ruler made to fit it (SETUP in
+# the table), one ruler for each.
+character_event = {
+	id = rmdtest.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+""")
+    for a in ACTIONS:
+        if a.key in SETUP:
+            who_may = " ".join(["age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used }", SETUP[a.key][0]]).strip()
+            s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key} }} }}\n\t\t\trandom_playable_ruler = {{\n"
+                     f"\t\t\t\tlimit = {{ {who_may} }}\n\t\t\t\tset_character_flag = rmdtest_used\n"
+                     f"\t\t\t\tcharacter_event = {{ id = rmdtest.{a.id + 200} }}\n\t\t\t}}\n\t\t}}\n")
+    s.append("\t}\n}\n")
+    for a in ACTIONS:
+        if a.key in SETUP:
+            _, effects_on, undo = SETUP[a.key]
+            s.append(f"""
+# {a.name}: made to fit
+character_event = {{
+	id = rmdtest.{a.id + 200}
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {{
+		{effects_on}
+		if = {{
+			limit = {{ rmd_{a.key}_relevant_trigger = yes }}
+			set_global_flag = rmdtest_{a.key}
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit {a.key}"
+			character_event = {{ id = rmdtest.{a.id} }}
+		}}
+""" + (f"\t\t{undo}\n" if undo else "") + "\t}\n}\n")
     s.append("""
 # rmdtest.3, once, after the tests above: actions that fitted no ruler of this date and DLC are
 # reported as not checked, and their checks run once so that the harness sees them work.

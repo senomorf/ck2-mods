@@ -5536,6 +5536,1293 @@ character_event = {
 	}
 }
 
+# rmdtest.7, once, a day later: an action that fitted nobody is tried on a ruler made to fit it (SETUP in
+# the table), one ruler for each.
+character_event = {
+	id = rmdtest.7
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_passov } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.311 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_zun } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.314 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_blood } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.322 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_masssac } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.323 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_temple } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes higher_tier_than = BARON }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.324 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_carous } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.326 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_seduce } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.327 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_spy } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.328 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_duel } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.329 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_observ } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } NOR = { trait = scholar trait = mystic } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.339 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_extort } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_feudal = yes higher_tier_than = BARON }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.347 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_donate } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.348 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_askland } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.350 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_asktitl } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.351 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_askseat } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.352 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_jews } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian is_feudal = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.354 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_teuton } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.359 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_loanjew } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.366 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_loanisr } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.367 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_loanrad } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = christian }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.368 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_loanass } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } religion_group = muslim }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.369 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_meddle } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.370 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_obfus } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.371 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_drill } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } higher_tier_than = BARON }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.372 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_endear } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } higher_tier_than = BARON }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.373 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_dissolv } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } higher_tier_than = BARON }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.374 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_cguard } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } is_married = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.387 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_cregim } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.388 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_rankup } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.389 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_famil } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.390 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_divorce } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic is_married = yes }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.391 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_heal } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.392 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_scry } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.393 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_stars } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.394 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_ingred } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.395 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_theorem } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.396 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_debate } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.397 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_penance } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.398 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_meditat } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = hindu }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.399 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_charity } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.400 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_ascetic } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.401 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_recruit } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = catholic }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.402 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_ceremon } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = sunni }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.403 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_blend } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no religion = sunni }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.404 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_legend } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.406 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_warsac } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.407 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_steppe } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.408 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_trance } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.409 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_ukko } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.410 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_stand } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.411 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_fetish } }
+			random_playable_ruler = {
+				limit = { age = 18 prisoner = no NOT = { has_character_flag = rmdtest_used } independent = yes is_in_society = no }
+				set_character_flag = rmdtest_used
+				character_event = { id = rmdtest.412 }
+			}
+		}
+	}
+}
+
+# Celebrate Passover: made to fit
+character_event = {
+	id = rmdtest.311
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = jewish
+		if = {
+			limit = { rmd_passov_relevant_trigger = yes }
+			set_global_flag = rmdtest_passov
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit passov"
+			character_event = { id = rmdtest.111 }
+		}
+	}
+}
+
+# Hold Festival of the Sun: made to fit
+character_event = {
+	id = rmdtest.314
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = zun_pagan
+		if = {
+			limit = { rmd_zun_relevant_trigger = yes }
+			set_global_flag = rmdtest_zun
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit zun"
+			character_event = { id = rmdtest.114 }
+		}
+	}
+}
+
+# Organize Blood Games: made to fit
+character_event = {
+	id = rmdtest.322
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = aztec
+		if = {
+			limit = { rmd_blood_relevant_trigger = yes }
+			set_global_flag = rmdtest_blood
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit blood"
+			character_event = { id = rmdtest.122 }
+		}
+	}
+}
+
+# Perform a Mass Sacrifice: made to fit
+character_event = {
+	id = rmdtest.323
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = aztec
+		if = {
+			limit = { rmd_masssac_relevant_trigger = yes }
+			set_global_flag = rmdtest_masssac
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit masssac"
+			character_event = { id = rmdtest.123 }
+		}
+	}
+}
+
+# Dedicate Temple: made to fit
+character_event = {
+	id = rmdtest.324
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = hellenic_pagan
+		if = {
+			limit = { rmd_temple_relevant_trigger = yes }
+			set_global_flag = rmdtest_temple
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit temple"
+			character_event = { id = rmdtest.124 }
+		}
+	}
+}
+
+# Carousing: made to fit
+character_event = {
+	id = rmdtest.326
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_focus = focus_carousing
+		if = {
+			limit = { rmd_carous_relevant_trigger = yes }
+			set_global_flag = rmdtest_carous
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit carous"
+			character_event = { id = rmdtest.126 }
+		}
+	}
+}
+
+# Seduce: made to fit
+character_event = {
+	id = rmdtest.327
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_focus = focus_seduction
+		if = {
+			limit = { rmd_seduce_relevant_trigger = yes }
+			set_global_flag = rmdtest_seduce
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit seduce"
+			character_event = { id = rmdtest.127 }
+		}
+	}
+}
+
+# Spy On: made to fit
+character_event = {
+	id = rmdtest.328
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_focus = focus_intrigue
+		if = {
+			limit = { rmd_spy_relevant_trigger = yes }
+			set_global_flag = rmdtest_spy
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit spy"
+			character_event = { id = rmdtest.128 }
+		}
+	}
+}
+
+# Duel: made to fit
+character_event = {
+	id = rmdtest.329
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_focus = focus_war
+		if = {
+			limit = { rmd_duel_relevant_trigger = yes }
+			set_global_flag = rmdtest_duel
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit duel"
+			character_event = { id = rmdtest.129 }
+		}
+	}
+}
+
+# Build Observatory: made to fit
+character_event = {
+	id = rmdtest.339
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_focus = focus_scholarship
+		if = {
+			limit = { rmd_observ_relevant_trigger = yes }
+			set_global_flag = rmdtest_observ
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit observ"
+			character_event = { id = rmdtest.139 }
+		}
+	}
+}
+
+# Extort Subjects: made to fit
+character_event = {
+	id = rmdtest.347
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_ambition = obj_build_a_war_chest
+		if = {
+			limit = { rmd_extort_relevant_trigger = yes }
+			set_global_flag = rmdtest_extort
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit extort"
+			character_event = { id = rmdtest.147 }
+		}
+	}
+}
+
+# Offer a Donation to your Liege: made to fit
+character_event = {
+	id = rmdtest.348
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		liege = { add_ambition = obj_build_a_war_chest }
+		if = {
+			limit = { rmd_donate_relevant_trigger = yes }
+			set_global_flag = rmdtest_donate
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit donate"
+			character_event = { id = rmdtest.148 }
+		}
+	}
+}
+
+# Ask Liege for Land: made to fit
+character_event = {
+	id = rmdtest.350
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_ambition = obj_land_for_son
+		if = {
+			limit = { rmd_askland_relevant_trigger = yes }
+			set_global_flag = rmdtest_askland
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit askland"
+			character_event = { id = rmdtest.150 }
+		}
+	}
+}
+
+# Ask Liege for Title: made to fit
+character_event = {
+	id = rmdtest.351
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_ambition = obj_gain_any_title
+		if = {
+			limit = { rmd_asktitl_relevant_trigger = yes }
+			set_global_flag = rmdtest_asktitl
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit asktitl"
+			character_event = { id = rmdtest.151 }
+		}
+	}
+}
+
+# Request Council Position: made to fit
+character_event = {
+	id = rmdtest.352
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_ambition = obj_become_council_member
+		if = {
+			limit = { rmd_askseat_relevant_trigger = yes }
+			set_global_flag = rmdtest_askseat
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit askseat"
+			character_event = { id = rmdtest.152 }
+		}
+	}
+}
+
+# Welcome the Jews: made to fit
+character_event = {
+	id = rmdtest.354
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_character_modifier = { name = expelled_jewish duration = -1 }
+		if = {
+			limit = { rmd_jews_relevant_trigger = yes }
+			set_global_flag = rmdtest_jews
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit jews"
+			character_event = { id = rmdtest.154 }
+		}
+	}
+}
+
+# Ask Teutons for Help: made to fit
+character_event = {
+	id = rmdtest.359
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_global_flag = northern_crusades_active
+		if = {
+			limit = { rmd_teuton_relevant_trigger = yes }
+			set_global_flag = rmdtest_teuton
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit teuton"
+			character_event = { id = rmdtest.159 }
+		}
+		clr_global_flag = northern_crusades_active
+	}
+}
+
+# Repay the Jewish Merchants: made to fit
+character_event = {
+	id = rmdtest.366
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_character_modifier = { name = borrowed_from_jews duration = -1 }
+		if = {
+			limit = { rmd_loanjew_relevant_trigger = yes }
+			set_global_flag = rmdtest_loanjew
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit loanjew"
+			character_event = { id = rmdtest.166 }
+		}
+	}
+}
+
+# Repay the Banks of Israel: made to fit
+character_event = {
+	id = rmdtest.367
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_character_modifier = { name = borrowed_from_jews_special duration = -1 }
+		if = {
+			limit = { rmd_loanisr_relevant_trigger = yes }
+			set_global_flag = rmdtest_loanisr
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit loanisr"
+			character_event = { id = rmdtest.167 }
+		}
+	}
+}
+
+# Repay the Radhanites: made to fit
+character_event = {
+	id = rmdtest.368
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_character_modifier = { name = borrowed_from_radhanites duration = -1 }
+		if = {
+			limit = { rmd_loanrad_relevant_trigger = yes }
+			set_global_flag = rmdtest_loanrad
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit loanrad"
+			character_event = { id = rmdtest.168 }
+		}
+	}
+}
+
+# Repay the Assassins: made to fit
+character_event = {
+	id = rmdtest.369
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		add_character_modifier = { name = assassins_debt duration = -1 }
+		if = {
+			limit = { rmd_loanass_relevant_trigger = yes }
+			set_global_flag = rmdtest_loanass
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit loanass"
+			character_event = { id = rmdtest.169 }
+		}
+	}
+}
+
+# Dynastic Meddling: made to fit
+character_event = {
+	id = rmdtest.370
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		create_bloodline = { type = event_family_bloodline_01 }
+		if = {
+			limit = { rmd_meddle_relevant_trigger = yes }
+			set_global_flag = rmdtest_meddle
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit meddle"
+			character_event = { id = rmdtest.170 }
+		}
+	}
+}
+
+# Obfuscate: made to fit
+character_event = {
+	id = rmdtest.371
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		create_bloodline = { type = pure_murder_bloodline_03 }
+		if = {
+			limit = { rmd_obfus_relevant_trigger = yes }
+			set_global_flag = rmdtest_obfus
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit obfus"
+			character_event = { id = rmdtest.171 }
+		}
+	}
+}
+
+# Drill Troops: made to fit
+character_event = {
+	id = rmdtest.372
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		create_bloodline = { type = pure_war_bloodline_04 }
+		if = {
+			limit = { rmd_drill_relevant_trigger = yes }
+			set_global_flag = rmdtest_drill
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit drill"
+			character_event = { id = rmdtest.172 }
+		}
+	}
+}
+
+# Endear Realm: made to fit
+character_event = {
+	id = rmdtest.373
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		create_bloodline = { type = pure_peace_bloodline_03 }
+		if = {
+			limit = { rmd_endear_relevant_trigger = yes }
+			set_global_flag = rmdtest_endear
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit endear"
+			character_event = { id = rmdtest.173 }
+		}
+	}
+}
+
+# Dissolve Factions: made to fit
+character_event = {
+	id = rmdtest.374
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		create_bloodline = { type = hybrid_murder_peace_bloodline_01 }
+		if = {
+			limit = { rmd_dissolv_relevant_trigger = yes }
+			set_global_flag = rmdtest_dissolv
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit dissolv"
+			character_event = { id = rmdtest.174 }
+		}
+	}
+}
+
+# Raise Chinese Honor Guard: made to fit
+character_event = {
+	id = rmdtest.387
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_spouse = { set_character_flag = chinese_honor_guard }
+		if = {
+			limit = { rmd_cguard_relevant_trigger = yes }
+			set_global_flag = rmdtest_cguard
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit cguard"
+			character_event = { id = rmdtest.187 }
+		}
+	}
+}
+
+# Raise Chinese Regiment: made to fit
+character_event = {
+	id = rmdtest.388
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } }
+		if = {
+			limit = { rmd_cregim_relevant_trigger = yes }
+			set_global_flag = rmdtest_cregim
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit cregim"
+			character_event = { id = rmdtest.188 }
+		}
+	}
+}
+
+# Request to Rank Up: made to fit
+character_event = {
+	id = rmdtest.389
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = hermetics
+		if = {
+			limit = { rmd_rankup_relevant_trigger = yes }
+			set_global_flag = rmdtest_rankup
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit rankup"
+			character_event = { id = rmdtest.189 }
+		}
+	}
+}
+
+# Summon Familiar: made to fit
+character_event = {
+	id = rmdtest.390
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = the_satanists society_rank_up = 1
+		if = {
+			limit = { rmd_famil_relevant_trigger = yes }
+			set_global_flag = rmdtest_famil
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit famil"
+			character_event = { id = rmdtest.190 }
+		}
+	}
+}
+
+# Dark Divorce: made to fit
+character_event = {
+	id = rmdtest.391
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = the_satanists society_rank_up = 1
+		if = {
+			limit = { rmd_divorce_relevant_trigger = yes }
+			set_global_flag = rmdtest_divorce
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit divorce"
+			character_event = { id = rmdtest.191 }
+		}
+	}
+}
+
+# Dark Healing: made to fit
+character_event = {
+	id = rmdtest.392
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = the_satanists society_rank_up = 2
+		if = {
+			limit = { rmd_heal_relevant_trigger = yes }
+			set_global_flag = rmdtest_heal
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit heal"
+			character_event = { id = rmdtest.192 }
+		}
+	}
+}
+
+# Perform Scrying: made to fit
+character_event = {
+	id = rmdtest.393
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = hermetics society_rank_up = 1
+		if = {
+			limit = { rmd_scry_relevant_trigger = yes }
+			set_global_flag = rmdtest_scry
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit scry"
+			character_event = { id = rmdtest.193 }
+		}
+	}
+}
+
+# Invite to Stargazing: made to fit
+character_event = {
+	id = rmdtest.394
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = hermetics
+		if = {
+			limit = { rmd_stars_relevant_trigger = yes }
+			set_global_flag = rmdtest_stars
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit stars"
+			character_event = { id = rmdtest.194 }
+		}
+	}
+}
+
+# Acquire Ingredients: made to fit
+character_event = {
+	id = rmdtest.395
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = hermetics
+		if = {
+			limit = { rmd_ingred_relevant_trigger = yes }
+			set_global_flag = rmdtest_ingred
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ingred"
+			character_event = { id = rmdtest.195 }
+		}
+	}
+}
+
+# Write a Theorem Paper: made to fit
+character_event = {
+	id = rmdtest.396
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = hermetics
+		if = {
+			limit = { rmd_theorem_relevant_trigger = yes }
+			set_global_flag = rmdtest_theorem
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit theorem"
+			character_event = { id = rmdtest.196 }
+		}
+	}
+}
+
+# Hold a Grand Debate: made to fit
+character_event = {
+	id = rmdtest.397
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = hermetics society_rank_up = 3
+		if = {
+			limit = { rmd_debate_relevant_trigger = yes }
+			set_global_flag = rmdtest_debate
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit debate"
+			character_event = { id = rmdtest.197 }
+		}
+	}
+}
+
+# Do Penance: made to fit
+character_event = {
+	id = rmdtest.398
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = monastic_order_benedictine set_quest = quest_monastic_order_penance
+		if = {
+			limit = { rmd_penance_relevant_trigger = yes }
+			set_global_flag = rmdtest_penance
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit penance"
+			character_event = { id = rmdtest.198 }
+		}
+	}
+}
+
+# Begin Secluded Meditation: made to fit
+character_event = {
+	id = rmdtest.399
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = monastic_order_hindu set_quest = quest_monastic_order_meditation
+		if = {
+			limit = { rmd_meditat_relevant_trigger = yes }
+			set_global_flag = rmdtest_meditat
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit meditat"
+			character_event = { id = rmdtest.199 }
+		}
+	}
+}
+
+# Donate to Charity: made to fit
+character_event = {
+	id = rmdtest.400
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = monastic_order_benedictine
+		if = {
+			limit = { rmd_charity_relevant_trigger = yes }
+			set_global_flag = rmdtest_charity
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit charity"
+			character_event = { id = rmdtest.200 }
+		}
+	}
+}
+
+# Invite Holy Ascetic: made to fit
+character_event = {
+	id = rmdtest.401
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = monastic_order_benedictine society_rank_up = 2
+		if = {
+			limit = { rmd_ascetic_relevant_trigger = yes }
+			set_global_flag = rmdtest_ascetic
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ascetic"
+			character_event = { id = rmdtest.201 }
+		}
+	}
+}
+
+# Recruit to your Society: made to fit
+character_event = {
+	id = rmdtest.402
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		join_society = the_satanists
+		if = {
+			limit = { rmd_recruit_relevant_trigger = yes }
+			set_global_flag = rmdtest_recruit
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit recruit"
+			character_event = { id = rmdtest.202 }
+		}
+	}
+}
+
+# Prepare Secret Ceremony: made to fit
+character_event = {
+	id = rmdtest.403
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_secret_religion = shiite join_society = secret_religious_cult set_quest = quest_secret_religions_conduct_secret_ceremony
+		if = {
+			limit = { rmd_ceremon_relevant_trigger = yes }
+			set_global_flag = rmdtest_ceremon
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ceremon"
+			character_event = { id = rmdtest.203 }
+		}
+	}
+}
+
+# Blend In: made to fit
+character_event = {
+	id = rmdtest.404
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_secret_religion = shiite join_society = secret_religious_cult set_quest = quest_secret_religions_societies_blend_in
+		if = {
+			limit = { rmd_blend_relevant_trigger = yes }
+			set_global_flag = rmdtest_blend
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit blend"
+			character_event = { id = rmdtest.204 }
+		}
+	}
+}
+
+# Legendary Gathering: made to fit
+character_event = {
+	id = rmdtest.406
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = norse_pagan join_society = warrior_lodge_norse society_rank_up = 3
+		if = {
+			limit = { rmd_legend_relevant_trigger = yes }
+			set_global_flag = rmdtest_legend
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit legend"
+			character_event = { id = rmdtest.206 }
+		}
+	}
+}
+
+# War Sacrifice: made to fit
+character_event = {
+	id = rmdtest.407
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = norse_pagan join_society = warrior_lodge_norse society_rank_up = 2
+		if = {
+			limit = { rmd_warsac_relevant_trigger = yes }
+			set_global_flag = rmdtest_warsac
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit warsac"
+			character_event = { id = rmdtest.207 }
+		}
+	}
+}
+
+# Call of the Steppes: made to fit
+character_event = {
+	id = rmdtest.408
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = tengri_pagan join_society = warrior_lodge_tengri society_rank_up = 1
+		if = {
+			limit = { rmd_steppe_relevant_trigger = yes }
+			set_global_flag = rmdtest_steppe
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit steppe"
+			character_event = { id = rmdtest.208 }
+		}
+	}
+}
+
+# Enter Battle Trance: made to fit
+character_event = {
+	id = rmdtest.409
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = zun_pagan join_society = warrior_lodge_zun society_rank_up = 1
+		if = {
+			limit = { rmd_trance_relevant_trigger = yes }
+			set_global_flag = rmdtest_trance
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit trance"
+			character_event = { id = rmdtest.209 }
+		}
+	}
+}
+
+# Summon Warriors of Ukko: made to fit
+character_event = {
+	id = rmdtest.410
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = finnish_pagan join_society = warrior_lodge_finnish society_rank_up = 2
+		if = {
+			limit = { rmd_ukko_relevant_trigger = yes }
+			set_global_flag = rmdtest_ukko
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ukko"
+			character_event = { id = rmdtest.210 }
+		}
+	}
+}
+
+# Stand Together: made to fit
+character_event = {
+	id = rmdtest.411
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = slavic_pagan join_society = warrior_lodge_slavic society_rank_up = 1
+		if = {
+			limit = { rmd_stand_relevant_trigger = yes }
+			set_global_flag = rmdtest_stand
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit stand"
+			character_event = { id = rmdtest.211 }
+		}
+	}
+}
+
+# Create Fetish: made to fit
+character_event = {
+	id = rmdtest.412
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		religion = west_african_pagan join_society = warrior_lodge_west_african society_rank_up = 3
+		if = {
+			limit = { rmd_fetish_relevant_trigger = yes }
+			set_global_flag = rmdtest_fetish
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit fetish"
+			character_event = { id = rmdtest.212 }
+		}
+	}
+}
+
 # rmdtest.3, once, after the tests above: actions that fitted no ruler of this date and DLC are
 # reported as not checked, and their checks run once so that the harness sees them work.
 character_event = {
