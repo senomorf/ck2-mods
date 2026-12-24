@@ -395,8 +395,8 @@ afl_end_war_loan_effect = {
 # Charters (step 2). A ruler hires galleys with their crews for a year, from anyone it is not at
 # war with (owner, 2026-11-14; README.md, "Charter"). Either the ruler hiring asks (afl_hire_ships,
 # afl_ask_charter_effect) or the lender offers (afl_offer_ships, afl_offer_charter_effect). On
-# signing the borrower pays two months' wages and gets the ships at once, in the lender's port
-# (owner, 2026-11-15: "At once, in the lender's port"); they serve twelve months, for the crews' wages and a quarter more to the lender each month
+# signing the borrower pays two months' wages and gets the ships at once, in the lender's port;
+# they serve twelve months, for the crews' wages and a quarter more to the lender each month
 # (owner, 2026-11-15). Peace does not end a charter, and the lender cannot recall it.
 
 # afl_ask_charter_effect: the ruler hiring chooses how many galleys to hire (afl.40), out of what
@@ -511,6 +511,69 @@ afl_decline_offer_effect = {
 	event_target:afl_lender = {
 		clr_character_flag = afl_offer_out
 		character_event = { id = afl.54 }
+	}
+}
+
+# The three "yes" answers check again that the lender has no fleet raised
+# (afl_fleet_raised_trigger), since it may have raised one while the window was open. If it has,
+# the answer counts as a refusal, and the option's tooltip says so beforehand. Pattern: if and else
+# in an option, vanilla/events/mnm_artifacts_events.txt (MNM.40000).
+
+# afl_answer_war_loan_effect: the lender agrees to a war loan (afl.11). Scope: the lender.
+afl_answer_war_loan_effect = {
+	if = {
+		limit = { afl_fleet_raised_trigger = yes }
+		custom_tooltip = { text = afl_fleet_raised_tt }
+		hidden_tooltip = {
+			log = "afl: [This.GetBestName] ([This.GetID]) has a fleet raised and can't lend"
+			afl_refuse_war_loan_effect = yes
+		}
+	}
+	else = {
+		custom_tooltip = { text = afl_lend_tt }
+		hidden_tooltip = { afl_start_war_loan_effect = yes }
+	}
+}
+
+# afl_answer_charter_effect: the lender signs a charter it was asked for (afl.43); the ruler hiring
+# is told (afl.44). Scope: the lender.
+afl_answer_charter_effect = {
+	if = {
+		limit = { afl_fleet_raised_trigger = yes }
+		custom_tooltip = { text = afl_fleet_raised_tt }
+		hidden_tooltip = {
+			log = "afl: [This.GetBestName] ([This.GetID]) has a fleet raised and can't lend"
+			afl_refuse_war_loan_effect = yes
+		}
+	}
+	else = {
+		custom_tooltip = { text = afl_sign_lender_tt }
+		hidden_tooltip = {
+			afl_start_charter_effect = yes
+			event_target:afl_borrower = { character_event = { id = afl.44 } }
+		}
+	}
+}
+
+# afl_answer_offer_effect: the ruler offered the ships signs (afl.53); the lender is told (afl.44).
+# Scope: the ruler offered the ships.
+afl_answer_offer_effect = {
+	if = {
+		limit = { event_target:afl_lender = { afl_fleet_raised_trigger = yes } }
+		custom_tooltip = { text = afl_lender_fleet_raised_tt }
+		hidden_tooltip = {
+			log = "afl: [afl_lender.GetBestName] ([afl_lender.GetID]) has a fleet raised and can't lend"
+			afl_decline_offer_effect = yes
+		}
+	}
+	else = {
+		custom_tooltip = { text = afl_sign_borrower_tt }
+		hidden_tooltip = {
+			event_target:afl_lender = {
+				afl_start_charter_effect = yes
+				character_event = { id = afl.44 }
+			}
+		}
 	}
 }
 
@@ -781,7 +844,25 @@ afl_pin_company_effect = {
 
 # afl_withdraw_found_effect: the founder thought better of it. Scope: the founder.
 afl_withdraw_found_effect = {
-	log = "afl: company not founded by [Root.GetBestName] ([Root.GetID])"
+	log = "afl: company not founded by [This.GetBestName] ([This.GetID])"
+}
+
+# afl_choose_company_effect: the founder has chosen the count (afl.60, afl.61, afl.62; afl_ask). A
+# founder who raised a fleet while the window was open founds nothing, as with the answers above.
+# Scope: the founder.
+afl_choose_company_effect = {
+	if = {
+		limit = { afl_fleet_raised_trigger = yes }
+		custom_tooltip = { text = afl_founder_fleet_raised_tt }
+		hidden_tooltip = {
+			log = "afl: [This.GetBestName] ([This.GetID]) has a fleet raised and can't found a company"
+			afl_withdraw_found_effect = yes
+		}
+	}
+	else = {
+		custom_tooltip = { text = afl_found_company_now_tt }
+		hidden_tooltip = { afl_found_company_effect = yes }
+	}
 }
 
 # afl_company_check_effect: once a month while the founder has a company. If the company is gone,

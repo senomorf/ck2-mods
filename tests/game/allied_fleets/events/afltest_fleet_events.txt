@@ -1,0 +1,145 @@
+namespace = afltest
+
+# In-game tests for allied_fleets' rule that nobody lends ships, or founds a galley company, while
+# its own fleet is raised (v0.2.2, README.md, "Who may lend and borrow"). afltest.110 picks a lender
+# with ships and an asker without, both at peace, of one religion, and gives the lender a fleet;
+# the lender is asked for a war loan, then a charter (afltest.111), each of which its score would
+# grant, and the asker signs an offer (afltest.112). All must end in a refusal, since the check at
+# answer time (afl_answer_war_loan_effect and its like, afl_effects.txt) is what these runs reach:
+# the requests skip the decisions' own check. Started by afltest.1; ROOT is the asker from
+# afltest.111 on, as in a real request.
+# Constructs, all in this mod or its other tests: spawn_fleet and disband_event_forces
+# (mods/allied_fleets/common/scripted_effects/afl_effects.txt), opinion with modifier, who and years
+# and while with count, limit and wealth (afltest_events.txt).
+
+# afltest.110: pick the two.
+character_event = {
+	id = afltest.110
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = { afltest_fleet_asker_trigger = yes any_independent_ruler = { afltest_fleet_lender_trigger = yes } }
+			save_event_target_as = afltest_fa
+			random_independent_ruler = {
+				limit = { afltest_fleet_lender_trigger = yes }
+				save_event_target_as = afltest_fl
+			}
+		}
+		if = {
+			limit = { event_target:afltest_fl = { always = yes } }
+			log = "afltest: raised-fleet tests with [afltest_fl.GetBestName] ([afltest_fl.GetID]) asked by [afltest_fa.GetBestName] ([afltest_fa.GetID])"
+			event_target:afltest_fa = { character_event = { id = afltest.111 } }
+		}
+		if = {
+			limit = { NOT = { event_target:afltest_fl = { always = yes } } }
+			log = "CK2TEST fail the raised-fleet tests find a lender and an asker: none found"
+		}
+	}
+}
+
+# afltest.111: ROOT = the asker. The conditions, then a war loan request.
+character_event = {
+	id = afltest.111
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "CK2TEST pass the raised-fleet tests find a lender and an asker"
+		set_character_flag = afl_test_requester # keeps the other tests off the two
+		event_target:afltest_fl = { set_character_flag = afl_test_requester }
+		if = { limit = { event_target:afltest_fl = { afl_can_lend_trigger = yes afl_can_found_trigger = yes } } log = "CK2TEST pass a ruler with ships and no fleet raised may lend and found" }
+		if = { limit = { NAND = { event_target:afltest_fl = { afl_can_lend_trigger = yes afl_can_found_trigger = yes } } } log = "CK2TEST fail a ruler with ships and no fleet raised may lend and found: [afltest_fl.GetBestName] ([afltest_fl.GetID]) may not" }
+		if = {
+			limit = { event_target:afltest_fl = { NOT = { afl_fleet_raised_trigger = yes } } }
+			spawn_fleet = { province = closest owner = event_target:afltest_fl troops = { galleys = { 50 50 } } earmark = afltest_raised }
+		}
+		if = { limit = { event_target:afltest_fl = { NOT = { afl_can_lend_trigger = yes } NOT = { afl_can_found_trigger = yes } } } log = "CK2TEST pass a ruler with a fleet raised may not lend or found" }
+		if = { limit = { NAND = { event_target:afltest_fl = { NOT = { afl_can_lend_trigger = yes } NOT = { afl_can_found_trigger = yes } } } } log = "CK2TEST fail a ruler with a fleet raised may not lend or found: [afltest_fl.GetBestName] ([afltest_fl.GetID]) may" }
+		event_target:afltest_fl = {
+			opinion = { modifier = afltest_friendly who = ROOT years = 1 }
+			set_character_flag = afl_request_incoming
+			save_event_target_as = afl_lender
+		}
+		save_event_target_as = afl_borrower
+		set_character_flag = afl_request_pending
+		while = { count = 400 limit = { NOT = { wealth = 60 } } wealth = 25 }
+		set_variable = { which = afl_ask value = 50 }
+		set_variable = { which = afl_score value = -1000 } # no answer yet
+		afl_send_request_effect = yes
+		character_event = { id = afltest.112 days = 2 }
+	}
+}
+
+# afltest.112: ROOT = the asker. The war loan was refused; then a charter request.
+character_event = {
+	id = afltest.112
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { check_variable = { which = afl_score value = 20 } NOT = { afl_in_contract_trigger = yes } event_target:afltest_fl = { NOT = { afl_in_contract_trigger = yes } } } log = "CK2TEST pass a lender with a fleet raised refuses a war loan its score would grant" }
+		if = { limit = { NAND = { check_variable = { which = afl_score value = 20 } NOT = { afl_in_contract_trigger = yes } event_target:afltest_fl = { NOT = { afl_in_contract_trigger = yes } } } } log = "CK2TEST fail a lender with a fleet raised refuses a war loan its score would grant: score [Root.afl_score.GetValue], or a contract or request flag is set on [Root.GetBestName] ([Root.GetID]) or [afltest_fl.GetBestName] ([afltest_fl.GetID])" }
+		# at peace the AI may have sent the last one home
+		if = {
+			limit = { event_target:afltest_fl = { NOT = { afl_fleet_raised_trigger = yes } } }
+			spawn_fleet = { province = closest owner = event_target:afltest_fl troops = { galleys = { 50 50 } } earmark = afltest_raised }
+		}
+		event_target:afltest_fl = { set_character_flag = afl_request_incoming }
+		set_character_flag = afl_request_pending
+		set_character_flag = afl_charter
+		while = { count = 400 limit = { NOT = { wealth = 60 } } wealth = 25 }
+		set_variable = { which = afl_ask value = 50 }
+		set_variable = { which = afl_score value = -1000 }
+		afl_send_charter_request_effect = yes
+		character_event = { id = afltest.113 days = 2 }
+	}
+}
+
+# afltest.113: ROOT = the asker. The charter was refused; then the asker signs an offer, and the
+# lender chooses the count of a galley company, each run as its option runs it.
+character_event = {
+	id = afltest.113
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { check_variable = { which = afl_score value = 20 } NOT = { afl_in_contract_trigger = yes } event_target:afltest_fl = { NOT = { afl_in_contract_trigger = yes } } } log = "CK2TEST pass a lender with a fleet raised refuses a charter its score would grant" }
+		if = { limit = { NAND = { check_variable = { which = afl_score value = 20 } NOT = { afl_in_contract_trigger = yes } event_target:afltest_fl = { NOT = { afl_in_contract_trigger = yes } } } } log = "CK2TEST fail a lender with a fleet raised refuses a charter its score would grant: score [Root.afl_score.GetValue], or a contract or request flag is set on [Root.GetBestName] ([Root.GetID]) or [afltest_fl.GetBestName] ([afltest_fl.GetID])" }
+		# at peace the AI may have sent the last one home
+		if = {
+			limit = { event_target:afltest_fl = { NOT = { afl_fleet_raised_trigger = yes } } }
+			spawn_fleet = { province = closest owner = event_target:afltest_fl troops = { galleys = { 50 50 } } earmark = afltest_raised }
+		}
+		event_target:afltest_fl = { set_character_flag = afl_offer_out }
+		set_character_flag = afl_offer_in
+		set_character_flag = afl_charter
+		set_variable = { which = afl_ask value = 50 }
+		afl_set_charter_terms_effect = yes
+		afl_answer_offer_effect = yes
+		if = { limit = { NOT = { afl_in_contract_trigger = yes } event_target:afltest_fl = { NOT = { afl_in_contract_trigger = yes } } } log = "CK2TEST pass an offer signed while the lender has a fleet raised lapses" }
+		if = { limit = { NAND = { NOT = { afl_in_contract_trigger = yes } event_target:afltest_fl = { NOT = { afl_in_contract_trigger = yes } } } } log = "CK2TEST fail an offer signed while the lender has a fleet raised lapses: a contract or offer flag is set on [Root.GetBestName] ([Root.GetID]) or [afltest_fl.GetBestName] ([afltest_fl.GetID])" }
+		event_target:afltest_fl = {
+			set_variable = { which = afl_ask value = 50 }
+			afl_choose_company_effect = yes
+		}
+		if = { limit = { event_target:afltest_fl = { NOT = { has_character_flag = afl_company } NOT = { has_mercenary_band = yes } } } log = "CK2TEST pass a ruler with a fleet raised founds no galley company" }
+		if = { limit = { NAND = { event_target:afltest_fl = { NOT = { has_character_flag = afl_company } NOT = { has_mercenary_band = yes } } } } log = "CK2TEST fail a ruler with a fleet raised founds no galley company: [afltest_fl.GetBestName] ([afltest_fl.GetID]) did" }
+		event_target:afltest_fl = { disband_event_forces = afltest_raised }
+		clr_character_flag = afl_ai_refused # the two refusals were this test's doing
+		character_event = { id = afltest.114 days = 1 }
+	}
+}
+
+# afltest.114: ROOT = the asker. With its fleet home, the lender may lend again.
+character_event = {
+	id = afltest.114
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { event_target:afltest_fl = { NOT = { afl_fleet_raised_trigger = yes } afl_can_lend_trigger = yes } } log = "CK2TEST pass a ruler may lend again once its fleet is disbanded" }
+		if = { limit = { NAND = { event_target:afltest_fl = { NOT = { afl_fleet_raised_trigger = yes } afl_can_lend_trigger = yes } } } log = "CK2TEST fail a ruler may lend again once its fleet is disbanded: [afltest_fl.GetBestName] ([afltest_fl.GetID]) may not" }
+	}
+}

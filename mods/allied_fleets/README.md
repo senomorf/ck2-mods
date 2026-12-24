@@ -22,7 +22,7 @@ So the mod has one kind of contract with two sets of terms: easy ones for allies
 
 ## How it works
 
-1. Right-click a ruler who has shipyards of its own and choose **Ask for Ships** (an ally or war partner) or **Hire Ships** (anyone you are not at war with). The game shows how an AI ruler would answer, with its reasons.
+1. Right-click a ruler who has shipyards of its own and choose **Ask for Ships** (an ally or war partner) or **Hire Ships** (anyone you are not at war with). The game shows how an AI ruler would answer, with its reasons. A ruler with a fleet at sea can't be asked until it disbands it.
 2. Pick how many galleys, in steps from 50 to 500. Only as many as that ruler's own holdings give are offered. A galley carries 100 men.
 3. If it agrees, a fleet of that size appears under your command: near you for a war loan, in the lender's port for a charter. It is a new fleet of yours, since no script can hand over the lender's own ships.
 4. Meanwhile the lender's holdings carry "Ships away" and raise that many fewer galleys.
@@ -31,7 +31,7 @@ So the mod has one kind of contract with two sets of terms: easy ones for allies
 
 ## Balance
 
-- **A swap, not extra ships.** What the borrower gains, the lender loses, to within 1% of its galleys, so lending has a real cost and two friends can't conjure fleets. Nobody lends and borrows at once.
+- **A swap, not extra ships.** What the borrower gains, the lender loses, to within 1% of its galleys, so lending has a real cost and two friends can't conjure fleets. Nobody lends and borrows at once, and nobody lends with a fleet already raised, or the same ships would serve twice.
 - **Allies pay little, strangers pay properly.** A war loan costs the wages and a tenth more. A charter costs the wages, a quarter more, and two months' wages on signing. For 50 galleys that is about 17 gold a month against 30 on signing and 19 a month.
 - **Only the lender's own ships.** Vassals keep theirs, so no one's fleet is given away over their head.
 - **AI rulers follow the same prices and contracts,** and ask rarely: at most five borrow at once in the whole world, each once a war, and no player is asked more than once a year. In the 20-year run they signed 17 charters; 12 ran their year and 5 ended on unpaid wages. They made no war loan in that time. Those figures are v0.2.1's, before the limit on distance below.
@@ -39,7 +39,7 @@ So the mod has one kind of contract with two sets of terms: easy ones for allies
 
 ## Caveats
 
-- **A lender's raised fleet can serve twice.** You can lend while your own ships are at sea, until you disband them; no confirmed trigger sees a raised fleet.
+- **Disband your own fleet before you lend.** The offer, the request and the founding of a company all wait until you have no fleet at sea. [Inference] A vassal whose ships sail in its liege's fleet has none of its own raised, so it can still lend them.
 - **Some hires still cross Europe.** An AI ruler hires only within 800 map units of its capital, in a straight line. That stops Yemen hiring from Valencia, as it did in the 20-year run, but not Gotland's galleys going to Salerno, about 600 away: Venice to Acre, a voyage the mod must allow, is further, at about 640.
 - **Untested paths:** no crusade came up in any run, and a script can't start one, so AI crusaders asking for ships has never been seen working.
 - **An heir doesn't inherit the ships.** The borrower's death ends the contract. [Unverified] A fleet that disbands with troops aboard may lose them.
@@ -60,7 +60,7 @@ The rules in full, with the reasons and the probes behind them.
 - **Charter:** anyone not at war with the lender. A player asks for one, or a player with ships offers one to another player (owner's choice, 2026-11-14).
 - **Galley company:** a player with ships founds a mercenary company of its galleys, which anyone the game lets hire mercenaries may hire (owner's choice, 2026-11-15).
 - One contract per ruler at a time, as borrower or as lender (a galley company counts as one). Nobody lends and borrows at once, so two allies can't trade fleets to avoid paying for their own. A lender considers one request at a time, so two askers can't overwrite each other's terms.
-- **Not enforced:** a lender may lend while its own fleet is raised, so the same ships can serve twice until it disbands its own. A rule against it needs a trigger that sees a raised fleet, and none is confirmed: in probes neither `any_army` nor `has_raised_levies` saw a spawned fleet. The lender's score counts a raised fleet against the request, for AI lenders only.
+- **No fleet raised** (v0.2.2; owner's choice, 2026-12-24): a ruler with a fleet at sea can't lend, hire out ships or found a galley company until it disbands that fleet, player or AI. "Ships away" cuts what the lender can raise from then on, not what is already at sea, so without this rule the same ships would serve twice. The trigger is `any_fleet`, which saw a spawned fleet in a probe (`any_army` and `has_raised_levies` did not). It is checked before a request can be made and again when the answer is given: if the lender raised a fleet while the window was open, saying yes counts as a refusal, and the option's tooltip says so.
 
 ### What is lent
 
@@ -123,7 +123,6 @@ The rules in full, with the reasons and the probes behind them.
 | In the asker's realm | +10 |
 | On the asker's side of a war | +10 |
 | At war in a war without the asker on its side | -20 |
-| Has a fleet raised: its galleys are at sea | -20 |
 | Of another religion group | -40 |
 | The asker is pledged to or fights a crusade of the lender's religion | +15 |
 | The asker is at war with the lender's ally | -50 |
@@ -160,7 +159,7 @@ The rules in full, with the reasons and the probes behind them.
 
 ## Log lines
 
-Each step writes an `afl:` line to `game.log`: `request from ... to ..., who can spare N`, `request withdrawn by`, `refused by`, `war loan of N galleys from ... to ...`, `margin of M paid by ... to ...`, `wages unpaid by`, `... passed from ... to ...; the loan goes on`, `recalls the ships`, `borrower ... died`, `war loan ended`; for charters, `charter request from`, `charter offer from`, `charter offer withdrawn by`, `charter offer declined by`, `charter of N galleys from ... to ...: L paid on signing`, `charter fleet of N galleys ready in P`, `charter's term over after 12 months`, `charter ended`; for galley companies, `company of N galleys founded by ...: NAME, captain ...`, `company not founded by`, `NAME based at P`, `NAME serves HIRER`, `NAME dismissed by HIRER`, `founder ... died`, `... has no company any more`, `NAME dissolved`, `NAME dissolves when its hirer dismisses it`; for the lender's score (v0.2), `war loan score N by ... for ...`, `charter score N by ... for ...`, and `score shown differs from the score computed by D`; for AI rulers who ask (v0.2), `AI charter request from ... to ... for N galleys against ...: it needs N, has N, the lender can spare N` (or `... dropped`), the same for `AI war loan request from`, and `AI ... needs N galleys against ..., has N, and found no lender` (or `... and waits: 5 AI rulers borrow ships or wait for an answer`). v0.2.1 adds why a contract is over, one line for each reason that holds, before `war loan ended` or `charter ended`: `war loan over: ... is at peace`, `... the fleet of ... is gone, sunk or disbanded`, `... and the lender are at war`, `... the lender died`, `... the lender holds no land` and `... the lender recalled the ships`, and the same four for `charter over:`; `Ships away on the holdings of ...: K percent of their B galleys, for N lent` at each monthly renewal; and for AI rulers, `AI ... is in a new war: its check starts in a week`, `... is at peace: its checks stop`, `... skips its check: ...` with the reason, `... needs N galleys against ... and has N of its own: enough`, `... has no enemy overseas`, and for crusades `crusade check: the attackers in the crusade of ... start their checks` and `crusade check over: ...`. [Unverified] They appear only when the game runs with `-debugscripts` or `-scriptlog` (per `vanilla/ChangeLog.txt`), so normal play shows nothing. To include them in a bug report, add `-scriptlog` to the game's Steam launch options and send `Documents/Paradox Interactive/Crusader Kings II/logs/game.log`.
+Each step writes an `afl:` line to `game.log`: `request from ... to ..., who can spare N`, `request withdrawn by`, `refused by`, `... has a fleet raised and can't lend` (or `... can't found a company`), `war loan of N galleys from ... to ...`, `margin of M paid by ... to ...`, `wages unpaid by`, `... passed from ... to ...; the loan goes on`, `recalls the ships`, `borrower ... died`, `war loan ended`; for charters, `charter request from`, `charter offer from`, `charter offer withdrawn by`, `charter offer declined by`, `charter of N galleys from ... to ...: L paid on signing`, `charter fleet of N galleys ready in P`, `charter's term over after 12 months`, `charter ended`; for galley companies, `company of N galleys founded by ...: NAME, captain ...`, `company not founded by`, `NAME based at P`, `NAME serves HIRER`, `NAME dismissed by HIRER`, `founder ... died`, `... has no company any more`, `NAME dissolved`, `NAME dissolves when its hirer dismisses it`; for the lender's score (v0.2), `war loan score N by ... for ...`, `charter score N by ... for ...`, and `score shown differs from the score computed by D`; for AI rulers who ask (v0.2), `AI charter request from ... to ... for N galleys against ...: it needs N, has N, the lender can spare N` (or `... dropped`), the same for `AI war loan request from`, and `AI ... needs N galleys against ..., has N, and found no lender` (or `... and waits: 5 AI rulers borrow ships or wait for an answer`). v0.2.1 adds why a contract is over, one line for each reason that holds, before `war loan ended` or `charter ended`: `war loan over: ... is at peace`, `... the fleet of ... is gone, sunk or disbanded`, `... and the lender are at war`, `... the lender died`, `... the lender holds no land` and `... the lender recalled the ships`, and the same four for `charter over:`; `Ships away on the holdings of ...: K percent of their B galleys, for N lent` at each monthly renewal; and for AI rulers, `AI ... is in a new war: its check starts in a week`, `... is at peace: its checks stop`, `... skips its check: ...` with the reason, `... needs N galleys against ... and has N of its own: enough`, `... has no enemy overseas`, and for crusades `crusade check: the attackers in the crusade of ... start their checks` and `crusade check over: ...`. [Unverified] They appear only when the game runs with `-debugscripts` or `-scriptlog` (per `vanilla/ChangeLog.txt`), so normal play shows nothing. To include them in a bug report, add `-scriptlog` to the game's Steam launch options and send `Documents/Paradox Interactive/Crusader Kings II/logs/game.log`.
 
 ## Save compatibility
 
@@ -174,5 +173,4 @@ Every player needs the same version, because the checksum changes. Both players 
 
 ## Open questions for the owner
 
-1. Does lending while your own fleet is raised matter in play?
-2. Should a borrower's heir keep the ships to the end of the term?
+1. Should a borrower's heir keep the ships to the end of the term?

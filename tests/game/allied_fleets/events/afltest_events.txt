@@ -45,6 +45,7 @@ character_event = {
 		character_event = { id = afltest.2 days = 1 }
 		character_event = { id = afltest.80 days = 2 } # afltest_score_events.txt
 		character_event = { id = afltest.90 days = 3 } # afltest_ai_events.txt
+		character_event = { id = afltest.110 days = 5 } # afltest_fleet_events.txt
 	}
 }
 
@@ -88,11 +89,10 @@ character_event = {
 					NOT = { character = event_target:afltest_asker }
 					NOT = { any_current_enemy = { character = event_target:afltest_asker } }
 				}
-				# one whose score has no "another faith", "a war of its own" or "galleys at sea"
+				# one whose score has no "another faith" or "a war of its own"
 				preferred_limit = {
 					religion_group = event_target:afltest_asker
 					war = no
-					NOT = { any_fleet = { always = yes } }
 				}
 				save_event_target_as = afl_lender
 			}
@@ -227,7 +227,6 @@ character_event = {
 				preferred_limit = {
 					religion_group = PREV
 					war = no
-					NOT = { any_fleet = { always = yes } }
 				}
 				save_event_target_as = afl_lender
 			}

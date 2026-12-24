@@ -5,12 +5,12 @@
 # afl_hire_ships: a charter asked of a ruler with ships of its own, in its diplomacy menu, as
 # afl_ask_war_loan. ROOT = the lender, FROM = the ruler hiring.
 # afl_offer_ships: a charter offered to another player, in its diplomacy menu. ROOT = the ruler
-# offered the ships, FROM = the lender. Only to players (ai = no in potential), since AI rulers
-# don't hire ships yet (#52).
+# offered the ships, FROM = the lender. Only to players (ai = no in potential): an AI ruler that
+# needs ships asks for them itself (events/afl_ai_events.txt).
 # afl_recall_ships: the lender's own decision, for a war loan; a charter runs its term.
 # afl_found_company and afl_dissolve_company: the founder's own decisions for a galley company.
 # Pattern: vanilla/decisions/unit_decisions.txt.
-# Players only for now: ai = no. AI rulers come with #52.
+# Players only: ai = no. AI rulers ask through events/afl_ai_events.txt instead.
 
 targeted_decisions = {
 
@@ -68,7 +68,6 @@ targeted_decisions = {
 			additive_modifier = { value = 10 localisation_key = afl_reason_vassal afl_score_vassal_trigger = yes }
 			additive_modifier = { value = 10 localisation_key = afl_reason_same_war afl_same_war_trigger = yes }
 			additive_modifier = { value = -20 localisation_key = afl_reason_own_war afl_score_own_war_trigger = yes }
-			additive_modifier = { value = -20 localisation_key = afl_reason_at_sea afl_score_at_sea_trigger = yes }
 			additive_modifier = { value = -40 localisation_key = afl_reason_faith afl_score_faith_trigger = yes }
 			additive_modifier = { value = 15 localisation_key = afl_reason_crusade afl_score_crusade_trigger = yes }
 			additive_modifier = { value = -50 localisation_key = afl_reason_enemy_ally afl_score_enemy_ally_trigger = yes }
@@ -133,7 +132,6 @@ targeted_decisions = {
 			additive_modifier = { value = 10 localisation_key = afl_reason_vassal afl_score_vassal_trigger = yes }
 			additive_modifier = { value = 10 localisation_key = afl_reason_same_war afl_same_war_trigger = yes }
 			additive_modifier = { value = -20 localisation_key = afl_reason_own_war afl_score_own_war_trigger = yes }
-			additive_modifier = { value = -20 localisation_key = afl_reason_at_sea afl_score_at_sea_trigger = yes }
 			additive_modifier = { value = -40 localisation_key = afl_reason_faith afl_score_faith_trigger = yes }
 			additive_modifier = { value = 15 localisation_key = afl_reason_crusade afl_score_crusade_trigger = yes }
 			additive_modifier = { value = -50 localisation_key = afl_reason_enemy_ally afl_score_enemy_ally_trigger = yes }

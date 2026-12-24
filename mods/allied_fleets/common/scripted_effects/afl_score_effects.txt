@@ -35,7 +35,6 @@ afl_score_reasons_effect = {
 	if = { limit = { afl_score_vassal_trigger = yes } change_variable = { which = afl_score value = 10 } }
 	if = { limit = { afl_same_war_trigger = yes } change_variable = { which = afl_score value = 10 } }
 	if = { limit = { afl_score_own_war_trigger = yes } change_variable = { which = afl_score value = -20 } }
-	if = { limit = { afl_score_at_sea_trigger = yes } change_variable = { which = afl_score value = -20 } }
 	if = { limit = { afl_score_faith_trigger = yes } change_variable = { which = afl_score value = -40 } }
 	if = { limit = { afl_score_crusade_trigger = yes } change_variable = { which = afl_score value = 15 } }
 	if = { limit = { afl_score_enemy_ally_trigger = yes } change_variable = { which = afl_score value = -50 } }

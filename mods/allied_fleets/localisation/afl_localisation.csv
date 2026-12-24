@@ -2,10 +2,13 @@
 afl_ask_war_loan;Ask for Ships;;;;;;;;;;;;;x
 afl_ask_war_loan_desc;Ask [Root.GetTitledName] to lend galleys from their own ports for this war. The ships sail under your command until peace. You pay their crews' wages, and a tenth more to [Root.GetTitledName].;;;;;;;;;;;;;x
 afl_can_borrow_tt;We are at war, and neither borrow nor lend ships now;;;;;;;;;;;;;x
-afl_can_lend_tt;They have a shipyard, arsenal, harbour or family palace in a holding of their own, and neither borrow nor lend ships now;;;;;;;;;;;;;x
+afl_can_lend_tt;They have a shipyard, arsenal, harbour or family palace in a holding of their own, no fleet raised, and neither borrow nor lend ships now;;;;;;;;;;;;;x
 afl_ask_war_loan_tt;We choose how many galleys to ask for;;;;;;;;;;;;;x
 afl_send_request_tt;[afl_lender.GetTitledName] will consider our request;;;;;;;;;;;;;x
 afl_lend_tt;Our galleys sail to [afl_borrower.GetTitledName] at once;;;;;;;;;;;;;x
+afl_fleet_raised_tt;Our own fleet is at sea, so this turns the request down. Disband it first, then answer;;;;;;;;;;;;;x
+afl_lender_fleet_raised_tt;[afl_lender.GetTitledName] has raised a fleet since, so the offer lapses;;;;;;;;;;;;;x
+afl_founder_fleet_raised_tt;Our own fleet is at sea, so no company is founded. Disband it first, then choose;;;;;;;;;;;;;x
 afl_recall_ships;Recall Our Ships;;;;;;;;;;;;;x
 afl_recall_ships_desc;Call home the ships we have lent. They will leave our ally within the month.;;;;;;;;;;;;;x
 afl_ships_away_10;Ships Away;;;;;;;;;;;;;x
@@ -46,7 +49,7 @@ afl_offer_ships;Offer Ships for Hire;;;;;;;;;;;;;x
 afl_offer_ships_desc;Offer [Root.GetTitledName] galleys with their crews from your own ports, for a year. They wait off one of your ports from the day the charter is signed, under the command of [Root.GetTitledName]. [Root.GetTitledName] pays you two months' wages on signing, then the crews' wages, and a quarter more to you each month.;;;;;;;;;;;;;x
 afl_can_charter_tt;We hold land, and neither borrow nor lend ships now;;;;;;;;;;;;;x
 afl_can_hire_tt;They hold land, and neither borrow nor lend ships now;;;;;;;;;;;;;x
-afl_can_offer_tt;We have a shipyard, arsenal, harbour or family palace in a holding of our own, and neither borrow nor lend ships now;;;;;;;;;;;;;x
+afl_can_offer_tt;We have a shipyard, arsenal, harbour or family palace in a holding of our own, no fleet raised, and neither borrow nor lend ships now;;;;;;;;;;;;;x
 afl_offer_ships_tt;We choose how many galleys to offer;;;;;;;;;;;;;x
 afl_send_offer_tt;[afl_borrower.GetTitledName] will consider our offer;;;;;;;;;;;;;x
 afl_sign_lender_tt;We receive [Root.afl_lump.GetValue] gold now, and our ships wait off [afl_port.GetName] under their command;;;;;;;;;;;;;x
@@ -97,7 +100,7 @@ EVTDESC_afl_54;[afl_borrower.GetTitledName] has declined our offer of ships.;;;;
 EVTOPTA_afl_54;So be it.;;;;;;;;;;;;;x
 afl_found_company;Found a Galley Company;;;;;;;;;;;;;x
 afl_found_company_desc;Raise a company of galleys from our own ports, under a captain of our own. Any ruler near our port may hire it through the Mercenaries list, at the price mercenaries ask, and a share of its pay comes to us. Our ports raise as many fewer galleys for as long as it exists. We can disband it only while nobody has hired it.;;;;;;;;;;;;;x
-afl_can_found_tt;We have a shipyard, arsenal, harbour or family palace in a holding of our own, no mercenary company, and neither borrow nor lend ships now;;;;;;;;;;;;;x
+afl_can_found_tt;We have a shipyard, arsenal, harbour or family palace in a holding of our own, no fleet raised, no mercenary company, and neither borrow nor lend ships now;;;;;;;;;;;;;x
 afl_found_company_tt;We choose how many galleys the company takes;;;;;;;;;;;;;x
 afl_found_company_now_tt;The company is founded at once, and waits off our port for hire;;;;;;;;;;;;;x
 afl_dissolve_company;Disband Our Galley Company;;;;;;;;;;;;;x

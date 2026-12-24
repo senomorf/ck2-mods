@@ -8,7 +8,6 @@ afl_reason_allied;[Root.GetTitledFirstName] is your ally;;;;;;;;;;;;;x
 afl_reason_vassal;[Root.GetTitledFirstName] is in your realm;;;;;;;;;;;;;x
 afl_reason_same_war;[Root.GetTitledFirstName] fights on your side;;;;;;;;;;;;;x
 afl_reason_own_war;[Root.GetTitledFirstName] needs the galleys for a war of their own;;;;;;;;;;;;;x
-afl_reason_at_sea;[Root.GetTitledFirstName]'s galleys are already at sea;;;;;;;;;;;;;x
 afl_reason_faith;You are of another faith;;;;;;;;;;;;;x
 afl_reason_crusade;You fight a holy war of [Root.GetTitledFirstName]'s faith;;;;;;;;;;;;;x
 afl_reason_enemy_ally;You are at war with [Root.GetTitledFirstName]'s ally;;;;;;;;;;;;;x
