@@ -1,7 +1,8 @@
 # Runtime smoke (roadmap #13, steps 2 to 4): play an in-game year with each changed mod on the
 # fleet runner, from a save vanilla made or one the mod's previous version made, and fail on new
 # error.log lines that name the mod or failed in-game tests. Then play the year once more with every
-# mod of the repository loaded in the same game (#84). See tools/campaign.sh and
+# mod of the repository loaded in the same game (#84), and click through the UI tests of the changed
+# ones there (#49). See tools/campaign.sh and
 # docs/test-pipeline.md.
 name: campaign
 on:
@@ -13,6 +14,7 @@ on:
       - tools/campaign/**
       - tools/harness.py
       - tools/ck2save.py
+      - tools/gametext.py
       - tests/game/**
       - .github/workflows/campaign.yml
   # A draft runs lint only: the game runs start when it is marked ready, and on each push after that.
@@ -25,6 +27,7 @@ on:
       - tools/campaign/**
       - tools/harness.py
       - tools/ck2save.py
+      - tools/gametext.py
       - tests/game/**
       - .github/workflows/campaign.yml
   workflow_dispatch:
@@ -105,12 +108,17 @@ jobs:
             export CAMPAIGN_BASE=$BASE_SHA
           fi
           export CAMPAIGN_CACHE=$PWD/.campaign-cache
-          echo ran=true >> "$GITHUB_OUTPUT"
+          { echo ran=true; echo "ui=${mods[*]}"; } >> "$GITHUB_OUTPUT"
+          # The changed mods' UI tests run in the next step, with every mod loaded, the way players have
+          # them; a run of named mods has no next step.
+          if [ -z "$MODS" ]; then export CAMPAIGN_UI=none; fi
           tools/campaign.sh "${mods[@]}"
       # Vanilla's part comes from the cache the step above just filled. Runs even when a mod failed
       # on its own: the reports then say whether the others mind.
       - name: Play a year with every mod at once
         if: ${{ !cancelled() && steps.play.outputs.ran == 'true' && !inputs.mods }}
+        env:
+          CAMPAIGN_UI: ${{ steps.play.outputs.ui }}   # empty: every mod's
         run: |
           export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
           tools/campaign.sh --together

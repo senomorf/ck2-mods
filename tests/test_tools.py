@@ -351,6 +351,19 @@ class HarnessTest(unittest.TestCase):
             self.assertIn("FAIL: b", r.stdout)
             self.assertIn("did not log CK2TEST done", r.stdout)
 
+    def test_ui_steps(self) -> None:
+        """Every UI test loads the first day's save, its effects file is there and none is unused, and
+        the DLC it needs is one the harness's probe reports."""
+        import harness
+        for ui in sorted((ROOT / "tests" / "game").glob("*/ui")):
+            named, setups = set(), {p.name for p in ui.glob("*_effects.txt")}
+            for steps in sorted(set(ui.glob("*.txt")) - {ui / n for n in setups}):
+                lines = [ln.split("#")[0].split() for ln in steps.read_text(encoding="latin-1").splitlines()]
+                self.assertIn(["launch", "-startgame", "-start_save=%SAVE%"], lines, steps)
+                named |= {ln[1] for ln in lines if ln[:1] == ["effects"]}
+                self.assertLessEqual({" ".join(ln[1:]) for ln in lines if ln[:1] == ["dlc"]}, set(harness.DLC_NAMES), steps)
+            self.assertEqual(named, setups, ui)
+
     def test_report(self) -> None:
         mod, tests = ROOT / "mods" / "zz_harnesstest", ROOT / "tests" / "game" / "zz_harnesstest"
         for d in (mod, tests):

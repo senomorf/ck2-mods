@@ -1,0 +1,20 @@
+# tools/campaign.sh, the save the UI tests start from: a new 1066 game in observe mode, saved on its
+# first day while still paused. Every historical character is alive and at the start's wars, so a UI
+# test can name them by id, and its menus list the same entries in every run (#49). The way in is
+# new_game.txt's; see there for the coordinates.
+launch -startgame -start_date=1066.9.15
+until 300 After first history execution
+clickuntil 995 686 300 set as primary local
+wait 3
+click 1163 654      # "Play"
+wait 5
+clickuntil 937 601 120 Launching SINGLEPLAYER-game   # Game Rules: "Start Game"
+wait 15
+repeat 300 unset as primary local new_game_observe.txt
+focus
+key grave           # the console
+wait 3
+type save_without_ironman day_one   # writes "save games/day_one.ck2" (docs/ck2-notes.md)
+key Return
+wait 5
+shot saved

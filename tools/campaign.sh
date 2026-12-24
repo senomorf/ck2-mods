@@ -6,6 +6,9 @@
 # Usage: tools/campaign.sh [mod...]      no mod named: every mod under mods/ but _template
 #        tools/campaign.sh --together [mod...]  the same mods, all loaded in one game (flow, 4)
 #        tools/campaign.sh --steps FILE  probe: boot vanilla, follow one steps file, keep everything
+#        tools/campaign.sh [--together] --ui MOD [TEST...]
+#                                        only MOD's UI tests (flow, 5), all or the named ones, with MOD
+#                                        alone or with every mod loaded
 #
 # Flow:
 #  1. vanilla: start a new game through the menus (tools/campaign/new_game.txt), run it at full
@@ -37,18 +40,39 @@
 #     with its in-game tests, to catch mods that break each other. Each mod's checks (3) then read
 #     the shared logs and save: reports in _together/, each mod's part in _together/<mod>/. An error
 #     line that names no mod is a warning, as in 3. CAMPAIGN_BASE does not apply.
+#  5. the UI tests (tests/game/<mod>/ui/): steps files that play a character and click the mod's menus.
+#     Each starts the game anew from the same save, vanilla's first day (tools/campaign/day_one.txt,
+#     kept in CAMPAIGN_CACHE), so the 1066 start's characters are alive, without the mods' test events.
+#     After a mod's year they run with that mod alone; with --together, with all the mods loaded. A
+#     failed step fails the run, and so does an error.log line that names the mod. Screenshots:
+#     <report>/<mod>.ui.<test>/.
 #
 # Steps files, one step per line ('#' starts a comment):
 #   shot NAME               screenshot to <report>/NN-NAME.png
 #   click X Y               move the pointer to X,Y, wait 2 s, left-click
 #   rclick X Y              the same with a right-click
 #   move X Y                move the pointer to X,Y
+#   seetext SECONDS TEXT    wait up to SECONDS until the screen shows TEXT, on one line, drawn with one
+#                           of the game's fonts (tools/gametext.py); fails the run
+#   clicktext SECONDS [+X+Y|@X] TEXT
+#                           the same, then left-click the middle of TEXT, or X,Y pixels from it (-X-Y
+#                           for left and up), or the place level with it X pixels from the screen's
+#                           left edge. TEXT in several places: the topmost
+#   movetext SECONDS [+X+Y|@X] TEXT
+#                           the same with no click, for a tooltip
+#   scrolltext SECONDS X Y TEXT
+#                           wait up to SECONDS until the screen shows TEXT, for a list longer than its
+#                           box: when it is not in sight, the mouse wheel over X,Y takes the list to its
+#                           top, then down a little between looks; fails the run
 #   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space)
 #   type TEXT               type TEXT
 #   wait SECONDS            sleep
 #   focus                   give the game's window the X input focus
 #   info                    log windows, pointer, CPUs, memory and the game's RSS
 #   until SECONDS REGEX     wait up to SECONDS for REGEX in logs/game.log; fails the run
+#   dlc NAME                UI tests: the rest needs this DLC (a name in tools/harness.py's DLC_NAMES);
+#                           where it is off, the test ends here as "not run", which fails the run only
+#                           when CK2_EXPECT_DLC promises that DLC
 #   untilsave DATE SECONDS  wait up to SECONDS for a save dated DATE (Y.M.D) or later; fails the run
 #   clickuntil X Y SECONDS REGEX
 #                           click X,Y every few seconds until game.log gains a line matching REGEX;
@@ -63,6 +87,9 @@
 #                           the sign is red while paused); fails the run after SECONDS
 #   launch ARGS...          not a step: extra arguments for the game, read before it starts.
 #                           %SAVE% stands for the name of the newest save in "save games"
+#   effects FILE            not a step: a file of effects next to this one, copied to
+#                           ck2test_effects.txt in the user folder before the game starts, where the
+#                           console's `run ck2test_effects.txt` reads it
 #
 # Env: CK2_GAME_DIR, CK2_USER_DIR  as for tools/smoke.sh
 #      CAMPAIGN_OUT                reports (default campaign-reports/ in the repo)
@@ -75,12 +102,13 @@
 #                                  request's base); unset, each mod loads vanilla's save
 #      CAMPAIGN_SLOW_RATIO         warn when a mod's game days take this many times vanilla's (default
 #                                  1.5); above it, vanilla first plays the year again in the same job
+#      CAMPAIGN_UI                 the mods whose UI tests run, separated by spaces (`none`: no mod's);
+#                                  unset, every mod in the run
 #      CAMPAIGN_PROBE_SAVE         --steps only: a save to put in "save games" first
 #      CAMPAIGN_PROBE_MOD          --steps only: a mod folder to run with (the harness copy)
 #      CAMPAIGN_PROBE_TESTS        --steps only: `no` leaves the mod's test events out of that copy
-#      CAMPAIGN_PROBE_EFFECTS      --steps only: a file of effects, copied to ck2test_effects.txt in
-#                                  the user folder, where the console's `run ck2test_effects.txt`
-#                                  reads it (tools/campaign/run_effects.txt)
+#      CAMPAIGN_PROBE_EFFECTS      --steps only: a file of effects to use in place of the steps file's
+#                                  `effects` line (tools/campaign/run_effects.txt has none)
 #
 # Measured on the fleet runner, PR #15's probe runs (2026-11-13): the game runs full screen at
 # 1280x720; a click lands only when the pointer moved about 2 s before it; keys did not reach the
@@ -95,9 +123,17 @@ start_date=${CAMPAIGN_START:-1067.1.1} end_date=${CAMPAIGN_END:-1068.1.1}
 limit=${CAMPAIGN_TIMEOUT:-1500}
 steps_dir=$repo/tools/campaign
 
-probe='' together=''
+probe='' together='' ui_only='' ui_names=()
 if [ "${1:-}" = --steps ]; then probe=${2:?usage: tools/campaign.sh --steps FILE}; shift 2; fi
 if [ "${1:-}" = --together ]; then together=1; shift; fi
+if [ "${1:-}" = --ui ]; then
+  ui_only=${2:?usage: tools/campaign.sh [--together] --ui MOD [TEST...]}; shift 2; ui_names=("$@")
+  for t in "${ui_names[@]}"; do
+    [ -f "$repo/tests/game/$ui_only/ui/$t.txt" ] || { echo "campaign: no tests/game/$ui_only/ui/$t.txt" >&2; exit 2; }
+  done
+  compgen -G "$repo/tests/game/$ui_only/ui/*.txt" >/dev/null || { echo "campaign: $ui_only has no UI tests" >&2; exit 2; }
+  if [ -n "$together" ]; then set --; else set -- "$ui_only"; fi
+fi
 if [ "$#" -gt 0 ]; then
   mods=("$@")
 elif [ -n "$probe" ]; then
@@ -311,6 +347,23 @@ wait_save() {
   done
 }
 
+# find_text SECONDS TEXT: wait until the screen shows TEXT; its centre in $tx $ty, or 1.
+find_text() {
+  local secs=$1 text=$2 t0=$SECONDS hits
+  while :; do
+    hits=$(xwd -root -display "$DISPLAY" 2>/dev/null | xwdtopnm 2>/dev/null \
+      | CK2_GAME_DIR=$game python3 "$repo/tools/gametext.py" find - "$text" 2>>"$dest/gametext.log") || hits=
+    if [ -n "$hits" ]; then
+      read -r tx ty _ <<< "$hits"
+      log "  \"$text\" at ${hits//$'\n'/, } after $((SECONDS - t0))s"; return 0
+    fi
+    if [ $((SECONDS - t0)) -ge "$secs" ] || ! kill -0 "$pid" 2>/dev/null; then
+      log "  \"$text\" not on the screen in $((SECONDS - t0))s"; return 1
+    fi
+    sleep 1
+  done
+}
+
 # matches REGEX: how many game.log lines match REGEX.
 matches() { local c; c=$(grep -acE "$1" "$ud/logs/game.log" 2>/dev/null) || true; echo "${c:-0}"; }
 # launch_args FILE: the game arguments FILE's launch lines give, one per line, %SAVE% filled in.
@@ -325,17 +378,33 @@ launch_args() {
   done < "$1"
 }
 
-# run_steps FILE: follow a steps file; sets $result on a failure and returns 1.
-# run_steps FILE: follow a steps file. A clickchange that sees the game run sets $unpaused (the
-# seconds count at the click that unpaused it) and starts year_begin's CPU count at that click.
+# put_effects FILE [EFFECTS]: ck2test_effects.txt, from EFFECTS or the file FILE's `effects` line names;
+# without either there is none, so a run never finds an earlier one's.
+put_effects() {
+  local line cmd rest fx=${2:-} here
+  here=$(dirname "$1")
+  if [ -z "$fx" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      line=${line%%#*}; read -r cmd rest <<< "$line" || true
+      [ "${cmd:-}" != effects ] || fx=$here/$rest
+    done < "$1"
+  fi
+  rm -f "$ud/ck2test_effects.txt"
+  [ -z "$fx" ] || cp "$fx" "$ud/ck2test_effects.txt"
+}
+
+# run_steps FILE: follow a steps file; sets $result on a failure and returns 1. A clickchange that
+# sees the game run sets $unpaused (the seconds count at the click that unpaused it) and starts
+# year_begin's CPU count at that click.
 unpaused=''
+WHEEL=3   # mouse wheel clicks between two looks of scrolltext
 run_steps() {
-  local line cmd rest x y secs re t0 wid keys c0 file tries here rx ry rw rh h0 h1 h2 tc cc thc
+  local line cmd rest x y tx ty secs re t0 wid keys c0 file tries here rx ry rw rh h0 h1 h2 tc cc thc
   here=$(dirname "$1")
   unpaused=
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%%#*}; read -r cmd rest <<< "$line" || true
-    [ -n "${cmd:-}" ] && [ "$cmd" != launch ] || continue
+    [ -n "${cmd:-}" ] && [ "$cmd" != launch ] && [ "$cmd" != effects ] || continue
     n=$((n + 1))
     kill -0 "$pid" 2>/dev/null || { log "step $n: the game is not running"; result=exited; return 1; }
     log "step $n: $cmd $rest"
@@ -344,6 +413,27 @@ run_steps() {
       click) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 1 ;;
       rclick) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 3 ;;
       move) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" ;;
+      seetext | clicktext | movetext)
+        read -r secs re <<< "$rest"; x=0 y=0 rx=
+        if [[ $cmd != seetext && $re =~ ^([+-][0-9]+)([+-][0-9]+)\ (.*)$ ]]; then
+          x=${BASH_REMATCH[1]} y=${BASH_REMATCH[2]} re=${BASH_REMATCH[3]}
+        elif [[ $cmd != seetext && $re =~ ^@([0-9]+)\ (.*)$ ]]; then
+          rx=${BASH_REMATCH[1]} re=${BASH_REMATCH[2]}
+        fi
+        find_text "$secs" "$re" || { fail "text not found at step $n"; return 1; }
+        [ -z "$rx" ] || tx=$rx
+        [ "$cmd" = seetext ] || xdotool mousemove $((tx + x)) $((ty + y))
+        [ "$cmd" != clicktext ] || xdotool sleep 2 click 1
+        ;;
+      scrolltext)
+        read -r secs x y re <<< "$rest"; t0=$SECONDS tries=0
+        until find_text 0 "$re"; do
+          if [ $((SECONDS - t0)) -ge "$secs" ] || ! kill -0 "$pid" 2>/dev/null; then fail "text not found at step $n"; return 1; fi
+          tries=$((tries + 1)) keys=(--repeat "$WHEEL" --delay 100 5)
+          [ "$tries" -gt 1 ] || keys=(--repeat 100 --delay 20 4)   # first to the top, wherever the list stood
+          xdotool mousemove "$x" "$y" sleep 0.5 click "${keys[@]}" mousemove 640 600 sleep 1
+        done
+        ;;
       key) read -ra keys <<< "$rest"; xdotool key --delay 150 "${keys[@]}" ;;
       type) xdotool type --delay 100 "$rest" ;;
       wait) sleep "$rest" ;;
@@ -364,6 +454,15 @@ run_steps() {
           sleep 2
         done
         if grep -aqsE "$re" "$ud/logs/game.log"; then log "  found after $((SECONDS - t0))s"; else log "  not found in ${secs}s"; fail "timed out at step $n"; return 1; fi
+        ;;
+      dlc)
+        # The harness's probe logs each DLC as on or off when a save loads (tools/harness.py).
+        t0=$SECONDS
+        until grep -aqsE "CK2TEST dlc $rest (on|off)" "$ud/logs/game.log" || [ $((SECONDS - t0)) -ge 30 ]; do sleep 2; done
+        if grep -aqs "CK2TEST dlc $rest on" "$ud/logs/game.log"; then log "  on"
+        elif grep -aqs "CK2TEST dlc $rest off" "$ud/logs/game.log"; then
+          log "  off"; result="not run: needs $rest, which is not active"; return 1
+        else log "  the DLC probe did not report it"; fail "no word on DLC at step $n"; return 1; fi
         ;;
       untilsave) read -r x secs <<< "$rest"; wait_save "$x" "$secs" || { fail "no save by $x at step $n"; return 1; } ;;
       clickuntil)
@@ -453,7 +552,7 @@ stop() {
 if [ -n "$probe" ]; then
   rm -rf "$saves"
   if [ -n "${CAMPAIGN_PROBE_SAVE:-}" ]; then mkdir -p "$saves"; cp -p "$CAMPAIGN_PROBE_SAVE" "$saves/"; fi
-  if [ -n "${CAMPAIGN_PROBE_EFFECTS:-}" ]; then cp "$CAMPAIGN_PROBE_EFFECTS" "$ud/ck2test_effects.txt"; fi
+  put_effects "$probe" "${CAMPAIGN_PROBE_EFFECTS:-}"
   mapfile -t args < <(launch_args "$probe")
   if [ -n "${CAMPAIGN_PROBE_MOD:-}" ]; then
     m=$CAMPAIGN_PROBE_MOD
@@ -499,10 +598,106 @@ control_year() {
   result=$keep
 }
 
+cache=${CAMPAIGN_CACHE:-}
+
+# mod_names MOD: what an error.log line about the mod mentions: its folder, prefix or a file's name.
+mod_names() {
+  local prefix
+  prefix=$(tr -d '[:space:]' < "$repo/mods/$1/PREFIX" 2>/dev/null || true)
+  {
+    printf '%s\n' "$1"
+    [ -z "$prefix" ] || printf '%s_\n%s.\n' "$prefix" "$prefix"
+    (cd "$repo/mods/$1" && find . -type f ! -name PREFIX ! -name README.md ! -name .gitkeep -printf '%f\n')
+    [ ! -d "$repo/tests/game/$1" ] || find "$repo/tests/game/$1" -type f ! -name log_checks.txt ! -name save_checks.txt -printf '%f\n'
+  } | grep -v '^$' | sort -u
+}
+
+# day_one: vanilla's first day in $work/ui/day-one.ck2, from the cache or a new game; 1 when there
+# is none. It is not in $work itself, whose saves every mod's year starts from.
+day_one() {
+  [ ! -f "$work/ui/day-one.ck2" ] || return 0
+  mkdir -p "$work/ui"
+  if [ -n "$cache" ] && [ -f "$cache/ui/day-one.ck2" ]; then cp -p "$cache/ui/day-one.ck2" "$work/ui/"; return 0; fi
+  rm -rf "$saves"
+  mapfile -t args < <(launch_args "$steps_dir/day_one.txt")
+  start _vanilla.day-one "${args[@]}"
+  log "vanilla's first day, for the UI tests"
+  if run_steps "$steps_dir/day_one.txt"; then
+    if wait_save 1066.9.15 120 any; then cp -p "$save" "$work/ui/day-one.ck2"; else fail "no save"; fi
+  fi
+  stop
+  [ -f "$work/ui/day-one.ck2" ] || return 1
+  [ -z "$cache" ] || { mkdir -p "$cache/ui"; cp -p "$work/ui/day-one.ck2" "$cache/ui/"; }
+}
+
+# dlc_expected RESULT: whether CK2_EXPECT_DLC (docs/dlc-testing.md) promises the DLC that a UI test's
+# `dlc` step missed; then the test fails instead of being skipped.
+dlc_expected() {
+  local name=${1#not run: needs } want=${CK2_EXPECT_DLC:-}
+  name=${name%, which is not active}; want=${want//, /,}
+  [ "$want" = all ] || [[ ",$want," == *",$name,"* ]]
+}
+
+# ui_tests MOD [TEST...]: run MOD's UI tests, all or the named ones, with MOD alone or, with --together,
+# with every mod in $mods loaded; a line for each in <report>/MOD.ui-tests.txt; 1 when one fails. Keeps
+# the caller's $result and $dest. CAMPAIGN_UI can leave MOD's tests out.
+ui_tests() {
+  local m=$1 f t t0 step errors x bad=0 kept=$result keptd=$dest summary="$out/$1.ui-tests.txt" with=("$1") loads; shift
+  [ -z "$together" ] || with=("${mods[@]}")
+  : > "$summary"
+  if [ -n "${CAMPAIGN_UI:-}" ] && [[ " $CAMPAIGN_UI " != *" $m "* ]]; then
+    echo "UI tests: left out of this run (CAMPAIGN_UI)" > "$summary"; return 0
+  fi
+  for f in "$repo/tests/game/$m/ui"/*.txt; do
+    [ -f "$f" ] && [[ $f != *_effects.txt ]] || continue
+    t=${f##*/}; t=${t%.txt}
+    [ "$#" -eq 0 ] || [[ " $* " == *" $t "* ]] || continue
+    if ! day_one; then
+      echo "UI tests: not run, vanilla's first day could not be saved ($result; see _vanilla.day-one)" >> "$summary"
+      bad=1; break
+    fi
+    rm -rf "$saves"; mkdir -p "$saves"; cp -p "$work/ui/day-one.ck2" "$saves/"
+    put_effects "$f"
+    loads=()
+    for x in "${with[@]}"; do
+      rm -rf "${ud:?}/mod/$x"
+      python3 "$repo/tools/harness.py" install "$x" "$ud/mod/$x" --no-tests; cp "$repo/mods/$x.mod" "$ud/mod/"
+      loads+=("-mod=mod/$x.mod")
+    done
+    mapfile -t args < <(launch_args "$f")
+    t0=$SECONDS
+    start "$m.ui.$t" "${loads[@]}" "${args[@]}"
+    run_steps "$f" || true
+    stop
+    for x in "${with[@]}"; do rm -rf "${ud:?}/mod/$x" "$ud/mod/$x.mod"; done
+    mod_names "$m" > "$dest/names.txt"
+    norm "$dest/error.log" 2>/dev/null | grep -iF -f "$dest/names.txt" | sort | uniq -c > "$dest/mod-errors.txt" || true
+    errors=$(grep -c . "$dest/mod-errors.txt" || true)
+    if [[ $result == 'not run: needs '* ]] && ! dlc_expected "$result"; then
+      echo "UI test $t: $result" >> "$summary"
+    elif [ "$result" = ok ] && [ "$errors" -eq 0 ]; then
+      echo "UI test $t: ok ($((SECONDS - t0))s)" >> "$summary"
+    else
+      bad=1
+      step=$(sed -nE "s/^ *[0-9]+s step ${result##* }: //p" "$dest/steps.log" | head -n 1)
+      echo "UI test $t: FAILED, ${result/#ok/steps passed}${step:+ ($step)}, $errors error.log line(s) that name the mod; see $m.ui.$t/" >> "$summary"
+      cat "$dest/mod-errors.txt" >> "$summary"
+    fi
+  done
+  [ -s "$summary" ] || echo "no UI tests (tests/game/$m/ui/)" > "$summary"
+  result=$kept dest=$keptd
+  return "$bad"
+}
+
+if [ -n "$ui_only" ]; then
+  us=0; ui_tests "$ui_only" "${ui_names[@]}" || us=1
+  cat "$out/$ui_only.ui-tests.txt"
+  exit "$us"
+fi
+
 # 1. vanilla, from a new game, or from CAMPAIGN_CACHE when an earlier run left it there. The game
 # never changes (3.3.5.1 is the last version), so vanilla's run depends only on this script and its
 # steps files, which the workflow's cache key hashes.
-cache=${CAMPAIGN_CACHE:-}
 if [ -n "$cache" ] && [ -f "$cache/vanilla/start.ck2" ] && [ -f "$cache/vanilla/error.norm" ]; then
   dest="$out/_vanilla"; mkdir -p "$dest"
   cp -p "$cache/vanilla/start.ck2" "$work/"
@@ -651,12 +846,7 @@ check_mod() {
       fi
     fi
   } > "$dir/save-checks.txt"
-  {
-    printf '%s\n' "$m"
-    [ -z "$prefix" ] || printf '%s_\n%s.\n' "$prefix" "$prefix"
-    (cd "$repo/mods/$m" && find . -type f ! -name PREFIX ! -name README.md ! -name .gitkeep -printf '%f\n')
-    [ ! -d "$repo/tests/game/$m" ] || find "$repo/tests/game/$m" -type f ! -name log_checks.txt ! -name save_checks.txt -printf '%f\n'
-  } | grep -v '^$' | sort -u > "$dir/names.txt"
+  mod_names "$m" > "$dir/names.txt"
   grep -iF -f "$dir/names.txt" "$dest/new-errors.txt" > "$dir/mod-errors.txt" || true
   nm=$(grep -c . "$dir/mod-errors.txt" || true) seen=false
   if grep -aqsF "mod/$m" "$dest/system.log"; then seen=true; fi
@@ -684,7 +874,9 @@ if [ -n "$together" ]; then
   speed_report "all mods together"
   new_errors
   for m in "${mods[@]}"; do
-    ok=ok; check_mod "$m" "$dest/$m" || { ok=FAILED; bad+=("$m"); }
+    ok=ok; check_mod "$m" "$dest/$m" || ok=FAILED
+    ui_tests "$m" || ok=FAILED
+    [ "$ok" = ok ] || bad+=("$m")
     {
       echo "== $m, loaded with the others: $ok"
       echo "mod named in logs: $seen"
@@ -694,6 +886,8 @@ if [ -n "$together" ]; then
       cat "$dest/$m/harness.txt"
       echo
       cat "$dest/$m/save-checks.txt"
+      echo
+      cat "$out/$m.ui-tests.txt"
       echo
     } > "$dest/$m/report.txt"
   done
@@ -770,6 +964,8 @@ for m in "${mods[@]}"; do
   ok=yes; check_mod "$m" "$dest" || ok=''
   rm -f "$work/last.ck2"
   grep -viF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
+  # 5. the mod's UI tests
+  us=0; ui_tests "$m" || us=1
   {
     echo "CK2 campaign test: $m"
     echo "result: $result ($from loaded with this version, run to $to)"
@@ -783,9 +979,11 @@ for m in "${mods[@]}"; do
     cat "$dest/harness.txt"
     echo
     cat "$dest/save-checks.txt"
+    echo
+    cat "$out/$m.ui-tests.txt"
   } > "$dest/report.txt"
   cat "$dest/report.txt"
-  if [ "$result" != ok ] || [ -z "$ok" ]; then failed+=("$m"); fi
+  if [ "$result" != ok ] || [ -z "$ok" ] || [ "$us" -ne 0 ]; then failed+=("$m"); fi
 done
 [ "${#failed[@]}" -eq 0 ] || { echo "failed: ${failed[*]}"; exit 1; }
 echo "all mods clean: ${mods[*]}"

@@ -3,13 +3,12 @@
 # from the Mercenaries list (F6) and dismiss it, which logs afl.66 (the company's base goes back to
 # Sjaelland). Coordinates were read off the live test box's screenshots (1280x720: Found a Galley
 # Company is the second decision; the Mercenaries list, sorted by cost twice, puts the 50-gold
-# company first, since the bottom of the unsorted list is below the screen). Run it on the box from
-# vanilla's 1067.1.1 save (docs/test-pipeline.md, "UI tests"), with found_company_effects.txt, which
-# gives Harold 100 gold:
-#   tools/box-run.sh env CAMPAIGN_PROBE_SAVE=.box/start.ck2 CAMPAIGN_PROBE_MOD=allied_fleets \
-#     CAMPAIGN_PROBE_TESTS=no CAMPAIGN_PROBE_EFFECTS=tests/game/allied_fleets/ui/found_company_effects.txt \
-#     tools/campaign.sh --steps tests/game/allied_fleets/ui/found_company.txt
+# company first, since the bottom of the unsorted list is below the screen). It starts from
+# vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"), with found_company_effects.txt,
+# which gives Harold 100 gold. By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui allied_fleets found_company
 launch -startgame -start_save=%SAVE%
+effects found_company_effects.txt
 until 300 Launching SINGLEPLAYER-game
 wait 25                 # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
 focus
@@ -26,10 +25,11 @@ key grave
 wait 4
 key F7                 # Intrigue: the decisions list
 wait 4
-move 470 235           # Found a Galley Company's button; its tooltip
+scrolltext 60 250 200 Found a Galley Company   # below the fold when the other mods add decisions
+movetext 5 @470 Found a Galley Company   # its button, at the row's right end; its tooltip
 wait 4
 shot decision
-click 470 235
+clicktext 5 @470 Found a Galley Company
 until 20 CK2TEST took afl_found_company root=101515
 wait 3
 shot counts            # afl.60: Svend's own ports spare 58, so only 50 is offered

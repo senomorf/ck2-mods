@@ -24,6 +24,7 @@ What comes next, from runtime checks to save loading, is planned in #13.
 | All mods together (`--together` in `tools/campaign.sh` and `tools/smoke.sh`) | the fleet runner, a step of the `linux campaign` and `linux smoke` jobs | mods that work alone but break each other: every mod loaded in one game, each with its in-game tests | see [All mods together](#all-mods-together) (#84) |
 | Windows smoke (`tools/smoke.ps1`) | the owner's PC (Polaris), by hand | same, on the Windows build | script written; launch arguments unverified; no runner planned |
 | In-game tests (`tools/harness.py`, `tests/game/<mod>/`) | the `linux campaign` job, in each mod's run | events that never fire, effects that don't do what they should: test events check the mod's state and log pass or fail | working: first [run](https://github.com/senomorf/ck2-mods/actions/runs/43475355959) (#18) fired all 3 `allied_fleets` events (afl.1 20 times, afl.2 15, afl.3 5) and passed 35 checks; the [red run](https://github.com/senomorf/ck2-mods/actions/runs/43486984204/job/132097929990) on #17 failed on a deliberately broken check, 20 times |
+| UI tests (`tests/game/<mod>/ui/`) | the `linux campaign` job, with every mod loaded | a decision missing from its menu, disabled or not reacting to a click, windows and tooltips (screenshots) | see [UI tests](#ui-tests) |
 
 Why runners: the game can't run in a Claude cloud session. The agent proxy carries neither the
 WebSocket nor the raw TCP connections Steam login needs (`/root/.ccr/README.md`, "Not supported
@@ -290,7 +291,7 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
 - **Time.** `character_event = { id = ... days = N }` checks something later (the lent fleet five
   days after peace). The run plays one year.
 - **What the run can't show:** a decision's button and tooltips, since the run has no player
-  (a UI test on the box can: "UI tests on the box" below), multiplayer and DLC (no runner has
+  (a UI test can: "UI tests" below), multiplayer and DLC (no runner has
   active DLC yet; plan and the DLC probe every run reports: `docs/dlc-testing.md`). Those stay in
   the owner's `test-round` checklist.
 
@@ -316,41 +317,85 @@ The effects run in no character's scope (observe mode), so start them with a sco
 its events, and its in-game tests start too (from the save's first day), unless
 `CAMPAIGN_PROBE_TESTS=no`.
 
-### UI tests on the box
+### UI tests
 
 A UI test plays a character and clicks through the mod's interface as a player would, so it checks
-what a campaign run cannot: that a decision shows in the right menu, with its tooltip, and that a
-click takes it (#38, step 7). It is a steps file in `tests/game/<mod>/ui/`, which the harness never
-copies into the mod, run on the live test box from vanilla's 1067.1.1 save:
+what a year in observe mode cannot: that a decision shows in the right menu, with its tooltip, and
+that a click takes it (#38, step 7). It is a steps file, `tests/game/<mod>/ui/<test>.txt`. The
+harness never copies `ui/` into the mod.
+
+**When they run (#49).** After the all-mods year, with every mod loaded, since that is how the mods
+are played: the changed mods' tests on a pull request, every mod's on `main` or in a run by hand that
+names no mods. A run by hand that names mods runs their tests with each mod alone. The job's log and
+the mod's report get a line for each, such as `UI test request_ships: ok (95s)`. A failed step fails
+the run, and so does an `error.log` line that names the mod. Screenshots are in the artifact,
+`<mod>.ui.<test>/`.
+
+**What each starts from.** The game anew, from the same save: vanilla's first day, 1066.9.15, paused
+in observe mode. `tools/campaign/day_one.txt` makes it from a new game once, and the campaign cache
+keeps it. Every character of the 1066 start is alive then, and Harold is at war. A yearly autosave
+can't promise that: it holds whatever the observe run did. The mods are harness copies without their
+test events.
+
+**An example.** `allied_fleets`' `request_ships` runs an effects file that makes King Svend II of
+Denmark the ally of King Harold II of England, then types `play 122` and `hello 101515` in the console
+(play Harold, open Svend's character screen), right-clicks Svend's portrait for the diplomacy menu,
+clicks Ask for Ships, clicks the window's "Do it!" and waits for the harness's
+`CK2TEST took afl_ask_war_loan root=101515 from=122`. A decision that is missing, disabled or broken
+never logs that line, so the `until` step that waits for it fails.
+
+**Click words, not places.** Where a menu entry or a decision's button lands depends on what else the
+menu offers: the other mods, the DLC, the character's gold. (With Harold under 50 gold, Request Ships
+moved to the end of its list and a fixed click hit Declare War.) So these steps look for text on the
+screen, drawn in the game's own fonts by `tools/gametext.py`, and wait until it shows:
+
+| Step | Does |
+|---|---|
+| `seetext SECONDS TEXT` | fails if TEXT is not on the screen within SECONDS |
+| `clicktext SECONDS TEXT` | clicks TEXT |
+| `clicktext SECONDS +X+Y TEXT` | clicks X right and Y down of TEXT's middle (`+0-24` is 24 above it) |
+| `clicktext SECONDS @X TEXT` | clicks level with TEXT, X from the screen's left edge: a button at the end of TEXT's row |
+| `movetext SECONDS [+X+Y or @X] TEXT` | moves the pointer there, for a tooltip |
+| `scrolltext SECONDS X Y TEXT` | for a list longer than its box: if TEXT is not in sight, the mouse wheel over X,Y takes the list to its top, then down until TEXT shows |
+
+TEXT is one line exactly as the screen shows it, upper and lower case included. Text the game breaks
+over two lines, or cuts short, is not found: use the part that stays on one line. When it shows more
+than once, the topmost is taken. A text that is absent costs about 5 seconds a look. Fixed places
+(`click X Y`) are fine for the game's own frame, such as a portrait or a tab.
+
+The decisions list (Intrigue, F7) shows seven rows and every mod's decisions share it, so reach one
+with `scrolltext 60 250 200 TEXT`, then `clicktext 5 @470 TEXT`: the button that takes a decision is
+at the right end of its row.
+
+**Writing one:**
+
+1. Copy `tests/game/allied_fleets/ui/request_ships.txt` and its `request_ships_effects.txt`. The
+   effects build the case (an alliance, gold, a war); the steps file's `effects FILE` line names the
+   file, `run ck2test_effects.txt` in the console runs it, and it ends with a `log` line that the test
+   waits for. Its name must end in `_effects.txt`, which keeps it from being run as a test.
+2. Pick characters by id from the 1066 start (`vanilla/history/characters/`), and `play <id>`.
+3. After each click, wait for what it does with `until SECONDS PATTERN` (a `game.log` line: the
+   harness logs `CK2TEST took <decision> root=<id> from=<id>`, `CK2TEST fired <event>` and
+   `CK2TEST chose <event> <option>`) or with `seetext`. A test whose last step is a click proves nothing.
+4. If the menu needs a DLC, say so with a line such as `dlc Way of Life`, right after the wait for
+   `Launching SINGLEPLAYER-game`. On a runner without it the test ends there as `not run: needs Way of
+   Life, which is not active`; where `CK2_EXPECT_DLC` promises it (`docs/dlc-testing.md`), it fails.
+   Names are `DLC_NAMES` in `tools/harness.py`.
+5. Add `shot NAME` where a person would want to look.
+6. Run it, on the live test box or in CI (a run of the `campaign` workflow on the branch with the
+   mod's folder as `mods`), and look at the screenshots. `CAMPAIGN_CACHE` outside `~/ck2-mods`, which
+   each `box-run.sh` replaces, keeps the first day's save between runs:
 
 ```
-tools/box-run.sh env CAMPAIGN_PROBE_SAVE=.box/start.ck2 CAMPAIGN_PROBE_MOD=allied_fleets \
-  CAMPAIGN_PROBE_TESTS=no CAMPAIGN_PROBE_EFFECTS=tests/game/allied_fleets/ui/request_ships_effects.txt \
-  tools/campaign.sh --steps tests/game/allied_fleets/ui/request_ships.txt
+tools/box-run.sh env CAMPAIGN_CACHE=/tmp/ck2-cache tools/campaign.sh --ui allied_fleets request_ships
+tools/box-run.sh env CAMPAIGN_CACHE=/tmp/ck2-cache tools/campaign.sh --together --ui allied_fleets
 ```
-
-`allied_fleets`' `request_ships` test runs an effects file that makes King Svend II of Denmark the
-ally of King Harold II of England, then types `play 122` and `hello 101515` in the console (play
-Harold, open Svend's character screen), right-clicks Svend's portrait for the diplomacy menu, hovers
-and clicks Ask for Ships, clicks the window's "Do it!" and waits for the harness's
-`CK2TEST took afl_ask_war_loan root=101515 from=122`. Screenshots `menu`, `window` and `answer` show
-each stage; `answer` is Harold's choice of count, which opens on the paused first day. A failed `until` fails the run, so a decision that is missing, disabled or
-broken fails it.
-
-Limits, so this is not in CI yet:
-
-- The ids are the 1066 start's characters, so the test needs a save where Harold still lives and
-  is at war; another observe run's save may not have that, and the effects' log line the steps wait
-  for then never comes.
-- The menu lists the actions the player may take first, then the ones they may not, so an entry's
-  place depends on what else is allowed. The coordinates hold for this setup only: with Harold
-  under 50 gold, Request Ships moved to the end of the list and the click hit Declare War.
 
 The runner keeps nothing between jobs, so the workflow keeps `.campaign-cache/` in `actions/cache`
 (`CAMPAIGN_CACHE`), keyed on the host's signature and the hash of `tools/campaign.sh` and
 `tools/campaign/**`: vanilla's 1067.1.1 save, its normalised `error.log` lines and its year's
-duration (milliseconds per game day, and wall and CPU seconds, from the start save), and each base version's
-save under the hash of that version's files. The game never changes (3.3.5.1 is final), so a run
+duration (milliseconds per game day, and wall and CPU seconds, from the start save), the UI tests'
+first-day save, and each base version's save under the hash of that version's files. The game never changes (3.3.5.1 is final), so a run
 with a warm cache skips vanilla, and skips a base version it has seen. The cache is saved even when
 a mod fails, and a change to the script or its steps files starts a new one.
 
