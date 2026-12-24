@@ -81,3 +81,30 @@ character_event = {
 		log = "cinv: WoL.4000 to [Root.GetBestName] ([Root.GetID]) from [From.GetBestName] ([From.GetID])"
 	}
 }
+
+# cinv.3: frees a guest who accepted but never got to the party, ten days after it should have ended.
+# Accepting marks a guest busy (do_not_disturb) until the party's last event (WoL.4800) reaches them,
+# and vanilla sends that only to guests still in the host's realm on the day it starts. One who left
+# the realm by then would stay busy for good, and miss every event and decision that skips busy
+# characters. The more guests, the more of these [Inference]. WoL.4800 gives everyone who was at the
+# party party_timer. ROOT: the guest, FROM: the host.
+character_event = {
+	id = cinv.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				has_character_flag = do_not_disturb
+				NOT = { has_character_modifier = party_timer }
+				OR = {
+					has_opinion_modifier = { modifier = opinion_carousing who = FROM }
+					FROM = { is_alive = no }
+				}
+			}
+			clr_character_flag = do_not_disturb
+			log = "cinv: [Root.GetBestName] ([Root.GetID]) missed the party and is free again"
+		}
+	}
+}

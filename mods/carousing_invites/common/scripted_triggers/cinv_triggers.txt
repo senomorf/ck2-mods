@@ -5,10 +5,16 @@
 # its from_potential and FROM checks for the host, its potential and allow for the guest. Keep
 # them in step with that decision.
 
-# cinv_host_potential_trigger: the host could send invitations now (invite_to_party's
-# from_potential, with ai = no: AI hosts keep inviting one guest at a time). Scope: the host.
+# cinv_host_potential_trigger: the decision shows: a player who could send invitations now (AI hosts
+# keep inviting one guest at a time). Scope: the host.
 cinv_host_potential_trigger = {
 	ai = no
+	cinv_host_ready_trigger = yes
+}
+
+# cinv_host_ready_trigger: the host could send invitations now (invite_to_party's from_potential).
+# Scope: the host.
+cinv_host_ready_trigger = {
 	is_playable = yes
 	is_adult = yes
 	has_focus = focus_carousing

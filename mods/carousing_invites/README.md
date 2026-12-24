@@ -23,6 +23,7 @@ History plays little part: the mod changes how invitations are sent, not what a 
 5. A guest played by a person, such as a friend's ruler in multiplayer, gets the game's usual letter a week later and answers it themselves.
 6. A window lists how many were invited, accepted and refused, and what the refusals cost. Hovering its button names up to eight guests who accepted and eight who refused, and counts the rest. The people who matter to you come first: close family, friends, rivals and lovers, your councillors, your vassals of count rank and up, kings, and anyone who condemned you.
 7. Four months after the first invitation the game holds the party with everyone who accepted, as it does for invitations sent by hand. If you had already invited some guests by hand, the party keeps that date.
+8. The game marks a guest who accepts as busy until the party ends, and never tells a guest who has left your realm by then that it ended, so they would stay busy for good and miss every event that skips busy people. Ten days after the party the mod frees such guests.
 
 ## Balance
 
