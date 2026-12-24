@@ -42,6 +42,8 @@
 #   shot NAME               screenshot to <report>/NN-NAME.png
 #   click X Y               move the pointer to X,Y, wait 2 s, left-click
 #   rclick X Y              the same with a right-click
+#   hold X Y                the same as click, with the button held for 1 s: Find Characters' search
+#                           box takes focus only this way (docs/ck2-notes.md)
 #   move X Y                move the pointer to X,Y
 #   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space)
 #   type TEXT               type TEXT
@@ -343,6 +345,7 @@ run_steps() {
       shot) shot "$rest" ;;
       click) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 1 ;;
       rclick) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 3 ;;
+      hold) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 mousedown 1 sleep 1 mouseup 1 ;;
       move) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" ;;
       key) read -ra keys <<< "$rest"; xdotool key --delay 150 "${keys[@]}" ;;
       type) xdotool type --delay 100 "$rest" ;;
