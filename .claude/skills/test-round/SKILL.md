@@ -5,7 +5,10 @@ description: Hand a CK2 mod change to the user for in-game testing, and turn the
 
 # In-game test round
 
-The agent cannot run CK2. Each change goes to the user as a short, concrete test.
+The owner plays only the finished package of all mods (owner, 2026-12-24; #97), so don't ask them to
+test one mod or one pull request. Write the checklist below for every change all the same. Then
+automate what you can: in-game tests, log and save checks, and UI tests (`docs/test-pipeline.md`).
+Send what is left, the items only a person can check, to #97's play-test list.
 
 ## Handing over
 

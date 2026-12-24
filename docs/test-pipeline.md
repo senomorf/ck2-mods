@@ -123,10 +123,24 @@ lines, a copy with an unknown effect 4. In the job, 2026-11-13: [green](https://
 24 s, mod named, 0 new lines) and [red](https://github.com/senomorf/ck2-mods/actions/runs/43420596435/job/131869314332) on throwaway #12, whose one new line was
 `Unknown effect-type: "afl_no_such_effect" at  file: events/afl_events.txt line: 16`.
 
+## When the game runs start
+
+Two machines serve every pull request and the live test box, so the game runs (`linux smoke`,
+`linux static`, `linux campaign`) wait until a change is complete (#97):
+
+- **Draft pull request:** GitHub's own runners lint it. The game does not run.
+- **Marked ready:** the game runs start, and start again on every push after that. Push in batches.
+- **By hand:** `gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
+  -f ref=<branch> -f 'inputs[mods]=<folder>'` (or `smoke.yml`) runs the mods named on any branch, for a
+  draft that needs the game. With no `mods` it runs every mod, then all of them together.
+
+CI goes before the test box, which pauses while a job runs on its host.
+
 ## All mods together
 
 Each mod is released on its own, but they are meant to be played together (owner, 2026-11-28), so
-whenever a job runs any mod it also runs all of them at once (#84):
+whenever a job runs any mod it also runs all of them at once (#84), except in a run by hand that names
+its mods:
 
 - `tools/smoke.sh --together` boots the game with every mod and fails on any new `error.log` line.
   Its version label (`smoke-linux` artifact, `all-mods/_together/version.png`) is the one that
