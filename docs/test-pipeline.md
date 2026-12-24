@@ -157,6 +157,10 @@ its mods:
 A mod that passes alone and fails here is a compatibility problem, or a test that assumes nothing
 else happens in the game. Fix the first in the mod and the second in the test.
 
+Two mods' tests must not share a ruler: Allied Fleets' tests once killed the ruler that Rival Corsairs'
+tests were still watching (campaign run 51647984195). So a test that takes a ruler sets the character
+flag `ck2test_ruler` on it, and only takes rulers without that flag.
+
 ## Campaign test
 
 `tools/campaign.sh` plays the game for a year (#13, step 2). `.github/workflows/campaign.yml` runs it
