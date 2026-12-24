@@ -1,0 +1,46 @@
+namespace = afltest
+
+# What a hired galley company pays its founder: AI rulers hire some of the tests' companies in most
+# years, and one probe's month of 45 gold paid the founder 6.6, not the quarter that
+# siphons_income_to_creator = 0.25 suggests (docs/ck2-notes.md). Log lines, no checks.
+# Constructs: export_to_variable with wealth and monthly_income (vanilla/events/HFP_crusade_events.txt).
+
+# afltest.130: every five days, start the watch (afltest.131) on each founder that has none. ROOT =
+# the ruler the charter and company tests run on.
+character_event = {
+	id = afltest.130
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { has_character_flag = afl_company NOT = { has_character_flag = afltest_pay } }
+			set_character_flag = afltest_pay
+			character_event = { id = afltest.131 days = 1 }
+		}
+		character_event = { id = afltest.130 days = 5 }
+	}
+}
+
+# afltest.131: each day the company is hired, the founder's gold and monthly income and its captain's
+# gold. ROOT = the founder.
+character_event = {
+	id = afltest.131
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = afl_company }
+			export_to_variable = { which = afltest_w value = wealth }
+			export_to_variable = { which = afltest_i value = monthly_income }
+			any_mercenary_band = {
+				limit = { afl_company_trigger = yes band_creator = { character = ROOT } NOT = { afl_company_idle_trigger = yes } }
+				holder_scope = { export_to_variable = { which = afltest_w value = wealth } save_event_target_as = afltest_captain }
+				log = "afltest: pay: founder [Root.GetID] gold [Root.afltest_w.GetValue] income [Root.afltest_i.GetValue], captain [afltest_captain.GetID] gold [afltest_captain.afltest_w.GetValue]"
+			}
+			character_event = { id = afltest.131 days = 1 }
+		}
+		else = { clr_character_flag = afltest_pay }
+	}
+}
