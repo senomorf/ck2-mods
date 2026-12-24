@@ -40,6 +40,8 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 - **Mild damage.** −5% tax in coastal provinces for one year (the owner's figure), against vanilla's −20% for five years.
 - **Every answer costs something:** gold, time with the raids still on, or a chance that fails. Hunting is the sure, paid way; the steward is free but slow and unsure; the spymaster turns it into a diplomatic matter with the backer.
 - **Same rules for players and AI.** Players get the captain's offer as an event, as AI rulers do; there is no decision to start raids on demand.
+- **No reason for war.** Finding out who pays the corsairs lets you demand damages or shame them, never attack them (owner, 2026-12-24). A war is far out of proportion to 5% of coastal tax for a year, and it would turn a hired nuisance into a cheap way to manufacture claims.
+- **Idle allies may still walk away.** Vanilla's separate rule, that an AI war leader may end the alliance with an ally who sat out its war for four years, is kept unchanged (owner, 2026-12-24): four years is long, and an alliance should ask something of both sides.
 
 ## Changes to vanilla
 
@@ -70,6 +72,4 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 
 ## Open questions for the owner
 
-1. ZE.9000, an AI ally ending the alliance when you haven't fought in its war for four years: kept as vanilla for now. Soften it later, for example to count troops sent with the army-sharing mod (#73)?
-2. Should a backer who is found out give the raided ruler a reason for war? Not in v0.1.
-3. Are the prices right: 40 gold to back corsairs, 25 to hunt them, 40 in damages?
+1. Are the prices right: 40 gold to back corsairs, 25 to hunt them, 40 in damages? They are guesses, and look too high for small and middling realms: England earned about 5 gold a month in 1067 (`docs/ck2-notes.md`), so 5% of its tax for a year is about 3 gold at most.
