@@ -1,30 +1,70 @@
 # Allied Fleets
 
-Lets a ruler borrow galleys from another ruler: for crusades and other wars overseas, and above all for landlocked players in multiplayer. CK2 lets an army board only its own ruler's ships (engine behaviour, per player reports in #8), so the borrower gets a fleet of its own, and the lender's own holdings raise as many fewer galleys while it is away.
+Lets a ruler borrow or hire galleys from another ruler, for crusades and other wars overseas. It is made above all for multiplayer, where a player without a fleet can now sail with an ally who has one.
 
-**Status:** this is the design for v0.1, agreed with the owner on 2026-11-14 and 2026-11-15 (issue #8; discussion and sources in the design doc linked there). Step 1, the war loan, step 2, charters, and step 3, galley companies, are built. Nothing below has been tested in game by a player; the campaign test's in-game tests run each step on AI rulers. v0.2 (AI rulers using the mod, #52; owner's choice of design, 2026-11-15) is built in steps on branches that stay unmerged until `allied_fleets-v0.1.0` is tagged; step 1, the lender's score, step 2, AI rulers who ask for ships, and step 3, the limits on them and their requests to players, are below.
+**Status:** v0.2.2 ([releases](https://github.com/senomorf/ck2-mods/releases)). The campaign test's in-game tests run every step on AI rulers and pass, and AI rulers played 20 years with v0.2.1 on the test box without a crash or an error that names the mod. No player's report has come in yet, and no multiplayer game has been run: every claim below about what players see is unverified until then (test round: #60).
 
-## How it worked in reality
+## What it does
 
-Rulers who needed ships hired them, with their crews, by contract. The contract set the men and horses to carry, a price, a term, a port and a date. Venice's 1201 contract for the Fourth Crusade carried 33,500 men for one year at four marks per horse and two per man, and Venice added fifty galleys of its own for half the conquests (Villehardouin). Allies in the same war sailed with the army; everyone else bought passage. The design doc lists the sources.
+- **War loan:** ask an ally, or anyone on your side of a war, for 50 to 500 galleys until peace.
+- **Charter:** hire galleys from any ruler with ships who is not your enemy, for a year, for gold. A player may also offer ships for hire to another player.
+- **Galley company:** a player whose ships stand idle turns them into a mercenary company that anyone may hire.
+- **AI rulers take part (v0.2):** they answer requests by a score you can read before you ask, and they hire ships themselves when they are at war overseas.
+- The ships are never free. Whoever lends them raises that many fewer galleys while they are away, and whoever uses them pays the crews and a margin to the lender.
+
+## Why
+
+**The problem.** In CK2 an army boards only its own ruler's ships (engine behaviour, per player reports in #8), so an ally with a hundred galleys cannot carry your men. A landlocked ruler, or one with little coast, must hire one of the few naval mercenary companies or miss the crusade. In multiplayer that splits friends who meant to sail together.
+
+**The history.** Rulers who needed ships hired them, with their crews, by contract. The contract set the men and horses to carry, a price, a term, a port and a date. Venice's 1201 contract for the Fourth Crusade carried 33,500 men for one year at four marks per horse and two per man, and Venice added fifty galleys of its own for half the conquests (Villehardouin). Allies in the same war sailed with the army; everyone else bought passage. Maritime republics hired out fleets again and again, as Genoa did to Castile in 1147 and to France in 1190, 1246 and 1340. The design doc linked in #8 lists the sources.
+
+So the mod has one kind of contract with two sets of terms: easy ones for allies and war partners, and a merchant's price for everyone else.
+
+## How it works
+
+1. Right-click a ruler who has shipyards of its own and choose **Ask for Ships** (an ally or war partner) or **Hire Ships** (anyone you are not at war with). The game shows how an AI ruler would answer, with its reasons.
+2. Pick how many galleys, in steps from 50 to 500. Only as many as that ruler's own holdings give are offered. A galley carries 100 men.
+3. If it agrees, a fleet of that size appears under your command: near you for a war loan, in the lender's port for a charter. It is a new fleet of yours, since no script can hand over the lender's own ships.
+4. Meanwhile the lender's holdings carry "Ships away" and raise that many fewer galleys.
+5. Each month you pay the crews' wages, as for your own ships, and a margin to the lender. After two unpaid months in a row the ships go home.
+6. A war loan ends at peace, or when the lender recalls the ships. A charter ends after a year and can't be recalled. Either ends if the two of you go to war. Then the fleet disbands and the lender's galleys come back.
+
+## Balance
+
+- **A swap, not extra ships.** What the borrower gains, the lender loses, to within 1% of its galleys, so lending has a real cost and two friends can't conjure fleets. Nobody lends and borrows at once.
+- **Allies pay little, strangers pay properly.** A war loan costs the wages and a tenth more. A charter costs the wages, a quarter more, and two months' wages on signing. For 50 galleys that is about 17 gold a month against 30 on signing and 19 a month.
+- **Only the lender's own ships.** Vassals keep theirs, so no one's fleet is given away over their head.
+- **AI rulers follow the same prices and contracts,** and ask rarely: at most five borrow at once in the whole world, each once a war, and no player is asked more than once a year. In the 20-year run they signed 17 charters; 12 ran their year and 5 ended on unpaid wages. They made no war loan in that time. Those figures are v0.2.1's, before the limit on distance below.
+- **Refusals have reasons.** Republics like to hire out; rulers of another faith, at war elsewhere or allied with your enemy mostly say no.
+
+## Caveats
+
+- **A lender's raised fleet can serve twice.** You can lend while your own ships are at sea, until you disband them; no confirmed trigger sees a raised fleet.
+- **Some hires still cross Europe.** An AI ruler hires only within 800 map units of its capital, in a straight line. That stops Yemen hiring from Valencia, as it did in the 20-year run, but not Gotland's galleys going to Salerno, about 600 away: Venice to Acre, a voyage the mod must allow, is further, at about 640.
+- **Untested paths:** no crusade came up in any run, and a script can't start one, so AI crusaders asking for ships has never been seen working.
+- **An heir doesn't inherit the ships.** The borrower's death ends the contract. [Unverified] A fleet that disbands with troops aboard may lose them.
+- **Galley companies can be hired by the founder's enemies,** as the game's own companies can.
+- **DLC:** none needed. [Inference] With The Republic, a doge's family palace counts toward the ships he can lend; the test runner has no DLC, so only a player's game can show it.
+- **Other mods:** no vanilla file is overridden.
+- **Saves:** see "Save compatibility" below. **Multiplayer:** every player needs the same version; see "Multiplayer" below.
 
 ## Design
 
-Option C of the design doc: one contract, with war-loan terms for allies and war partners, and charter terms for anyone else.
+The rules in full, with the reasons and the probes behind them.
 
 ### Who may lend and borrow
 
 - **Borrower:** any playable ruler. No port is needed: armies board ships at sea from any coast.
 - **Lender:** a ruler with a holding of its own whose buildings give galleys (a shipyard, an arsenal, a nomad harbour, or a family palace). It lends from its own holdings only (owner's choice, 2026-11-15): its vassals' ships are theirs, and serve their liege, not the liege's ally.
-- **War loan (step 1):** the two are allied, or on the same side of a war (crusade partners are temporary war allies, whom `is_allied_with` misses).
-- **Charter (step 2):** anyone not at war with the lender. A player asks for one, or a player with ships offers one to another player (owner, 2026-11-14).
-- **Galley company (step 3):** a player with ships founds a mercenary company of its galleys, which anyone the game lets hire mercenaries may hire (owner, 2026-11-15).
+- **War loan:** the two are allied, or on the same side of a war (crusade partners are temporary war allies, whom `is_allied_with` misses).
+- **Charter:** anyone not at war with the lender. A player asks for one, or a player with ships offers one to another player (owner's choice, 2026-11-14).
+- **Galley company:** a player with ships founds a mercenary company of its galleys, which anyone the game lets hire mercenaries may hire (owner's choice, 2026-11-15).
 - One contract per ruler at a time, as borrower or as lender (a galley company counts as one). Nobody lends and borrows at once, so two allies can't trade fleets to avoid paying for their own. A lender considers one request at a time, so two askers can't overwrite each other's terms.
-- No lending while the lender's own fleet is raised, so the same ships can't serve twice. This needs a trigger that sees a raised fleet: in probes neither `any_army` nor `has_raised_levies` saw a spawned fleet, and whether `has_raised_levies` sees a raised one is still to test. If nothing does, this rule goes.
+- **Not enforced:** a lender may lend while its own fleet is raised, so the same ships can serve twice until it disbands its own. A rule against it needs a trigger that sees a raised fleet, and none is confirmed: in probes neither `any_army` nor `has_raised_levies` saw a spawned fleet. The lender's score counts a raised fleet against the request, for AI lenders only.
 
 ### What is lent
 
-- **A number of galleys:** 50, 100, 150, 200, 300, 400 or 500 (owner, 2026-11-14 and 2026-11-15: multiples of 50, since armies in play run from about 5,000 men to 50,000 and more, and a galley carries 100, `NUMBER_OF_TROOPS_PER_GALLEY` in `vanilla/common/defines.lua`). The borrower picks the count in an event of three pages: 50 or 100 (afl.10), 150 or 200 (afl.14), 300, 400 or 500 (afl.15), each page with "more galleys" and "never mind", since an event window has four option slots (`vanilla/interface/eventwindow.gui`; a box UI probe showed four of eight options at 1280x720 and 1920x1080). Only the counts the lender's own holdings hold are offered, each with its men and its monthly cost. Its fleet is spawned with exactly that many (`troops = { galleys = { N N } }`).
+- **A number of galleys:** 50, 100, 150, 200, 300, 400 or 500 (multiples of 50, settled with the owner on 2026-11-14 and 2026-11-15, since armies in play run from about 5,000 men to 50,000 and more, and a galley carries 100, `NUMBER_OF_TROOPS_PER_GALLEY` in `vanilla/common/defines.lua`). The borrower picks the count in an event of three pages: 50 or 100 (afl.10), 150 or 200 (afl.14), 300, 400 or 500 (afl.15), each page with "more galleys" and "never mind", since an event window has four option slots (`vanilla/interface/eventwindow.gui`; a box UI probe showed four of eight options at 1280x720 and 1920x1080). Only the counts the lender's own holdings hold are offered, each with its men and its monthly cost. Its fleet is spawned with exactly that many (`troops = { galleys = { N N } }`).
 - **What the lender holds:** the galleys its own holdings' buildings give before bonuses, counted in script: each building's `galleys` (every level counts: `ct_shipyard_1` 7, `ct_shipyard_2` 8, an arsenal 15 a level, and so on, `vanilla/common/buildings/`), and 25 for a family palace (`vanilla/common/static_modifiers.txt`). On the test box this gave the Doge of Venice 73 in 1067 (Venezia 30, the Contarini palace 43), which the game raises as about 88 (box probe 6, `docs/ck2-notes.md`). The game adds percentage bonuses to that base, so a lender keeps at least those while its ships are away.
 - **Where it appears:** a war loan appears at once, near the borrower; a charter, on signing, at the lender's port.
 - **Ships away:** each of the lender's own holdings with ships carries the same percentage cut, so together they lose the count lent: 100 x count / base, rounded up, so up to 1% of the base more. The cut is stacked copies of two holding modifiers, −10% and −1% `galleys_perc`, at most 19 on a holding. A percentage takes that share of the holding's base whatever its other bonuses (in probe 6, ten −1% copies took Venezia from 36 galleys to 33). Earlier probes ruled out the alternatives: a flat `galleys = -10` took 10 off each holding and emptied the small ones, `galleys_max_levy` is not a modifier the game accepts, and no script can read a fleet's size.
@@ -34,7 +74,7 @@ Option C of the design doc: one contract, with war-loan terms for allies and war
 ### Payment
 
 - **Crew wages:** the fleet's upkeep, charged by the game to the borrower as for its own ships (`spawn_fleet` with `maintenance_multiplier = 1`). Galley upkeep is a fixed rate, `GALLEYS_MAINTENANCE = 300` in `vanilla/common/defines.lua`; in a probe, 50 galleys cost their owner 15.4 gold a month (about 0.3 a galley), and a fleet spawned without the multiplier cost nothing. Seafarer religions pay less (`LOOTER_SHIP_MAINT_MULT = 0.1`).
-- **The lender's margin:** each month the borrower also pays the lender a tenth of the usual wages, 0.03 gold a galley (owner, 2026-11-14: "a percentage over ship wages", 10% chosen; 2026-11-15: the margin goes to the lender). That is 1.5 gold a month for 50 galleys and 15 for 500.
+- **The lender's margin:** each month the borrower also pays the lender a tenth of the usual wages, 0.03 gold a galley (owner's choices, 2026-11-14 and 2026-11-15: a share of the wages, a tenth, and it goes to the lender). That is 1.5 gold a month for 50 galleys and 15 for 500.
 - **Unpaid crews:** a borrower in debt at the monthly check pays no margin and leaves the wages unpaid; the first month warns both rulers, and a second in a row sends the ships home.
 - A war loan runs until peace and has no payment up front; a charter has both (below).
 
@@ -47,27 +87,27 @@ Option C of the design doc: one contract, with war-loan terms for allies and war
 - **It ends** at the term, at peace for a war loan, on recall of a war loan, after a second missed payment, or if the two go to war with each other. A recall takes effect at the next monthly check, so the ships leave within the month. Then the fleet is disbanded (`disband_event_forces`) and "Ships away" is removed from the lender's holdings. At peace the game disbands the fleet itself (`disband_on_peace`), and the next check ends the contract.
 - **If the monthly event ever stopped,** "Ships away" would lapse by itself, a few weeks after its 45 days. The in-game tests check the chain on every run.
 
-### Charters (step 2)
+### Charters
 
 - **Asking:** Hire Ships, in the lender's diplomacy menu, for a player in no other contract, of a ruler with ships of its own who is not at war with them. The asker picks the count on three pages as for a war loan (afl.40, afl.41, afl.42); only the counts the lender's own holdings hold and the asker can pay on signing are offered. The lender signs or refuses (afl.43).
-- **Offering:** Offer Ships for Hire, in another player's diplomacy menu, for a ruler with ships of its own (owner, 2026-11-14: "I offer contract for 50, 100, 150 ships etc."). The lender picks the count (afl.50, afl.51, afl.52), and the player signs or declines (afl.53). Players only: AI rulers don't hire ships yet (#52).
-- **Price** (owner, 2026-11-15): the crews' wages through the game's upkeep, as for a war loan; a margin of a quarter of the wages to the lender each month, 0.075 gold a galley; and two months' wages on signing, 0.6 gold a galley, which the lender keeps however the charter ends. For 50 galleys: 30 gold on signing, then about 15 in wages and 3.75 to the lender a month.
-- **Where the ships wait:** at the lender's port, its capital if that has one, else one of its own holdings with ships (`capital_scope = { port = yes }`; holding: `location`). The fleet appears there on signing, under the borrower's command, whatever the count or the season (owner, 2026-11-15: "At once, in the lender's port"), and "Ships away" goes on the lender's holdings. The borrower's army marches to the port to board, or the fleet sails to the army.
+- **Offering:** Offer Ships for Hire, in another player's diplomacy menu, for a ruler with ships of its own (owner's choice, 2026-11-14). The lender picks the count (afl.50, afl.51, afl.52), and the player signs or declines (afl.53). Players only: an AI ruler that needs ships asks for them itself (below).
+- **Price** (owner's choice, 2026-11-15): the crews' wages through the game's upkeep, as for a war loan; a margin of a quarter of the wages to the lender each month, 0.075 gold a galley; and two months' wages on signing, 0.6 gold a galley, which the lender keeps however the charter ends. For 50 galleys: 30 gold on signing, then about 15 in wages and 3.75 to the lender a month.
+- **Where the ships wait:** at the lender's port, its capital if that has one, else one of its own holdings with ships (`capital_scope = { port = yes }`; holding: `location`). The fleet appears there on signing, under the borrower's command, whatever the count or the season (owner's choice, 2026-11-15), and "Ships away" goes on the lender's holdings. The borrower's army marches to the port to board, or the fleet sails to the army.
 - **Term:** a year from signing, counted by the monthly check: twelve checks, each taking the margin; the eleventh warns both rulers (afl.46). Peace doesn't end it, and the lender can't recall the ships: the fleet is spawned without `disband_on_peace`, and Recall Our Ships is for war loans only.
 - **It ends early** if the two go to war with each other, after a second unpaid month, at the borrower's death, or if the fleet is gone. After the lender's death the title's new holder takes the contract over, as for a war loan.
 
-### Galley companies (step 3)
+### Galley companies
 
-- **Why** (owner, 2026-11-15: "We could also use mercenary contracts for this. There are already in-game features to assemble mercenary company. We could also offer fleets like that"): a ruler whose ships stand idle hires them out to whoever pays, without choosing a borrower. The game's own mercenary companies do the hiring, the fleet and the upkeep, so the mod adds only the founding and the end.
+- **Why** (the owner's idea, 2026-11-15): a ruler whose ships stand idle hires them out to whoever pays, without choosing a borrower. The game's own mercenary companies do the hiring, the fleet and the upkeep, so the mod adds only the founding and the end.
 - **Founding:** Found a Galley Company, a decision for a player in no other contract, with ships in its own holdings and no company yet. It picks 50 to 500 galleys on three pages (afl.60, afl.61, afl.62), as many as its own holdings hold. The company is a landless mercenary title with a new captain of the founder's culture and religion (`create_title` with `mercenary = yes` and `army_template`, as in `vanilla/decisions/ze_decisions.txt`), sized to the count chosen with `change_mercenary_composition`. It works without DLC in probes, though vanilla gates its own companies behind one. "Ships away" goes on the founder's holdings at once, and a monthly check (afl.65) renews it while the company exists.
 - **Price:** the game's own, as for any company it makes; in probes a hirer paid 1 gold a galley on hiring, which went to the captain, then 0.9 a galley a month: 50 and 45 gold for 50 galleys. The founder gets a share of the company's pay (`siphons_income_to_creator = 0.25`); one probe paid 6.6 gold of a 45-gold month, which is not explained yet, so the texts say "a share".
 - **Who hires it:** anyone the game lets hire it from the Mercenaries list (F6), the founder's enemies included: in probes a ruler kept the company when its founder declared war on him, and hired it again during the war. No effect dismisses a company or refuses a hire, and a created title has no `allow` block, so the mod can't stop it.
 - **Where the fleet appears:** off the hirer's capital if it is coastal; for a hirer without a port, at the company's base (probes: King Harold's off Dover; Bohemia's in the Sound by Sjælland, though the tooltip said "nearby Prag").
-- **Its home port** (owner's choice, 2026-11-15, "Build it with the home-port pin"): each hire moves the company's base to the hirer's capital, so AI hirers in observe mode carried a Danish company to Béjaïa and then Fès within nine months. When a hirer dismisses it (`on_mercenary_dismissed`, afl.66), the mod sets its base back to the founder's port (`set_preferred_capital`, which a probe confirmed).
+- **Its home port** (owner's choice, 2026-11-15): each hire moves the company's base to the hirer's capital, so AI hirers in observe mode carried a Danish company to Béjaïa and then Fès within nine months. When a hirer dismisses it (`on_mercenary_dismissed`, afl.66), the mod sets its base back to the founder's port (`set_preferred_capital`, which a probe confirmed).
 - **Its end:** Disband Our Galley Company, only while nobody has hired it, since destroying a hired company left its hirer a fleet that named a missing title in a probe. The founder's death ends it too (afl.68): at once if idle, otherwise the day after its hirer dismisses it (afl.69). "Ships away" is removed, and the founder is told (afl.67). A founder who loses all its land loses the company at the next monthly check.
-- **Limits:** one company per player; while it exists the founder can't lend or hire ships. AI rulers don't found companies (#52). [Unverified] How often AI rulers hire one, and what the founder earns in a year, are for the owner's round.
+- **Limits:** one company per player; while it exists the founder can't lend or hire ships. AI rulers don't found companies; whether they should was left out of v0.2. [Unverified] How often AI rulers hire one, and what the founder earns in a year, are for the owner's round.
 
-### The lender's score (v0.2, step 1)
+### The lender's score (v0.2)
 
 - **Why:** in v0.1 an AI lender agrees three times in four, whatever is asked. In the cases the design doc for v0.2 found, maritime powers hired out their fleets for pay (Genoa to Castile in 1147, to France in 1190, 1246 and 1340), and lenders refused for reasons beyond gold: the Almohad caliph probably turned down Saladin's request for ships around 1190 (disputed). A borrower's credit mattered too: the Fourth Crusade's leaders owed Venice 85,000 silver marks, "could only initially pay 35,000", collected 14,000 more under threat, and paid the rest by attacking Zara for Venice (Wikipedia, "Fourth Crusade", read 2026-11-15).
 - **How:** one score, built from the reasons below. An AI lender answers a war loan request (afl.11) or a charter request (afl.43) by it: 20 or more always agrees, 10 to 19 two times in three, 1 to 9 one in three, 0 or less never. A player sees the same score on Ask for Ships and Hire Ships before asking, as the game shows its own diplomacy: "yes", "maybe" or "no" with each reason and its value (`ai_acceptance`, `vanilla/decisions/00_decisions.info`). A "no" greys out the decision. A player lender gets +100, so the decision stays open to them, and answers for themselves as before.
@@ -95,24 +135,20 @@ Option C of the design doc: one contract, with war-loan terms for allies and war
 - **One list, written twice:** the game can't compute an `ai_acceptance` from an effect, so the reasons are in the decisions (what a player sees) and in `common/scripted_effects/afl_score_effects.txt` (what the AI answers by). `tests/test_afl_score.py` fails if the two differ, and a decision taken logs `score shown differs` if the score it showed is not the one computed (box probe 20 found the shown score readable as `local_ai_acceptance_score`).
 - **Unchanged:** a player's own answers, the counts, the prices and the contracts.
 
-### AI rulers ask for ships (v0.2, steps 2 and 3)
+### AI rulers ask for ships (v0.2)
 
 - **Why:** in every case the design doc found, a land power at war overseas hired a maritime city's fleet for pay (above), and crusaders most of all: Philip II hired a Genoese fleet for the Third Crusade, and Andrew II of Hungary embarked at Split on Venice's fleet in 1217 (Wikipedia, "Third Crusade", "Fifth Crusade", read 2026-11-15). No case was found of a king lending his own fleet to an ally, so the AI hires a charter when it can pay, and asks an ally for a war loan only when it can't.
 - **Who asks:** an AI ruler, independent, a duke or higher and not a religious head, who is the attacker or the defender of a war that has just started, or an attacker in a crusade. A week after the war starts, and every 90 days while it is at war, a hidden check (afl.71) asks:
   - **Is an enemy overseas?** Its capital has no land path from the ruler's capital, or one of 1000 or more, the length vanilla takes as out of reach by land (`HF_warrior_lodge_mission_events.txt`); 700 or more for a crusader. Box probe 24 measured some: Paris to Jerusalem 1200-1300, Esztergom to Jerusalem 700-800, Constantinople to Jerusalem 400-500 (`docs/ck2-notes.md`). So the Levant is overseas from France and Germany, and for crusaders from Italy and Hungary too; Mahdia is from Genoa and Sicily; Constantinople's wars in Anatolia and Syria are not. The game joins Sicily to Italy by a strait crossing, which armies walk (Messina to Bari has a land path, box probe 23), so Sicily is not overseas.
   - **Does it need ships?** A galley carries 100 men (`NUMBER_OF_TROOPS_PER_GALLEY`, `vanilla/common/defines.lua`), so its army needs its levies ÷ 100 galleys (`realm_levies`), at least 50 and at most 500, the counts a contract offers. It needs ships when its own holdings hold fewer.
-  - **Whom does it ask?** With 30 gold or more, the sum on signing for 50 galleys, it hires a charter from a ruler of its religion group, at peace with it and not allied with the enemy, who can spare 50 galleys: a merchant republic first, then one at peace, and one within 800 of it before one further away. Otherwise it asks an ally, or one on its side of a war, who can spare 50, for a war loan. Either may be a player (step 3, below).
+  - **Whom does it ask?** With 30 gold or more, the sum on signing for 50 galleys, it hires a charter from a ruler of its religion group, at peace with it and not allied with the enemy, who can spare 50 galleys and whose capital lies within 800 of its own on the map: a merchant republic first, then one at peace. Otherwise it asks an ally, or one on its side of a war, who can spare 50, for a war loan, one within 800 first. Either may be a player (below).
   - **How many?** The largest count on offer, no more than it needs, the lender can spare and, for a charter, it can pay the sum on signing for. The lender answers by its score, as for a player.
-- **Limits (step 3):** so that AI requests stay rare and no player is pestered (the design doc's defaults, which the owner left as they were when choosing option C, 2026-11-15):
+- **Why 800** (v0.2.2; owner's choice, 2026-12-24): in v0.2.1's 20-year run an AI ruler with no lender near it hired from anywhere, so Yemen hired from Valencia (about 1,350 apart). The unit is a pixel of the game's map (`vanilla/map/positions.txt`), in a straight line between capitals. 800 keeps the Italian republics in reach of the crusader states (Venice to Acre about 640, Genoa to Acre about 710) and of France (Genoa to Paris about 240). A limit by seas, which would also keep northern ships out of the Mediterranean, was offered and not chosen. War loans have no limit, since they come only from allies and war partners. Players may still hire from anyone.
+- **Limits,** so that AI requests stay rare and no player is pestered (the design doc's defaults, kept when the owner chose the v0.2 design, 2026-11-15):
   - **In the world:** while 5 AI rulers borrow ships or wait for an answer, no other asks; its next check tries again (`afl_ai_cap_trigger`). [Inference] Few rulers can spare 50 galleys (in the campaign test's 1068, the lenders its requests found with 50 or more were Venice, Pisa, Genoa, Denmark, Byzantium, Norway and six others), which also keeps AI contracts few.
   - **For one ruler:** one contract a war: once a war loan or charter starts, it asks for no other until it is at peace (flag `afl_ai_served`). A ruler a lender refused waits a year before it asks anyone again (flag `afl_ai_refused`). [Inference] "A war" is a spell of war: a ruler whose next war starts before its check sees it at peace counts both as one.
   - **Players:** an AI ruler may ask a player, who answers in the same window as a player's request (afl.11, afl.43) and may refuse. No AI ruler asks a player who is at war with the enemy the ships are for, since that player needs its own ships, nor one any AI ruler asked in the last year (flag `afl_ai_asked`). Players are asked as AI lenders are, in the same order. A box UI test (`tests/game/allied_fleets/ui/ai_asks_player.txt`) has King Salamon of Hungary ask the player, King Svend II of Denmark, for a charter: the window opens, the player refuses, and Svend is marked asked and Salamon refused.
 - **Not covered:** a ruler already at war when the mod is added starts its check only at its next war. [Inference] Crusaders who pledged may join the crusade's war after it starts; afl.72 checks its attackers a day later and then every 30 days while the ruler who started it still attacks in a crusade, so one who joins late waits up to a month for its check. If that ruler dies or leaves the war, crusaders who join after that are not checked. No crusade came in a test year, and a script can't start one (box probes 27 and 29, `docs/ck2-notes.md`), so that branch is untested.
-
-### Later
-
-- A borrower's heir keeping the ships to the end of the term.
-- After the first stable release: AI rulers borrow and lend like players (#52); v0.2 does this in steps (above).
 
 ## Files
 
@@ -128,8 +164,15 @@ Each step writes an `afl:` line to `game.log`: `request from ... to ..., who can
 
 ## Save compatibility
 
-v0.1 adds decisions, events, localisation, modifiers, flags, earmarks and, with galley companies, created mercenary titles (`d_dyn_N` in the save, flag `afl_company`), and removes the prototype's (decision `afl_request_ships`, events `afl.1`, `afl.2` and `afl.3`, earmark `afl_lent_ships`, event targets `afl_requester` and `afl_ally`). The prototype was never released, so no player save holds its state. [Inference] A save made with v0.1 should load without it, leaving at most stray flags, timed modifiers that lapse, and earmarked fleets. Not yet tested. v0.2's lender score adds the variables `afl_score` (on the lender and on the ruler asking) and `afl_shown` (on the lender) and removes nothing. Its AI borrowers add the variables `afl_need`, `afl_own` and `afl_cap` and the flags `afl_ai_watch`, `afl_ai_served` and `afl_ai_refused` on AI rulers, `afl_ai_crusade_sweep` on the ruler who started a crusade, and `afl_ai_asked` on players, and remove nothing; in a save from v0.1, a ruler at war starts its check at its next war.
+- Each version only adds to the last: decisions, events, localisation, modifiers, variables, flags, earmarks and, with galley companies, created mercenary titles (`d_dyn_N` in the save, flag `afl_company`). The campaign test loads the previous version's save with the new one on every change, and passes.
+- [Inference] A save made with the mod should load without it, leaving at most stray flags, timed modifiers that lapse, and earmarked fleets. Not tested.
+- In a save from before v0.2, an AI ruler already at war starts asking for ships only at its next war.
 
 ## Multiplayer
 
-Every player needs the same version, because the checksum changes. Both players see the terms, a note when the ships arrive, a warning after a missed payment, and a note when they go home. Only multiplayer shows Offer Ships for Hire, since it is offered to players only, and a player hiring another player's galley company. With v0.2's lender score, a player asking another player sees "maybe" with the reasons (`show_maybe_for_human`), [Unverified] never "no", since a player lender adds 100. v0.2's AI borrowers may ask a player, at most once a year, in the window a player's request opens (afl.11 or afl.43), on that player's machine; their checks run on every machine (hidden events), and [Unverified] no out-of-sync has been seen, since no multiplayer game has run.
+Every player needs the same version, because the checksum changes. Both players see the terms, a note when the ships arrive, a warning after a missed payment, and a note when they go home. Only a multiplayer game shows Offer Ships for Hire, since it is offered to players only, and a player hiring another player's galley company. With v0.2's lender score, a player asking another player sees "maybe" with the reasons (`show_maybe_for_human`), [Unverified] never "no", since a player lender adds 100. v0.2's AI borrowers may ask a player, at most once a year, in the window a player's request opens (afl.11 or afl.43), on that player's machine; their checks run on every machine (hidden events), and [Unverified] no out-of-sync has been seen, since no multiplayer game has run.
+
+## Open questions for the owner
+
+1. Does lending while your own fleet is raised matter in play?
+2. Should a borrower's heir keep the ships to the end of the term?
