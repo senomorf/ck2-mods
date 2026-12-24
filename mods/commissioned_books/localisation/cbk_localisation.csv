@@ -40,13 +40,13 @@ EVTOPTD_cbk_1;Not now.;;;;;;;;;;;;;x
 EVTTITLE_cbk_2;The Subject;;;;;;;;;;;;;x
 EVTDESC_cbk_2;What should the new book be about? Each subject needs an author who knows it.;;;;;;;;;;;;;x
 EVTDESC_cbk_2_chosen;What should [cbk_author_1.GetTitledFirstName] write about? Only the subjects [cbk_author_1.GetSheHe] knows well enough, and has not yet written on, are offered.;;;;;;;;;;;;;x
-EVTOPTA_cbk_2;War.;;;;;;;;;;;;;x
-EVTOPTB_cbk_2;The conduct of a ruler.;;;;;;;;;;;;;x
-EVTOPTC_cbk_2;Estates and rents.;;;;;;;;;;;;;x
-EVTOPTD_cbk_2;Something else.;;;;;;;;;;;;;x
+EVTOPTA_cbk_2;On war.;;;;;;;;;;;;;x
+EVTOPTB_cbk_2;On the conduct of a ruler.;;;;;;;;;;;;;x
+EVTOPTC_cbk_2;On estates and rents.;;;;;;;;;;;;;x
+EVTOPTD_cbk_2;On something else.;;;;;;;;;;;;;x
 EVTDESC_cbk_3;A work of faith, or the history of my family?;;;;;;;;;;;;;x
-EVTOPTA_cbk_3;Faith.;;;;;;;;;;;;;x
-EVTOPTB_cbk_3;The history of my family.;;;;;;;;;;;;;x
+EVTOPTA_cbk_3;On faith.;;;;;;;;;;;;;x
+EVTOPTB_cbk_3;On the history of my family.;;;;;;;;;;;;;x
 EVTOPTC_cbk_3;Back to the other subjects.;;;;;;;;;;;;;x
 EVTTITLE_cbk_4;The Author;;;;;;;;;;;;;x
 EVTDESC_cbk_4;These are the best authors I can afford who would take the work. The price covers parchment, scribes and binding, and the author's own fee.;;;;;;;;;;;;;x

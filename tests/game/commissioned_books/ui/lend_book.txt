@@ -1,0 +1,26 @@
+# UI test for commissioned_books: another ruler asks the player to have a book copied, and the player
+# agrees by letter. The run in observe mode has no player, so only this test reaches the letter as orders send it.
+# It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"), as King Svend II
+# of Denmark (101515), at peace, with the case lend_book_effects.txt builds. Not run yet.
+launch -startgame -start_save=%SAVE%
+effects lend_book_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (docs/test-pipeline.md)
+focus
+key grave              # the console
+wait 3
+type play 101515       # play Svend
+key Return
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+key grave
+until 20 CK2TEST fired cbk.14 root=101515
+movetext 15 Your scribes may copy it.
+wait 3
+shot letter            # cbk.14: the tooltip has the player's quarter
+clicktext 5 Your scribes may copy it.
+until 20 CK2TEST chose cbk.14 EVTOPTA_cbk_14 root=101515
+until 20 cbk: copy for King Harold II of England \(122\) of A Mirror for Princes owned by King Svend II of Denmark \(101515\), number 7

@@ -1,0 +1,15 @@
+# Setup for the commission_author UI test (commission_author.txt), run by the console's `run`. The ids are characters of the
+# 1066 start (vanilla/history/characters/): King Svend II of Denmark (101515) and his son
+# Benedikt (101523), who becomes a master on war and gets a rich father. If one is
+# missing, the "ready" line the steps wait for never comes. Constructs as in allied_fleets'
+# request_ships_effects.txt; change_martial and change_learning as vanilla/events/jd_artifact_events.txt.
+random_playable_ruler = {
+	limit = { character = 101515 }
+	wealth = 3000
+	any_courtier = {
+		limit = { character = 101523 }
+		change_martial = 20
+		change_learning = 15
+		log = "uitest: ready: [This.GetBestName] ([This.GetID]) can write"
+	}
+}
