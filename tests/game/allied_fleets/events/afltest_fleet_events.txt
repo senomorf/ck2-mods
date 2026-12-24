@@ -20,10 +20,12 @@ character_event = {
 
 	immediate = {
 		random_independent_ruler = {
-			limit = { afltest_fleet_asker_trigger = yes any_independent_ruler = { afltest_fleet_lender_trigger = yes } }
+			limit = { afltest_free_ruler_trigger = yes afltest_fleet_asker_trigger = yes any_independent_ruler = { afltest_free_ruler_trigger = yes afltest_fleet_lender_trigger = yes } }
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_fa
 			random_independent_ruler = {
-				limit = { afltest_fleet_lender_trigger = yes }
+				limit = { afltest_free_ruler_trigger = yes afltest_fleet_lender_trigger = yes }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_fl
 			}
 		}

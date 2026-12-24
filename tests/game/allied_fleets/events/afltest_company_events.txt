@@ -30,16 +30,19 @@ character_event = {
 			afl_count_base_effect = yes
 		}
 		random_independent_ruler = {
-			limit = { is_landed = yes war = no afl_can_found_trigger = yes check_variable = { which = afl_base value = 50 } }
+			limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes check_variable = { which = afl_base value = 50 } }
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_f
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_found_trigger = yes
 				check_variable = { which = afl_base value = 50 }
 				NOT = { character = event_target:afltest_f }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_g
 		}
 		if = {
@@ -222,7 +225,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 1 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 50 }
@@ -234,7 +238,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 2 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 100 }
@@ -246,7 +251,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 3 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 150 }
@@ -258,7 +264,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 4 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 200 }
@@ -270,7 +277,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 5 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 300 }
@@ -282,7 +290,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 6 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 400 }
@@ -294,7 +303,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 7 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 500 }
@@ -306,7 +316,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 8 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 0 }
@@ -318,7 +329,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 9 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 0 }
@@ -330,7 +342,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 10 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 0 }
@@ -345,7 +358,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 50 }
@@ -361,7 +375,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 100 }
@@ -377,7 +392,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 150 }
@@ -393,7 +409,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 200 }
@@ -409,7 +426,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 300 }
@@ -425,7 +443,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 400 }
@@ -441,7 +460,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 500 }
@@ -525,7 +545,8 @@ character_event = {
 	immediate = {
 		clear_event_target = afltest_late
 		random_independent_ruler = {
-			limit = { is_landed = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
+			limit = { afltest_free_ruler_trigger = yes is_landed = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_late
 			set_variable = { which = afl_ask value = 50 }
 			afl_found_company_effect = yes
