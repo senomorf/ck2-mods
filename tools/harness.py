@@ -6,6 +6,8 @@ install MOD DEST [--no-tests]
                    (below) to every event, event option, decision effect and scripted effect,
                    and add the tests in tests/game/MOD/ if there are any (not with --no-tests;
                    never ui/, log_checks.txt or save_checks.txt, which the tools read).
+                   MOD can also be a joint test, a folder in tests/game/_joint/ (below): then
+                   DEST gets its test files only, and DEST.mod its descriptor.
 report MOD LOG [--no-tests]
                    read the CK2TEST lines in LOG (the run's game.log), print a report, and
                    exit 1 when a test failed, the tests did not finish, or (for a mod with
@@ -47,6 +49,10 @@ or after a space starts a comment):
                                           (the report lists it with the reason)
 e.g. `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`.
 
+tests/game/_joint/CASE/ holds a joint test: test files for a case that needs several mods in one
+game (#97), laid out like tests/game/MOD/, with a mods.txt that names their folders, one per line.
+tools/campaign.sh --together installs it as a mod of its own when all of them are loaded.
+
 The report lists the DLC the probe saw. With env CK2_EXPECT_DLC set (a comma-separated list of
 DLC_NAMES, or `all`), it also fails when one of them is off or the probe never reported, so a run
 on a runner meant to have DLC can't pass on one that lost it. Unset, DLC never fails a run.
@@ -72,7 +78,8 @@ NOTE = " # tools/harness.py"
 MARK = "CK2TEST"
 SAVE_CHECKS = Path("save_checks.txt")
 LOG_CHECKS = Path("log_checks.txt")
-NOT_COPIED = {SAVE_CHECKS, LOG_CHECKS}  # read by the tools, not by the game
+JOINT_MODS = Path("mods.txt")  # tests/game/_joint/<case>/: the mods it needs
+NOT_COPIED = {SAVE_CHECKS, LOG_CHECKS, JOINT_MODS}  # read by the tools, not by the game
 # The has_dlc names vanilla's own script checks (grep -rhoE 'has_dlc = "[^"]+"' vanilla/), the
 # expansions and content packs that gate gameplay. "Zeus", "Reapers" and "Mystics" are the
 # names vanilla uses for those DLC; vanilla also checks "Monks and Mystics" once.
@@ -88,6 +95,18 @@ UI_DIR = "ui"  # tests/game/<mod>/ui/: UI tests, steps for tools/campaign.sh --s
 def for_game(rel: Path) -> bool:
     """Whether a file in tests/game/<mod>/ (path relative to it) goes into the mod's copy."""
     return rel not in NOT_COPIED and rel.parts[0] != UI_DIR
+
+
+def joint(name: str) -> Path | None:
+    """tests/game/_joint/NAME, when NAME is a joint test and not a mod."""
+    case = REPO / "tests" / "game" / "_joint" / name
+    return case if (case / JOINT_MODS).is_file() and not (REPO / "mods" / name).is_dir() else None
+
+
+def tests_of(name: str) -> Path:
+    return joint(name) or REPO / "tests" / "game" / name
+
+
 OPS = {"==": lambda a, b: a == b, "!=": lambda a, b: a != b, ">=": lambda a, b: a >= b,
        "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b}
 
@@ -289,14 +308,19 @@ def dlc_probe_files() -> dict[str, str]:
 
 def install(mod: str, dest: Path, with_tests: bool = True) -> int:
     src = REPO / "mods" / mod
-    if not src.is_dir():
+    case = joint(mod)
+    if not src.is_dir() and not case:
         print(f"harness: no mods/{mod}", file=sys.stderr)
         return 2
     if dest.is_symlink() or dest.is_file():
         dest.unlink()
     elif dest.exists():
         shutil.rmtree(dest)
-    shutil.copytree(src, dest)
+    if case:
+        dest.mkdir(parents=True)
+        dest.with_name(f"{mod}.mod").write_text(f'name = "Joint test {mod}"\npath = "mod/{mod}"\n', encoding="latin-1", newline="")
+    else:
+        shutil.copytree(src, dest)
     count = {"event(s)": 0, "decision(s)": 0, "scripted effect(s)": 0}
     for sub, what, fn in (
         ("events", "event(s)", instrument),
@@ -307,7 +331,7 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
             text, ids = fn(f.read_text(encoding="latin-1"))
             f.write_text(text, encoding="latin-1", newline="")
             count[what] += len(ids)
-    tests = REPO / "tests" / "game" / mod
+    tests = tests_of(mod)
     added = 0
     if with_tests and tests.is_dir():
         for f in sorted(p for p in tests.rglob("*") if p.is_file() and for_game(p.relative_to(tests))):
@@ -321,7 +345,7 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
             else:
                 shutil.copy2(f, target)
             added += 1
-    for rel, text in dlc_probe_files().items():
+    for rel, text in ({} if case else dlc_probe_files()).items():  # the mods beside a joint test have it
         target = dest / rel
         if target.exists():
             print(f"harness: mods/{mod} already has {rel}", file=sys.stderr)
@@ -442,7 +466,7 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
             roots.setdefault(f"{kind} {name}", set()).add(scopes["root"])
         if date and f"{kind} {name}" not in first:
             first[f"{kind} {name}"] = date
-    tests = REPO / "tests" / "game" / mod
+    tests = tests_of(mod)
     has_tests = with_tests and tests.is_dir()
     inv = inventory(mod)
 
@@ -457,7 +481,7 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
     unfired = [i for i in inv["events"] if i not in seen["fired"] and i not in skip]
     unchosen = [o for o in inv["options"] if o not in seen["chose"] and o.split(" ", 1)[0] not in skip]
     unrun = [e for e in inv["effects"] if e not in seen["ran"]]
-    print(f"In-game tests: {mod} ({'tests in tests/game/' + mod if has_tests else 'no tests; traces only counted'})")
+    print(f"In-game tests: {mod} ({f'tests in {tests.relative_to(REPO)}' if has_tests else 'no tests; traces only counted'})")
     print(f"events fired: {len(inv['events']) - len(unfired)} of {len(inv['events'])}; "
           f"options chosen: {len(inv['options']) - len(unchosen)} of {len(inv['options'])}")
     for i in inv["events"]:

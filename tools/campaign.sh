@@ -40,7 +40,8 @@
 #  4. with --together: one year, from vanilla's save, with all the mods loaded in the same game, each
 #     with its in-game tests, to catch mods that break each other. Each mod's checks (3) then read
 #     the shared logs and save: reports in _together/, each mod's part in _together/<mod>/. An error
-#     line that names no mod is a warning, as in 3. CAMPAIGN_BASE does not apply.
+#     line that names no mod is a warning, as in 3. CAMPAIGN_BASE does not apply. The joint tests
+#     (tests/game/_joint/<case>/) whose mods are all loaded run in that game too, checked like a mod.
 #  5. the UI tests (tests/game/<mod>/ui/): steps files that play a character and click the mod's menus.
 #     Each starts the game anew from the same save, vanilla's first day (tools/campaign/day_one.txt,
 #     kept in CAMPAIGN_CACHE), so the 1066 start's characters are alive, without the mods' test events.
@@ -629,15 +630,20 @@ control_year() {
 
 cache=${CAMPAIGN_CACHE:-}
 
+# tests_of NAME: the folder of a mod's in-game tests, or of a joint test, which has no mod folder.
+tests_of() {
+  if [ ! -d "$repo/mods/$1" ] && [ -f "$repo/tests/game/_joint/$1/mods.txt" ]; then echo "$repo/tests/game/_joint/$1"; else echo "$repo/tests/game/$1"; fi
+}
+
 # mod_names MOD: what an error.log line about the mod mentions: its folder, prefix or a file's name.
 mod_names() {
-  local prefix
-  prefix=$(tr -d '[:space:]' < "$repo/mods/$1/PREFIX" 2>/dev/null || true)
+  local prefix tests; tests=$(tests_of "$1")
+  prefix=$(tr -d '[:space:]' 2>/dev/null < "$repo/mods/$1/PREFIX" || true)
   {
     printf '%s\n' "$1"
     [ -z "$prefix" ] || printf '%s_\n%s.\n' "$prefix" "$prefix"
-    (cd "$repo/mods/$1" && find . -type f ! -name PREFIX ! -name README.md ! -name .gitkeep -printf '%f\n')
-    [ ! -d "$repo/tests/game/$1" ] || find "$repo/tests/game/$1" -type f ! -name log_checks.txt ! -name save_checks.txt -printf '%f\n'
+    [ ! -d "$repo/mods/$1" ] || find "$repo/mods/$1" -type f ! -name PREFIX ! -name README.md ! -name .gitkeep -printf '%f\n'
+    [ ! -d "$tests" ] || find "$tests" -type f ! -name log_checks.txt ! -name save_checks.txt ! -name mods.txt -printf '%f\n'
   } | grep -v '^$' | sort -u
 }
 
@@ -849,20 +855,20 @@ speed_report() {
 # nothing for those), and the new error lines that name the mod (mod-errors.txt; names.txt holds the
 # names). Sets $nm, their number, and $seen, and returns 1 when any of it fails.
 check_mod() {
-  local m=$1 dir=$2 prefix hs=0 ss=0 dirs
-  prefix=$(tr -d '[:space:]' < "$repo/mods/$m/PREFIX" 2>/dev/null || true)
+  local m=$1 dir=$2 prefix hs=0 ss=0 dirs tests; tests=$(tests_of "$1")
+  prefix=$(tr -d '[:space:]' 2>/dev/null < "$repo/mods/$m/PREFIX" || true)
   mkdir -p "$dir"
   python3 "$repo/tools/harness.py" report "$m" "$dest/game.log" > "$dir/harness.txt" || hs=$?
   {
     echo "Save checks: $m"
-    if [ -f "$repo/tests/game/$m/save_checks.txt" ]; then
+    if [ -f "$tests/save_checks.txt" ]; then
       if [ -f "$work/last.ck2" ]; then
-        python3 "$repo/tools/ck2save.py" "$work/last.ck2" check "$repo/tests/game/$m/save_checks.txt" || ss=1
+        python3 "$repo/tools/ck2save.py" "$work/last.ck2" check "$tests/save_checks.txt" || ss=1
       else
         echo "CK2SAVE fail no save from this run to check"; ss=1
       fi
     else
-      echo "no tests/game/$m/save_checks.txt"
+      echo "no ${tests#"$repo"/}/save_checks.txt"
     fi
     if [ -n "$loaded" ] && [ -n "$prefix" ]; then
       dirs=("$repo/mods/$m"); [ ! -d "$repo/tests/game/$m" ] || dirs+=("$repo/tests/game/$m")
@@ -897,14 +903,26 @@ if [ -n "$together" ]; then
     python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
     cp "$repo/mods/$m.mod" "$ud/mod/"; loads+=("-mod=mod/$m.mod")
   done
+  # The joint tests whose mods are all here, each a mod of test files only (tools/harness.py).
+  joints=()
+  for d in "$repo"/tests/game/_joint/*/mods.txt; do
+    [ -f "$d" ] || continue
+    m=${d%/mods.txt}; m=${m##*/}; missing=''
+    while read -r x _ || [ -n "$x" ]; do
+      [[ -z $x || $x == '#'* || " ${mods[*]} " == *" $x "* ]] || missing="$missing $x"
+    done < "$d"
+    if [ -n "$missing" ]; then log "joint test $m left out: not loaded:$missing"; continue; fi
+    python3 "$repo/tools/harness.py" install "$m" "$ud/mod/$m"
+    joints+=("$m"); loads+=("-mod=mod/$m.mod")
+  done
   rm -rf "${ud:?}/mod/ck2tick"; cp -R "$ticks" "$ud/mod/ck2tick"; cp "$steps_dir/ck2tick.mod" "$ud/mod/"
   play _together "${loads[@]}" "-mod=mod/ck2tick.mod"
-  for m in "${mods[@]}" ck2tick; do rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"; done
+  for m in "${mods[@]}" "${joints[@]}" ck2tick; do rm -rf "${ud:?}/mod/$m" "$ud/mod/$m.mod"; done
   speed_report "all mods together"
   new_errors
-  for m in "${mods[@]}"; do
+  for m in "${mods[@]}" "${joints[@]}"; do
     ok=ok; check_mod "$m" "$dest/$m" || ok=FAILED
-    ui_tests "$m" || ok=FAILED
+    if [ -d "$repo/mods/$m" ]; then ui_tests "$m" || ok=FAILED; else echo "a joint test" > "$out/$m.ui-tests.txt"; fi
     [ "$ok" = ok ] || bad+=("$m")
     {
       echo "== $m, loaded with the others: $ok"
@@ -925,18 +943,19 @@ if [ -n "$together" ]; then
   grep -viF -f "$dest/names.txt" "$dest/new-errors.txt" > "$dest/other-errors.txt" || true
   {
     echo "CK2 campaign test, all mods in one game: ${mods[*]}"
+    echo "joint tests: ${joints[*]:-none}"
     echo "result: $result (vanilla's $first save loaded with every mod, run to $to)"
     echo "speed: $speed"
     echo "new error.log lines that name no mod (warnings): $(grep -c . "$dest/other-errors.txt" || true)"
     head -n 50 "$dest/other-errors.txt"
     echo
-    for m in "${mods[@]}"; do cat "$dest/$m/report.txt"; done
+    for m in "${mods[@]}" "${joints[@]}"; do cat "$dest/$m/report.txt"; done
   } > "$dest/report.txt"
   cat "$dest/report.txt"
   if [ "$result" != ok ] || [ "${#bad[@]}" -gt 0 ]; then
     echo "failed together: ${bad[*]:-the run itself ($result)}"; exit 1
   fi
-  echo "all mods clean together: ${mods[*]}"
+  echo "all mods clean together: ${mods[*]}; joint tests: ${joints[*]:-none}"
   exit
 fi
 
@@ -994,7 +1013,7 @@ if [ -n "$soak" ]; then
   for m in "${mods[@]}"; do
     grep -aqsF "mod/$m" "$dest/system.log" || bad+=("$m was not loaded")
     python3 "$repo/tools/harness.py" report "$m" "$dest/game.log" --no-tests > "$dest/$m.traces.txt" || bad+=("$m: $(tail -n 1 "$dest/$m.traces.txt")")
-    prefix=$(tr -d '[:space:]' < "$repo/mods/$m/PREFIX" 2>/dev/null || true)
+    prefix=$(tr -d '[:space:]' 2>/dev/null < "$repo/mods/$m/PREFIX" || true)
     for s in early last; do
       [ ! -f "$work/soak/$s.ck2" ] || { echo "== $s save"; python3 "$repo/tools/ck2save.py" "$work/soak/$s.ck2" names "$prefix"; }
     done > "$dest/$m.save-names.txt" 2>&1 || true

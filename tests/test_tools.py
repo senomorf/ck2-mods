@@ -356,6 +356,36 @@ class HarnessTest(unittest.TestCase):
             self.assertIn("FAIL: b", r.stdout)
             self.assertIn("did not log CK2TEST done", r.stdout)
 
+    def test_joint_test(self) -> None:
+        """A joint test installs as a mod of its own and is reported like one; lint checks its mods."""
+        case = ROOT / "tests" / "game" / "_joint" / "zz_pair"
+        self.addCleanup(lambda: case.parent.exists() and not any(case.parent.iterdir()) and case.parent.rmdir())
+        self.addCleanup(shutil.rmtree, case, ignore_errors=True)
+        (case / "events").mkdir(parents=True)
+        (case / "mods.txt").write_text("# both lend\nallied_fleets\nzz_nomod\n")
+        (case / "log_checks.txt").write_text("count pass a == 1\n")
+        (case / "events" / "zz_pair_events.txt").write_text('immediate = { log = "CK2TEST pass a" log = "CK2TEST done" }\n')
+        (case / "events" / "other.txt").write_text("a = {\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "zz_pair"
+            r = run("tools/harness.py", "install", "zz_pair", str(dest))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('path = "mod/zz_pair"', (Path(tmp) / "zz_pair.mod").read_text())
+            self.assertFalse((dest / "mods.txt").exists())
+            self.assertIn("CK2TEST:zz_pair pass a", (dest / "events" / "zz_pair_events.txt").read_text())
+            log = Path(tmp) / "game.log"
+            log.write_text("CK2TEST:zz_pair pass a\nCK2TEST:zz_pair done\nCK2TEST:zz_one fail b\n")
+            r = run("tools/harness.py", "report", "zz_pair", str(log))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("tests in tests/game/_joint/zz_pair", r.stdout)
+            log.write_text("")
+            self.assertEqual(run("tools/harness.py", "report", "zz_pair", str(log)).returncode, 1)
+        out = run("tools/lint.py", "allied_fleets").stdout
+        self.assertIn("no mod zz_nomod in mods/", out)
+        self.assertIn("file name must start with zz_pair", out)
+        self.assertIn("1 unclosed '{'", out)
+        self.assertNotIn("needs two mods", out)
+
     def test_ui_steps(self) -> None:
         """Every UI test loads the first day's save, its effects file is there and none is unused, and
         the DLC it needs is one the harness's probe reports."""
