@@ -46,6 +46,8 @@ character_event = {
 		character_event = { id = afltest.80 days = 2 } # afltest_score_events.txt
 		character_event = { id = afltest.90 days = 3 } # afltest_ai_events.txt
 		character_event = { id = afltest.110 days = 5 } # afltest_fleet_events.txt
+		character_event = { id = afltest.115 days = 8 } # afltest_enemy_events.txt
+		character_event = { id = afltest.119 } # the same file: who has a fleet raised on load
 	}
 }
 

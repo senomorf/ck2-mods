@@ -23,6 +23,8 @@ count pass afl.10 and afl.11 answer the request >= 20         # the AI requests 
 # A raised fleet (v0.2.2; afltest_fleet_events.txt): the war loan, the charter and the signed offer.
 count line has a fleet raised and can't lend >= 3
 count line has a fleet raised and can't found a company >= 1
+# A charter whose two rulers go to war (afltest_enemy_events.txt).
+count line and the lender are at war >= 1
 # Charters (afltest_charter_events.txt).
 count ran afl_ask_charter_effect >= 4                         # half the 8 AI charter requests found an asker and a free lender
 count ran afl_offer_charter_effect >= 1                       # and at least one of the 4 AI charter offers
