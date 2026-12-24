@@ -1,0 +1,1127 @@
+# Allied Contingents scripted effects: every step of a contingent, so the decisions, the events and
+# the in-game tests (tests/game/allied_contingents/) run the same code. README.md, "Design".
+# Pattern: vanilla/common/scripted_effects/00_scripted_effects.txt, called as `NAME = yes`.
+# Each step logs an `alc:` line, which reaches game.log only with -debugscripts or -scriptlog.
+#
+# Event targets, saved by alc_open_effect and carried by every event after it; the events that start
+# elsewhere (a war's end, the monthly check) find them again with alc_find_host_effect:
+#   alc_sender  the ruler whose men they are
+#   alc_host    the ally; the sender itself once the ally is dead and its title is gone
+#   alc_leader  the war's leader on their side; alc_foe, the leader of the other side
+#   alc_place   the province the men go to
+# Persistent event targets on the sender: alc_host_ruler (the ally), alc_host_title (its main title,
+# by which an heir is found), alc_leader, alc_foe.
+# Variables on the sender:
+#   alc_share   25, 50 or 75: the part of the levy sent, in percent
+#   alc_kind    1 under the sender's own banner, 2 under the ally's command
+#   alc_men     men sent; alc_cost their upkeep in gold a month; alc_fee the ships' price
+#   alc_days    length of the march in days; alc_left what is left of it
+#   alc_months  months served since they arrived; alc_spent gold the sender paid the ally for them
+#   alc_result  how it ended: 1 victory, 2 no victor, 3 defeat, 4 the men are gone, 5 called home,
+#               6 turned back on the way, 7 never left: the sender raised its levies
+#   alc_prize, alc_gold  what the ally gave at the end: prestige (and piety), gold
+#   alc_host_men  the ally's own levy on the day the men left, for the prize
+#   alc_levy    the men the sender's own lands could raise on the day the men left; alc_most the men
+#               they raise when full
+#   alc_step    the reduction of the levy while the men are away, in tenths (alc_men_away_effect)
+#   alc_total, alc_max, alc_m25, alc_m50, alc_m75, alc_due, alc_back, alc_gap, alc_rest  scratch, and
+#               alc_add and alc_pct on the holdings
+# Variables on the ally: alc_due and alc_host_men, scratch only, so an ally who has a contingent of
+# its own elsewhere keeps its figures.
+# Flags on the sender: alc_sending (from the choice to the end), alc_month (from the departure to the
+# end; its age times the monthly check), alc_marching (not arrived yet), alc_mustered (the men who left
+# are counted),
+# alc_defending (their side was attacked), alc_offensive (the ally started this war), alc_by_sea,
+# alc_host_pays (the ally agreed to pay the men from the third month). Flag on the ally: alc_hosting (commands a contingent, alc_kind 2).
+# Earmarks: alc_own (kind 1), alc_lent (kind 2).
+# Constructs: spawn_unit with troops, merge, maintenance_multiplier and disband_on_peace
+# (vanilla/events/HF_religious_events.txt, vanilla/events/jd_chinese_war_events.txt,
+# vanilla/decisions/unit_decisions.txt); while with a counter (vanilla/events/LT_wonder_flavor_event_2.txt);
+# random_army with location (vanilla/ChangeLog.txt, .cwtools/scopes.cwt; box probe,
+# docs/ck2-notes.md); save_persistent_event_target and clear_persistent_event_target
+# (vanilla/ChangeLog.txt, vanilla/events/hf_warrior_lodge_legends_events.txt); export_to_variable
+# (vanilla/events/jd_chinese_war_events.txt); `wealth = <variable>`
+# (vanilla/events/HFP_crusade_events.txt).
+
+# --- Preparing -----------------------------------------------------------------------------------
+
+# alc_open_effect: the decision was taken. Finds the war, counts the levy, looks up the way, and asks
+# how many men to send (alc.10). Scope: the sender; event_target:alc_host saved by the caller.
+alc_open_effect = {
+	save_event_target_as = alc_sender
+	clr_character_flag = alc_sending
+	set_character_flag = alc_sending
+	alc_find_war_effect = yes
+	alc_count_effect = yes
+	alc_find_place_effect = yes
+	alc_find_way_effect = yes
+	log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) may send men to [alc_host.GetBestName] ([alc_host.GetID]): levy [This.alc_total.GetValue], march [This.alc_days.GetValue] days to [alc_place.GetName], war of [alc_leader.GetBestName] against [alc_foe.GetBestName]"
+	character_event = { id = alc.10 }
+}
+
+# alc_find_war_effect: the war the two fight on one side, and its leaders. If they share several,
+# one the ally leads comes first. Scope: the sender; event_target:alc_host.
+alc_find_war_effect = {
+	clr_character_flag = alc_defending
+	clr_character_flag = alc_offensive
+	any_war = {
+		limit = {
+			any_attacker = { character = event_target:alc_sender }
+			any_attacker = { character = event_target:alc_host }
+		}
+		attacker = { save_event_target_as = alc_leader }
+		defender = { save_event_target_as = alc_foe }
+	}
+	any_war = {
+		limit = {
+			any_defender = { character = event_target:alc_sender }
+			any_defender = { character = event_target:alc_host }
+		}
+		defender = { save_event_target_as = alc_leader }
+		attacker = { save_event_target_as = alc_foe }
+		event_target:alc_sender = { set_character_flag = alc_defending }
+	}
+	any_war = {
+		limit = {
+			any_defender = { character = event_target:alc_sender }
+			defender = { character = event_target:alc_host }
+		}
+		defender = { save_event_target_as = alc_leader }
+		attacker = { save_event_target_as = alc_foe }
+		event_target:alc_sender = { set_character_flag = alc_defending }
+	}
+	any_war = {
+		limit = {
+			any_attacker = { character = event_target:alc_sender }
+			attacker = { character = event_target:alc_host }
+		}
+		attacker = { save_event_target_as = alc_leader }
+		defender = { save_event_target_as = alc_foe }
+		event_target:alc_sender = {
+			clr_character_flag = alc_defending
+			set_character_flag = alc_offensive
+		}
+	}
+	save_persistent_event_target = { name = alc_leader scope = event_target:alc_leader }
+	save_persistent_event_target = { name = alc_foe scope = event_target:alc_foe }
+}
+
+# alc_count_levy_effect: alc_total is the men the sender's own lands can raise today: the levies of
+# the holdings it holds itself; alc_max is what those raise when full. Not among them: garrisons,
+# vassals' men, retinues, and armies raised by an event, which realm_levies counts (docs/ck2-notes.md).
+# holding_raisable_levy and holding_raisable_levy_percent, the part of the full levy that is there:
+# vanilla/ChangeLog.txt, docs/ck2-notes.md. Scope: the sender; event_target:alc_sender.
+alc_count_levy_effect = {
+	set_variable = { which = alc_total value = 0 }
+	set_variable = { which = alc_max value = 0 }
+	any_demesne_title = {
+		limit = { tier = BARON }
+		export_to_variable = { which = alc_add value = holding_raisable_levy }
+		export_to_variable = { which = alc_pct value = holding_raisable_levy_percent }
+		event_target:alc_sender = {
+			set_variable = { which = alc_add which = PREV }
+			change_variable = { which = alc_total which = alc_add }
+		}
+		# -0.001 for a holding that raises nobody at all.
+		if = {
+			limit = { check_variable = { which = alc_pct value = 0.01 } }
+			divide_variable = { which = alc_add which = alc_pct }
+			event_target:alc_sender = {
+				set_variable = { which = alc_add which = PREV }
+				change_variable = { which = alc_max which = alc_add }
+			}
+		}
+	}
+}
+
+# alc_count_effect: the sender's own levy, and what a quarter, half and three quarters of it are, to
+# the nearest hundred below (alc_spawn_effect musters the men by hundreds). Scope: the sender.
+alc_count_effect = {
+	alc_count_levy_effect = yes
+	set_variable = { which = alc_m25 which = alc_total }
+	multiply_variable = { which = alc_m25 value = 0.25 }
+	set_variable = { which = alc_rest which = alc_m25 }
+	modulo_variable = { which = alc_rest value = 100 }
+	subtract_variable = { which = alc_m25 which = alc_rest }
+	set_variable = { which = alc_m50 which = alc_total }
+	multiply_variable = { which = alc_m50 value = 0.5 }
+	set_variable = { which = alc_rest which = alc_m50 }
+	modulo_variable = { which = alc_rest value = 100 }
+	subtract_variable = { which = alc_m50 which = alc_rest }
+	set_variable = { which = alc_m75 which = alc_total }
+	multiply_variable = { which = alc_m75 value = 0.75 }
+	set_variable = { which = alc_rest which = alc_m75 }
+	modulo_variable = { which = alc_rest value = 100 }
+	subtract_variable = { which = alc_m75 which = alc_rest }
+	set_variable = { which = alc_rest which = alc_total }
+	modulo_variable = { which = alc_rest value = 1 }
+	subtract_variable = { which = alc_total which = alc_rest }
+}
+
+# alc_find_place_effect: where the men go: the ally's army in the field, best one outside its realm.
+# With none there: for a defender, where its army stands at home; otherwise its capital.
+# Scope: the sender; event_target:alc_host.
+alc_find_place_effect = {
+	event_target:alc_host = {
+		capital_scope = { save_event_target_as = alc_place }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_character_flag = alc_defending
+				event_target:alc_place = { is_occupied = yes }
+			}
+		}
+		event_target:alc_host = {
+			random_army = {
+				limit = { location = { is_land = yes } }
+				location = { save_event_target_as = alc_place }
+			}
+		}
+	}
+	event_target:alc_host = {
+		random_army = {
+			limit = {
+				location = {
+					is_land = yes
+					owner = { NOT = { same_realm = event_target:alc_host } }
+				}
+			}
+			location = { save_event_target_as = alc_place }
+		}
+	}
+}
+
+# alc_find_way_effect: how long the march takes, and whether it needs ships. By land when the
+# sender's capital has a land path of less than 1000 to the place, the length vanilla takes as out
+# of reach by land (HF_warrior_lodge_mission_events.txt). An army walks about 3 map units a day
+# (ARMY_MOVEMENT_SPEED, vanilla/common/defines.lua), so the days are about the way divided by 3, in
+# whole months. Scope: the sender; event_target:alc_place.
+alc_find_way_effect = {
+	set_variable = { which = alc_days value = 240 }
+	clr_character_flag = alc_by_sea
+	capital_scope = {
+		if = {
+			limit = { can_land_path_to = { target = event_target:alc_place distance < 1000 } }
+			if = {
+				limit = { can_land_path_to = { target = event_target:alc_place distance < 100 } }
+				event_target:alc_sender = { set_variable = { which = alc_days value = 30 } }
+			}
+			else_if = {
+				limit = { can_land_path_to = { target = event_target:alc_place distance < 200 } }
+				event_target:alc_sender = { set_variable = { which = alc_days value = 60 } }
+			}
+			else_if = {
+				limit = { can_land_path_to = { target = event_target:alc_place distance < 350 } }
+				event_target:alc_sender = { set_variable = { which = alc_days value = 90 } }
+			}
+			else_if = {
+				limit = { can_land_path_to = { target = event_target:alc_place distance < 600 } }
+				event_target:alc_sender = { set_variable = { which = alc_days value = 150 } }
+			}
+		}
+		else = {
+			event_target:alc_sender = {
+				set_character_flag = alc_by_sea
+				set_variable = { which = alc_days value = 120 }
+			}
+			if = {
+				limit = { distance = { where = event_target:alc_place value < 300 } }
+				event_target:alc_sender = { set_variable = { which = alc_days value = 60 } }
+			}
+			else_if = {
+				limit = { distance = { where = event_target:alc_place value < 800 } }
+				event_target:alc_sender = { set_variable = { which = alc_days value = 90 } }
+			}
+		}
+	}
+}
+
+# alc_choose_share_effect: the sender chose alc_share. Works out the men, their upkeep and the price of
+# ships to carry them (two months' upkeep, about what the galleys for them cost in that time: a galley
+# carries 100 men for 0.3 gold a month, vanilla/common/defines.lua), then asks under whose command
+# they go (alc.11). Scope: the sender.
+alc_choose_share_effect = {
+	if = {
+		limit = { is_variable_equal = { which = alc_share value = 25 } }
+		set_variable = { which = alc_men which = alc_m25 }
+	}
+	else_if = {
+		limit = { is_variable_equal = { which = alc_share value = 50 } }
+		set_variable = { which = alc_men which = alc_m50 }
+	}
+	else = {
+		set_variable = { which = alc_men which = alc_m75 }
+	}
+	alc_cost_effect = yes
+	set_variable = { which = alc_fee value = 0 }
+	if = {
+		limit = { has_character_flag = alc_by_sea }
+		set_variable = { which = alc_fee which = alc_cost }
+		multiply_variable = { which = alc_fee value = 2 }
+	}
+	character_event = { id = alc.11 }
+}
+
+# alc_cost_effect: the monthly upkeep of alc_men men, in tenths of a gold piece. A hundred of them in
+# the mix of alc_spawn_effect cost 0.277 gold: each type's maintenance (vanilla/common/defines.lua) by
+# its number, times the 1.5 that raised levies pay (LEVY_MAINTENANCE_FACTOR). In two steps, since the
+# game reads 0.00277 as 0.277 (docs/ck2-notes.md). Scope: the sender.
+alc_cost_effect = {
+	set_variable = { which = alc_cost which = alc_men }
+	divide_variable = { which = alc_cost value = 100 }
+	multiply_variable = { which = alc_cost value = 0.277 }
+	set_variable = { which = alc_rest which = alc_cost }
+	modulo_variable = { which = alc_rest value = 0.1 }
+	subtract_variable = { which = alc_cost which = alc_rest }
+}
+
+# alc_offer_effect: the sender chose alc_kind; the ally answers (alc.20).
+# Scope: the sender.
+alc_offer_effect = {
+	# Half a year's upkeep, for the ally's answer (alc_can_pay_men_trigger).
+	set_variable = { which = alc_due which = alc_cost }
+	multiply_variable = { which = alc_due value = 6 }
+	event_target:alc_host = {
+		set_variable = { which = alc_due which = PREV }
+		character_event = { id = alc.20 }
+	}
+	log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) offers [alc_host.GetBestName] ([alc_host.GetID]) [This.alc_men.GetValue] men, share [This.alc_share.GetValue], kind [This.alc_kind.GetValue]"
+}
+
+# alc_withdraw_effect: the sender thought better of it. Scope: the sender.
+alc_withdraw_effect = {
+	log = "alc: [This.GetBestName] ([This.GetID]) sends nobody"
+	alc_forget_effect = yes
+}
+
+# alc_refuse_effect: the ally wants no contingent. Scope: the ally.
+alc_refuse_effect = {
+	log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) declines the men of [alc_sender.GetBestName] ([alc_sender.GetID])"
+	event_target:alc_sender = {
+		alc_forget_effect = yes
+		character_event = { id = alc.22 }
+	}
+}
+
+# alc_accept_effect: the ally wants the men. They leave, unless the war ended while it thought it
+# over. Scope: the ally.
+alc_accept_effect = {
+	if = {
+		limit = { alc_same_side_trigger = yes }
+		event_target:alc_sender = { alc_depart_effect = yes }
+	}
+	else = {
+		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) and [alc_host.GetBestName] ([alc_host.GetID]) share no war any more, nobody leaves"
+		event_target:alc_sender = { alc_forget_effect = yes }
+	}
+}
+
+# --- Marching and serving ------------------------------------------------------------------------
+
+# alc_depart_effect: the ally agreed. The men leave the levy, the ships are paid, the march and the
+# monthly check begin. Scope: the sender.
+alc_depart_effect = {
+	event_target:alc_host = {
+		primary_title = { save_event_target_as = alc_host_title }
+		export_to_variable = { which = alc_host_men value = realm_levies }
+		if = {
+			limit = { event_target:alc_sender = { is_variable_equal = { which = alc_kind value = 2 } } }
+			set_character_flag = alc_hosting
+		}
+	}
+	save_persistent_event_target = { name = alc_host_title scope = event_target:alc_host_title }
+	save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host }
+	set_variable = { which = alc_host_men which = event_target:alc_host }
+	set_character_flag = alc_marching
+	clr_character_flag = alc_month
+	set_character_flag = alc_month
+	set_variable = { which = alc_left which = alc_days }
+	set_variable = { which = alc_months value = 0 }
+	set_variable = { which = alc_spent value = 0 }
+	set_variable = { which = alc_result value = 0 }
+	set_variable = { which = alc_due which = alc_fee }
+	multiply_variable = { which = alc_due value = -1 }
+	wealth = alc_due
+	alc_count_levy_effect = yes
+	set_variable = { which = alc_levy which = alc_total }
+	set_variable = { which = alc_most which = alc_max }
+	clr_character_flag = alc_mustered
+	alc_first_step_effect = yes
+	alc_men_away_effect = yes
+	log = "alc: [This.alc_men.GetValue] men of [alc_sender.GetBestName] ([alc_sender.GetID]) leave for [alc_host.GetBestName] ([alc_host.GetID]), kind [This.alc_kind.GetValue], [This.alc_days.GetValue] days, ships [This.alc_fee.GetValue] gold"
+	character_event = { id = alc.21 }
+	# 33 days: the game counts levies anew on a month's first day, after that day's events.
+	character_event = { id = alc.40 days = 33 }
+}
+
+# alc_first_step_effect: the reduction that takes alc_men men out of the levy. global_levy_size adds up
+# with the ruler's other levy bonuses, so -0.1 took between 4 and 10 percent of the full levy in the 24
+# rulers of the test run, 6 on average (docs/ck2-notes.md). 1.8 times the part wanted takes enough
+# from three rulers in four; alc_muster_effect corrects it. Scope: the sender, after the levy is counted.
+alc_first_step_effect = {
+	set_variable = { which = alc_step which = alc_most }
+	subtract_variable = { which = alc_step which = alc_levy }
+	change_variable = { which = alc_step which = alc_men }
+	multiply_variable = { which = alc_step value = 18 }
+	if = {
+		limit = { check_variable = { which = alc_most value = 1 } }
+		divide_variable = { which = alc_step which = alc_most }
+	}
+	alc_whole_step_effect = yes
+}
+
+# alc_whole_step_effect: alc_step to the nearest whole number from 1 to 18. Scope: the sender.
+alc_whole_step_effect = {
+	change_variable = { which = alc_step value = 0.5 }
+	set_variable = { which = alc_rest which = alc_step }
+	modulo_variable = { which = alc_rest value = 1 }
+	subtract_variable = { which = alc_step which = alc_rest }
+	if = {
+		limit = { NOT = { check_variable = { which = alc_step value = 1 } } }
+		set_variable = { which = alc_step value = 1 }
+	}
+	if = {
+		limit = { check_variable = { which = alc_step value = 18 } }
+		set_variable = { which = alc_step value = 18 }
+	}
+}
+
+# alc_muster_effect: at the first monthly check, a month's first day has passed, and the holdings have
+# lost men. If they lost fewer than agreed, only so many go. The reduction then becomes what keeps just
+# the men who went out of the levy, and the others come home. A sender who has raised its own levies in
+# that first month raised the men it had promised with them, so nobody goes.
+# Scope: the sender, after alc_find_host_effect.
+alc_muster_effect = {
+	set_character_flag = alc_mustered
+	if = {
+		limit = { alc_levies_home_trigger = yes }
+		alc_count_levy_effect = yes
+		set_variable = { which = alc_back which = alc_levy }
+		subtract_variable = { which = alc_back which = alc_total }
+		set_variable = { which = alc_gap which = alc_most }
+		subtract_variable = { which = alc_gap which = alc_max }
+		log = "alc: [This.GetBestName] ([This.GetID]) could raise [This.alc_levy.GetValue] men of [This.alc_most.GetValue], now [This.alc_total.GetValue] of [This.alc_max.GetValue]: [This.alc_back.GetValue] fewer, for [This.alc_men.GetValue] agreed, step [This.alc_step.GetValue]"
+		if = {
+			limit = { NOT = { check_variable = { which = alc_back which = alc_men } } }
+			# To the nearest hundred, and a hundred at least.
+			set_variable = { which = alc_men which = alc_back }
+			change_variable = { which = alc_men value = 50 }
+			set_variable = { which = alc_rest which = alc_men }
+			modulo_variable = { which = alc_rest value = 100 }
+			subtract_variable = { which = alc_men which = alc_rest }
+			if = {
+				limit = { NOT = { check_variable = { which = alc_men value = 100 } } }
+				set_variable = { which = alc_men value = 100 }
+			}
+			alc_cost_effect = yes
+		}
+		# alc_step tenths took alc_gap men from the full levy; so many tenths take alc_men.
+		if = {
+			limit = {
+				check_variable = { which = alc_gap value = 1 }
+				check_variable = { which = alc_gap which = alc_men }
+			}
+			multiply_variable = { which = alc_step which = alc_men }
+			divide_variable = { which = alc_step which = alc_gap }
+			alc_whole_step_effect = yes
+		}
+		subtract_variable = { which = alc_back which = alc_men }
+		alc_refill_effect = yes
+		log = "alc: [This.alc_men.GetValue] men of [This.GetBestName] ([This.GetID]) go, step [This.alc_step.GetValue], [This.alc_back.GetValue] men too many come back"
+	}
+	else = {
+		log = "alc: [This.GetBestName] ([This.GetID]) has raised its levies, so nobody leaves"
+		set_variable = { which = alc_result value = 7 }
+		alc_settle_effect = yes
+	}
+}
+
+# alc_refill_effect: alc_back men return to their homes. alc_men_return fills about 15 percent of the
+# full levy a month (docs/ck2-notes.md), so it stays one to five months; fewer men than half of that
+# come back at the game's own pace. Scope: the sender, with alc_back and alc_most set.
+alc_refill_effect = {
+	remove_character_modifier = alc_men_return
+	set_variable = { which = alc_rest which = alc_back }
+	multiply_variable = { which = alc_rest value = 6.5 }
+	if = {
+		limit = { check_variable = { which = alc_most value = 1 } }
+		divide_variable = { which = alc_rest which = alc_most }
+	}
+	if = {
+		limit = { check_variable = { which = alc_rest value = 4.5 } }
+		add_character_modifier = { name = alc_men_return days = 155 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_rest value = 3.5 } }
+		add_character_modifier = { name = alc_men_return days = 124 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_rest value = 2.5 } }
+		add_character_modifier = { name = alc_men_return days = 93 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_rest value = 1.5 } }
+		add_character_modifier = { name = alc_men_return days = 62 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_rest value = 0.5 } }
+		add_character_modifier = { name = alc_men_return days = 31 }
+	}
+}
+
+# alc_men_away_effect: the sender's holdings raise fewer men by alc_step tenths, for 45 days; the
+# monthly check renews it, so it lapses by itself if that check ever stopped. A modifier the ruler
+# already has keeps its old date (docs/ck2-notes.md), so it comes off first. Scope: the sender.
+alc_men_away_effect = {
+	alc_men_home_effect = yes
+	if = {
+		limit = { check_variable = { which = alc_step value = 18 } }
+		add_character_modifier = { name = alc_men_away_18 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 17 } }
+		add_character_modifier = { name = alc_men_away_17 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 16 } }
+		add_character_modifier = { name = alc_men_away_16 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 15 } }
+		add_character_modifier = { name = alc_men_away_15 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 14 } }
+		add_character_modifier = { name = alc_men_away_14 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 13 } }
+		add_character_modifier = { name = alc_men_away_13 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 12 } }
+		add_character_modifier = { name = alc_men_away_12 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 11 } }
+		add_character_modifier = { name = alc_men_away_11 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 10 } }
+		add_character_modifier = { name = alc_men_away_10 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 9 } }
+		add_character_modifier = { name = alc_men_away_9 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 8 } }
+		add_character_modifier = { name = alc_men_away_8 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 7 } }
+		add_character_modifier = { name = alc_men_away_7 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 6 } }
+		add_character_modifier = { name = alc_men_away_6 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 5 } }
+		add_character_modifier = { name = alc_men_away_5 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 4 } }
+		add_character_modifier = { name = alc_men_away_4 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 3 } }
+		add_character_modifier = { name = alc_men_away_3 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 2 } }
+		add_character_modifier = { name = alc_men_away_2 days = 45 }
+	}
+	else_if = {
+		limit = { check_variable = { which = alc_step value = 1 } }
+		add_character_modifier = { name = alc_men_away_1 days = 45 }
+	}
+}
+
+# alc_men_home_effect: the holdings raise their full levy again. Scope: the sender.
+alc_men_home_effect = {
+	remove_character_modifier = alc_men_away_1
+	remove_character_modifier = alc_men_away_2
+	remove_character_modifier = alc_men_away_3
+	remove_character_modifier = alc_men_away_4
+	remove_character_modifier = alc_men_away_5
+	remove_character_modifier = alc_men_away_6
+	remove_character_modifier = alc_men_away_7
+	remove_character_modifier = alc_men_away_8
+	remove_character_modifier = alc_men_away_9
+	remove_character_modifier = alc_men_away_10
+	remove_character_modifier = alc_men_away_11
+	remove_character_modifier = alc_men_away_12
+	remove_character_modifier = alc_men_away_13
+	remove_character_modifier = alc_men_away_14
+	remove_character_modifier = alc_men_away_15
+	remove_character_modifier = alc_men_away_16
+	remove_character_modifier = alc_men_away_17
+	remove_character_modifier = alc_men_away_18
+}
+
+# alc_find_host_effect: the ally is the ruler who agreed, or, once that one is dead or landless,
+# whoever holds its main title. With neither, alc_host is the sender itself (alc_host_lost_trigger).
+# Scope: the sender.
+alc_find_host_effect = {
+	save_event_target_as = alc_sender
+	save_event_target_as = alc_host
+	if = {
+		limit = { persistent_event_target:alc_host_ruler = { is_alive = yes is_landed = yes } }
+		persistent_event_target:alc_host_ruler = { save_event_target_as = alc_host }
+	}
+	else_if = {
+		limit = { persistent_event_target:alc_host_title = { has_holder = yes } }
+		persistent_event_target:alc_host_title = {
+			holder_scope = { save_event_target_as = alc_host }
+		}
+		save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host }
+		if = {
+			limit = {
+				is_variable_equal = { which = alc_kind value = 2 }
+				NOT = { alc_host_lost_trigger = yes }
+			}
+			event_target:alc_host = { set_character_flag = alc_hosting }
+		}
+	}
+}
+
+# alc_arrive_effect: the men reach the ally, wherever its army is by now. Scope: the sender, after
+# alc_find_host_effect.
+alc_arrive_effect = {
+	alc_find_place_effect = yes
+	clr_character_flag = alc_marching
+	alc_spawn_effect = yes
+	log = "alc: the men of [alc_sender.GetBestName] ([alc_sender.GetID]) reach [alc_host.GetBestName] ([alc_host.GetID]) in [alc_place.GetName] ([alc_place.GetID])"
+	character_event = { id = alc.31 }
+	if = {
+		limit = { is_variable_equal = { which = alc_kind value = 2 } }
+		event_target:alc_host = { character_event = { id = alc.32 } }
+	}
+}
+
+# alc_spawn_effect: the contingent itself, alc_men men in alc_place, mustered by thousands and
+# hundreds, since the game takes no variable for the size of an army (docs/ck2-notes.md). Every
+# hundred holds 40 light foot, 25 heavy foot, 20 archers, 8 light horse and 7 pikemen, the make-up of
+# all the world's levies together in the 1067 save, from which most peoples differ little. merge makes
+# one army of them, together with the owner's own men there. The owner pays the upkeep through the
+# game: maintenance_multiplier = 1.5 is what raised levies cost (LEVY_MAINTENANCE_FACTOR,
+# vanilla/common/defines.lua; without the line an event army is free), and the game disbands the men at
+# peace. Scope: the sender; event_target:alc_host, event_target:alc_place.
+alc_spawn_effect = {
+	set_variable = { which = alc_rest which = alc_men }
+	while = {
+		limit = { check_variable = { which = alc_rest value = 1000 } }
+		alc_spawn_thousand_effect = yes
+		subtract_variable = { which = alc_rest value = 1000 }
+	}
+	while = {
+		limit = { check_variable = { which = alc_rest value = 100 } }
+		alc_spawn_hundred_effect = yes
+		subtract_variable = { which = alc_rest value = 100 }
+	}
+}
+alc_spawn_thousand_effect = {
+	if = {
+		limit = { is_variable_equal = { which = alc_kind value = 1 } }
+		spawn_unit = {
+			owner = THIS
+			province = event_target:alc_place
+			home = event_target:alc_place
+			troops = {
+				light_infantry = { 400 400 }
+				heavy_infantry = { 250 250 }
+				archers = { 200 200 }
+				light_cavalry = { 80 80 }
+				pikemen = { 70 70 }
+			}
+			earmark = alc_own
+			attrition = 1
+			maintenance_multiplier = 1.5
+			disband_on_peace = yes
+			merge = yes
+		}
+	}
+	else = {
+		event_target:alc_host = {
+			spawn_unit = {
+				owner = THIS
+				province = event_target:alc_place
+				home = event_target:alc_place
+				troops = {
+					light_infantry = { 400 400 }
+					heavy_infantry = { 250 250 }
+					archers = { 200 200 }
+					light_cavalry = { 80 80 }
+					pikemen = { 70 70 }
+				}
+				earmark = alc_lent
+				attrition = 1
+				maintenance_multiplier = 1.5
+				disband_on_peace = yes
+				merge = yes
+			}
+		}
+	}
+}
+alc_spawn_hundred_effect = {
+	if = {
+		limit = { is_variable_equal = { which = alc_kind value = 1 } }
+		spawn_unit = {
+			owner = THIS
+			province = event_target:alc_place
+			home = event_target:alc_place
+			troops = {
+				light_infantry = { 40 40 }
+				heavy_infantry = { 25 25 }
+				archers = { 20 20 }
+				light_cavalry = { 8 8 }
+				pikemen = { 7 7 }
+			}
+			earmark = alc_own
+			attrition = 1
+			maintenance_multiplier = 1.5
+			disband_on_peace = yes
+			merge = yes
+		}
+	}
+	else = {
+		event_target:alc_host = {
+			spawn_unit = {
+				owner = THIS
+				province = event_target:alc_place
+				home = event_target:alc_place
+				troops = {
+					light_infantry = { 40 40 }
+					heavy_infantry = { 25 25 }
+					archers = { 20 20 }
+					light_cavalry = { 8 8 }
+					pikemen = { 7 7 }
+				}
+				earmark = alc_lent
+				attrition = 1
+				maintenance_multiplier = 1.5
+				disband_on_peace = yes
+				merge = yes
+			}
+		}
+	}
+}
+
+# alc_upkeep_effect: who feeds the men this month. The game charges their upkeep to the army's owner,
+# so gold changes hands only when the other ruler owes it. The sender owes it, except that the ally
+# does from the third month of service on when it agreed to pay (alc_host_pays). A ruler without the
+# gold skips the month. Scope: the sender; event_target:alc_host.
+alc_upkeep_effect = {
+	set_variable = { which = alc_due which = alc_cost }
+	if = {
+		limit = { alc_host_owes_trigger = yes }
+		if = {
+			limit = { is_variable_equal = { which = alc_kind value = 1 } }
+			event_target:alc_host = { set_variable = { which = alc_due which = PREV } }
+			if = {
+				limit = { event_target:alc_host = { wealth = alc_due } }
+				log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) pays [alc_sender.GetBestName] ([alc_sender.GetID]) [This.alc_due.GetValue] gold for the month"
+				alc_host_pays_effect = yes
+			}
+			else = {
+				log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) cannot pay [alc_sender.GetBestName] ([alc_sender.GetID]) this month"
+			}
+		}
+	}
+	else_if = {
+		limit = { is_variable_equal = { which = alc_kind value = 2 } }
+		if = {
+			limit = { wealth = alc_due }
+			change_variable = { which = alc_spent which = alc_due }
+			log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) pays [alc_host.GetBestName] ([alc_host.GetID]) [This.alc_due.GetValue] gold for the month"
+			event_target:alc_host = {
+				set_variable = { which = alc_due which = PREV }
+				wealth = alc_due
+			}
+			multiply_variable = { which = alc_due value = -1 }
+			wealth = alc_due
+		}
+		else = {
+			log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) cannot pay [alc_host.GetBestName] ([alc_host.GetID]) this month"
+		}
+	}
+}
+
+# alc_host_pays_effect: the ally gives the sender alc_due gold.
+# Scope: the sender, with alc_due set; event_target:alc_host.
+alc_host_pays_effect = {
+	wealth = alc_due
+	event_target:alc_host = {
+		set_variable = { which = alc_due which = PREV }
+		multiply_variable = { which = alc_due value = -1 }
+		wealth = alc_due
+	}
+}
+
+# alc_month_effect: once a month from the day the men leave. Finds the ally again; ends the contract
+# when the two no longer fight on one side or the men are gone; otherwise brings the men a month
+# nearer, or settles a month's upkeep. Scope: the sender.
+alc_month_effect = {
+	alc_find_host_effect = yes
+	clr_character_flag = alc_month
+	set_character_flag = alc_month
+	if = {
+		limit = {
+			OR = {
+				alc_host_lost_trigger = yes
+				NOT = { alc_same_side_trigger = yes }
+			}
+		}
+		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) and [alc_host.GetBestName] ([alc_host.GetID]) share no war any more"
+		set_variable = { which = alc_result value = 2 }
+		alc_settle_effect = yes
+	}
+	else_if = {
+		limit = { alc_army_gone_trigger = yes }
+		set_variable = { which = alc_result value = 4 }
+		alc_settle_effect = yes
+	}
+	else = {
+		alc_find_war_effect = yes
+		if = {
+			limit = { NOT = { has_character_flag = alc_mustered } }
+			alc_muster_effect = yes
+		}
+		# Unless the muster has just ended the contract.
+		if = {
+			limit = { has_character_flag = alc_month }
+			alc_men_away_effect = yes
+			if = {
+				limit = { has_character_flag = alc_marching }
+				subtract_variable = { which = alc_left value = 30 }
+				if = {
+					limit = { NOT = { check_variable = { which = alc_left value = 1 } } }
+					alc_arrive_effect = yes
+				}
+			}
+			else = {
+				alc_upkeep_effect = yes
+				change_variable = { which = alc_months value = 1 }
+			}
+			character_event = { id = alc.40 days = 31 }
+		}
+	}
+}
+
+# --- The end -------------------------------------------------------------------------------------
+
+# alc_war_won_effect: a war ended with a victor. Settles every contingent sent for it (alc.41), as a
+# victory or a defeat of its own side. Scope: any; event_target:alc_attacker and alc_defender, the
+# war's leaders, and event_target:alc_victor, one of the two.
+alc_war_won_effect = {
+	any_playable_ruler = {
+		limit = { alc_for_this_war_trigger = yes }
+		if = {
+			limit = { persistent_event_target:alc_leader = { character = event_target:alc_victor } }
+			set_variable = { which = alc_result value = 1 }
+		}
+		else = { set_variable = { which = alc_result value = 3 } }
+		character_event = { id = alc.41 }
+	}
+}
+
+# alc_war_drawn_effect: a war ended without a victor. Scope and event targets as above, no alc_victor.
+alc_war_drawn_effect = {
+	any_playable_ruler = {
+		limit = { alc_for_this_war_trigger = yes }
+		set_variable = { which = alc_result value = 2 }
+		character_event = { id = alc.41 }
+	}
+}
+
+# alc_settle_effect: the men go home. An ally who commanded them rewards their ruler
+# (alc_reward_effect); the men are disbanded, and the survivors are back in the levy within a few
+# months (alc_refill_effect). The game does not tell how many survived, so two thirds of the men count
+# as survivors, and all of them if they never reached the ally. What the levy still misses then are the
+# losses, which it makes good at the game's own pace, as after any war.
+# Scope: the sender, with alc_result set, after alc_find_host_effect.
+alc_settle_effect = {
+	set_variable = { which = alc_prize value = 0 }
+	set_variable = { which = alc_gold value = 0 }
+	if = {
+		limit = {
+			has_character_flag = alc_marching
+			NOT = { is_variable_equal = { which = alc_result value = 7 } }
+		}
+		set_variable = { which = alc_result value = 6 }
+	}
+	else_if = {
+		limit = {
+			is_variable_equal = { which = alc_kind value = 2 }
+			NOT = { check_variable = { which = alc_result value = 5 } }
+			NOT = { alc_host_lost_trigger = yes }
+		}
+		alc_reward_effect = yes
+	}
+	disband_event_forces = alc_own
+	if = {
+		limit = {
+			is_variable_equal = { which = alc_kind value = 2 }
+			NOT = { alc_host_lost_trigger = yes }
+		}
+		event_target:alc_host = {
+			disband_event_forces = alc_lent
+			clr_character_flag = alc_hosting
+			character_event = { id = alc.43 }
+		}
+	}
+	alc_men_home_effect = yes
+	if = {
+		limit = {
+			NOT = { is_variable_equal = { which = alc_result value = 4 } }
+			NOT = { is_variable_equal = { which = alc_result value = 7 } }
+		}
+		set_variable = { which = alc_back which = alc_men }
+		if = {
+			limit = { NOT = { is_variable_equal = { which = alc_result value = 6 } } }
+			multiply_variable = { which = alc_back value = 0.67 }
+		}
+		# Before the muster, as many come back as have left the holdings by now, if any.
+		if = {
+			limit = { NOT = { has_character_flag = alc_mustered } }
+			alc_count_levy_effect = yes
+			if = {
+				limit = { alc_levies_home_trigger = yes }
+				set_variable = { which = alc_back which = alc_levy }
+				subtract_variable = { which = alc_back which = alc_total }
+			}
+			multiply_variable = { which = alc_max value = 1.05 }
+			if = {
+				limit = { check_variable = { which = alc_max which = alc_most } }
+				set_variable = { which = alc_back value = 0 }
+			}
+		}
+		alc_refill_effect = yes
+	}
+	log = "alc: contingent of [alc_sender.GetBestName] ([alc_sender.GetID]) for [alc_host.GetBestName] ([alc_host.GetID]) over: result [This.alc_result.GetValue], [This.alc_back.GetValue] men back, kind [This.alc_kind.GetValue], [This.alc_months.GetValue] months, prize [This.alc_prize.GetValue], gold [This.alc_gold.GetValue]"
+	alc_forget_effect = yes
+	character_event = { id = alc.42 }
+}
+
+# alc_reward_effect: what the ally gives for men it commanded, in place of the war contribution the
+# sender lost. Prestige: 100 times the men's part of the two armies (as they were on the day the men left), in full from six months of
+# service on; as much piety in a war against another faith. 100 is what most vanilla war reasons
+# share out by contribution (participation_scaled_prestige, vanilla/common/cb_types). Gold, from the
+# ally's treasury: what the sender spent on the men, and three months' upkeep on top after a victory.
+# No victor, or the men all lost: half the prestige and half of what was spent. Defeat: a quarter of
+# the prestige, no gold. Scope: the sender; event_target:alc_host.
+alc_reward_effect = {
+	set_variable = { which = alc_total which = alc_host_men }
+	change_variable = { which = alc_total which = alc_men }
+	# Divided first: a variable holds no more than about 2 million (docs/ck2-notes.md).
+	divide_variable = { which = alc_total value = 100 }
+	set_variable = { which = alc_prize which = alc_men }
+	divide_variable = { which = alc_prize which = alc_total }
+	set_variable = { which = alc_gold which = alc_spent }
+	if = {
+		limit = { NOT = { check_variable = { which = alc_months value = 6 } } }
+		multiply_variable = { which = alc_prize which = alc_months }
+		divide_variable = { which = alc_prize value = 6 }
+	}
+	if = {
+		limit = { is_variable_equal = { which = alc_result value = 1 } }
+		change_variable = { which = alc_gold which = alc_cost }
+		change_variable = { which = alc_gold which = alc_cost }
+		change_variable = { which = alc_gold which = alc_cost }
+	}
+	else_if = {
+		limit = { NOT = { is_variable_equal = { which = alc_result value = 3 } } }
+		multiply_variable = { which = alc_prize value = 0.5 }
+		multiply_variable = { which = alc_gold value = 0.5 }
+	}
+	else = {
+		multiply_variable = { which = alc_prize value = 0.25 }
+		set_variable = { which = alc_gold value = 0 }
+	}
+	set_variable = { which = alc_rest which = alc_prize }
+	modulo_variable = { which = alc_rest value = 1 }
+	subtract_variable = { which = alc_prize which = alc_rest }
+	set_variable = { which = alc_rest which = alc_gold }
+	modulo_variable = { which = alc_rest value = 1 }
+	subtract_variable = { which = alc_gold which = alc_rest }
+	prestige = alc_prize
+	if = {
+		limit = {
+			persistent_event_target:alc_foe = { NOT = { religion_group = event_target:alc_host } }
+		}
+		piety = alc_prize
+	}
+	# The ally pays no more than it has.
+	event_target:alc_host = {
+		export_to_variable = { which = alc_due value = wealth }
+	}
+	set_variable = { which = alc_due which = event_target:alc_host }
+	if = {
+		limit = { NOT = { check_variable = { which = alc_due value = 0 } } }
+		set_variable = { which = alc_due value = 0 }
+	}
+	if = {
+		limit = { check_variable = { which = alc_due which = alc_gold } }
+		set_variable = { which = alc_due which = alc_gold }
+	}
+	set_variable = { which = alc_gold which = alc_due }
+	alc_host_pays_effect = yes
+	event_target:alc_host = {
+		opinion = { modifier = alc_opinion_sent_men who = event_target:alc_sender years = 5 }
+	}
+}
+
+# alc_recall_effect: the sender calls the men home. An ally who commanded them gives nothing for them
+# and thinks less of the sender. Scope: the sender.
+alc_recall_effect = {
+	alc_find_host_effect = yes
+	set_variable = { which = alc_result value = 5 }
+	if = {
+		limit = {
+			is_variable_equal = { which = alc_kind value = 2 }
+			NOT = { alc_host_lost_trigger = yes }
+		}
+		event_target:alc_host = {
+			opinion = { modifier = alc_opinion_called_men_home who = event_target:alc_sender years = 1 }
+		}
+	}
+	alc_settle_effect = yes
+}
+
+# alc_forget_effect: clears what the sender keeps while a contingent is out. The variables the last
+# notice (alc.42) shows stay. Scope: the sender.
+alc_forget_effect = {
+	clr_character_flag = alc_sending
+	clr_character_flag = alc_marching
+	clr_character_flag = alc_by_sea
+	clr_character_flag = alc_defending
+	clr_character_flag = alc_offensive
+	clr_character_flag = alc_host_pays
+	clr_character_flag = alc_month
+	clr_character_flag = alc_mustered
+	clear_persistent_event_target = alc_host_ruler
+	clear_persistent_event_target = alc_host_title
+	clear_persistent_event_target = alc_leader
+	clear_persistent_event_target = alc_foe
+}
+
+# alc_inherit_effect: the sender died with a contingent out. Its heir takes the terms over, and takes
+# up the contract the next day (alc.36), once it holds the titles. An heir with a contingent of its
+# own keeps that one: the old one goes home. Scope: the dying sender (on_death fires before the
+# succession, .cwtools/on_actions.cwt).
+alc_inherit_effect = {
+	alc_find_host_effect = yes
+	if = {
+		limit = {
+			current_heir = {
+				NOT = { has_character_flag = alc_sending }
+				NOT = { character = event_target:alc_host }
+			}
+			NOT = { alc_host_lost_trigger = yes }
+		}
+		persistent_event_target:alc_host_title = { save_event_target_as = alc_host_title }
+		current_heir = {
+			set_variable = { which = alc_share which = PREV }
+			set_variable = { which = alc_kind which = PREV }
+			set_variable = { which = alc_men which = PREV }
+			set_variable = { which = alc_cost which = PREV }
+			set_variable = { which = alc_fee which = PREV }
+			set_variable = { which = alc_days which = PREV }
+			set_variable = { which = alc_left which = PREV }
+			set_variable = { which = alc_months which = PREV }
+			set_variable = { which = alc_spent which = PREV }
+			set_variable = { which = alc_host_men which = PREV }
+			set_variable = { which = alc_levy which = PREV }
+			set_variable = { which = alc_most which = PREV }
+			set_variable = { which = alc_step which = PREV }
+			set_character_flag = alc_mustered
+			set_character_flag = alc_sending
+			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host }
+			save_persistent_event_target = { name = alc_host_title scope = event_target:alc_host_title }
+			if = {
+				limit = { PREV = { has_character_flag = alc_marching } }
+				set_character_flag = alc_marching
+			}
+			if = {
+				limit = { PREV = { has_character_flag = alc_host_pays } }
+				set_character_flag = alc_host_pays
+			}
+			alc_men_away_effect = yes
+			character_event = { id = alc.36 days = 1 }
+		}
+		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) is dead; the heir takes over the men sent to [alc_host.GetBestName] ([alc_host.GetID])"
+	}
+	else = {
+		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) is dead; the men sent to [alc_host.GetBestName] ([alc_host.GetID]) go home"
+		event_target:alc_host = {
+			if = {
+				limit = { event_target:alc_sender = { is_variable_equal = { which = alc_kind value = 2 } } }
+				disband_event_forces = alc_lent
+				clr_character_flag = alc_hosting
+			}
+		}
+		disband_event_forces = alc_own
+	}
+	alc_forget_effect = yes
+}
+
+# alc_take_over_effect: the day after the old sender's death. The heir carries the contract on if it
+# rules and fights on the ally's side; otherwise the men go home. Scope: the heir.
+alc_take_over_effect = {
+	alc_find_host_effect = yes
+	if = {
+		limit = {
+			is_landed = yes
+			alc_same_side_trigger = yes
+		}
+		alc_find_war_effect = yes
+		clr_character_flag = alc_month
+		set_character_flag = alc_month
+		character_event = { id = alc.40 days = 31 }
+		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) takes over the men sent to [alc_host.GetBestName] ([alc_host.GetID])"
+	}
+	else = {
+		set_variable = { which = alc_result value = 2 }
+		alc_settle_effect = yes
+	}
+}
+
+# --- Test hooks ----------------------------------------------------------------------------------
+
+# alc_test_pick_a_effect to _d: an AI ruler takes the first to fourth option of its next events;
+# alc_test_pick_none_effect: its own choice again. Only the in-game tests call them
+# (tests/game/allied_contingents/). Scope: a character.
+alc_test_pick_a_effect = {
+	alc_test_pick_none_effect = yes
+	set_character_flag = alc_test_option_a
+}
+alc_test_pick_b_effect = {
+	alc_test_pick_none_effect = yes
+	set_character_flag = alc_test_option_b
+}
+alc_test_pick_c_effect = {
+	alc_test_pick_none_effect = yes
+	set_character_flag = alc_test_option_c
+}
+alc_test_pick_d_effect = {
+	alc_test_pick_none_effect = yes
+	set_character_flag = alc_test_option_d
+}
+alc_test_pick_none_effect = {
+	clr_character_flag = alc_test_option_a
+	clr_character_flag = alc_test_option_b
+	clr_character_flag = alc_test_option_c
+	clr_character_flag = alc_test_option_d
+}

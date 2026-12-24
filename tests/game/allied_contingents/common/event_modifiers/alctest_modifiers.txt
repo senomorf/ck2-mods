@@ -1,0 +1,6 @@
+# For the in-game tests of allied_contingents only (events/alctest_events.txt, case 9): the ruler's own
+# lands raise nobody.
+alctest_no_levy = {
+	icon = 31
+	global_levy_size = -5
+}
