@@ -49,3 +49,6 @@
 # can_use_cb without only_check_triggers: vanilla/ChangeLog.txt (its example); vanilla/decisions/jd_grace_decisions.txt
 # (free_tributary_cb); vanilla/events/HF_warrior_lodge_mission_events.txt (pagan_county_conquest)
 ^Missing only_check_triggers, expecting at least 1$
+# show_portrait in an option and portrait in an event, both = event_target:...: vanilla/events/HF_sainthood_events.txt
+^show_portrait is unexpected in option$
+^portrait is unexpected in character_event$
