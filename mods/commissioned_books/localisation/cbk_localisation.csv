@@ -50,6 +50,7 @@ EVTOPTB_cbk_3;On the history of my family.;;;;;;;;;;;;;x
 EVTOPTC_cbk_3;Back to the other subjects.;;;;;;;;;;;;;x
 EVTTITLE_cbk_4;The Author;;;;;;;;;;;;;x
 EVTDESC_cbk_4;These are the best authors I can afford who would take the work. The price covers parchment, scribes and binding, and the author's own fee.;;;;;;;;;;;;;x
+EVTDESC_cbk_4_chosen;[cbk_author_1.GetTitledFirstName] would take the work. The price covers parchment, scribes and binding, and the author's own fee.;;;;;;;;;;;;;x
 EVTDESC_cbk_4_none;I know of no one who can write such a book, is free and willing to write it for me, and asks a price I can pay.;;;;;;;;;;;;;x
 EVTOPTA_cbk_4;[cbk_author_1.GetTitledFirstName], from my court.;;;;;;;;;;;;;x
 EVTOPTA_cbk_4_chosen;[cbk_author_1.GetTitledFirstName] shall write it.;;;;;;;;;;;;;x

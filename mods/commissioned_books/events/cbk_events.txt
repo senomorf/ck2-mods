@@ -151,8 +151,13 @@ character_event = {
 	id = cbk.4
 	title = EVTTITLE_cbk_4
 	desc = {
+		text = EVTDESC_cbk_4_chosen
+		trigger = { has_character_flag = cbk_author_chosen has_character_flag = cbk_found_1 }
+	}
+	desc = {
 		text = EVTDESC_cbk_4
 		trigger = {
+			NOT = { has_character_flag = cbk_author_chosen }
 			OR = {
 				has_character_flag = cbk_found_1
 				has_character_flag = cbk_found_2
