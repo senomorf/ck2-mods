@@ -1,0 +1,49 @@
+# UI test: King Svend II of Denmark refuses to repay King Boleslaw II of Poland. Boleslaw means to
+# collect (gln.36), and finds Collect a Debt among his reasons for war on Svend.
+# Texts are the mod's own (mods/gold_loans/localisation/gln_localisation.csv). It starts from vanilla's
+# first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui gold_loans collect_debt
+launch -startgame -start_save=%SAVE%
+effects collect_debt_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (docs/ck2-notes.md)
+focus
+key grave               # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 762           # play Boleslaw
+key Return
+wait 3
+type game_paused false  # the console answers "Toggled paused state to false" (docs/ck2-notes.md)
+key Return
+wait 2
+key grave
+until 60 CK2TEST fired gln.36 root=762
+movetext 15 Then we shall come and collect it.
+wait 3
+shot refused            # gln.36: collect, more time, forgive
+clicktext 5 Then we shall come and collect it.
+until 20 CK2TEST chose gln.36 EVTOPTA_gln_36 root=762
+focus
+key grave
+wait 3
+type hello 101515       # open Svend's character screen
+key Return
+wait 3
+key grave
+wait 5
+move 56 384             # the first modifier on his screen: what he owes, and the broken promise
+wait 3
+shot debtor
+rclick 150 190          # Svend's portrait: the diplomacy menu
+seetext 15 Declare War
+shot menu
+clicktext 15 Declare War
+seetext 15 Collect a Debt
+clicktext 5 Collect a Debt
+movetext 5 Collect a Debt
+wait 3
+shot war                # its tooltip: what winning, losing and a white peace bring

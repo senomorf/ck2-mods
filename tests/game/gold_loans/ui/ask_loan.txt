@@ -1,0 +1,55 @@
+# UI test: as King Harold II of England, ask King Svend II of Denmark for a loan against a county, through
+# his diplomacy menu, then repay it among his own decisions (Repay Your Loan).
+# Texts are the mod's own (mods/gold_loans/localisation/gln_localisation.csv). It starts from vanilla's
+# first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui gold_loans ask_loan
+launch -startgame -start_save=%SAVE%
+effects ask_loan_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (docs/ck2-notes.md)
+focus
+key grave               # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 122           # play Harold
+key Return
+wait 3
+type hello 101515       # open Svend's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190          # Svend's portrait: the diplomacy menu
+movetext 15 Ask for a Loan
+wait 3
+shot menu
+clicktext 5 Ask for a Loan
+clicktext 15 Do it!
+until 20 CK2TEST took gln_ask_loan root=101515 from=122
+clicktext 15 100 gold.
+clicktext 15 In ten years.
+clicktext 15 A twentieth each year:
+clicktext 15 A county.
+seetext 15 Rather another pledge, or none.
+shot counties           # gln.6: Harold's own counties
+clicktext 5 Send it.    # the topmost county
+until 20 gln: signed: .*\(101515\) lent 100 to .*\(122\), who owes 150.* pledge 1
+seetext 15 A deal is a deal.
+shot agreed             # gln.12
+clicktext 5 A deal is a deal.
+wait 3
+move 56 384             # the first modifier on Svend's screen: gold lent out
+wait 3
+shot lender
+key F7
+wait 4
+scrolltext 60 250 200 Repay Your Loan
+movetext 15 Repay Your Loan
+wait 3
+shot repay              # the tooltip: the sum, the lender, the months left
+clicktext 5 @470 Repay Your Loan   # its button, at the end of the line
+until 20 CK2TEST took gln_repay_loan root=122
+until 20 gln: repaid: .*\(122\) paid 150

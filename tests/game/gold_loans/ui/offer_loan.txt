@@ -1,0 +1,75 @@
+# UI test: as King Harold II of England, offer King Svend II of Denmark a loan through his diplomacy menu,
+# page by page (gln.1 to gln.6), see his answer, then find the loan in the ledger (Go Over Your Loans,
+# gln.60) and forgive it.
+# Texts are the mod's own (mods/gold_loans/localisation/gln_localisation.csv). It starts from vanilla's
+# first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui gold_loans offer_loan
+launch -startgame -start_save=%SAVE%
+effects offer_loan_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (docs/ck2-notes.md)
+focus
+key grave               # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 122           # play Harold
+key Return
+wait 3
+type hello 101515       # open Svend's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190          # Svend's portrait: the diplomacy menu
+movetext 15 Offer a Loan
+wait 3
+shot menu               # the tooltip: what it does and what it needs
+clicktext 5 Offer a Loan
+clicktext 15 Do it!
+until 20 CK2TEST took gln_offer_loan root=101515 from=122
+seetext 15 A larger sum.
+shot sum                # gln.1: 40, 100, 200 or more
+clicktext 5 100 gold.
+seetext 15 In ten years.
+shot years              # gln.3
+clicktext 5 In five years.
+seetext 15 A twentieth each year:
+shot interest           # gln.4: the two sums to repay, 125 and 150, and the cost in piety
+clicktext 5 A twentieth each year:
+seetext 15 A county.
+movetext 5 A county.
+wait 3
+shot pledge             # gln.5: the tooltip says what Svend would answer
+clicktext 5 A county.
+seetext 15 Rather another pledge, or none.
+shot counties           # gln.6: up to three of Svend's counties, by name
+clicktext 5 Rather another pledge, or none.
+movetext 15 A ruler's word is enough. Send it.
+wait 3
+shot unsecured          # its tooltip: Svend would agree
+clicktext 5 A ruler's word is enough. Send it.
+until 20 gln: signed: .*\(122\) lent 100
+seetext 15 A deal is a deal.
+shot agreed             # gln.12
+clicktext 5 A deal is a deal.
+wait 3
+move 56 384             # the first modifier on Svend's screen: what he owes, and to whom
+wait 3
+shot debtor
+seetext 5 Owes 125
+key F7                  # Intrigue: the decisions list
+wait 4
+scrolltext 60 250 200 Go Over Your Loans
+seetext 15 Go Over Your Loans
+shot decisions
+clicktext 5 @470 Go Over Your Loans   # its button, at the end of the line
+until 20 CK2TEST took gln_review_loans root=122
+seetext 15 Let it stand.
+movetext 5 Forgive the debt.
+wait 3
+shot ledger             # gln.60: what Svend owes and until when
+clicktext 5 Forgive the debt.
+until 20 gln: forgiven: .*\(122\)
