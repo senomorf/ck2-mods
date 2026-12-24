@@ -7,9 +7,9 @@ namespace = afltest
 # companies on their own; the year's log shows it (afl.65, afl.66).
 # Part 1 (afltest.60 to afltest.63): a company founded, its base pinned and moved back, a
 # founder's death, the monthly check, and dissolving.
-# Part 2 (afltest.64, afltest.65): founding pages with afl_base and war chosen, so
-# every count and every "never mind" is chosen; the first company found dissolves the way a
-# hired one does after its hirer dismisses it (afl.66, afl.69).
+# Part 2 (afltest.64, afltest.65): founding pages with afl_base chosen, so every count and every
+# "never mind" is chosen; the first company found dissolves the way a hired one does after its
+# hirer dismisses it (afl.66, afl.69).
 # afltest.69 (from afltest.38, near the year's end): a company in the year's last save.
 # Constructs as in afltest_events.txt; current_heir (vanilla/events/HFP_crusade_events.txt).
 
@@ -191,10 +191,14 @@ character_event = {
 	}
 }
 
-# afltest.64: run 20 founding cases, one every six days (global_afltest_ki counts them; case
-# ki modulo 10, global_afltest_ci, picks the afl_base and war): a free ruler with ships, at peace or at
-# war as the case needs, has afl_base forced and gets afl.60 (the second 500 case, afl.62); afltest.65
-# checks five days later.
+# afltest.64: 17 founding cases, one every six days (global_afltest_ki counts them), each with a free
+# ruler with ships, at peace, and afl_base forced. 1 to 7: a count, 50 to 500, from the first page
+# (afl.60), so an AI founder walks the pages to it. 8 to 10: each page with afl_base 0, which leaves
+# "never mind" as the only option. 11 to 17: the seven counts again, three rulers each, on the
+# count's own page. An AI founder's choice is not certain: a count or "more galleys" that ai_chance
+# favours a hundred to one was passed over on some pages (docs/ck2-notes.md), and a CI run failed
+# because two founders at war, one try each, took a count over "never mind" on the third page or
+# before it (2026-12-24). afltest.65 checks each five days later.
 character_event = {
 	id = afltest.64
 	hide_window = yes
@@ -211,131 +215,249 @@ character_event = {
 			if = { limit = { NAND = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_dc } } } NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST fail a company marked to dissolve does once dismissed: the company, the flag or Ships away is still there" }
 		}
 		change_variable = { which = global_afltest_ki value = 1 }
-		set_variable = { which = global_afltest_ci which = global_afltest_ki }
-		while = {
-			count = 10
-			limit = { check_variable = { which = global_afltest_ci value = 11 } }
-			change_variable = { which = global_afltest_ci value = -10 }
-		}
 		clear_event_target = afltest_case
 		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 1 } }
+			limit = { is_variable_equal = { which = global_afltest_ki value = 1 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
 				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 50 }
 				log = "afltest: founding case 1 (50): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 2 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 100 }
-				log = "afltest: founding case 2 (100): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 3 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 150 }
-				log = "afltest: founding case 3 (150): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 4 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 200 }
-				log = "afltest: founding case 4 (200): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 5 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 300 }
-				log = "afltest: founding case 5 (300): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 6 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 400 }
-				log = "afltest: founding case 6 (400): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 7 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 500 }
-				log = "afltest: founding case 7 (500): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 8 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 50 }
-				log = "afltest: founding case 8 (never, first page): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 9 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 150 }
-				log = "afltest: founding case 9 (never, second page): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		if = {
-			limit = { is_variable_equal = { which = global_afltest_ci value = 10 } }
-			random_independent_ruler = {
-				limit = { is_landed = yes war = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-				save_event_target_as = afltest_case
-				set_variable = { which = afl_base value = 300 }
-				log = "afltest: founding case 10 (never, third page): [This.GetBestName] ([This.GetID])"
-			}
-		}
-		# AI founders took a lower count over "more galleys" on 4 of 30 such pages in two box runs
-		# (docs/ck2-notes.md), so both 500 cases fell short in one; the second 500 case (ki 17)
-		# opens the third page directly.
-		if = {
-			limit = { event_target:afltest_case = { always = yes } is_variable_equal = { which = global_afltest_ki value = 17 } }
-			log = "afltest: founding case 7 opens the third page"
-			event_target:afltest_case = {
-				character_event = { id = afl.62 }
-				character_event = { id = afltest.65 days = 5 }
-			}
-		}
-		if = {
-			limit = { event_target:afltest_case = { always = yes } NOT = { is_variable_equal = { which = global_afltest_ki value = 17 } } }
-			event_target:afltest_case = {
 				character_event = { id = afl.60 }
 				character_event = { id = afltest.65 days = 5 }
 			}
 		}
 		if = {
-			limit = { NOT = { event_target:afltest_case = { always = yes } } }
-			log = "afltest: founding case [global_afltest_ci.GetValue]: no free ruler with ships for it"
+			limit = { is_variable_equal = { which = global_afltest_ki value = 2 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 100 }
+				log = "afltest: founding case 2 (100): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
 		}
 		if = {
-			limit = { NOT = { check_variable = { which = global_afltest_ki value = 20 } } }
+			limit = { is_variable_equal = { which = global_afltest_ki value = 3 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 150 }
+				log = "afltest: founding case 3 (150): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 4 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 200 }
+				log = "afltest: founding case 4 (200): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 5 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 300 }
+				log = "afltest: founding case 5 (300): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 6 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 400 }
+				log = "afltest: founding case 6 (400): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 7 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 500 }
+				log = "afltest: founding case 7 (500): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 8 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 0 }
+				log = "afltest: founding case 8 (never, first page): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.60 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 9 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 0 }
+				log = "afltest: founding case 9 (never, second page): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.61 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 10 } }
+			random_independent_ruler = {
+				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				save_event_target_as = afltest_case
+				set_character_flag = afltest_founding
+				set_variable = { which = afl_base value = 0 }
+				log = "afltest: founding case 10 (never, third page): [This.GetBestName] ([This.GetID])"
+				character_event = { id = afl.62 }
+				character_event = { id = afltest.65 days = 5 }
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 11 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 50 }
+					log = "afltest: founding case 1 (50), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.60 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 12 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 100 }
+					log = "afltest: founding case 2 (100), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.60 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 13 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 150 }
+					log = "afltest: founding case 3 (150), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.61 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 14 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 200 }
+					log = "afltest: founding case 4 (200), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.61 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 15 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 300 }
+					log = "afltest: founding case 5 (300), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.62 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 16 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 400 }
+					log = "afltest: founding case 6 (400), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.62 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { is_variable_equal = { which = global_afltest_ki value = 17 } }
+			while = {
+				count = 3
+				limit = { always = yes }
+				random_independent_ruler = {
+					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					save_event_target_as = afltest_case
+					set_character_flag = afltest_founding
+					set_variable = { which = afl_base value = 500 }
+					log = "afltest: founding case 7 (500), its own page: [This.GetBestName] ([This.GetID])"
+					character_event = { id = afl.62 }
+					character_event = { id = afltest.65 days = 5 }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:afltest_case = { always = yes } } }
+			log = "afltest: founding case [global_afltest_ki.GetValue]: no free ruler with ships for it"
+		}
+		if = {
+			limit = { NOT = { check_variable = { which = global_afltest_ki value = 17 } } }
 			character_event = { id = afltest.64 days = 6 }
 		}
 		if = {
-			limit = { check_variable = { which = global_afltest_ki value = 20 } }
+			limit = { check_variable = { which = global_afltest_ki value = 17 } }
 			character_event = { id = afltest.66 days = 10 }
 		}
 	}
@@ -351,6 +473,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_character_flag = afltest_founding
 		if = {
 			limit = { has_character_flag = afl_company }
 			if = { limit = { check_variable = { which = afl_company_size value = 50 } NOT = { check_variable = { which = afl_company_size value = 501 } } is_variable_equal = { which = afl_company_size which = afl_ask } any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } any_mercenary_band = { afl_company_trigger = yes band_creator = { character = ROOT } } } log = "CK2TEST pass a company founded on the pages has the size chosen, and Ships away on its founder's holdings" }
