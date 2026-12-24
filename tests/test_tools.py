@@ -165,6 +165,34 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("zz_selftest/events/zzt_events.txt", names)
         self.assertNotIn("zz_selftest/PREFIX", names)
 
+    def test_package_bundle(self) -> None:
+        r = run("tools/package.py", "--bundle")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        import zipfile
+
+        out = ROOT / "dist" / "ck2-mods-bundle.zip"
+        self.addCleanup(out.unlink, missing_ok=True)
+        names = zipfile.ZipFile(out).namelist()
+        self.assertEqual(len(names), len(set(names)))
+        for mod in (p.name for p in (ROOT / "mods").iterdir() if p.is_dir() and not p.name.startswith("_")):
+            self.assertIn(f"{mod}.mod", names)
+        self.assertIn("zz_selftest/events/zzt_events.txt", names)
+        self.assertFalse([n for n in names if n.startswith("_") or n.endswith(("/PREFIX", ".gitkeep"))])
+
+    def test_same_file_in_two_mods(self) -> None:
+        other = ROOT / "mods" / "zz_selftest2"
+        self.addCleanup(shutil.rmtree, other, ignore_errors=True)
+        (other / "events").mkdir(parents=True)
+        (other / "README.md").write_text("not a game file\n")
+        code, out = self.lint()
+        self.assertEqual(code, 0, out)
+        # Windows and the game's own lookups ignore case.
+        (other / "events" / "ZZT_events.txt").write_text("namespace = zzo\n")
+        code, out = self.lint()
+        self.assertEqual(code, 1, out)
+        self.assertIn("zzt_events.txt: same path in another mod", out)
+        self.assertIn("mods/zz_selftest2/events/ZZT_events.txt", out)
+
     def test_errorlog_filter(self) -> None:
         with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False) as f:
             f.write("[eventmanager.cpp:1]: Unknown event zzt.9\n[x.cpp:2]: unrelated\n[eventmanager.cpp:1]: Unknown event zzt.9\n")
@@ -294,6 +322,34 @@ class HarnessTest(unittest.TestCase):
             self.assertIn('log = "CK2TEST fired zzu.1', (dest / "events" / "zzu_events.txt").read_text())
         import harness
         self.assertEqual(harness.declared_checks(tests), {"a"})
+
+    def test_reports_of_mods_run_together(self) -> None:
+        """In one game with several mods, each report reads its own tests' lines only."""
+        for name in ("zz_one", "zz_two"):
+            mod, tests = ROOT / "mods" / name, ROOT / "tests" / "game" / name
+            for d in (mod, tests):
+                self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+            (mod / "events").mkdir(parents=True)
+            (tests / "events").mkdir(parents=True)
+            (tests / "events" / f"{name}_events.txt").write_text(
+                'immediate = { log = "CK2TEST pass a: [This.GetID]" log = "CK2TEST fail b" log = "CK2TEST done" }\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "zz_one"
+            r = run("tools/harness.py", "install", "zz_one", str(dest))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            text = (dest / "events" / "zz_one_events.txt").read_text()
+            self.assertIn('log = "CK2TEST:zz_one pass a: [This.GetID]" log = "CK2TEST:zz_one fail b" log = "CK2TEST:zz_one done"', text)
+            log = Path(tmp) / "game.log"
+            log.write_text("".join(f"[effectimplementation.cpp:1]: EVENT [1067.1.2]:{line}\n" for line in (
+                "CK2TEST:zz_one pass a: 7", "CK2TEST:zz_one pass b", "CK2TEST:zz_one done",
+                "CK2TEST:zz_two pass a: 8", "CK2TEST:zz_two fail b")))
+            r = run("tools/harness.py", "report", "zz_one", str(log))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertNotIn("(x2)", r.stdout)
+            r = run("tools/harness.py", "report", "zz_two", str(log))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("FAIL: b", r.stdout)
+            self.assertIn("did not log CK2TEST done", r.stdout)
 
     def test_report(self) -> None:
         mod, tests = ROOT / "mods" / "zz_harnesstest", ROOT / "tests" / "game" / "zz_harnesstest"

@@ -1,6 +1,7 @@
 # Runtime smoke (roadmap #13, steps 2 to 4): play an in-game year with each changed mod on the
 # fleet runner, from a save vanilla made or one the mod's previous version made, and fail on new
-# error.log lines that name the mod or failed in-game tests. See tools/campaign.sh and
+# error.log lines that name the mod or failed in-game tests. Then play the year once more with every
+# mod of the repository loaded in the same game (#84). See tools/campaign.sh and
 # docs/test-pipeline.md.
 name: campaign
 on:
@@ -66,6 +67,7 @@ jobs:
           restore-keys: |
             campaign-${{ steps.host.outputs.sig }}-${{ hashFiles('tools/campaign.sh', 'tools/campaign/**') }}-
       - name: Play a year with the changed mods
+        id: play
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           EVENT: ${{ github.event_name }}
@@ -92,7 +94,17 @@ jobs:
             export CAMPAIGN_BASE=$BASE_SHA
           fi
           export CAMPAIGN_CACHE=$PWD/.campaign-cache
+          echo ran=true >> "$GITHUB_OUTPUT"
           tools/campaign.sh "${mods[@]}"
+      # Vanilla's part comes from the cache the step above just filled. Runs even when a mod failed
+      # on its own: the reports then say whether the others mind.
+      - name: Play a year with every mod at once
+        if: ${{ !cancelled() && steps.play.outputs.ran == 'true' }}
+        env:
+          CK2_EXPECT_DLC: ${{ vars.CK2_EXPECT_DLC }}
+        run: |
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
+          tools/campaign.sh --together
       - name: Save the campaign cache
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.campaign-cache/vanilla/start.ck2') != '' }}
         uses: actions/cache/save@v6

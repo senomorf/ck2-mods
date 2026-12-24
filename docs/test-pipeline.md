@@ -21,6 +21,7 @@ What comes next, from runtime checks to save loading, is planned in #13.
 | Static with the game's files (`linux static` job) | the fleet runner, against its game copy at `/game` | the same lint and cross-references, with all of vanilla's names; CWTools in CI | working: lint, cross-references and CWTools `--strict` (red run on #14: `CW262` for an unknown effect) |
 | Linux smoke (`tools/smoke.sh`) | the homelab fleet's runner, `linux smoke` job | anything the game itself logs at boot: parse errors, unknown keys, broken references | working: green and red runs on same-repo PRs (#10); see [Linux runner](#linux-runner) |
 | Linux campaign (`tools/campaign.sh`) | the fleet runner, `linux campaign` job (`campaign.yml`) | errors the game logs while it plays a year with the mod, and loading a save made without it. Not runtime script faults: dividing by a zero variable and an unsaved event target logged nothing ([red run](https://github.com/senomorf/ck2-mods/actions/runs/43486984204/job/132097929990) on #17); in-game tests catch what those break | working: [green run](https://github.com/senomorf/ck2-mods/actions/runs/43468936925/job/132035403675) on #15 with `allied_fleets` (red run pending); see [Campaign test](#campaign-test) |
+| All mods together (`--together` in `tools/campaign.sh` and `tools/smoke.sh`) | the fleet runner, a step of the `linux campaign` and `linux smoke` jobs | mods that work alone but break each other: every mod loaded in one game, each with its in-game tests | see [All mods together](#all-mods-together) (#84) |
 | Windows smoke (`tools/smoke.ps1`) | the owner's PC (Polaris), by hand | same, on the Windows build | script written; launch arguments unverified; no runner planned |
 | In-game tests (`tools/harness.py`, `tests/game/<mod>/`) | the `linux campaign` job, in each mod's run | events that never fire, effects that don't do what they should: test events check the mod's state and log pass or fail | working: first [run](https://github.com/senomorf/ck2-mods/actions/runs/43475355959) (#18) fired all 3 `allied_fleets` events (afl.1 20 times, afl.2 15, afl.3 5) and passed 35 checks; the [red run](https://github.com/senomorf/ck2-mods/actions/runs/43486984204/job/132097929990) on #17 failed on a deliberately broken check, 20 times |
 
@@ -122,6 +123,26 @@ lines, a copy with an unknown effect 4. In the job, 2026-11-13: [green](https://
 24 s, mod named, 0 new lines) and [red](https://github.com/senomorf/ck2-mods/actions/runs/43420596435/job/131869314332) on throwaway #12, whose one new line was
 `Unknown effect-type: "afl_no_such_effect" at  file: events/afl_events.txt line: 16`.
 
+## All mods together
+
+Each mod is released on its own, but they are meant to be played together (owner, 2026-11-28), so
+whenever a job runs any mod it also runs all of them at once (#84):
+
+- `tools/smoke.sh --together` boots the game with every mod and fails on any new `error.log` line.
+  Its version label (`smoke-linux` artifact, `all-mods/_together/version.png`) is the one that
+  multiplayer players see with the bundle installed.
+- `tools/campaign.sh --together` loads vanilla's save with every mod and plays the same year. All
+  the mods' in-game tests run in that one game, so they also meet each other's events, wars and
+  modifiers. Then each mod gets its own checks, from the shared logs and save: error lines that name
+  it, its harness report, its log checks and its save checks. Reports are in the `campaign-linux`
+  artifact, `all-mods/_together/`, one folder per mod. The harness names the mod in each test line
+  (`CK2TEST:<mod> pass <check>`), so one mod's failure never shows up in another's report.
+- `tools/lint.py` fails when two mods hold a file at the same path, for example an override of the
+  same vanilla file: the game would load one and silently drop the other.
+
+A mod that passes alone and fails here is a compatibility problem, or a test that assumes nothing
+else happens in the game. Fix the first in the mod and the second in the test.
+
 ## Campaign test
 
 `tools/campaign.sh` plays the game for a year (#13, step 2). `.github/workflows/campaign.yml` runs it
@@ -163,7 +184,7 @@ the start of every option, `CK2TEST took <decision>` in every decision's `effect
 the game date (`EVENT [1067.1.2]:CK2TEST fired afl.1 root=<id>`). The copy also gets the files
 under `tests/game/<mod>/`, laid out like the mod (`events/`, `common/on_actions/`). Those are test
 events: they set up a situation, fire the mod's events, and log `CK2TEST pass <check>` or `CK2TEST
-fail <check>`, then `CK2TEST done`. A check's name is the text before the first `: `, so a failure
+fail <check>`, then `CK2TEST done` (the copy adds the mod's name, `CK2TEST:<mod> pass <check>`). A check's name is the text before the first `: `, so a failure
 can add values after it (`CK2TEST fail gold moves: [Root.afltest_paid.GetValue]`). A check that a
 test file names but that never reports fails the run (#38, step 2). `tests/game/<mod>/log_checks.txt`
 adds checks on the counts: `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`, `count chose
