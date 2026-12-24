@@ -1,0 +1,42 @@
+# UI test: Invite Everyone to a Carouse, as the Byzantine emperor Konstantinos X (1732). With the
+# Carousing focus the decision is in the decisions list, and one click runs it and opens the summary.
+# The without_focus screenshot shows the list before he takes the focus: the decision must not be in
+# it, which no step checks. Needs Way of Life. It starts from vanilla's first day, 1066.9.15
+# (docs/test-pipeline.md, "UI tests"). On the box:
+#   tools/box-run.sh tools/campaign.sh --ui carousing_invites invite_everyone
+launch -startgame -start_save=%SAVE%
+effects invite_everyone_effects.txt
+until 300 Launching SINGLEPLAYER-game
+dlc Way of Life
+wait 25                # at 10 s, a freshly started box lost the console key (allied_fleets' tests)
+focus
+key grave              # the console
+wait 3
+type play 1732
+key Return
+wait 4
+key grave
+wait 4
+key F7                 # Intrigue: the decisions list
+wait 4
+shot without_focus
+key F7
+wait 3
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+until 20 uitest: ready
+key grave
+wait 4
+key F7
+wait 4
+scrolltext 60 250 200 Invite Everyone to a Carouse
+shot decision
+clicktext 5 @470 Invite Everyone to a Carouse   # its button
+until 20 CK2TEST took cinv_invite_everyone root=1732
+until 20 CK2TEST fired cinv.1
+seetext 15 Let the wine flow!
+shot summary
+clicktext 5 Let the wine flow!
+until 20 CK2TEST chose cinv.1 EVTOPTA_cinv_1 root=1732

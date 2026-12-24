@@ -1,0 +1,5 @@
+# Setup for the summary UI test (summary.txt), run by the console's `run` as the player, whose
+# scope such a run has (docs/ck2-notes.md): runs the decision's effect, since the decision itself
+# needs Way of Life's Carousing focus.
+log = "uitest: inviting everyone for [This.GetBestName] ([This.GetID])"
+cinv_invite_everyone_effect = yes
