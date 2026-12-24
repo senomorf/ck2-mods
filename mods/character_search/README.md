@@ -2,13 +2,13 @@
 
 Finds every character who has any of several traits, such as Genius, Quick or Attractive, and lists them in the game's own Find Characters window. Comes with four ready searches (spouses, commanders, councillors, kin abroad) and three searches of your own, saved in your game.
 
-**Status:** v0.1, built for issue #72. Nothing below has been tested in game by a player. The in-game tests run every menu option and check every search on an AI ruler. Box probes confirmed what it rests on: Find Characters' search box finds a mod trait by its shown name, or part of it, and only where the viewer is allowed to see that trait (`docs/ck2-notes.md`).
+**Status:** v0.1, built for issue #72. Automated tests play it in the real game: they take every menu option and check every search on an AI ruler, and UI tests click through it as a player would, from the Decisions list to the marked people in Find Characters (`tests/game/character_search/`). No person has played with it yet. It rests on two things checked in the game: Find Characters' search box finds a mod trait by its shown name, or part of it, and only where the viewer is allowed to see that trait (`docs/ck2-notes.md`).
 
 ## What it does
 
 - **Searches by several traits at once.** A search finds characters with *any* of its traits. Vanilla's Find Characters matches one trait name at a time.
 - **Ready searches:**
-  - *Spouses:* unmarried and not betrothed, with a trait children can inherit (Genius, Quick, Attractive, Strong).
+  - *Spouses:* unmarried, not betrothed and free to marry (so no monks, nor bishops of a faith whose priests stay single), with a trait children can inherit (Genius, Quick, Attractive, Strong). Children count too, since they can be betrothed; the window's *Adult* filter leaves them out.
   - *Commanders:* any leadership trait (Inspiring Leader, Organizer, Defender, and so on), the top two tiers of a martial education, or the Strategist lifestyle.
   - *Councillors:* the top two tiers of any education.
   - *Kin abroad:* members of your dynasty outside your realm, to marry off or invite.
@@ -42,9 +42,9 @@ Why the Decisions list: an event window shows only four options, so picking amon
 
 - **Typing `sought` each time.** The mod cannot open Find Characters or fill its search box for you [Inference: no effect or GUI hook for either found in `.cwtools/` or `vanilla/interface/`]. Whether the window's *Save Filters* keeps the search text is not yet known.
 - **Search All.** The window opens on *Search Realm*, which hides marked characters outside your realm until you press *Search All*.
-- **"Would join after a gift"** (a character who refuses an invitation now but would accept after you send gold): the mod adds nothing for this, and leaves it to the invitation icon that Find Characters already shows on each row (owner's choice, 2026-12-24). The game decides invitations in code that script cannot read [Inference], so a search cannot use the answer as a condition.
+- **"Would join after a gift"** (a character who refuses an invitation now but would accept after you send gold): the mod adds nothing for this, since Find Characters already shows it (owner's choice, 2026-12-24). A small icon at the bottom right of the portrait is yellow for these people, and its tooltip says that a bag of gold might convince them; red means that they would refuse. The game decides invitations in code that script cannot read [Inference], so a search cannot use the answer as a condition.
 - **Multiplayer:** each player who searches gets a mark of their own, shown only to them, so players don't see or replace each other's results. There are eight marks; a ninth player searching at the same time is told that none is free. A mark is tied to the character, so after succession the heir takes a new one on their first search.
-- **Speed:** each search checks every living character once [Inference: a few seconds at most even late in a game; to confirm in play].
+- **Speed:** each search checks every living character once. At the 1066 start the result came within about two seconds on the test machine; late in a game, with more people alive, it may take longer [Inference].
 - **Removing the mod:** the game's own notes warn that removing traits breaks old saves (`vanilla/common/traits/traits.info`), because a save stores traits by number. Take *Clear Search Marks* and save before removing the mod; with no mark left in the save it should load [Inference, not tested].
 - **Other mods that add traits:** the same notes say new traits must come last. This mod's file sorts after vanilla's, so existing saves keep their traits. Adding or removing another trait mod in the middle of a game can still shift the numbers.
 
