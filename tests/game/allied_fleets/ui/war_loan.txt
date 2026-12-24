@@ -1,0 +1,74 @@
+# UI test (#60, step 1): a whole war loan, from both sides. As King Harald IV of Norway, at war with
+# England, ask his ally King Svend II of Denmark for ships and take 50; the ships come, and the first
+# month's margin is paid. Then as Svend, recall them from the decisions list; the next monthly check
+# sends them home. Harald and not Harold of England, who in observe runs loses his war within months.
+# It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui allied_fleets war_loan
+launch -startgame -start_save=%SAVE%
+effects war_loan_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 102531       # play Harald
+key Return
+wait 3
+type hello 101515      # open Svend's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190         # Svend's portrait: the diplomacy menu
+clicktext 15 Ask for Ships
+clicktext 15 Do it!
+until 20 CK2TEST took afl_ask_war_loan root=101515 from=102531
+movetext 15 50 galleys, for   # afl.10
+shot counts
+clicktext 5 50 galleys, for
+until 20 afl: war loan of 50 galleys
+wait 3
+shot arrived           # afl.12: the galleys await orders
+clicktext 10 Excellent.
+wait 2
+key grave
+wait 3
+type game_speed 4
+key Return
+wait 2
+type game_paused false
+key Return
+until 240 afl: margin of 1.5
+type game_paused true
+key Return
+wait 2
+type run ck2test_effects.txt   # what the loan has left on the two
+key Return
+until 10 uitest: the borrower has the lent fleet: yes
+until 5 uitest: the lender's holdings have Ships away: yes
+type play 101515       # play Svend
+key Return
+wait 3
+key grave
+wait 4
+key F7                 # Intrigue: the decisions list
+wait 4
+scrolltext 60 250 200 Recall Our Ships   # below the fold when the other mods add decisions
+movetext 5 @470 Recall Our Ships   # its button, at the row's right end; its tooltip
+wait 3
+shot recall
+clicktext 5 @470 Recall Our Ships
+until 20 recalls the ships
+wait 2
+key grave
+wait 3
+type game_paused false
+key Return
+until 240 afl: war loan over: the lender recalled the ships
+until 5 afl: war loan ended
+wait 3
+shot ended             # afl.23: the ships are home
