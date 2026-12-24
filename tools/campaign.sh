@@ -96,6 +96,11 @@
 #                           console's `run ck2test_effects.txt` reads it
 #
 # Env: CK2_GAME_DIR, CK2_USER_DIR  as for tools/smoke.sh
+#      CK2_STEAM_IPC               set by a runner with an offline Steam: the game connects to it and
+#                                  counts its DLC (tools/steam-bridge.sh); the run refuses to start
+#                                  when that Steam is missing. Empty: the game runs without Steam
+#      CK2_EXPECT_DLC              the DLC the harness's report requires (docs/dlc-testing.md);
+#                                  default `all` with Steam, none without
 #      CAMPAIGN_OUT                reports (default campaign-reports/ in the repo)
 #      CAMPAIGN_START, CAMPAIGN_END  dates (default 1067.1.1 and 1068.1.1: the 1066 start's first two
 #                                  yearly autosaves)
@@ -155,6 +160,13 @@ for t in Xvfb xdotool xwd xwdtopnm pnmtopng; do
 done
 if pgrep -x ck2 >/dev/null; then echo "campaign: ck2 is already running" >&2; exit 2; fi
 unshare -rn true 2>/dev/null || { echo "campaign: cannot give the game a network namespace (unshare -rn)" >&2; exit 2; }
+# shellcheck source=tools/steam-bridge.sh
+. "$repo/tools/steam-bridge.sh"
+steam_start campaign || { echo "::error title=no Steam on this runner::the DLC can't be tested (docs/dlc-testing.md, When DLC is missing)"; exit 2; }
+if [ "$steam" = on ]; then
+  export CK2_EXPECT_DLC=${CK2_EXPECT_DLC:-all}
+  echo "campaign: the game uses this runner's offline Steam; DLC expected: $CK2_EXPECT_DLC"
+fi
 
 export DISPLAY=:${CAMPAIGN_DISPLAY:-98} SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-dummy} LIBGL_ALWAYS_SOFTWARE=1
 Xvfb "$DISPLAY" -screen 0 1280x720x24 -nolisten tcp -noreset >/dev/null 2>&1 &
@@ -545,7 +557,7 @@ start() {
   n=0 result=ok
   rm -rf "$dest" "$ud/logs"; mkdir -p "$dest"
   write_settings
-  (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec unshare -rn ./ck2 -skiplauncher -debugscripts "$@") \
+  (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "${in_net[@]}" ./ck2 -skiplauncher -debugscripts "$@") \
     > "$dest/stdout.log" 2>&1 &
   pid=$!
   watch_ticks &
@@ -613,7 +625,9 @@ control_year() {
   result=$keep
 }
 
+# Runs with Steam keep their saves apart: what vanilla writes depends on which DLC are active.
 cache=${CAMPAIGN_CACHE:-}
+if [ -n "$cache" ] && [ "$steam" = on ]; then cache=$cache/dlc; fi
 
 # mod_names MOD: what an error.log line about the mod mentions: its folder, prefix or a file's name.
 mod_names() {
