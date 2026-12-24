@@ -103,6 +103,33 @@ class ToolsTest(unittest.TestCase):
             self.assertIn("the probe did not report", r.stdout)
             self.assertIn("unknown DLC", report(base + dlc, "Way of Lyfe").stdout)
 
+            # The DLC alone (tools/campaign.sh, watch_dlc): nothing until every name is in the log.
+            def count(expect: str) -> subprocess.CompletedProcess:
+                return subprocess.run([sys.executable, "tools/harness.py", "dlc", str(log)],
+                                      cwd=ROOT, capture_output=True, text=True, env=dict(env, CK2_EXPECT_DLC=expect))
+
+            report(base + dlc[:-1], None)
+            r = count("all")
+            self.assertEqual((r.returncode, r.stdout), (3, ""), r.stderr)
+            report(base + dlc, None)
+            r = count("")
+            self.assertEqual((r.returncode, r.stdout), (0, f"DLC active: 1 of {len(harness.DLC_NAMES)}: Way of Life\n"))
+            r = count("all")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("expected DLC not active: The Sword of Islam", r.stdout)
+
+    def test_dlc_probe_mod(self) -> None:
+        """The probe as a mod of its own (tools/campaign.sh --dlc) holds what every install adds."""
+        import harness
+
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run("tools/harness.py", "probe", str(Path(tmp) / "ck2dlc"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            files = {str(f.relative_to(Path(tmp) / "ck2dlc")): f.read_text(encoding="latin-1")
+                     for f in (Path(tmp) / "ck2dlc").rglob("*") if f.is_file()}
+            self.assertEqual(files, harness.dlc_probe_files())
+            self.assertIn('path = "mod/ck2dlc"', (Path(tmp) / "ck2dlc.mod").read_text())
+
     def test_template_lints_clean(self) -> None:
         code, out = self.lint()
         self.assertEqual(code, 0, out)

@@ -59,6 +59,10 @@ tools/campaign.sh --together installs it as a mod of its own when all of them ar
 The report lists the DLC the probe saw. With env CK2_EXPECT_DLC set (a comma-separated list of
 DLC_NAMES, or `all`), it also fails when one of them is off or the probe never reported, so a run
 on a runner meant to have DLC can't pass on one that lost it. Unset, DLC never fails a run.
+Two commands for the DLC alone (tools/campaign.sh, watch_dlc and --dlc):
+  probe DEST   a mod that holds only the probe: the folder DEST and its descriptor DEST.mod
+  dlc LOG      print the report's DLC line for LOG; exit 1 when an expected DLC is off, and 3, with
+               nothing printed, while the probe has not logged every name
 Files keep their bytes: CK2 script is Windows-1252, read and written as latin-1.
 """
 from __future__ import annotations
@@ -307,6 +311,14 @@ def dlc_probe_files() -> dict[str, str]:
         "# Added by tools/harness.py install: starts the DLC probe on load.\n"
         f"on_startup = {{\n\tevents = {{\n\t\t{p}.1\n\t}}\n}}\n")
     return {f"events/{p}_events.txt": events, f"common/on_actions/{p}_on_actions.txt": on_actions}
+
+
+def install_probe(dest: Path) -> int:
+    for rel, text in dlc_probe_files().items():
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        (dest / rel).write_text(text, encoding="latin-1", newline="")
+    dest.with_name(f"{dest.name}.mod").write_text(f'name = "DLC probe"\npath = "mod/{dest.name}"\n', encoding="latin-1", newline="")
+    return 0
 
 
 def install(mod: str, dest: Path, with_tests: bool = True) -> int:
@@ -574,7 +586,25 @@ def dlc_report(dlc: dict[str, str], expect: str) -> list[str]:
     return ["expected DLC not active: " + ", ".join(off)] if off else []
 
 
+def dlc_only(log: Path) -> int:
+    seen: dict[str, str] = {}
+    for m in map(LINE.search, log.read_text(encoding="latin-1", errors="replace").splitlines()):
+        d = DLC_LINE.match(m.group(4).strip()) if m and m.group(3) == "dlc" else None
+        if d:
+            seen[d.group(1)] = d.group(2)
+    if set(DLC_NAMES) - set(seen):
+        return 3
+    problems = dlc_report(seen, os.environ.get("CK2_EXPECT_DLC", ""))
+    for p in problems:
+        print(p)
+    return 1 if problems else 0
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "probe":
+        return install_probe(Path(argv[1]))
+    if len(argv) == 2 and argv[0] == "dlc":
+        return dlc_only(Path(argv[1]))
     if len(argv) in (3, 4) and argv[0] == "install" and argv[3:] in ([], ["--no-tests"]):
         return install(argv[1], Path(argv[2]), with_tests=not argv[3:])
     if len(argv) in (3, 4) and argv[0] == "report" and argv[3:] in ([], ["--no-tests"]):

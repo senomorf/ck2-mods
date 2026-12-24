@@ -12,6 +12,9 @@
 #                                        alone or with every mod loaded
 #        tools/campaign.sh --together --ui all
 #                                        only the UI tests, every mod's (or those in CAMPAIGN_UI)
+#        tools/campaign.sh --dlc         only count the DLC the game has active (docs/dlc-testing.md): load
+#                                        a save with nothing but the harness's DLC probe, and stop once
+#                                        it has reported. No mod is tested
 #
 # Flow:
 #  1. vanilla: start a new game through the menus (tools/campaign/new_game.txt), run it at full
@@ -174,6 +177,10 @@ if [ "${1:-}" = --ui ]; then
   fi
   if [ -n "$together" ]; then set --; else set -- "$ui_only"; fi
 fi
+dlc_only=''
+if [ "${1:-}" = --dlc ]; then
+  dlc_only=1; shift; [ "$#" -eq 0 ] || { echo "usage: tools/campaign.sh --dlc (it takes no mods)" >&2; exit 2; }
+fi
 if [ "$#" -gt 0 ]; then
   mods=("$@")
 elif [ -n "$probe" ]; then
@@ -271,6 +278,23 @@ PY
 }
 # save_head FILE: the first bytes of a save, escaped, for the log.
 save_head() { python3 -I -c 'import sys; print(repr(open(sys.argv[1], "rb").read(160)))' "$1" 2>/dev/null || true; }
+
+# watch_dlc: once the loaded game has logged its DLC (the harness's probe, on load), print the report's
+# "DLC active:" line and keep it in $dest/dlc.txt. The reports come at the end of a run that can take an
+# hour, and a run with a DLC missing is not worth waiting for. Ends with the game.
+watch_dlc() {
+  local s line
+  while kill -0 "$pid" 2>/dev/null; do
+    if grep -qaF 'CK2TEST dlc ' "$ud/logs/game.log" 2>/dev/null; then
+      s=0; python3 "$repo/tools/harness.py" dlc "$ud/logs/game.log" > "$dest/dlc.tmp" || s=$?
+      if [ "$s" != 3 ]; then
+        while IFS= read -r line; do log "$line"; done < "$dest/dlc.tmp"
+        mv "$dest/dlc.tmp" "$dest/dlc.txt"; return
+      fi
+    fi
+    sleep 2
+  done
+}
 
 # The game-day clock (#40): tools/campaign/ticks, added to each mod's copy and loaded as a mod of its
 # own in vanilla's timed runs, logs `CK2TEST tick` every 30 game days. watch_ticks notes the wall time
@@ -639,6 +663,7 @@ start() {
   (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "${in_net[@]}" ./ck2 -skiplauncher -debugscripts "$@") \
     > "$dest/stdout.log" 2>&1 &
   pid=$!
+  watch_dlc &
   watch_ticks &
   watch_disk &
   log "started ck2 -skiplauncher -debugscripts $*"
@@ -815,6 +840,28 @@ ui_tests() {
   result=$kept dest=$keptd
   return "$bad"
 }
+
+# --dlc: load vanilla's kept save, or its first day, with only the DLC probe, until watch_dlc has printed
+# what the probe logged. The game stays paused: nothing here needs a day to pass.
+if [ -n "$dlc_only" ]; then
+  if [ -n "$cache" ] && [ -f "$cache/vanilla/start.ck2" ]; then kept_save=$cache/vanilla/start.ck2
+  elif day_one; then kept_save=$work/ui/day-one.ck2
+  else echo "campaign: vanilla's first day could not be saved ($result), so there is no save to load; see $out/_vanilla.day-one" >&2; exit 1; fi
+  rm -rf "$saves" "${ud:?}/mod/ck2dlc"; mkdir -p "$saves"; cp -p "$kept_save" "$saves/"
+  python3 "$repo/tools/harness.py" probe "$ud/mod/ck2dlc"
+  mapfile -t args < <(launch_args "$steps_dir/continue.txt")
+  start _dlc "-mod=mod/ck2dlc.mod" "${args[@]}"
+  [ "$steam" = on ] || log "this runner has no Steam, so the game is expected to count no DLC"
+  t0=$SECONDS
+  while [ ! -f "$dest/dlc.txt" ] && kill -0 "$pid" 2>/dev/null && [ $((SECONDS - t0)) -lt "$limit" ]; do sleep 1; done
+  if [ ! -f "$dest/dlc.txt" ]; then fail "the DLC probe did not report"
+  elif ! python3 "$repo/tools/harness.py" dlc "$ud/logs/game.log" >/dev/null; then fail "DLC missing"; fi
+  stop
+  rm -rf "$ud/mod/ck2dlc" "$ud/mod/ck2dlc.mod"
+  [ "$result" = ok ] || echo "::error title=DLC count::$result (docs/dlc-testing.md, When DLC is missing)"
+  [ "$result" = ok ]
+  exit
+fi
 
 if [ -n "$ui_only" ]; then
   bad=(); if [ "$ui_only" = all ]; then clicked=("${mods[@]}"); else clicked=("$ui_only"); fi
