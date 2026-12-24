@@ -46,7 +46,10 @@ or after a space starts a comment):
   count line TEXT OP N                    game.log lines that contain TEXT (a mod's own log)
   untested EVENT_ID # REASON              the tests can't reach this event: its never firing, or
                                           its options never being chosen, does not fail the run
-                                          (the report lists it with the reason)
+                                          (the report lists it with the reason, and never counts it
+                                          as fired unless it did fire)
+  untested EVENT_ID without DLC # REASON  the same, but only in a run where DLC (one of DLC_NAMES)
+                                          is not active; with it, the event has to fire
 e.g. `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`.
 
 tests/game/_joint/CASE/ holds a joint test: test files for a case that needs several mods in one
@@ -383,16 +386,27 @@ def declared_checks(tests: Path) -> set[str]:
     return names
 
 
-def untested(path: Path) -> dict[str, str]:
-    """Event ids a log_checks.txt marks `untested`, with the reason in the line's comment."""
+def untested_line(words: list[str]) -> tuple[str, str] | None:
+    """(event id, DLC or '') of an `untested ID [without DLC]` line; None when it is not one."""
+    if len(words) == 2 and words[0] == "untested":
+        return words[1], ""
+    if len(words) > 3 and words[0] == "untested" and words[2] == "without":
+        name = " ".join(words[3:])
+        return (words[1], name) if name in DLC_NAMES else None
+    return None
+
+
+def untested(path: Path, dlc: dict[str, str]) -> dict[str, str]:
+    """Event ids a log_checks.txt marks `untested` for a run with this DLC state (name: on|off),
+    with the reason in the line's comment."""
     out: dict[str, str] = {}
     if not path.is_file():
         return out
     for raw in path.read_text(encoding="latin-1").splitlines():
         line, _, reason = raw.partition("#")
-        words = line.split()
-        if len(words) == 2 and words[0] == "untested":
-            out[words[1]] = reason.strip()
+        found = untested_line(line.split())
+        if found and (not found[1] or dlc.get(found[1]) != "on"):
+            out[found[0]] = ", ".join(x for x in (f"{found[1]} is not active" if found[1] else "", reason.strip()) if x)
     return out
 
 
@@ -413,7 +427,7 @@ def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]
         if not line:
             continue
         words = line.split()
-        if words[0] == "untested" and len(words) == 2:
+        if untested_line(words):
             continue
         op = next((i for i, w in enumerate(words) if w in OPS), None)
         left = value(words[1:op]) if words[0] == "count" and op else None
@@ -425,7 +439,7 @@ def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]
         else:
             right = None
         if left is None or right is None or op is None:
-            out.append((False, line, "not understood: count KIND NAME OP N|count KIND NAME"))
+            out.append((False, line, "not understood: count KIND NAME OP N|count KIND NAME, or untested ID [without DLC]"))
             continue
         out.append((OPS[words[op]](left, right), line, f"{left}" + ("" if right_words[0].isdigit() else f" vs {right}")))
     return out
@@ -477,13 +491,18 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
         extra = ", ".join(x for x in (f"{len(who)} character(s)" if who else "", f"first {when}" if when else "") if x)
         return f"{n}" + (f" ({extra})" if extra else "")
 
-    skip = untested(tests / LOG_CHECKS)
+    skip = untested(tests / LOG_CHECKS, dlc)
     unfired = [i for i in inv["events"] if i not in seen["fired"] and i not in skip]
     unchosen = [o for o in inv["options"] if o not in seen["chose"] and o.split(" ", 1)[0] not in skip]
     unrun = [e for e in inv["effects"] if e not in seen["ran"]]
     print(f"In-game tests: {mod} ({f'tests in {tests.relative_to(REPO)}' if has_tests else 'no tests; traces only counted'})")
-    print(f"events fired: {len(inv['events']) - len(unfired)} of {len(inv['events'])}; "
-          f"options chosen: {len(inv['options']) - len(unchosen)} of {len(inv['options'])}")
+    def tally(kind: str, names: list[str], missing: list[str]) -> str:
+        done_n = sum(1 for n in names if n in seen[kind])
+        excused = len(names) - done_n - len(missing)
+        return f"{done_n} of {len(names)}" + (f" ({excused} marked untested)" if excused else "")
+
+    print(f"events fired: {tally('fired', inv['events'], unfired)}; "
+          f"options chosen: {tally('chose', inv['options'], unchosen)}")
     for i in inv["events"]:
         print(f"  {i}: {count('fired', i)}")
         for o in (o for o in inv["options"] if o.startswith(i + " ")):
