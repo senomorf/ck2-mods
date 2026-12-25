@@ -26,7 +26,7 @@ They are played by the campaign job: every mod in one game, for a year from a 10
 - **Don't count on the AI's choice.** Make the option you need the only one. It has passed over an option weighted a hundred to one.
 - **Start a day or more after the save loads.** Levies read 0 on the first day.
 - **What two mods do to each other** goes in `tests/game/_joint/<case>/`.
-- **Generated tests:** change the table or generator in `tools/gen/`, run it, and commit both.
+- **Generated tests:** change the table or script in `tools/gen/`, run it, and commit both. So far: all of Reminders' and Gold Loans' events, part of Commissioned Books' (`cbktest_gen_effects.txt`), and the joint cases `debt_war` and `fleet_loan`. `tests/test_gen_tests.py` fails when one was changed by hand.
 
 ## Files
 
