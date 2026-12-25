@@ -30,7 +30,7 @@ and gold lent between two rulers who fight in one war. S sends the men, H gets t
 The loan is 100 gold for five years at 5%: 125 to repay. The mods' own effects run, on the event targets they
 use in play: alc_sender, alc_host, gln_lender, gln_borrower. The men arrive by a monthly check run by hand
 (alc_month_effect), so that each case is over within days; if its war ends by itself even so, it starts
-again, once, with other rulers. When the other tests have taken every ruler at war, two at peace go to war
+again, twice at most, with other rulers. When the other tests have taken every ruler at war, two at peace go to war
 for the case (common/cb_types/{N}_cb_types.txt). ck2test_ruler marks the rulers taken.
 tests/game/_joint/debt_war/ (Gold Loans) has the other half: men sent into a war over a debt, which the
 payment or the deaths of lender and borrower then change.

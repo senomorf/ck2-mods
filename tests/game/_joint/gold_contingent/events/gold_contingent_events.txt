@@ -11,7 +11,7 @@ namespace = gold_contingent
 # The loan is 100 gold for five years at 5%: 125 to repay. The mods' own effects run, on the event targets they
 # use in play: alc_sender, alc_host, gln_lender, gln_borrower. The men arrive by a monthly check run by hand
 # (alc_month_effect), so that each case is over within days; if its war ends by itself even so, it starts
-# again, once, with other rulers. When the other tests have taken every ruler at war, two at peace go to war
+# again, twice at most, with other rulers. When the other tests have taken every ruler at war, two at peace go to war
 # for the case (common/cb_types/gold_contingent_cb_types.txt). ck2test_ruler marks the rulers taken.
 # tests/game/_joint/debt_war/ (Gold Loans) has the other half: men sent into a war over a debt, which the
 # payment or the deaths of lender and borrower then change.
@@ -282,7 +282,7 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { OR = { has_global_flag = gold_contingent_again_1 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			limit = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } }
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
@@ -296,11 +296,17 @@ character_event = {
 			war = { target = event_target:gold_contingent_h casus_belli = gln_debt_collection }
 			character_event = { id = gold_contingent.13 days = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { has_global_flag = gold_contingent_again_1_2 } }
 			log = "gold_contingent: case 1: the war ended by itself, so the case starts again"
+			if = {
+				limit = { has_global_flag = gold_contingent_again_1 }
+				set_global_flag = gold_contingent_again_1_2
+			}
 			set_global_flag = gold_contingent_again_1
 			character_event = { id = gold_contingent.10 days = 1 }
 		}
+		else = { log = "gold_contingent: case 1: given up, its war ended by itself three times" }
 	}
 }
 
@@ -568,7 +574,7 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { OR = { has_global_flag = gold_contingent_again_2 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			limit = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } }
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
@@ -580,11 +586,17 @@ character_event = {
 			else = { log = "gold_contingent: case 2: the heir of [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) holds no land" }
 			character_event = { id = gold_contingent.23 days = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { has_global_flag = gold_contingent_again_2_2 } }
 			log = "gold_contingent: case 2: the war ended by itself, so the case starts again"
+			if = {
+				limit = { has_global_flag = gold_contingent_again_2 }
+				set_global_flag = gold_contingent_again_2_2
+			}
 			set_global_flag = gold_contingent_again_2
 			character_event = { id = gold_contingent.20 days = 1 }
 		}
+		else = { log = "gold_contingent: case 2: given up, its war ended by itself three times" }
 	}
 }
 
@@ -609,7 +621,7 @@ character_event = {
 	immediate = {
 		event_target:gold_contingent_t = { holder_scope = { save_event_target_as = gold_contingent_s } }
 		if = {
-			limit = { OR = { has_global_flag = gold_contingent_again_2 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			limit = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } }
 			if = { limit = { event_target:gold_contingent_s = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } } log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) owes the gold" }
 			else = { log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) owes no gold" }
 			if = { limit = { event_target:gold_contingent_h = { has_character_modifier = gln_lending } } log = "gold_contingent: case 2, after the death: [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) is owed the gold" }
@@ -627,11 +639,17 @@ character_event = {
 				character_event = { id = gold_contingent.25 days = 1 }
 			}
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { has_global_flag = gold_contingent_again_2_2 } }
 			log = "gold_contingent: case 2: the war ended by itself, so the case starts again"
+			if = {
+				limit = { has_global_flag = gold_contingent_again_2 }
+				set_global_flag = gold_contingent_again_2_2
+			}
 			set_global_flag = gold_contingent_again_2
 			character_event = { id = gold_contingent.20 days = 1 }
 		}
+		else = { log = "gold_contingent: case 2: given up, its war ended by itself three times" }
 	}
 }
 

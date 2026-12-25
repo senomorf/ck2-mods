@@ -29,7 +29,7 @@ men and ships lent in the same war, which then ends. L leads a war, S sends men,
 {N}.30 to .34: as the first, but S calls its men home while the ships stay. (H = L)
 The mods' own effects run, on the event targets they use in play: alc_sender, alc_host, afl_lender,
 afl_borrower. The men arrive by a monthly check run by hand (alc_month_effect), so that each case is over
-within days; if its war ends by itself even so, it starts again, once, with other rulers.
+within days; if its war ends by itself even so, it starts again, twice at most, with other rulers.
 When the other tests have taken every ruler at war, two at peace go to war for the case
 (common/cb_types/{N}_cb_types.txt).
 The ships come from rulers with fewer than 50 galleys, which leaves the few great fleets to Allied

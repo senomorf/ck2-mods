@@ -342,17 +342,21 @@ alc_month_effect = yes"""
 }}""")
 
     def still(self, case: int, body) -> None:
-        """body, if S and H still fight side by side; if the war ended by itself, the case starts again, once."""
+        """body, if S and H still fight side by side; if the war ended by itself, the case starts again, twice at
+        most."""
         n = self.name
-        self.nested(
-            f"if = {{\n\tlimit = {{ OR = {{ has_global_flag = {n}_again_{case} {self.at('s', self.side('s', 'h'))} }} }}",
-            body,
-        )
-        self.w(f"""else = {{
+        self.nested(f"if = {{\n\tlimit = {{ {self.at('s', self.side('s', 'h'))} }}", body)
+        self.w(f"""else_if = {{
+	limit = {{ NOT = {{ has_global_flag = {n}_again_{case}_2 }} }}
 	log = "{n}: case {case}: the war ended by itself, so the case starts again"
+	if = {{
+		limit = {{ has_global_flag = {n}_again_{case} }}
+		set_global_flag = {n}_again_{case}_2
+	}}
 	set_global_flag = {n}_again_{case}
 	character_event = {{ id = {n}.{case}0 days = 1 }}
-}}""")
+}}
+else = {{ log = "{n}: case {case}: given up, its war ended by itself three times" }}""")
 
     def files(self, mods: tuple[str, str], cases: int, free: str, wealth: str, triggers: str = "") -> dict[str, str]:
         """Every file of the test. mods: folder and name of the other mod; free: the _free trigger; wealth: what the

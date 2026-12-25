@@ -133,7 +133,7 @@ random_independent_ruler = {{
 		save_event_target_as = alctest_{enemy}
 		{target(first)} = {{ war = {{ target = {target(second)} casus_belli = alctest_war }} }}
 		log = "alctest: case {case}: [alctest_{first}.GetBestName] ([alctest_{first}.GetID]) goes to war with [alctest_{second}.GetBestName] ([alctest_{second}.GetID]) for the test"
-		{then(1)}
+		{then(2)}
 	}}
 }}"""
     if own:
@@ -142,8 +142,10 @@ random_independent_ruler = {{
         t.nested(f"if = {{\n\tlimit = {{ NOT = {{ has_global_flag = alctest_war_{case} }} }}", lambda: t.w(script))
 
 
-def find(case: int, side="attacker", strong=False, sender_leads=False, own=False, near="") -> None:
-    """Event <case>9: the war, led by H, or by S with sender_leads. Event <case>8 follows."""
+def find(case: int, side="attacker", strong=False, sender_leads=False, own=False, near="", dies=False) -> None:
+    """Event <case>9: the war, led by H, or by S with sender_leads. Event <case>8 follows. dies: the leader will, and
+    some wars end with it (Harald Hardrada's for England, run 51814311939); then the case starts again with two rulers
+    at peace."""
     leader = f"{'s' if sender_leads else 'h'}{case}"
 
     def then(days):
@@ -151,7 +153,30 @@ def find(case: int, side="attacker", strong=False, sender_leads=False, own=False
             f"{target(leader)} = {{ character_event = {{ id = alctest.{case}8{f' days = {days}' if days else ''} }} }}"
         )
 
-    war_for(case, leader, side, 1500 if strong else 500, then, own, near)
+    levies = 1500 if strong else 500
+    if not dies:
+        war_for(case, leader, side, levies, then, own, near)
+        return
+    t.nested(
+        f"if = {{\n\tlimit = {{ NOT = {{ has_global_flag = alctest_again_{case}_1 }} }}",
+        lambda: war_for(case, leader, side, levies, then, own, near),
+    )
+    t.nested("else = {", lambda: war_for(case, leader, side, levies, then, True, near))
+
+
+def restart(case: int, kind: str, times: int, why: str) -> None:
+    """An else_if: the case starts again with another war, `times` at most; kind names the global flags that count."""
+    flag = f"alctest_{kind}_{case}_"
+    steps = "".join(
+        f"\n\tif = {{\n\t\tlimit = {{ has_global_flag = {flag}{i} }}\n\t\tset_global_flag = {flag}{i + 1}\n\t}}"
+        for i in range(times - 1, 0, -1)
+    )
+    t.w(f"""else_if = {{
+	limit = {{ NOT = {{ has_global_flag = {flag}{times} }} }}
+	log = "alctest: case {case}: {why}, so the case looks for another"{steps}
+	set_global_flag = {flag}1
+	character_event = {{ id = alctest.{case}9 days = 1 }}
+}}""")
 
 
 def allied(case: int, side="attacker", s=None, h=None) -> str:
@@ -192,34 +217,17 @@ if = {{
 else_if = {{
 	limit = {{ has_global_flag = alctest_joiner_{case} }}
 	log = "alctest: case {case}: the war is not joined at once"
-	{target(s)} = {{ character_event = {{ id = alctest.{case}0 days = 1 }} }}
-}}
-else_if = {{
-	limit = {{ NOT = {{ has_global_flag = alctest_retry_{case}_3 }} }}
-	log = "alctest: case {case}: nobody can join this war, so the case looks for another"
-	if = {{
-		limit = {{ has_global_flag = alctest_retry_{case}_2 }}
-		set_global_flag = alctest_retry_{case}_3
-	}}
-	if = {{
-		limit = {{ has_global_flag = alctest_retry_{case}_1 }}
-		set_global_flag = alctest_retry_{case}_2
-	}}
-	set_global_flag = alctest_retry_{case}_1
-	character_event = {{ id = alctest.{case}9 days = 1 }}
+	{target(s)} = {{ character_event = {{ id = alctest.{case}0 days = 2 }} }}
 }}"""
     )
+    restart(case, "retry", 3, "nobody can join this war")
 
 
 def still(case: int, body, **who) -> None:
-    """body, if the war of the case is still on; if it ended by itself, the case starts again, once, with
-    another pair. The second time body runs either way. who: as for allied."""
-    t.nested(f"if = {{\n\tlimit = {{ OR = {{ has_global_flag = alctest_again_{case} {allied(case, **who)} }} }}", body)
-    t.w(f"""else = {{
-	log = "alctest: case {case}: the war ended by itself, so the case starts again"
-	set_global_flag = alctest_again_{case}
-	character_event = {{ id = alctest.{case}9 days = 1 }}
-}}""")
+    """body, if the war of the case is still on; if it ended by itself, the case starts again with another pair, three
+    times at most. who: as for allied."""
+    t.nested(f"if = {{\n\tlimit = {{ {allied(case, **who)} }}", body)
+    restart(case, "again", 3, "the war ended by itself")
 
 
 def event(number: int, comment: str, while_on: int = 0, trigger: str = "", **who):
@@ -502,19 +510,15 @@ open_case(2, {}, {})
 open_case(3, {"side": "defender"}, {"side": "defender"})
 open_case(4, {}, {})
 open_case(5, {}, {})
-open_case(6, {"sender_leads": True, "near": SPARE}, {"sender_leads": True})
-open_case(7, {"near": SPARE}, {})
+open_case(6, {"sender_leads": True, "near": SPARE, "dies": True}, {"sender_leads": True})
+open_case(7, {"near": SPARE, "dies": True}, {})
 open_case(8, {"own": True}, {"levies": 100})
 
 # --- Case 1 ------------------------------------------------------------------------------------------
 
 
-@event(10, "(day 1, ROOT = S of case 1): half the levy, under H's command, at S's cost.")
+@event(10, "(day 1, ROOT = S of case 1): half the levy, under H's command, at S's cost.", while_on=1)
 def _():
-    check(
-        "the two fight on one side after joining the war",
-        "any_war = { any_attacker = { character = event_target:alctest_s1 } any_attacker = { character = event_target:alctest_h1 } }",
-    )
     offer(1, "b", "b")
     t.next(11, 3)
 
@@ -595,7 +599,7 @@ def _():
 # --- Case 2 ------------------------------------------------------------------------------------------
 
 
-@event(20, "(day 1, ROOT = S of case 2): a quarter, under S's own banner; H agrees to pay.")
+@event(20, "(day 1, ROOT = S of case 2): a quarter, under S's own banner; H agrees to pay.", while_on=2)
 def _():
     offer(2, "a", "a")
     t.next(21, 2)
@@ -676,7 +680,7 @@ def _():
 # --- Case 3 ------------------------------------------------------------------------------------------
 
 
-@event(30, "(day 1, ROOT = S of case 3): men for a defender.")
+@event(30, "(day 1, ROOT = S of case 3): men for a defender.", while_on=3, side="defender")
 def _():
     offer(3, "b", "b")
     t.next(31, 2)
@@ -735,7 +739,7 @@ character_event = { id = alc.44 days = 5 }""")
     t.next(43, 6)
 
 
-@event(40, "(day 1, ROOT = S of case 4): men to be called home.")
+@event(40, "(day 1, ROOT = S of case 4): men to be called home.", while_on=4)
 def _():
     offer(4, "b", "b")
     t.next(41, 2)
@@ -813,6 +817,7 @@ def _():
 @event(
     50,
     "(day 1, ROOT = S of case 5): never mind at the first question, then at the second (three\nquarters of the levy), then H declines, then it accepts. All on one day: an AI ruler raises its\nlevies soon after it joins a war, and then it has nobody to offer.",
+    while_on=5,
 )
 def _():
     offer(5, "d", "b")
@@ -870,6 +875,7 @@ def tell(who, when):
 @event(
     60,
     "(day 1, ROOT = S of case 6): 400 men of a ruler who dies. The steps of alc_open_effect\nwithout its question, since a war leader has its levies raised.",
+    while_on=6,
 )
 def _():
     t.w("current_heir = { set_character_flag = ck2test_ruler }")
@@ -965,6 +971,7 @@ def _():
 @event(
     70,
     "(day 1, ROOT = S of case 7): three quarters of the levy for a ruler who dies. The\nsteps of alc_open_effect without its question, to choose 75 and H's command.",
+    while_on=7,
 )
 def _():
     t.w("""event_target:alctest_h7 = { current_heir = { set_character_flag = ck2test_ruler } }
@@ -1084,13 +1091,14 @@ def _():
 @event(
     80,
     "(days 348 to 356, ROOT = S of case 8): a contingent still out when the year ends. The steps of\nalc_open_effect without its question: so late in the year, few rulers with a large levy are free.",
+    while_on=8,
 )
 def _():
     send_400("h8", "a")
     t.next(81, 2)
 
 
-@event(81, "(two days later): 1,300 men arrive: one thousand and three hundreds.")
+@event(81, "(two days later): 1,300 men arrive: one thousand and three hundreds.", while_on=8)
 def _():
     t.w("set_variable = { which = alc_men value = 1300 }")
     arrive()
@@ -1276,7 +1284,7 @@ def find_for(n, levies="500", to=8):
     def then(days):
         return (
             f"set_global_flag = alctest_pair_{n}\n\t\t"
-            f"event_target:alctest_s{n} = {{ character_event = {{ id = alctest.{n}{to} days = 1 }} }}"
+            f"event_target:alctest_s{n} = {{ character_event = {{ id = alctest.{n}{to} days = 2 }} }}"
         )
 
     def search():
@@ -1393,16 +1401,12 @@ def joined(n, names, body):
     twice at most."""
     t.w(f"wealth = 500\njoin_attacker_wars = event_target:alctest_h{n}")
     t.nested(f"if = {{\n\tlimit = {{ {allied(n)} }}", body)
-    t.w(f"""else_if = {{
-	limit = {{ NOT = {{ has_global_flag = alctest_retry_{n}_2 }} }}
-	log = "alctest: case {n}: [alctest_s{n}.GetBestName] ([alctest_s{n}.GetID]) can't join the war of [alctest_h{n}.GetBestName] ([alctest_h{n}.GetID]), so the case looks for another"
-	if = {{
-		limit = {{ has_global_flag = alctest_retry_{n}_1 }}
-		set_global_flag = alctest_retry_{n}_2
-	}}
-	set_global_flag = alctest_retry_{n}_1
-	character_event = {{ id = alctest.{n}9 days = 1 }}
-}}""")
+    restart(
+        n,
+        "retry",
+        2,
+        f"[alctest_s{n}.GetBestName] ([alctest_s{n}.GetID]) can't join the war of [alctest_h{n}.GetBestName] ([alctest_h{n}.GetID])",
+    )
     t.nested("else = {", lambda: not_checked(names, "its ruler could join no war"))
 
 
