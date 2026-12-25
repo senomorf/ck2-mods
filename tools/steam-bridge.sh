@@ -2,7 +2,7 @@
 # Connect the game to the runner's own Steam client, so that it counts the DLC that Steam's account
 # owns (#88, docs/dlc-testing.md). Sourced by tools/campaign.sh and tools/smoke.sh.
 #
-# The dunkirk runner sets CK2_STEAM_IPC to a read-only folder with steam.sock, a socket bridged to
+# A runner with the label ck2-dlc sets CK2_STEAM_IPC to a read-only folder with steam.sock, a socket bridged to
 # the port an offline Steam answers games on, and steamclient.so, that Steam's own library. Jobs get
 # nothing else of Steam, so no login. Other runners leave it unset, and the game runs without Steam.
 #
