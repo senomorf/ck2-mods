@@ -81,23 +81,12 @@ mkdir -p "$ud/mod" "$out"
 # the version digits.
 look() {
   xwd -root -display "$DISPLAY" 2>/dev/null | xwdtopnm 2>/dev/null | python3 -I -c '
-import hashlib, sys
+import hashlib, re, sys
 d = sys.stdin.buffer.read()
-f, i = [], 0
-while len(f) < 4:
-    while d[i:i + 1].isspace():
-        i += 1
-    if d[i:i + 1] == b"#":
-        i = d.index(b"\n", i) + 1
-        continue
-    j = i
-    while not d[j:j + 1].isspace():
-        j += 1
-    f.append(d[i:j])
-    i = j
-w, px = int(f[1]), d[i + 1:]
-if f[0] != b"P6" or f[3] != b"255":
+m = re.match(rb"P6\s+(?:#[^\n]*\n\s*)*(\d+)\s+(\d+)\s+255\s", d)
+if not m:   # no picture
     sys.exit(1)
+w, px = int(m[1]), d[m.end():]
 def crop(x, y, cw, ch):
     return b"".join(px[((y + r) * w + x) * 3:((y + r) * w + x + cw) * 3] for r in range(ch))
 text = crop(26, 672, 132, 22)

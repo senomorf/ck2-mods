@@ -6,10 +6,14 @@ install MOD DEST [--no-tests]
                    (below) to every event, event option, decision effect and scripted effect,
                    and add the tests in tests/game/MOD/ if there are any (not with --no-tests;
                    never ui/, log_checks.txt or save_checks.txt, which the tools read).
-report MOD LOG     read the CK2TEST lines in LOG (the run's game.log), print a report, and
+                   MOD can also be a joint test, a folder in tests/game/_joint/ (below): then
+                   DEST gets its test files only, and DEST.mod its descriptor.
+report MOD LOG [--no-tests]
+                   read the CK2TEST lines in LOG (the run's game.log), print a report, and
                    exit 1 when a test failed, the tests did not finish, or (for a mod with
                    tests) one of its events never fired, an option was never chosen or a
                    scripted effect never ran. Decisions are only counted: tests cannot take one.
+                   With --no-tests only the counts and the DLC: a run without the test events.
 
 Trace lines, each written by a `log` effect the copy gains:
   CK2TEST fired <event id> [root=<id>]           an event's immediate block ran
@@ -42,8 +46,15 @@ or after a space starts a comment):
   count line TEXT OP N                    game.log lines that contain TEXT (a mod's own log)
   untested EVENT_ID # REASON              the tests can't reach this event: its never firing, or
                                           its options never being chosen, does not fail the run
-                                          (the report lists it with the reason)
+                                          (the report lists it with the reason, and never counts it
+                                          as fired unless it did fire)
+  untested EVENT_ID without DLC # REASON  the same, but only in a run where DLC (one of DLC_NAMES)
+                                          is not active; with it, the event has to fire
 e.g. `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`.
+
+tests/game/_joint/CASE/ holds a joint test: test files for a case that needs several mods in one
+game (#97), laid out like tests/game/MOD/, with a mods.txt that names their folders, one per line.
+tools/campaign.sh --together installs it as a mod of its own when all of them are loaded.
 
 The report lists the DLC the probe saw. With env CK2_EXPECT_DLC set (a comma-separated list of
 DLC_NAMES, or `all`), it also fails when one of them is off or the probe never reported, so a run
@@ -74,7 +85,8 @@ NOTE = " # tools/harness.py"
 MARK = "CK2TEST"
 SAVE_CHECKS = Path("save_checks.txt")
 LOG_CHECKS = Path("log_checks.txt")
-NOT_COPIED = {SAVE_CHECKS, LOG_CHECKS}  # read by the tools, not by the game
+JOINT_MODS = Path("mods.txt")  # tests/game/_joint/<case>/: the mods it needs
+NOT_COPIED = {SAVE_CHECKS, LOG_CHECKS, JOINT_MODS}  # read by the tools, not by the game
 # The has_dlc names vanilla's own script checks (grep -rhoE 'has_dlc = "[^"]+"' vanilla/), the
 # expansions and content packs that gate gameplay. "Zeus", "Reapers" and "Mystics" are the
 # names vanilla uses for those DLC; vanilla also checks "Monks and Mystics" once.
@@ -90,6 +102,18 @@ UI_DIR = "ui"  # tests/game/<mod>/ui/: UI tests, steps for tools/campaign.sh --s
 def for_game(rel: Path) -> bool:
     """Whether a file in tests/game/<mod>/ (path relative to it) goes into the mod's copy."""
     return rel not in NOT_COPIED and rel.parts[0] != UI_DIR
+
+
+def joint(name: str) -> Path | None:
+    """tests/game/_joint/NAME, when NAME is a joint test and not a mod."""
+    case = REPO / "tests" / "game" / "_joint" / name
+    return case if (case / JOINT_MODS).is_file() and not (REPO / "mods" / name).is_dir() else None
+
+
+def tests_of(name: str) -> Path:
+    return joint(name) or REPO / "tests" / "game" / name
+
+
 OPS = {"==": lambda a, b: a == b, "!=": lambda a, b: a != b, ">=": lambda a, b: a >= b,
        "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b}
 
@@ -299,14 +323,19 @@ def install_probe(dest: Path) -> int:
 
 def install(mod: str, dest: Path, with_tests: bool = True) -> int:
     src = REPO / "mods" / mod
-    if not src.is_dir():
+    case = joint(mod)
+    if not src.is_dir() and not case:
         print(f"harness: no mods/{mod}", file=sys.stderr)
         return 2
     if dest.is_symlink() or dest.is_file():
         dest.unlink()
     elif dest.exists():
         shutil.rmtree(dest)
-    shutil.copytree(src, dest)
+    if case:
+        dest.mkdir(parents=True)
+        dest.with_name(f"{mod}.mod").write_text(f'name = "Joint test {mod}"\npath = "mod/{mod}"\n', encoding="latin-1", newline="")
+    else:
+        shutil.copytree(src, dest)
     count = {"event(s)": 0, "decision(s)": 0, "scripted effect(s)": 0}
     for sub, what, fn in (
         ("events", "event(s)", instrument),
@@ -317,7 +346,7 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
             text, ids = fn(f.read_text(encoding="latin-1"))
             f.write_text(text, encoding="latin-1", newline="")
             count[what] += len(ids)
-    tests = REPO / "tests" / "game" / mod
+    tests = tests_of(mod)
     added = 0
     if with_tests and tests.is_dir():
         for f in sorted(p for p in tests.rglob("*") if p.is_file() and for_game(p.relative_to(tests))):
@@ -331,7 +360,7 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
             else:
                 shutil.copy2(f, target)
             added += 1
-    for rel, text in dlc_probe_files().items():
+    for rel, text in ({} if case else dlc_probe_files()).items():  # the mods beside a joint test have it
         target = dest / rel
         if target.exists():
             print(f"harness: mods/{mod} already has {rel}", file=sys.stderr)
@@ -369,16 +398,27 @@ def declared_checks(tests: Path) -> set[str]:
     return names
 
 
-def untested(path: Path) -> dict[str, str]:
-    """Event ids a log_checks.txt marks `untested`, with the reason in the line's comment."""
+def untested_line(words: list[str]) -> tuple[str, str] | None:
+    """(event id, DLC or '') of an `untested ID [without DLC]` line; None when it is not one."""
+    if len(words) == 2 and words[0] == "untested":
+        return words[1], ""
+    if len(words) > 3 and words[0] == "untested" and words[2] == "without":
+        name = " ".join(words[3:])
+        return (words[1], name) if name in DLC_NAMES else None
+    return None
+
+
+def untested(path: Path, dlc: dict[str, str]) -> dict[str, str]:
+    """Event ids a log_checks.txt marks `untested` for a run with this DLC state (name: on|off),
+    with the reason in the line's comment."""
     out: dict[str, str] = {}
     if not path.is_file():
         return out
     for raw in path.read_text(encoding="latin-1").splitlines():
         line, _, reason = raw.partition("#")
-        words = line.split()
-        if len(words) == 2 and words[0] == "untested":
-            out[words[1]] = reason.strip()
+        found = untested_line(line.split())
+        if found and (not found[1] or dlc.get(found[1]) != "on"):
+            out[found[0]] = ", ".join(x for x in (f"{found[1]} is not active" if found[1] else "", reason.strip()) if x)
     return out
 
 
@@ -399,7 +439,7 @@ def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]
         if not line:
             continue
         words = line.split()
-        if words[0] == "untested" and len(words) == 2:
+        if untested_line(words):
             continue
         op = next((i for i, w in enumerate(words) if w in OPS), None)
         left = value(words[1:op]) if words[0] == "count" and op else None
@@ -411,13 +451,13 @@ def run_log_checks(path: Path, seen: dict[str, dict[str, int]], lines: list[str]
         else:
             right = None
         if left is None or right is None or op is None:
-            out.append((False, line, "not understood: count KIND NAME OP N|count KIND NAME"))
+            out.append((False, line, "not understood: count KIND NAME OP N|count KIND NAME, or untested ID [without DLC]"))
             continue
         out.append((OPS[words[op]](left, right), line, f"{left}" + ("" if right_words[0].isdigit() else f" vs {right}")))
     return out
 
 
-def report(mod: str, log: Path) -> int:
+def report(mod: str, log: Path, with_tests: bool = True) -> int:
     lines = log.read_text(encoding="latin-1", errors="replace").splitlines() if log.is_file() else []
     seen: dict[str, dict[str, int]] = {k: {} for k in ("fired", "chose", "took", "ran", "pass", "fail")}
     roots: dict[str, set[str]] = {}
@@ -452,8 +492,8 @@ def report(mod: str, log: Path) -> int:
             roots.setdefault(f"{kind} {name}", set()).add(scopes["root"])
         if date and f"{kind} {name}" not in first:
             first[f"{kind} {name}"] = date
-    tests = REPO / "tests" / "game" / mod
-    has_tests = tests.is_dir()
+    tests = tests_of(mod)
+    has_tests = with_tests and tests.is_dir()
     inv = inventory(mod)
 
     def count(kind: str, name: str) -> str:
@@ -463,13 +503,18 @@ def report(mod: str, log: Path) -> int:
         extra = ", ".join(x for x in (f"{len(who)} character(s)" if who else "", f"first {when}" if when else "") if x)
         return f"{n}" + (f" ({extra})" if extra else "")
 
-    skip = untested(tests / LOG_CHECKS)
+    skip = untested(tests / LOG_CHECKS, dlc)
     unfired = [i for i in inv["events"] if i not in seen["fired"] and i not in skip]
     unchosen = [o for o in inv["options"] if o not in seen["chose"] and o.split(" ", 1)[0] not in skip]
     unrun = [e for e in inv["effects"] if e not in seen["ran"]]
-    print(f"In-game tests: {mod} ({'tests in tests/game/' + mod if has_tests else 'no tests; traces only counted'})")
-    print(f"events fired: {len(inv['events']) - len(unfired)} of {len(inv['events'])}; "
-          f"options chosen: {len(inv['options']) - len(unchosen)} of {len(inv['options'])}")
+    print(f"In-game tests: {mod} ({f'tests in {tests.relative_to(REPO)}' if has_tests else 'no tests; traces only counted'})")
+    def tally(kind: str, names: list[str], missing: list[str]) -> str:
+        done_n = sum(1 for n in names if n in seen[kind])
+        excused = len(names) - done_n - len(missing)
+        return f"{done_n} of {len(names)}" + (f" ({excused} marked untested)" if excused else "")
+
+    print(f"events fired: {tally('fired', inv['events'], unfired)}; "
+          f"options chosen: {tally('chose', inv['options'], unchosen)}")
     for i in inv["events"]:
         print(f"  {i}: {count('fired', i)}")
         for o in (o for o in inv["options"] if o.startswith(i + " ")):
@@ -498,7 +543,7 @@ def report(mod: str, log: Path) -> int:
         print(f"NOT RUN: {d}")
     for d in dynamic:
         print(f"note: check name holds a localisation command, so it is not tracked; put values after ': ': {d}")
-    results = run_log_checks(tests / LOG_CHECKS, seen, lines) if (tests / LOG_CHECKS).is_file() else []
+    results = run_log_checks(tests / LOG_CHECKS, seen, lines) if has_tests and (tests / LOG_CHECKS).is_file() else []
     if results:
         print(f"log checks ({LOG_CHECKS}):")
         for ok, check, got in results:
@@ -562,8 +607,8 @@ def main(argv: list[str]) -> int:
         return dlc_only(Path(argv[1]))
     if len(argv) in (3, 4) and argv[0] == "install" and argv[3:] in ([], ["--no-tests"]):
         return install(argv[1], Path(argv[2]), with_tests=not argv[3:])
-    if len(argv) == 3 and argv[0] == "report":
-        return report(argv[1], Path(argv[2]))
+    if len(argv) in (3, 4) and argv[0] == "report" and argv[3:] in ([], ["--no-tests"]):
+        return report(argv[1], Path(argv[2]), with_tests=not argv[3:])
     print(__doc__, file=sys.stderr)
     return 2
 

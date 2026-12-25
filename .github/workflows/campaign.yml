@@ -1,9 +1,8 @@
-# Runtime smoke (roadmap #13, steps 2 to 4): play an in-game year with each changed mod on the
-# fleet runner, from a save vanilla made or one the mod's previous version made, and fail on new
-# error.log lines that name the mod or failed in-game tests. Then play the year once more with every
-# mod of the repository loaded in the same game (#84), and click through the UI tests of the changed
-# ones there (#49). See tools/campaign.sh and
-# docs/test-pipeline.md.
+# Runtime smoke (roadmap #13, steps 2 to 4): play an in-game year on the fleet runner with every mod of
+# the repository loaded in the same game (#84), from a save vanilla made, and click through the UI
+# tests of the changed mods there (#49); fail on new error.log lines that name a mod and on failed
+# in-game tests. Then the mods alone: on a pull request those that failed, on main all the changed
+# ones, also from a save their previous version made. See tools/campaign.sh and docs/test-pipeline.md.
 name: campaign
 on:
   push:
@@ -37,7 +36,7 @@ on:
   workflow_dispatch:
     inputs:
       mods:
-        description: "Mod folders to run, separated by spaces (empty: every mod, then all of them together)"
+        description: "Mod folders to run, separated by spaces (empty: every mod together, then those that failed alone)"
         required: false
       ui:
         description: "Only UI tests, no year: a mod folder, then test names (none: all its tests); every mod is loaded"
@@ -68,7 +67,7 @@ jobs:
        github.event.pull_request.user.login != 'renovate[bot]' &&
        !startsWith(github.head_ref, 'renovate/'))
     runs-on: ${{ fromJSON(inputs.dlc && '["self-hosted", "linux", "ck2", "ck2-dlc"]' || '["self-hosted", "linux", "ck2"]') }}
-    timeout-minutes: ${{ inputs.dlc && 480 || 180 }}
+    timeout-minutes: ${{ inputs.dlc && 480 || 300 }}
     env:
       CK2_DLC: ${{ inputs.dlc && 'on' || 'off' }}   # off: no Steam, on whichever runner this lands
       # Seconds per game year: with every DLC a year took more than 1500 on dunkirk (run 51698217089).
@@ -100,54 +99,95 @@ jobs:
       - name: Count the DLC in a loaded game
         if: ${{ inputs.dlc_only }}
         run: CAMPAIGN_CACHE=$PWD/.campaign-cache tools/campaign.sh --dlc
-      - name: Play a year with the changed mods
-        id: play
+      # What the two steps below play. Every mod on a manual run, when the campaign test itself changed,
+      # or when git cannot say what changed; otherwise the mods whose files or in-game tests changed, and
+      # nothing when none did.
+      - name: Choose the mods
+        id: choose
         if: ${{ !inputs.dlc_only }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           MODS: ${{ inputs.mods }}
-          UI: ${{ inputs.ui }}
           EVENT: ${{ github.event_name }}
         run: |
-          export CAMPAIGN_CACHE=$PWD/.campaign-cache
-          if [ -n "$UI" ]; then
-            read -ra ui <<<"$UI"; tools/campaign.sh --together --ui "${ui[@]}"; exit
-          fi
-          # Every mod on a manual run, when the campaign test itself changed, or when git cannot
-          # say what changed; otherwise the mods whose files or in-game tests changed, and nothing when
-          # none did.
-          mods=()
+          mods=() base=''
+          if [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
+             git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then base=$BASE_SHA; fi
           if [ -n "$MODS" ]; then
             read -ra mods <<<"$MODS"
-          elif [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
-             changed=$(git diff --name-only "$BASE_SHA" HEAD) &&
+          elif [ -n "$base" ] && changed=$(git diff --name-only "$base" HEAD) &&
              ! grep -qE '^(tools/campaign(\.sh|/)|tools/((harness|gametext)\.py|steam-bridge\.sh)$|\.github/workflows/campaign\.yml$)' <<<"$changed"; then
             for d in mods/*/; do
               d=${d%/}; d=${d#mods/}
               if [[ $d != _* ]] && grep -qE "^(mods/$d(/|\.mod$)|tests/game/$d/)" <<<"$changed"; then mods+=("$d"); fi
             done
-            if [ "${#mods[@]}" -eq 0 ]; then echo 'no mod changed'; exit 0; fi
+            if [ "${#mods[@]}" -eq 0 ]; then
+              # A joint test (tests/game/_joint/) needs only the all-mods year, and no UI tests.
+              if grep -q '^tests/game/_joint/' <<<"$changed"; then { echo ran=true; echo ui=none; } >> "$GITHUB_OUTPUT"; fi
+              echo 'no mod changed'; exit 0
+            fi
           fi
-          # A mod the base commit already has plays a year in that version first; this version
-          # then loads its save (tools/campaign.sh, CAMPAIGN_BASE).
-          if [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
-             git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            export CAMPAIGN_BASE=$BASE_SHA
-          fi
-          { echo ran=true; echo "ui=${mods[*]}"; } >> "$GITHUB_OUTPUT"
-          # The changed mods' UI tests run in the next step, with every mod loaded, the way players have
-          # them; a run of named mods has no next step.
-          if [ -z "$MODS" ]; then export CAMPAIGN_UI=none; fi
-          tools/campaign.sh "${mods[@]}"
-      # Vanilla's part comes from the cache the step above just filled. Runs even when a mod failed
-      # on its own: the reports then say whether the others mind.
-      - name: Play a year with every mod at once
-        if: ${{ !cancelled() && steps.play.outputs.ran == 'true' && !inputs.mods }}
+          { echo ran=true; echo "mods=${mods[*]}"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
+          # The UI tests click through the changed mods with every mod loaded, the way players have them. A
+          # push to main has had them on its pull request.
+          if [ "$EVENT" = push ]; then echo ui=none; else echo "ui=${mods[*]}"; fi >> "$GITHUB_OUTPUT"
+      - name: Play the UI tests named by hand
+        if: ${{ inputs.ui }}
         env:
-          CAMPAIGN_UI: ${{ steps.play.outputs.ui }}   # empty: every mod's
+          UI: ${{ inputs.ui }}
         run: |
-          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods
+          read -ra ui <<<"$UI"
+          CAMPAIGN_CACHE=$PWD/.campaign-cache tools/campaign.sh --together --ui "${ui[@]}"
+      # First, since it tests everything at once (#97): each mod's in-game tests and the joint tests, in
+      # the game players will have.
+      - name: Play a year with every mod at once
+        id: together
+        if: ${{ steps.choose.outputs.ran == 'true' && !inputs.mods && !inputs.ui }}
+        run: |
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/all-mods CAMPAIGN_UI=none
           tools/campaign.sh --together
+      # The year's reports leave the machine at once: when its runner stopped in the middle of run
+      # 51674997576, they and the job's whole log were gone.
+      - name: Keep the year's reports
+        if: ${{ !cancelled() && steps.together.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: campaign-linux-year
+          path: campaign-reports/
+          if-no-files-found: warn
+      - name: Click through the mods' menus (UI tests)
+        if: ${{ !cancelled() && steps.together.outcome != 'skipped' && steps.choose.outputs.ui != 'none' }}
+        env:
+          CAMPAIGN_UI: ${{ steps.choose.outputs.ui }}   # empty: every mod's
+        run: |
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/ui
+          tools/campaign.sh --together --ui all
+      # Each mod without the others: only the mods whose checks failed in the all-mods year, to tell
+      # whether they fail on their own or because of another; the mods named by hand; and on main all the
+      # changed ones, where one that the base commit already has plays a year in that version first, whose
+      # save this version then loads (tools/campaign.sh, CAMPAIGN_BASE).
+      - name: Play a year with each mod alone
+        if: >-
+          ${{ !cancelled() && steps.choose.outputs.ran == 'true' && !inputs.ui &&
+              (github.event_name == 'push' || inputs.mods || steps.together.outcome == 'failure') }}
+        env:
+          MODS: ${{ steps.choose.outputs.mods }}
+          BASE: ${{ steps.choose.outputs.base }}
+          EVENT: ${{ github.event_name }}
+          NAMED: ${{ inputs.mods }}
+        run: |
+          export CAMPAIGN_CACHE=$PWD/.campaign-cache CAMPAIGN_OUT=$PWD/campaign-reports/alone
+          failed=campaign-reports/all-mods/_together/failed.txt
+          if [ "$EVENT" != push ] && [ -z "$NAMED" ]; then
+            if ! [ -s "$failed" ]; then echo 'no mod failed its own checks'; exit 0; fi
+            MODS=$(tr '\n' ' ' < "$failed")
+          elif [ -n "$BASE" ]; then
+            export CAMPAIGN_BASE=$BASE
+          fi
+          read -ra mods <<<"$MODS"
+          # A run of named mods has no all-mods year, so it plays their UI tests here.
+          if [ -z "$NAMED" ]; then export CAMPAIGN_UI=none; fi
+          tools/campaign.sh "${mods[@]}"
       - name: Save the campaign cache
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && hashFiles('.campaign-cache/**/vanilla/start.ck2') != '' }}
         uses: actions/cache/save@v6

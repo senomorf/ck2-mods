@@ -133,7 +133,23 @@ Two machines serve every pull request and the live test box, so the game runs (`
 - **Marked ready:** the game runs start, and start again on every push after that. Push in batches.
 - **By hand:** `gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
   -f ref=<branch> -f 'inputs[mods]=<folder>'` (or `smoke.yml`) runs the mods named on any branch, for a
-  draft that needs the game. With no `mods` it runs every mod, then all of them together.
+  draft that needs the game. With no `mods` it runs all of them together. `-F 'inputs[dlc]=true'` waits
+  for the runner that has the DLC (`docs/dlc-testing.md`).
+- **Several changes at once:** when many pull requests wait, put their commits on one branch and run
+  that (owner, 2026-12-24: joint testing first). One run tests them all, each thread gets its mod's
+  failures, and one merge brings them in.
+
+The campaign job plays the game with every mod first, then clicks through the UI tests. It then plays
+alone only the mods whose checks failed in that year, which tells a mod's own fault from one that
+another mod brings; none when the game itself died, since that is no mod's check (to look for a
+culprit, run the job by hand with `mods`). On `main` it plays every changed mod alone
+too, from a save made with its previous version as well.
+
+**When a runner stops.** It takes the reports with it, and the job's log: GitHub had neither for run
+51674997576, whose machine stopped in the middle (2026-12-24). So the job uploads the year's reports
+before the UI tests start (artifact `campaign-linux-year`), and prints each mod's checks as soon as the
+year is over and each UI test's result as it ends, for whoever watches the job on GitHub meanwhile. The
+artifact `campaign-linux`, uploaded at the end, holds everything.
 
 CI goes before the test box, which pauses while a job runs on its host.
 
@@ -150,7 +166,7 @@ its mods:
   the mods' in-game tests run in that one game, so they also meet each other's events, wars and
   modifiers. Then each mod gets its own checks, from the shared logs and save: error lines that name
   it, its harness report, its log checks and its save checks. Reports are in the `campaign-linux`
-  artifact, `all-mods/_together/`, one folder per mod. The harness names the mod in each test line
+  artifact, `all-mods/_together/`, one folder per mod (a mod played alone: `alone/<mod>/`). The harness names the mod in each test line
   (`CK2TEST:<mod> pass <check>`), so one mod's failure never shows up in another's report.
 - `tools/lint.py` fails when two mods hold a file at the same path, for example an override of the
   same vanilla file: the game would load one and silently drop the other.
@@ -160,7 +176,47 @@ else happens in the game. Fix the first in the mod and the second in the test.
 
 Two mods' tests must not share a ruler: Allied Fleets' tests once killed the ruler that Rival Corsairs'
 tests were still watching (campaign run 51647984195). So a test that takes a ruler sets the character
-flag `ck2test_ruler` on it, and only takes rulers without that flag.
+flag `ck2test_ruler` on it, and only takes rulers without that flag. A test that changes a ruler's faith,
+land or wars puts it back, and logs the ruler's name, so a failure elsewhere can be traced to it.
+
+Free rulers are scarce: with eight mods and six joint tests in one game, several tests found no
+independent ruler at war or with ships left (campaign run 51692278671). So a test clears the flag when it
+is done with a ruler, takes a vassal where any ruler will do, and starts a war of its own when it needs
+one and finds none.
+
+**Joint tests** cover what two or more mods do to each other on purpose, such as a loan and a ship
+charter between the same two rulers (the list is in #97). Each is a folder `tests/game/_joint/<case>/`,
+laid out like a mod's tests (`events/`, `common/`, `log_checks.txt`, `save_checks.txt`), plus a `mods.txt`
+that names the mod folders it needs, one per line. `tools/campaign.sh --together` installs it as a small
+mod of its own when all of them are loaded, and checks and reports it like a mod; no other run has it. So
+its events can call any of those mods' effects and triggers. Its files start with the case's name, and so
+does its event namespace. `CK2TEST pass`, `fail` and `done` work as in "Writing testable mods" below. Lint
+checks the names, since a wrong one in `mods.txt` would leave the test out of every run.
+
+## The long game
+
+`tools/campaign.sh --soak YEARS` plays all the mods together for many years, without their tests, so
+only what happens in play runs them (#97). It looks for what a one-year run can't show: a crash years
+in, a script error in an event that seldom fires, state that piles up in the save, and a game that
+slows down. Then it starts the game from the save it ended with and plays one more year.
+
+- **Start it** from the `soak` workflow (`gh api -X POST
+  repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
+  Nothing starts it by itself: it holds a runner for an hour or more [Inference: from the year times in
+  #40], and vanilla's same years come first on a host that has not played them yet.
+- **With DLC:** the input `dlc` (`-F 'inputs[dlc]=true'`) waits for the runner that has them.
+- **Another start date:** the input `from` (`-f 'inputs[from]=1337.1.1'`), or `CAMPAIGN_FROM` for the
+  script. Rulers, titles and wars differ from 1066's, and the vanilla side is played and cached per date.
+  1337.1.1 is the last bookmark, and like 1066 it needs no DLC [Inference: only the Charlemagne and Old Gods
+  bookmarks belong to expansions].
+- **It fails** when the game stops short, when an `error.log` line names a mod, or when the last save
+  does not load and play on.
+- **Read by hand:** milliseconds per game day in each year next to vanilla's; how often each event,
+  option, decision and scripted effect ran, where a 0 is an event 20 years of AI play never reached;
+  and each mod's names in the save after one year and at the end, where a count that only grows is a
+  leak.
+
+It has run on a stand-in for the game only, so far.
 
 ## Campaign test
 
@@ -209,7 +265,9 @@ test file names but that never reports fails the run (#38, step 2). `tests/game/
 adds checks on the counts: `count fired afl.2 == count chose afl.1 EVTOPTA_afl_1`, `count chose
 afl.1 EVTOPTB_afl_1 >= 1`, or `count line <text> >= 1` for the mod's own log lines (format in
 `tools/harness.py`). An event no test can reach (one that needs years of play) is listed as `untested <id> # reason`:
-the report names it with the reason instead of failing on it, so keep the list short. The `log` effect writes to `game.log` under `-debugscripts`
+the report names it with the reason instead of failing on it, and says how many were excused beside
+the count that fired, so keep the list short. `untested <id> without <DLC> # reason` excuses it only
+in a run where that DLC is off; with the DLC on, it has to fire. The `log` effect writes to `game.log` under `-debugscripts`
 (`vanilla/ChangeLog.txt`). `tools/harness.py report` turns those lines into `harness.txt`: how
 often each event fired and each option was chosen, for how many characters, from what date; each
 decision and scripted effect; and each check. A failed check fails the run. For a mod with tests,
@@ -242,7 +300,16 @@ against 134 s on #24's. The two must be measured alike:
   of the host's hardware (CPU count and model, memory), so vanilla's cached figure comes from the
   same machine.
 - **Same job, when in doubt.** Above the threshold, if vanilla's figure came from the cache, vanilla
-  plays the year again in this job, and only that ratio warns. `report.txt` gives both.
+  plays the year again in this job, and that ratio counts. Still above it, the mod plays its year
+  again too, from the same save, and the faster of its two readings counts: other work on the host
+  slows a year, never speeds it up. On `main` the same mod had read 2.66 and 1.70 in two jobs and 0.70
+  to 1.22 in others (#89). Only that last ratio warns. `report.txt` gives every reading; the second
+  run's logs are in `<mod>.again/`.
+
+A failure that is the machine's says so: a step that stopped because the game was gone reads "the game
+ended by itself", and `campaign.sh` watches the disk and names one that came down to its last GiB, on
+the result line and as an annotation. In run 51670162728 the disk had 74 MB left, the game aborted
+while loading, and all six mods read as failed with no word on why.
 
 For information, `report.txt` also gives the year's wall seconds and the game's CPU seconds for it (user and
 system, all its threads, from `/proc`), and `steps.log` has a line per year with the host's load
@@ -289,7 +356,9 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
   save them as event targets, set what the case needs (gold, flags), run the step, and check the
   result. Measure before and after with `export_to_variable` into `global_` variables and print
   them in the failure (`[global_afltest_paid.GetValue]`). Check each condition of a trigger alone:
-  everything else true, that one false.
+  everything else true, that one false. A war between AI rulers can end any day (Norway's against
+  England did, six days into campaign run 51670162728), so a test that joins one starts again with
+  another pair, or runs two (`tests/game/allied_contingents/events/alctest_events.txt`).
 - **Name each check once, values after `: `.** `CK2TEST pass <name>` and `CK2TEST fail <name>:
   <values>`. A check that never reports fails the run, so a branch the test never reached shows.
 - **Time.** `character_event = { id = ... days = N }` checks something later (the lent fleet five
@@ -328,12 +397,13 @@ what a year in observe mode cannot: that a decision shows in the right menu, wit
 that a click takes it (#38, step 7). It is a steps file, `tests/game/<mod>/ui/<test>.txt`. The
 harness never copies `ui/` into the mod.
 
-**When they run (#49).** After the all-mods year, with every mod loaded, since that is how the mods
-are played: the changed mods' tests on a pull request, every mod's on `main` or in a run by hand that
-names no mods. A run by hand that names mods runs their tests with each mod alone. The job's log and
-the mod's report get a line for each, such as `UI test request_ships: ok (95s)`. A failed step fails
+**When they run (#49).** After the all-mods year, in a step of their own (`tools/campaign.sh --together
+--ui all`), with every mod loaded, since that is how the mods are played: the changed mods' tests on a pull request, every mod's in a run by hand that names no
+mods, and none on `main`, where the pull request has just run them. A run by hand that names mods runs their tests with each mod alone. The job's log gets
+a line for each as it ends, such as `UI test request_ships: ok (95s)`, and so does
+`ui/<mod>.ui-tests.txt` in the artifact. A failed step fails
 the run, and so does an `error.log` line that names the mod. Screenshots are in the artifact,
-`<mod>.ui.<test>/`.
+`ui/<mod>.ui.<test>/`.
 
 **What each starts from.** The game anew, from the same save: vanilla's first day, 1066.9.15, paused
 in observe mode. `tools/campaign/day_one.txt` makes it from a new game once, and the campaign cache
@@ -355,6 +425,17 @@ screen, drawn in the game's own fonts by `tools/gametext.py`, and wait until it 
 the pointer can cover it, so `rclick` and `clicktext` move the pointer off the windows after the
 click, and `clicktext` and `movetext` also when their first look misses. Elsewhere, do it with `move
 1110 481` (the frame above the minimap).
+
+**A slow machine can lose a click.** On a busy runner the game can stand still for a second or more, and
+a pointer that has already left takes the click with it: in run 51677576449 "Do it!" was found and
+clicked, the decision was not taken and every window closed, as a click on the map does. The cause is
+inferred from the times in `steps.log`. So `rclick` and `clicktext` wait until the game has drawn two new
+screens, at most 6 s each time, before they click and again before the pointer leaves. `click` and `hold`
+do not wait: give them a `wait` after.
+
+**Or half a command.** In run 51687711269 the console took more than 3 s to open, so the first letters
+of `run ck2test_effects.txt` went to the map, where the space started the clock, and the console
+answered "Unknown command". So `key grave` waits until the console shows or is gone, 20 s at most.
 
 | Step | Does |
 |---|---|
@@ -390,8 +471,13 @@ at the right end of its row.
    `Launching SINGLEPLAYER-game`. On a runner without it the test ends there as `not run: needs Way of
    Life, which is not active`; where `CK2_EXPECT_DLC` promises it (`docs/dlc-testing.md`), it fails.
    Names are `DLC_NAMES` in `tools/harness.py`.
-5. Add `shot NAME` where a person would want to look.
-6. Run it, in CI or on the live test box, and look at the screenshots. In CI, start the `campaign`
+5. If the clock must run for more than a few days, expect messages to the player ("You have a new Heir",
+   a law passed), which pause the game. Let it run in rounds with `repeat`, as `war_loan.txt` does with
+   `war_loan_clock.steps`: each round closes such a window first.
+   A battle report of a ruler at war does not pause the game, but covers the middle of the screen: before
+   the next clicks, pause and close it (its Ok is at 746, 499), as `found_company.txt` does.
+6. Add `shot NAME` where a person would want to look.
+7. Run it, in CI or on the live test box, and look at the screenshots. In CI, start the `campaign`
    workflow by hand on the branch with `ui` set to the mod's folder, then any test names: it plays no
    year, only those tests, with every mod loaded. On the box, a `CAMPAIGN_CACHE` outside
    `~/ck2-mods`, which each `box-run.sh` replaces, keeps the first day's save between runs:

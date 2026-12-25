@@ -1,4 +1,5 @@
-# tools/campaign.sh, the vanilla run: a new 1066 game running in observe mode at full speed.
+# tools/campaign.sh, the vanilla run: a new game (CAMPAIGN_FROM, 1066 unless set) running in observe
+# mode at full speed.
 # Coordinates are for the 1280x720 Xvfb screen (the game runs full screen at 1280x720) and were read
 # off the screenshots of PR #15's probe runs on the fleet runner (2026-11-13; "run N" below) and of
 # the live test box's probes (2026-11-13; "box"). Waits are on game.log lines where the game writes
@@ -7,7 +8,7 @@
 # -startgame -start_date goes straight to the 1066 character selection, skipping the main menu,
 # Single Player, New Game and the era screen (box: the selection showed about 30 s after the
 # history marker, against about 140 s of waits through the menus).
-launch -startgame -start_date=1066.9.15
+launch -startgame -start_date=%FROM%
 until 300 After first history execution
 # The lobby's dice button picks a random playable character; game.log gets "Human ... set as
 # primary local" once it does (box). Clicks before the lobby is up land on a loading screen.

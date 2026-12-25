@@ -27,7 +27,8 @@ import sys
 import zlib
 from pathlib import Path
 
-FONTS = ("vic_18", "vic_22", "vic_36")  # the sizes the interface uses, commonest first
+# The fonts the interface uses, commonest first. Arial12: the small window that shows a notification's text.
+FONTS = ("vic_18", "vic_22", "vic_36", "Arial12")
 SOLID = 170               # a texture's alpha: from here up is ink, 0 is a gap
 LEVEL = (130, 160, 100)   # a screen pixel is light when its red or green is above this; tried in turn
 # The share of ink and gap pixels that may differ, in the whole text and in each letter. On 41 texts read
