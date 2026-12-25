@@ -31,7 +31,8 @@ namespace = alctest
 # - 12: a nomad ally receives men, under either command, and no nomad ruler can send any (needs Horse Lords).
 # - 13: a doge at peace: the family palace's levy counts, and shrinks with the rest.
 # - 14: a doge joins a war and sends men (whether a player could, needs The Republic).
-# - 15: a retinue at peace keeps its men, whatever happens to the contingent and the levy (two rulers try; needs Legacy of Rome).
+# - 15: a retinue at peace keeps its men when a contingent stands beside it and goes home, and while the levy is cut (every ruler tries whose
+#   retinue has grown enough by September; needs Legacy of Rome).
 # The checks of a case whose DLC is off pass as "not checked" (docs/dlc-testing.md).
 # Every ruler a case takes gets ck2test_ruler, which the tests of all mods share, and no case takes one
 # who has it (docs/test-pipeline.md).
@@ -132,24 +133,23 @@ character_event = {
 		if = {
 			limit = { has_dlc = "Legacy of Rome" }
 			set_global_flag = alctest_no_retinue
-			any_independent_ruler = {
-				limit = {
-					is_landed = yes
-					ai = yes
-					war = no
-					is_nomadic = no
-					any_army = { location = { is_land = yes } }
-					NOT = { has_earmarked_regiments = alc_own }
-					NOT = { has_earmarked_regiments = alc_lent }
-				}
-				save_event_target_as = alctest_counted
-				alctest_count_army_effect = yes
+			any_playable_ruler = {
+				limit = { is_landed = yes is_nomadic = no }
+				save_event_target_as = alc_sender
+				alc_count_levy_effect = yes
+				export_to_variable = { which = alctest_rest0 value = realm_levies }
+				subtract_variable = { which = alctest_rest0 which = alc_total }
+				set_character_flag = alctest_rest_known
+				export_to_variable = { which = alctest_points value = retinue_points_used }
 				if = {
-					limit = { alc_levies_home_trigger = yes check_variable = { which = alctest_army value = 10 } }
-					clr_global_flag = alctest_no_retinue
-					log = "alctest: retinue of [This.GetBestName] ([This.GetID]): about [This.alctest_army.GetValue] men in the field at peace, no levy raised"
+					limit = { war = no any_army = { location = { is_land = yes } } check_variable = { which = alctest_points value = 1 } }
+					if = {
+						limit = { alc_levies_home_trigger = yes }
+						clr_global_flag = alctest_no_retinue
+						log = "alctest: [This.GetBestName] ([This.GetID]) at peace has a retinue of [This.alctest_points.GetValue] points in the field, and no levy raised"
+					}
+					else = { log = "alctest: [This.GetBestName] ([This.GetID]) at peace has a retinue of [This.alctest_points.GetValue] points, and the game says its levies are raised" }
 				}
-				else = { log = "alctest: [This.GetBestName] ([This.GetID]) has about [This.alctest_army.GetValue] men in the field at peace, and the game says its levies are raised" }
 			}
 			if = { limit = { NOT = { has_global_flag = alctest_no_retinue } } log = "CK2TEST pass a retinue in the field is no raised levy" }
 			if = { limit = { NAND = { NOT = { has_global_flag = alctest_no_retinue } } } log = "CK2TEST fail a retinue in the field is no raised levy: [Root.GetBestName] ([Root.GetID])" }
@@ -164,49 +164,17 @@ character_event = {
 					alc_levies_home_trigger = yes
 					NOT = { has_character_flag = ck2test_ruler }
 					any_army = { location = { is_land = yes } }
-					check_variable = { which = alctest_army value = 100 }
+					check_variable = { which = alctest_points value = 1 }
 				}
 				set_character_flag = ck2test_ruler
 				character_event = { id = alctest.119 }
 			}
-			random_independent_ruler = {
-				limit = {
-					is_landed = yes
-					ai = yes
-					war = no
-					is_tributary = no
-					is_nomadic = no
-					realm_levies = 500
-					alc_levies_home_trigger = yes
-					NOT = { has_character_flag = ck2test_ruler }
-					any_army = { location = { is_land = yes } }
-					check_variable = { which = alctest_army value = 100 }
-				}
-				set_character_flag = ck2test_ruler
-				character_event = { id = alctest.150 }
-			}
-			random_independent_ruler = {
-				limit = {
-					is_landed = yes
-					ai = yes
-					war = no
-					is_tributary = no
-					is_nomadic = no
-					realm_levies = 500
-					alc_levies_home_trigger = yes
-					NOT = { has_character_flag = ck2test_ruler }
-					any_army = { location = { is_land = yes } }
-					check_variable = { which = alctest_army value = 100 }
-				}
-				set_character_flag = ck2test_ruler
-				character_event = { id = alctest.150 }
-			}
+			character_event = { id = alctest.159 days = 270 }
 		}
 		else = {
 			log = "CK2TEST pass a retinue in the field is no raised levy: not checked, Legacy of Rome is not active"
 			log = "CK2TEST pass a ruler whose retinue is in the field can send men: not checked, Legacy of Rome is not active"
-			log = "CK2TEST pass a retinue keeps its men when the contingent beside it goes home: not checked, Legacy of Rome is not active"
-			log = "CK2TEST pass a retinue keeps its men while the levy is cut: not checked, Legacy of Rome is not active"
+			log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes: not checked, Legacy of Rome is not active"
 		}
 		if = {
 			limit = { has_dlc = "Horse Lords" }
@@ -2983,6 +2951,53 @@ character_event = {
 	}
 }
 
+# alctest.159 (day 273): the rulers at peace whose retinue has grown by 40 men or more since January, for case 15.
+# Their vassals' levies, which the difference holds too, are small.
+character_event = {
+	id = alctest.159
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		clr_global_flag = alctest_found
+		any_playable_ruler = {
+			limit = {
+				is_landed = yes
+				ai = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				realm_levies = 200
+				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
+				has_character_flag = alctest_rest_known
+				any_army = { location = { is_land = yes } }
+			}
+			save_event_target_as = alc_sender
+			alc_count_levy_effect = yes
+			export_to_variable = { which = alctest_rest value = realm_levies }
+			subtract_variable = { which = alctest_rest which = alc_total }
+			set_variable = { which = alctest_gain which = alctest_rest }
+			subtract_variable = { which = alctest_gain which = alctest_rest0 }
+			export_to_variable = { which = alctest_points value = retinue_points_used }
+			if = {
+				limit = {
+					check_variable = { which = alctest_points value = 1 }
+					check_variable = { which = alctest_gain value = 40 }
+					NOT = { check_variable = { which = alctest_rest value = 500 } }
+				}
+				set_global_flag = alctest_found
+				set_character_flag = ck2test_ruler
+				character_event = { id = alctest.150 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_found } }
+			log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes: not checked, no retinue at peace has grown enough"
+		}
+	}
+}
+
 # alctest.119 (day 3, ROOT = S of case 11, at peace, its retinue in the field): finds a war for S to join.
 character_event = {
 	id = alctest.119
@@ -3045,9 +3060,7 @@ character_event = {
 	immediate = {
 		wealth = 500
 		join_attacker_wars = event_target:alctest_h11
-		save_event_target_as = alctest_counted
-		alctest_count_army_effect = yes
-		set_variable = { which = alctest_army0 which = alctest_army }
+		export_to_variable = { which = alctest_points value = retinue_points_used }
 		if = { limit = { any_army = { location = { is_land = yes } } alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } log = "CK2TEST pass a ruler whose retinue is in the field can send men" }
 		if = { limit = { NAND = { any_army = { location = { is_land = yes } } alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } } log = "CK2TEST fail a ruler whose retinue is in the field can send men: [Root.GetBestName] ([Root.GetID])" }
 		save_event_target_as = alc_sender
@@ -3070,10 +3083,6 @@ character_event = {
 			set_character_flag = alc_mustered
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
-			save_event_target_as = alctest_counted
-			alctest_count_army_effect = yes
-			set_variable = { which = alctest_army1 which = alctest_army }
-			log = "alctest: case 11, about [This.alctest_army0.GetValue] men in the field before, [This.alctest_army1.GetValue] with the contingent of [This.alc_men.GetValue]"
 			alc_recall_effect = yes
 			character_event = { id = alctest.112 days = 1 }
 		}
@@ -3085,19 +3094,15 @@ character_event = {
 	}
 }
 
-# alctest.112 (day 6): in the log only, since an AI ruler at war raises its levies within days. Case 15 checks
-# the men at peace.
+# alctest.112 (day 6): for the log only. An AI ruler at war raises its levies within days, so case 15 counts men, at peace.
 character_event = {
 	id = alctest.112
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		save_event_target_as = alctest_counted
-		alctest_count_army_effect = yes
-		set_variable = { which = alctest_army2 which = alctest_army }
-		log = "alctest: case 11, about [This.alctest_army2.GetValue] men in the field once the contingent is home"
-		if = { limit = { has_raised_levies = THIS } log = "alctest: case 11, [This.GetBestName] ([This.GetID]) has raised its levies by now" }
+		export_to_variable = { which = alctest_points1 value = retinue_points_used }
+		log = "alctest: case 11, retinue points [This.alctest_points.GetValue] before, [This.alctest_points1.GetValue] once the contingent is home"
 		event_target:alctest_h11 = {
 			any_war = {
 				limit = {
@@ -3113,50 +3118,46 @@ character_event = {
 	}
 }
 
-# alctest.150 (day 3, ROOT = a ruler at peace whose retinue is in the field): 400 men muster where the retinue
-# stands, so the game makes one army of them (merge), and the levy is cut.
+# alctest.150 (day 273, ROOT = a ruler at peace with a retinue): 200 men muster where the retinue stands, so the
+# game makes one army of them (merge), and the levy is cut.
 character_event = {
 	id = alctest.150
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		save_event_target_as = alctest_counted
-		alctest_count_army_effect = yes
-		set_variable = { which = alctest_army0 which = alctest_army }
+		log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest.GetValue] men, [This.alctest_gain.GetValue] more than in January; own levy [This.alc_total.GetValue]"
 		save_event_target_as = alc_sender
 		save_event_target_as = alc_host
 		random_army = { limit = { location = { is_land = yes } } location = { save_event_target_as = alc_place } }
 		set_variable = { which = alc_kind value = 1 }
-		set_variable = { which = alc_men value = 400 }
+		set_variable = { which = alc_men value = 200 }
 		alc_count_levy_effect = yes
 		set_variable = { which = alc_levy which = alc_total }
 		set_variable = { which = alc_most which = alc_max }
 		alc_first_step_effect = yes
 		alc_men_away_effect = yes
 		alc_spawn_effect = yes
-		save_event_target_as = alctest_counted
-		alctest_count_army_effect = yes
-		set_variable = { which = alctest_army1 which = alctest_army }
 		character_event = { id = alctest.151 days = 1 }
-		character_event = { id = alctest.153 days = 65 }
+		character_event = { id = alctest.152 days = 42 }
 	}
 }
 
-# alctest.151 (day 4): the contingent goes home.
+# alctest.151 (day 274): the contingent goes home.
 character_event = {
 	id = alctest.151
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 15, the contingent stands beside the retinue" }
+		if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 15, [This.GetBestName] ([This.GetID]): the contingent stands beside the retinue" }
 		alc_dismiss_own_effect = yes
-		character_event = { id = alctest.152 days = 1 }
 	}
 }
 
-# alctest.152 (day 5): the retinue is all there.
+# alctest.152 (day 315): the retinue is all there, with the levy still cut. Forty days on, since the game counts a
+# realm's levies anew once a month (docs/ck2-notes/war-and-levies.md). It has as many men as before, but for 15; event 159
+# took only retinues that had gained 40.
 character_event = {
 	id = alctest.152
 	hide_window = yes
@@ -3164,38 +3165,17 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { alc_levies_home_trigger = yes NOT = { has_earmarked_regiments = alc_own } }
-			save_event_target_as = alctest_counted
-			alctest_count_army_effect = yes
-			set_variable = { which = alctest_army2 which = alctest_army }
-			log = "alctest: case 15, about [This.alctest_army1.GetValue] men with the contingent"
-			set_variable = { which = alctest_low which = alctest_army0 }
-			multiply_variable = { which = alctest_low value = 0.9 }
-			log = "alctest: the retinue of [This.GetBestName] ([This.GetID]) had about [This.alctest_army0.GetValue] men, and without the contingent [This.alctest_army2.GetValue]"
-			if = { limit = { check_variable = { which = alctest_army2 which = alctest_low } } log = "CK2TEST pass a retinue keeps its men when the contingent beside it goes home" }
-			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a retinue keeps its men when the contingent beside it goes home" }
-		}
-		else = { log = "alctest: case 15, its ruler has raised levies, not checked" }
-	}
-}
-
-# alctest.153 (day 68): and still, after two months with the levy cut.
-character_event = {
-	id = alctest.153
-	hide_window = yes
-	is_triggered_only = yes
-
-	immediate = {
-		if = {
-			limit = { alc_levies_home_trigger = yes }
-			save_event_target_as = alctest_counted
-			alctest_count_army_effect = yes
-			set_variable = { which = alctest_army2 which = alctest_army }
-			set_variable = { which = alctest_low which = alctest_army0 }
-			multiply_variable = { which = alctest_low value = 0.9 }
-			log = "alctest: the retinue of [This.GetBestName] ([This.GetID]) had about [This.alctest_army0.GetValue] men, and after two months of a smaller levy [This.alctest_army2.GetValue]"
-			if = { limit = { check_variable = { which = alctest_army2 which = alctest_low } } log = "CK2TEST pass a retinue keeps its men while the levy is cut" }
-			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a retinue keeps its men while the levy is cut" }
+			limit = { war = no alc_levies_home_trigger = yes alctest_men_away_trigger = yes NOT = { has_earmarked_regiments = alc_own } }
+			save_event_target_as = alc_sender
+			alc_count_levy_effect = yes
+			export_to_variable = { which = alctest_rest1 value = realm_levies }
+			subtract_variable = { which = alctest_rest1 which = alc_total }
+			export_to_variable = { which = alctest_points1 value = retinue_points_used }
+			set_variable = { which = alctest_low which = alctest_rest }
+			subtract_variable = { which = alctest_low value = 15 }
+			log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]"
+			if = { limit = { check_variable = { which = alctest_rest1 which = alctest_low } check_variable = { which = alctest_points1 which = alctest_points } } log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes" }
+			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a retinue keeps its men while a contingent comes and goes" }
 		}
 		else = { log = "alctest: case 15, its ruler has raised levies, not checked" }
 		alc_men_home_effect = yes
@@ -3217,9 +3197,7 @@ character_event = {
 			export_to_variable = { which = alctest_w0 value = population }
 			export_to_variable = { which = alctest_w1 value = unused_manpower }
 			export_to_variable = { which = alctest_gone value = population_and_manpower }
-			save_event_target_as = alctest_counted
-			alctest_count_army_effect = yes
-			log = "alctest: nomad [This.GetBestName] ([This.GetID]): realm_levies [This.alctest_low.GetValue], max [This.alctest_high.GetValue], population [This.alctest_w0.GetValue], unused manpower [This.alctest_w1.GetValue], both [This.alctest_gone.GetValue], about [This.alctest_army.GetValue] men in the field"
+			log = "alctest: nomad [This.GetBestName] ([This.GetID]): realm_levies [This.alctest_low.GetValue], max [This.alctest_high.GetValue], population [This.alctest_w0.GetValue], unused manpower [This.alctest_w1.GetValue], both [This.alctest_gone.GetValue]"
 		}
 		clr_global_flag = alctest_found
 		random_independent_ruler = {

@@ -68,15 +68,15 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | Rule | Check that goes red | What it misses |
 | --- | --- | --- |
 | The men come out of the sender's own levy: no more arrive than it lost | `no more men go than the levy lost`, `the levy misses about the men who went` | the first allows 50 too many, the second is content with one ruler of six |
-| Vassals' levies stay where they are | Nothing yet | no test reads a vassal's levy |
+| Vassals' levies stay where they are, and a retinue keeps its men | `a vassal's levy is not cut for the men its lord sent`, `a retinue keeps its men while a contingent comes and goes` | each is content with one ruler of several; the second needs Legacy of Rome and allows 15 men fewer |
 | Nobody leaves while the sender's levies are raised | `nobody leaves once the sender has raised its levies` | |
 | Under the sender's own banner the men count as its part in the war | `men under our own banner earn a part in the war` | |
-| Only men the ally commanded bring a reward; a defeat or a recall brings no gold | `no reward for men under their own banner` | defeat and recall: their checks come so early that the reward would be 0 anyway |
+| Only men the ally commanded bring a reward; a defeat or a recall brings no gold | `no reward for men under their own banner`, `a defeat brings no gold`, `men called home bring no reward` | the first two read the mod's own figures, not the ruler's purse |
 | The men go home at peace, when the two no longer share a war, and when they fight each other | `the men leave the ally at peace`, `no war in common ends the contingent`, `no men serve a ruler their lord is at war with` | |
 | At least half of the survivors are back in the levy after three months | `the survivors are back within three months` | content with one ruler of six |
 | After a death the contract follows the main title, also when the dead ruler had no heir, and an heir who already had land keeps the men | `the heir takes the contingent over`, `the ally's heir takes the contingent over`, `alc: the succession lost the men`, `without an heir, the men sent go to whoever gets the title`, `without an heir, the command goes to whoever gets the title` | |
 | A player can send men, call them home and answer an offer through the menus | `ui/send_contingent`, `ui/answer_offer` | |
-| AI rulers never send a contingent | Nothing yet | the decision asks for `ai = no` |
+| AI rulers never send a contingent, and nomads can't | `count took alc_send == 0`, `no nomad ruler can send men` | the second needs Horse Lords |
 
 ## Caveats
 
