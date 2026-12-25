@@ -393,6 +393,8 @@ at the right end of its row.
 5. If the clock must run for more than a few days, expect messages to the player ("You have a new Heir",
    a law passed), which pause the game. Let it run in rounds with `repeat`, as `war_loan.txt` does with
    `war_loan_clock.steps`: each round closes such a window first.
+   A battle report of a ruler at war does not pause the game, but covers the middle of the screen: before
+   the next clicks, pause and close it (its Ok is at 746, 499), as `found_company.txt` does.
 6. Add `shot NAME` where a person would want to look.
 7. Run it, in CI or on the live test box, and look at the screenshots. In CI, start the `campaign`
    workflow by hand on the branch with `ui` set to the mod's folder, then any test names: it plays no

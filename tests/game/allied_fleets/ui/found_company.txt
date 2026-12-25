@@ -91,6 +91,19 @@ wait 2
 repeat 400 uitest: pay: 45 days found_company_clock.steps
 until 5 afl: share of 11.25 paid to King Svend II   # the monthly check, 30 days after founding
 shot paid
+key grave
+wait 2
+type game_paused true  # so that nothing new covers the list
+key Return
+wait 2
+key grave
+wait 2
+click 828 526          # a message's Ok, as in the clock
+wait 1
+click 746 499          # a battle report's Ok: Harold is at war, and its window covers the list's buttons
+wait 1
+click 746 499          # a second report, or the map
+wait 1
 key F6                 # the clock's clicks on the map have closed the Military screen
 wait 4
 click 244 346
