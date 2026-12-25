@@ -17,7 +17,8 @@ namespace = cinvtest
 # two variables (tests/game/allied_fleets, vanilla/events), NAND (tests/game/allied_fleets), has_dlc
 # (vanilla/decisions/hf_warrior_lodge_decisions.txt), has_opinion_modifier
 # (vanilla/events/wol_carousing_events.txt), set_focus (vanilla/events/jd_chinese_diplomacy_events.txt),
-# export_to_variable with prestige, move_character, is_alive, age, random_vassal (vanilla/events).
+# export_to_variable with prestige, move_character, is_alive, age, random_vassal (vanilla/events),
+# add_trait = immortal (vanilla/events/rip_eternal_life_events.txt): keeps a host from dying of illness.
 
 # cinvtest.1: the first ruler on_startup reaches picks the host, once. ck2test_ruler marks the rulers
 # a test uses, so that no other mod's test takes them (docs/test-pipeline.md). A check that never reports
@@ -38,7 +39,7 @@ character_event = {
 			limit = {
 				higher_tier_than = DUKE
 				is_adult = yes # a child may not host: with the 14-year-old king of Hungary the focus check failed (run 51724866538)
-				NOT = { age = 45 } # a host who dies ends the test
+				NOT = { age = 45 }
 				is_playable = yes # a pope may not have a focus
 				cinv_host_allow_trigger = yes
 				NOT = { has_character_modifier = organizing_party }
@@ -103,6 +104,7 @@ character_event = {
 	immediate = {
 		save_event_target_as = cinvtest_host
 		log = "cinvtest: host [This.GetBestName] ([This.GetID])"
+		add_trait = immortal # a host who dies takes the test's later events along (run 51771453274)
 
 		# the decision needs the Carousing focus
 		if = {
