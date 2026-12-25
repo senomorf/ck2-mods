@@ -526,7 +526,7 @@ def _():
 
 @event(
     13,
-    "(day 69): S paid H for a month; then H wins the war. Six months and an ally of 5,000 men\nare set by hand, so that the reward does not hang on how large a ruler H is.",
+    "(day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men\nand its gold are set by hand, so that the reward does not hang on how large and rich a ruler H is.",
 )
 def _():
     def body():
@@ -536,6 +536,7 @@ def _():
         )
         t.w('log = "alctest: [This.alc_months.GetValue] months, [This.alc_spent.GetValue] gold spent"')
         t.w("set_variable = { which = alc_months value = 6 }\nset_variable = { which = alc_host_men value = 5000 }")
+        t.w(host(1, "wealth = 500"))  # an ally pays no more than it has, and Harald Hardrada had nothing left
         end_war(1, "success")
         t.next(14, 2)
 
