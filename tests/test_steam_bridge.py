@@ -45,14 +45,29 @@ class SteamBridgeTest(unittest.TestCase):
         """Runners without Steam start the game as before, and nothing is written to HOME."""
         for ipc in (None, ""):
             r = self.bash('steam_start test; echo "$steam: ${in_net[*]}"', ipc)
-            self.assertEqual((r.returncode, r.stdout), (0, "off: unshare -rn\n"), r.stderr)
+            self.assertEqual((r.returncode, r.stdout), (0, "off: setsid unshare -rn\n"), r.stderr)
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_missing_steam(self) -> None:
         """A runner that should have Steam and doesn't: a plain message, status 1, still runnable."""
         r = self.bash('steam_start test || echo "failed, $steam: ${in_net[*]}"', str(self.ipc))
-        self.assertEqual(r.stdout, "failed, off: unshare -rn\n")
+        self.assertEqual(r.stdout, "failed, off: setsid unshare -rn\n")
         self.assertIn("test: this runner's Steam is not running", r.stderr)
+
+    @unittest.skipUnless(can_bridge(), "needs unshare -rn")
+    def test_game_signals_its_group(self) -> None:
+        """A game that is told to end and passes that on to its process group, as ck2 does with Steam,
+        reaches neither the script that started it nor, on a runner, the runner's own processes."""
+        game = "trap \"trap - TERM; kill -TERM 0\" TERM; echo up; while :; do sleep 0.1; done"
+        script = (". tools/steam-bridge.sh\nsteam_start test\n"
+                  f"(exec \"${{in_net[@]}}\" bash -c '{game}') > \"$HOME/out\" &\npid=$!\n"
+                  "until grep -q up \"$HOME/out\"; do sleep 0.1; done\n"
+                  "kill $pid; wait $pid || echo \"game ended with $?\"; sleep 0.5; echo 'the script lives'")
+        env = {k: v for k, v in os.environ.items() if k != "CK2_STEAM_IPC"} | {"HOME": str(self.home)}
+        # In a session of its own, so that without the fix only this script is hit, not the tests.
+        r = subprocess.run(["bash", "-c", script], cwd=ROOT, env=env, capture_output=True, text=True,
+                           timeout=60, start_new_session=True)
+        self.assertEqual((r.returncode, r.stdout), (0, "game ended with 143\nthe script lives\n"), r.stderr)
 
     @unittest.skipUnless(can_bridge(), "needs socat, ip, setpriv and unshare -rn")
     def test_bridge(self) -> None:
