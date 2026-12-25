@@ -390,8 +390,11 @@ at the right end of its row.
    `Launching SINGLEPLAYER-game`. On a runner without it the test ends there as `not run: needs Way of
    Life, which is not active`; where `CK2_EXPECT_DLC` promises it (`docs/dlc-testing.md`), it fails.
    Names are `DLC_NAMES` in `tools/harness.py`.
-5. Add `shot NAME` where a person would want to look.
-6. Run it, in CI or on the live test box, and look at the screenshots. In CI, start the `campaign`
+5. If the clock must run for more than a few days, expect messages to the player ("You have a new Heir",
+   a law passed), which pause the game. Let it run in rounds with `repeat`, as `war_loan.txt` does with
+   `war_loan_clock.steps`: each round closes such a window first.
+6. Add `shot NAME` where a person would want to look.
+7. Run it, in CI or on the live test box, and look at the screenshots. In CI, start the `campaign`
    workflow by hand on the branch with `ui` set to the mod's folder, then any test names: it plays no
    year, only those tests, with every mod loaded. On the box, a `CAMPAIGN_CACHE` outside
    `~/ck2-mods`, which each `box-run.sh` replaces, keeps the first day's save between runs:
