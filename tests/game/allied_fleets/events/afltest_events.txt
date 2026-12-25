@@ -805,7 +805,28 @@ character_event = {
 			limit = { afltest_free_ruler_trigger = yes is_landed = yes age = 16 NOT = { age = 40 } }
 			afltest_take_ruler_effect = yes
 			set_character_flag = afltest_chain
+			log = "afltest: the late tests wait on [This.GetBestName] ([This.GetID])"
 			character_event = { id = afltest.13 days = 240 }
+		}
+		# Three vassals wait for the same day, and the first ruler still there starts the late tests: the
+		# only one they went to never got afltest.13 in a joint run (51727879477) [Inference: he died].
+		while = {
+			count = 3
+			limit = { always = yes }
+			random_playable_ruler = {
+				limit = {
+					independent = no
+					is_landed = yes
+					age = 16
+					NOT = { age = 40 }
+					NOT = { has_character_flag = ck2test_ruler }
+					NOT = { has_character_flag = afltest_chain }
+				}
+				afltest_take_ruler_effect = yes
+				set_character_flag = afltest_chain
+				log = "afltest: the late tests wait on [This.GetBestName] ([This.GetID])"
+				character_event = { id = afltest.13 days = 240 }
+			}
 		}
 	}
 }
@@ -820,7 +841,10 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
+	trigger = { NOT = { has_global_flag = afltest_late_started } }
+
 	immediate = {
+		set_global_flag = afltest_late_started
 		any_independent_ruler = {
 			limit = { is_landed = yes afl_can_lend_trigger = yes }
 			afl_count_base_effect = yes
