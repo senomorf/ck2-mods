@@ -85,7 +85,7 @@ character_event = {
 			save_event_target_as = crstest_b
 		}
 		event_target:crstest_b = {
-			wealth = 300
+			while = { count = 100 limit = { NOT = { wealth = 300 } } wealth = 25 } # the Fatimid caliph starts 500 gold in debt
 			add_rival = ROOT
 		}
 		add_rival = event_target:crstest_b
