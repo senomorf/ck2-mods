@@ -88,17 +88,21 @@ def triggers():
     s = [HEADER, """
 # Character Search triggers. Unless said otherwise the scope is a candidate and ROOT the player
 # searching (any_character inside the player's event). Constructs: trait, is_married, is_betrothed,
-# dynasty (.cwtools/triggers.cwt; vanilla/decisions/jd_grace_decisions.txt for is_betrothed = no).
+# can_marry, dynasty (.cwtools/triggers.cwt; vanilla/decisions/jd_grace_decisions.txt for
+# is_betrothed = no and can_marry = yes).
 
 # chs_candidate_trigger: anyone but the searcher; with no dynasty, a lowborn searcher has no kin.
 chs_candidate_trigger = {
 	NOT = { character = ROOT }
 }
 
-# chs_spouse_trigger: unmarried, not betrothed, with a trait children can inherit.
+# chs_spouse_trigger: unmarried, not betrothed, free to marry, with a trait children can inherit.
+# can_marry = no: a trait that forbids marriage (monks, eunuchs), a bishop or other theocrat whose
+# faith's priests may not marry, or a holy order's man (.cwtools/triggers.cwt). Children pass: they can be betrothed.
 chs_spouse_trigger = {
 	is_married = no
 	is_betrothed = no
+	can_marry = yes
 	OR = {
 """, ors(SPOUSE_TRAITS, 2), """	}
 }
@@ -366,7 +370,7 @@ def localisation():
     rows = []
     for n in MARKS:
         rows.append((f"chs_sought_{n}", "Sought"))
-        rows.append((f"chs_sought_{n}_desc", "Found by your last character search. Only you see this mark, and it has no effect; your next search or the Clear Search Marks decision removes it."))
+        rows.append((f"chs_sought_{n}_desc", "Found by your last character search. Only you see this mark, and it has no effect. Your next search or the Clear Search Marks decision removes it."))
     rows += [("chs_done_picking", "Finish Choosing Traits"),
             ("chs_done_picking_desc", "Stop choosing traits and go back to the saved search.")]
     for k in SLOTS:

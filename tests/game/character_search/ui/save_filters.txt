@@ -1,0 +1,54 @@
+# UI test (#72): what Find Characters' Save Filters keeps. As King Svend II of Denmark, type "sought"
+# in the search box, look for women only and save both to a slot. Then reset, type "quick" instead (the
+# reset leaves the text) and load the slot: the box shows "sought" if a slot keeps the text, "quick" if
+# not, and Gender reads Women again. The README says what came back. All places but the texts are the
+# game's own window (1280x720). It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md,
+# "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui character_search save_filters
+launch -startgame -start_save=%SAVE%
+until 300 Launching SINGLEPLAYER-game
+wait 25                # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type play 101515       # play Svend
+key Return
+wait 3
+key grave
+wait 4
+key period             # Find Characters
+seetext 15 Save Filters
+click 655 99           # Gender: its choices
+wait 3
+shot gender
+click 753 125          # Women (the choices' letters are spaced out, so no step finds the text)
+wait 3
+hold 640 62            # the search box
+type sought
+move 1110 481          # off the windows: a tooltip would cover the list
+wait 3
+shot set
+click 793 203          # Save Filters: its slots
+wait 3
+shot save_menu
+click 989 228          # Slot 1
+wait 3
+move 1110 481
+wait 2
+shot saved
+click 880 65           # reset: Gender is Any again, the text stays
+wait 3
+hold 640 62            # the search box
+key BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace
+type quick
+move 1110 481
+wait 3
+shot reset
+click 793 229          # Load Filters
+wait 3
+shot load_menu
+click 989 254          # Slot 1
+wait 3
+move 1110 481
+wait 2
+shot loaded
