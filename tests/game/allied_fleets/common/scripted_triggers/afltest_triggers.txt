@@ -160,6 +160,18 @@ afltest_free_ruler_trigger = {
 	}
 }
 
+# afltest_idle_ruler_trigger: a ruler the AI tests may take in the year's second half: one the spring's
+# requests used will do (afl_test_requester, which stays on it for save_checks.txt), if it waits for no
+# check, has no contract and runs no test's chain. With every mod loaded few others were left: the
+# joint run 51692278671 found none in ten tries. Scope: the ruler.
+afltest_idle_ruler_trigger = {
+	afltest_free_ruler_trigger = yes
+	is_landed = yes
+	NOT = { has_character_flag = afl_test_awaiting_check }
+	NOT = { has_character_flag = afltest_chain }
+	NOT = { afl_in_contract_trigger = yes }
+}
+
 # afltest_war_side_trigger: a ruler afltest.9 may put into a war: grown up, at peace, in no contract,
 # not one of the big fleets (afltest.1), not tried yet. Scope: the ruler.
 afltest_war_side_trigger = {

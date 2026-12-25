@@ -30,8 +30,10 @@ character_event = {
 			afl_count_base_effect = yes
 		}
 		random_independent_ruler = {
-			limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes check_variable = { which = afl_base value = 50 } }
-			preferred_limit = { NOT = { age = 50 } } # it has to live fifty days
+			# Any ruler with ships will do, since founding does not count them (as afltest.69): the joint
+			# run 51692278671 found no two who could spare 50.
+			limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes }
+			preferred_limit = { check_variable = { which = afl_base value = 50 } NOT = { age = 50 } } # it has to live fifty days
 			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_f
 		}
@@ -40,15 +42,16 @@ character_event = {
 				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_found_trigger = yes
-				check_variable = { which = afl_base value = 50 }
 				NOT = { character = event_target:afltest_f }
+				NOT = { has_character_flag = afltest_chain }
 			}
+			preferred_limit = { NOT = { has_character_flag = afltest_big_fleet } } # it dies; the later tests need those
 			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_g
 		}
 		if = {
 			limit = { OR = { NOT = { event_target:afltest_f = { always = yes } } NOT = { event_target:afltest_g = { always = yes } } } }
-			log = "CK2TEST fail company scenario setup: missing two free rulers whose holdings can spare 50 galleys"
+			log = "CK2TEST fail company scenario setup: missing two free rulers with ships"
 			character_event = { id = afltest.63 days = 1 }
 		}
 		if = {

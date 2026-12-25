@@ -187,15 +187,11 @@ character_event = {
 			limit = { event_target:afltest_al = { always = yes } }
 			random_independent_ruler = {
 				limit = {
-					afltest_free_ruler_trigger = yes
-					is_landed = yes
+					afltest_idle_ruler_trigger = yes
 					higher_tier_than = DUKE
 					war = no
 					NOT = { controls_religion = yes }
-					NOT = { afl_in_contract_trigger = yes }
-					NOT = { has_character_flag = afl_test_requester }
 					NOT = { has_character_flag = afl_ai_watch }
-					afl_ai_may_ask_again_trigger = yes # not served or refused in the other tests
 					NOT = { character = ROOT } # the tests' own chains run on ROOT
 					# Christian, so lenders of its religion group exist (Venice, Genoa, Pisa): in CI's 1068
 					# the pick was the Tangut ruler of Xia, who found no lender (2026-11-16)
@@ -215,15 +211,13 @@ character_event = {
 			limit = { event_target:afltest_ab = { always = yes } }
 			random_independent_ruler = {
 				limit = {
-					afltest_free_ruler_trigger = yes
-					is_landed = yes
+					afltest_idle_ruler_trigger = yes
 					war = no
 					NOT = { character = event_target:afltest_ab }
 					NOT = { character = event_target:afltest_al }
 					NOT = { character = ROOT } # a war could kill it, and the company tests' chain with it
 					NOT = { is_allied_with = event_target:afltest_ab }
 					NOT = { is_allied_with = event_target:afltest_al }
-					NOT = { has_character_flag = afl_test_requester }
 					capital_scope = {
 						is_island = yes
 						NOT = { can_land_path_to = event_target:afltest_abcap }
@@ -242,6 +236,8 @@ character_event = {
 				# kept out of the other tests until afltest.93 (afltest.2, .6, the charter tests)
 				set_character_flag = afl_test_requester
 				set_character_flag = afl_test_awaiting_check
+				clr_character_flag = afl_ai_served  # from the spring's requests, or it asks nobody
+				clr_character_flag = afl_ai_refused # (afl_ai_may_ask_again_trigger)
 				set_variable = { which = afl_need value = 0 }
 				set_variable = { which = afl_ask value = 0 }
 				wealth = 500
@@ -261,7 +257,9 @@ character_event = {
 				NOT = { event_target:afltest_at = { always = yes } }
 				NOT = { check_variable = { which = afltest_ai_tries value = 10 } }
 			}
-			log = "afltest: AI borrower case: no king, island ruler and lender on try [This.afltest_ai_tries.GetValue]; again in ten days"
+			if = { limit = { NOT = { event_target:afltest_al = { always = yes } } } log = "afltest: AI borrower case: no lender on try [This.afltest_ai_tries.GetValue]; again in ten days" }
+			if = { limit = { event_target:afltest_al = { always = yes } NOT = { event_target:afltest_ab = { always = yes } } } log = "afltest: AI borrower case: no king near [afltest_al.GetBestName] ([afltest_al.GetID]) on try [This.afltest_ai_tries.GetValue]; again in ten days" }
+			if = { limit = { event_target:afltest_ab = { always = yes } } log = "afltest: AI borrower case: no island ruler on try [This.afltest_ai_tries.GetValue]; again in ten days" }
 			character_event = { id = afltest.91 days = 10 }
 		}
 		if = {
@@ -339,7 +337,7 @@ character_event = {
 
 # afltest.94: the AI's war loan request, for an AI ruler at war and a lender who can spare 50 (the
 # picks of afltest.2), with the need afl_ai_need_effect would give a small realm. Without such a pair
-# it looks again every ten days, up to five times more.
+# it starts a war (afltest_start_war_effect) and looks again ten days later, up to five times more.
 character_event = {
 	id = afltest.94
 	hide_window = yes
@@ -355,11 +353,9 @@ character_event = {
 		}
 		random_independent_ruler = {
 			limit = {
-				afltest_free_ruler_trigger = yes
-				is_landed = yes
+				afltest_idle_ruler_trigger = yes
 				wealth = 0
 				afl_can_borrow_trigger = yes
-				NOT = { has_character_flag = afl_test_requester }
 				NOT = { character = ROOT }
 				any_independent_ruler = {
 					afltest_free_ruler_trigger = yes
@@ -391,6 +387,8 @@ character_event = {
 			event_target:afltest_aw = {
 				set_character_flag = afl_test_requester
 				set_character_flag = afl_test_awaiting_check
+				clr_character_flag = afl_ai_served  # afltest.96 looks which of the two the answer sets
+				clr_character_flag = afl_ai_refused
 				character_event = { id = afltest.95 }
 			}
 		}
@@ -399,7 +397,13 @@ character_event = {
 				NOT = { event_target:afl_lender = { always = yes } }
 				NOT = { check_variable = { which = afltest_loan_tries value = 6 } }
 			}
-			log = "afltest: AI war loan case: no ruler at war with a lender on try [This.afltest_loan_tries.GetValue]; again in ten days"
+			log = "afltest: AI war loan case: no ruler at war with a lender on try [This.afltest_loan_tries.GetValue]; again in ten days, after a war of the tests' own"
+			set_variable = { which = afltest_wars value = 0 }
+			while = {
+				count = 4
+				limit = { NOT = { check_variable = { which = afltest_wars value = 1 } } }
+				afltest_start_war_effect = yes
+			}
 			character_event = { id = afltest.94 days = 10 }
 		}
 		if = {

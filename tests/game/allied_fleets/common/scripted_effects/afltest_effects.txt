@@ -68,3 +68,59 @@ afltest_ai_charter_ended_check_effect = {
 		if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI charter takes Ships away off the lender's holdings: the fleet or a modifier of [afl_lender.GetBestName] ([afl_lender.GetID]) is still there" }
 	}
 }
+
+# afltest_start_war_effect: a ruler at peace attacks another, so that a test finds one at war
+# (afltest.9, afltest.94). The two capitals are far apart, so that the war is not won within weeks, but
+# joined by land, so that the attacker looks for no ships of its own (afl_ai_overseas_trigger). One
+# try: an attacker without such a neighbour starts none. Adds 1 to afltest_wars when the war is on; the
+# attacker gets afltest_own_war.
+# Constructs: unsafe_war as in afltest.91 (afltest_ai_events.txt); can_land_path_to with target and
+# distance, and distance with where (mods/allied_fleets/common/scripted_triggers/afl_ai_triggers.txt).
+# Scope and ROOT: the ruler a test's chain runs on.
+afltest_start_war_effect = {
+	clear_event_target = afltest_wa
+	clear_event_target = afltest_wd
+	random_independent_ruler = {
+		limit = {
+			afltest_war_side_trigger = yes
+			NOT = { character = ROOT }
+			NOT = { controls_religion = yes } # as afltest_b in afltest.10
+		}
+		set_character_flag = afltest_war_tried
+		save_event_target_as = afltest_wa
+		capital_scope = { save_event_target_as = afltest_wacap }
+	}
+	if = {
+		limit = { event_target:afltest_wa = { always = yes } }
+		random_independent_ruler = {
+			limit = {
+				afltest_war_side_trigger = yes
+				NOT = { character = ROOT }
+				NOT = { is_allied_with = event_target:afltest_wa }
+				capital_scope = {
+					can_land_path_to = { target = event_target:afltest_wacap distance < 1000 }
+					NOT = { distance = { where = event_target:afltest_wacap distance < 300 } }
+				}
+			}
+			set_character_flag = afltest_war_tried
+			save_event_target_as = afltest_wd
+			capital_scope = { save_event_target_as = afltest_wdcap }
+		}
+	}
+	if = {
+		limit = { event_target:afltest_wd = { always = yes } }
+		change_variable = { which = afltest_wars value = 1 }
+		event_target:afltest_wd = { afltest_take_ruler_effect = yes }
+		event_target:afltest_wa = {
+			afltest_take_ruler_effect = yes
+			set_character_flag = afltest_own_war
+			log = "afltest: a war for the scenario: [This.GetBestName] ([This.GetID]) attacks [afltest_wd.GetBestName] ([afltest_wd.GetID])"
+			unsafe_war = {
+				target = event_target:afltest_wd
+				casus_belli = duchy_adventure
+				thirdparty_title = event_target:afltest_wdcap
+				tier = DUKE
+			}
+		}
+	}
+}
