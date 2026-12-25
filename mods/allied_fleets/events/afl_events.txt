@@ -206,7 +206,8 @@ character_event = {
 	}
 }
 
-# afl.20: the monthly check, hidden. ROOT = the borrower.
+# afl.20: the monthly check, hidden. ROOT = the borrower. Not once the contract is over and only
+# waits for its fleet (afl.25).
 character_event = {
 	id = afl.20
 	hide_window = yes
@@ -214,6 +215,7 @@ character_event = {
 
 	trigger = {
 		has_character_flag = afl_borrowing
+		NOT = { has_character_flag = afl_ending }
 	}
 
 	immediate = {
@@ -265,8 +267,36 @@ character_event = {
 	}
 }
 
+# afl.25: a fleet stayed when its contract ended (afl_fleet_stays_effect): five days later the end
+# is tried again, hidden. ROOT = the borrower, or its heir (afl.30).
+character_event = {
+	id = afl.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_character_flag = afl_borrowing
+		has_character_flag = afl_ending
+	}
+
+	immediate = {
+		save_event_target_as = afl_borrower
+		persistent_event_target:afl_lender_title = { save_event_target_as = afl_lender_title }
+		afl_find_lender_effect = yes
+		afl_army_at_sea_log_effect = yes
+		if = {
+			limit = { has_character_flag = afl_charter }
+			afl_end_charter_effect = yes
+		}
+		else = {
+			afl_end_war_loan_effect = yes
+		}
+	}
+}
+
 # afl.30 (on_death): a borrower's death ends the war loan or charter. ROOT = the dying borrower, who still has
-# flags and titles; the lender comes from the title saved on the borrower.
+# flags and titles; the lender comes from the title saved on the borrower. If the fleet does not
+# disband, the heir takes over the wait for it (afl.25), unless it has a contract of its own.
 character_event = {
 	id = afl.30
 	hide_window = yes
@@ -279,6 +309,7 @@ character_event = {
 	immediate = {
 		save_event_target_as = afl_borrower
 		persistent_event_target:afl_lender_title = {
+			save_event_target_as = afl_lender_title
 			holder_scope = { save_event_target_as = afl_lender }
 		}
 		log = "afl: borrower [afl_borrower.GetBestName] ([afl_borrower.GetID]) died"
@@ -288,6 +319,33 @@ character_event = {
 		}
 		else = {
 			afl_end_war_loan_effect = yes
+		}
+		if = {
+			limit = {
+				has_character_flag = afl_ending
+				current_heir = { NOT = { afl_in_contract_trigger = yes } }
+			}
+			current_heir = {
+				set_character_flag = afl_borrowing
+				set_character_flag = afl_ending
+				if = {
+					limit = { ROOT = { has_character_flag = afl_charter } }
+					set_character_flag = afl_charter
+				}
+				save_persistent_event_target = { name = afl_lender_title scope = event_target:afl_lender_title }
+				set_variable = { which = afl_ask which = ROOT }
+				set_variable = { which = afl_margin which = ROOT }
+				log = "afl: the heir [This.GetBestName] ([This.GetID]) waits for the fleet to disband"
+				character_event = { id = afl.25 days = 5 }
+			}
+		}
+		else_if = {
+			limit = { has_character_flag = afl_ending has_character_flag = afl_charter }
+			afl_close_charter_effect = yes
+		}
+		else_if = {
+			limit = { has_character_flag = afl_ending }
+			afl_close_war_loan_effect = yes
 		}
 	}
 }
@@ -856,18 +914,19 @@ character_event = {
 	}
 }
 
-# afl.65: the founder's monthly check, hidden. ROOT = the founder.
+# afl.65: the founder's monthly check, hidden. ROOT = the founder. One is on its way at a time (flag
+# afl_company_checking), also when a company ends and the founder has a new one within the month.
 character_event = {
 	id = afl.65
 	hide_window = yes
 	is_triggered_only = yes
 
-	trigger = {
-		has_character_flag = afl_company
-	}
-
 	immediate = {
-		afl_company_check_effect = yes
+		clr_character_flag = afl_company_checking
+		if = {
+			limit = { has_character_flag = afl_company }
+			afl_company_check_effect = yes
+		}
 	}
 }
 

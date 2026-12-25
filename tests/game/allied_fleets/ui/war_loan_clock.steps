@@ -1,0 +1,12 @@
+# One round of war_loan.txt's clock, for its `repeat` steps: close a message or an event that has paused
+# the game, then let it run a few days. Not a test of its own, hence the ending. It starts and ends with
+# the console closed.
+click 828 526          # a message's Ok, or an event's last option; with no window, the map
+wait 1
+key grave              # the console
+wait 2
+type game_paused false # no change if it runs
+key Return
+wait 6
+key grave
+wait 1

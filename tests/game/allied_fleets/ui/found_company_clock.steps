@@ -1,0 +1,19 @@
+# One round of found_company.txt's clock, for its `repeat` step: close a message or an event that has
+# paused the game, let the game run a few days, and log twice what the hire has paid so far
+# (found_company_effects.txt). Not a test of its own, hence the ending. It starts and ends with the
+# console closed.
+click 828 526          # a message's Ok, or an event's last option; with no window, the map
+wait 1
+key grave              # the console
+wait 2
+type game_paused false # no change if it runs
+key Return
+wait 2
+type run ck2test_effects.txt
+key Return
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 1
+key grave
+wait 1

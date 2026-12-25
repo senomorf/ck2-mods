@@ -30,21 +30,28 @@ character_event = {
 			afl_count_base_effect = yes
 		}
 		random_independent_ruler = {
-			limit = { is_landed = yes war = no afl_can_found_trigger = yes check_variable = { which = afl_base value = 50 } }
+			# Any ruler with ships will do, since founding does not count them (as afltest.69): the joint
+			# run 51692278671 found no two who could spare 50.
+			limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes }
+			preferred_limit = { check_variable = { which = afl_base value = 50 } NOT = { age = 50 } } # it has to live fifty days
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_f
 		}
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				afl_can_found_trigger = yes
-				check_variable = { which = afl_base value = 50 }
 				NOT = { character = event_target:afltest_f }
+				NOT = { has_character_flag = afltest_chain }
 			}
+			preferred_limit = { NOT = { has_character_flag = afltest_big_fleet } } # it dies; the later tests need those
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_g
 		}
 		if = {
 			limit = { OR = { NOT = { event_target:afltest_f = { always = yes } } NOT = { event_target:afltest_g = { always = yes } } } }
-			log = "CK2TEST fail company scenario setup: missing two free rulers whose holdings can spare 50 galleys"
+			log = "CK2TEST fail company scenario setup: missing two free rulers with ships"
 			character_event = { id = afltest.63 days = 1 }
 		}
 		if = {
@@ -75,12 +82,19 @@ character_event = {
 			if = { limit = { NOT = { event_target:afltest_co = { always = yes } } } log = "CK2TEST fail founding makes a galley company with the founder as its creator: no mercenary band with flag afl_company has [afltest_f.GetBestName] ([afltest_f.GetID]) as creator" }
 			if = { limit = { event_target:afltest_co = { holder_scope = { culture = event_target:afltest_f religion = event_target:afltest_f } } } log = "CK2TEST pass the company's captain is of its founder's culture and religion" }
 			if = { limit = { NOT = { event_target:afltest_co = { holder_scope = { culture = event_target:afltest_f religion = event_target:afltest_f } } } } log = "CK2TEST fail the company's captain is of its founder's culture and religion: [afltest_co.GetName]'s captain is not" }
-			# The share of its pay the founder gets, as the game reads it back (.cwtools/triggers.cwt,
-			# mercenary_siphon_factor; siphons_income_to_creator = 0.25). A line, not a check.
-			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.25 NOT = { mercenary_siphon_factor = 0.26 } } } log = "afltest: a new company's siphon factor is 0.25" }
-			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.26 } } log = "afltest: a new company's siphon factor is over 0.25" }
-			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.25 } mercenary_siphon_factor = 0.15 } } log = "afltest: a new company's siphon factor is from 0.15 to 0.25" }
-			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.15 } } } log = "afltest: a new company's siphon factor is under 0.15" }
+			# The founder's share: the mod pays it (afl_company_share_effect, run here as the monthly check
+			# runs it for a hired company), and the game's own share is off (.cwtools/triggers.cwt,
+			# mercenary_siphon_factor).
+			event_target:afltest_f = {
+				export_to_variable = { which = afltest_w value = wealth }
+				afl_company_share_effect = yes
+				export_to_variable = { which = afltest_w2 value = wealth }
+				subtract_variable = { which = afltest_w2 which = afltest_w }
+			}
+			if = { limit = { event_target:afltest_f = { check_variable = { which = afltest_w2 value = 11.2 } NOT = { check_variable = { which = afltest_w2 value = 11.3 } } } } log = "CK2TEST pass a month's hire of 50 galleys pays the founder 11.25" }
+			if = { limit = { NOT = { event_target:afltest_f = { check_variable = { which = afltest_w2 value = 11.2 } NOT = { check_variable = { which = afltest_w2 value = 11.3 } } } } } log = "CK2TEST fail a month's hire of 50 galleys pays the founder 11.25: it paid [afltest_f.afltest_w2.GetValue]" }
+			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.01 } } } log = "CK2TEST pass the game's own share for the founder is off" }
+			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.01 } } log = "CK2TEST fail the game's own share for the founder is off: the company's siphon factor is 0.01 or more" }
 			if = { limit = { event_target:afltest_co = { afl_company_idle_trigger = yes } } log = "CK2TEST pass a new company is idle" }
 			if = { limit = { NOT = { event_target:afltest_co = { afl_company_idle_trigger = yes } } } log = "CK2TEST fail a new company is idle: its fleet is raised" }
 			if = { limit = { event_target:afltest_co = { capital_scope = { province = event_target:afltest_fport } } } log = "CK2TEST pass a new company's base is its founder's port" }
@@ -144,6 +158,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		if = { limit = { event_target:afltest_f = { is_alive = no } } log = "afltest: company scenario: the founder [afltest_f.GetBestName] ([afltest_f.GetID]) has died, so its checks can't pass" }
 		if = { limit = { event_target:afltest_f = { has_character_flag = afl_company any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } log = "CK2TEST pass the monthly check renews Ships away while the company exists" }
 		if = { limit = { NAND = { event_target:afltest_f = { has_character_flag = afl_company any_demesne_title = { afl_has_ships_trigger = yes OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } } log = "CK2TEST fail the monthly check renews Ships away while the company exists: the company, the flag or Ships away is gone" }
 		if = {
@@ -179,12 +194,12 @@ character_event = {
 		event_target:afltest_f = { clr_character_flag = afltest_ff }
 		if = {
 			limit = { has_global_flag = afltest_company_hired }
-			log = "afltest: skipping the dissolve checks: an AI ruler hired the company"
+			log = "afltest: skipping the dissolve checks here: an AI ruler hired the company; afltest.65 has them too"
 		}
 		if = {
 			limit = { event_target:afltest_f = { always = yes } NOT = { has_global_flag = afltest_company_hired } }
-			if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } afl_can_found_trigger = yes } } log = "CK2TEST pass dissolving an idle company ends it and brings its ships home" }
-			if = { limit = { NAND = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } afl_can_found_trigger = yes } } } log = "CK2TEST fail dissolving an idle company ends it and brings its ships home: the company, the flag or Ships away is still there, or it can't found again" }
+			if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } OR = { afl_can_found_trigger = yes afl_fleet_raised_trigger = yes } } } log = "CK2TEST pass dissolving an idle company ends it and brings its ships home" }
+			if = { limit = { NAND = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_f } } } event_target:afltest_f = { NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } OR = { afl_can_found_trigger = yes afl_fleet_raised_trigger = yes } } } } log = "CK2TEST fail dissolving an idle company ends it and brings its ships home: the company, the flag or Ships away is still there, or it can't found again" }
 		}
 		set_variable = { which = global_afltest_ki value = 0 }
 		character_event = { id = afltest.64 days = 1 }
@@ -206,9 +221,12 @@ character_event = {
 
 	immediate = {
 		# The first case's company, marked to dissolve and dismissed in afltest.65: afl.69 has
-		# dissolved it since. (A separate event three days on never ran in the first box run.)
+		# dissolved it since. The case after waits, since afl.69 runs a day after the dismissal: that is
+		# this event's day, and in one CI run this event came first (2026-12-24). So the check is two
+		# cases on, a week after the dismissal. (A separate event three days on never ran in the first
+		# box run.)
 		random_character = {
-			limit = { has_character_flag = afltest_deferred }
+			limit = { has_character_flag = afltest_deferred had_character_flag = { flag = afltest_deferred days = 5 } }
 			clr_character_flag = afltest_deferred
 			save_event_target_as = afltest_dc
 			if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_dc } } } NOT = { has_character_flag = afl_company } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } log = "CK2TEST pass a company marked to dissolve does once dismissed" }
@@ -219,7 +237,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 1 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 50 }
@@ -231,7 +250,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 2 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 100 }
@@ -243,7 +263,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 3 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 150 }
@@ -255,7 +276,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 4 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 200 }
@@ -267,7 +289,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 5 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 300 }
@@ -279,7 +302,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 6 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 400 }
@@ -291,7 +315,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 7 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 500 }
@@ -303,7 +328,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 8 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 0 }
@@ -315,7 +341,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 9 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 0 }
@@ -327,7 +354,8 @@ character_event = {
 		if = {
 			limit = { is_variable_equal = { which = global_afltest_ki value = 10 } }
 			random_independent_ruler = {
-				limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_case
 				set_character_flag = afltest_founding
 				set_variable = { which = afl_base value = 0 }
@@ -342,7 +370,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 50 }
@@ -358,7 +387,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 100 }
@@ -374,7 +404,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 150 }
@@ -390,7 +421,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 200 }
@@ -406,7 +438,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 300 }
@@ -422,7 +455,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 400 }
@@ -438,7 +472,8 @@ character_event = {
 				count = 3
 				limit = { always = yes }
 				random_independent_ruler = {
-					limit = { is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					limit = { afltest_free_ruler_trigger = yes is_landed = yes war = no afl_can_found_trigger = yes NOT = { has_character_flag = afltest_founding } }
+					afltest_take_ruler_effect = yes
 					save_event_target_as = afltest_case
 					set_character_flag = afltest_founding
 					set_variable = { which = afl_base value = 500 }
@@ -465,7 +500,7 @@ character_event = {
 
 # afltest.65: five days after a founding case. A company found has the size chosen, 50 to 500, and
 # its founder's holdings carry Ships away; then it dissolves: the first one found the way a hired
-# one does once dismissed (afl_dissolve, afl.66, afl.69; the next afltest.64 checks), the rest by the
+# one does once dismissed (afl_dissolve, afl.66, afl.69; afltest.64 checks a week later), the rest by the
 # founder's decision. A founder who chose "never mind" has no company. ROOT = the case's ruler.
 character_event = {
 	id = afltest.65
@@ -489,7 +524,17 @@ character_event = {
 				set_character_flag = afltest_deferred
 			}
 			else = {
-				afl_dissolve_company_effect = yes
+				# The check afltest.63 makes, here on each page case's company that is idle: afltest.63
+				# skips it when an AI ruler has hired its company (CI run 51665984489).
+				if = {
+					limit = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = ROOT } afl_company_idle_trigger = yes } }
+					afl_dissolve_company_effect = yes
+					if = { limit = { afltest_no_company_trigger = yes } log = "CK2TEST pass dissolving an idle company ends it and brings its ships home" }
+					if = { limit = { NOT = { afltest_no_company_trigger = yes } } log = "CK2TEST fail dissolving an idle company ends it and brings its ships home: the company, the flag or Ships away is still there for [Root.GetBestName] ([Root.GetID])" }
+				}
+				else = {
+					afl_dissolve_company_effect = yes
+				}
 			}
 		}
 		else = {
@@ -511,9 +556,11 @@ character_event = {
 	}
 }
 
-# afltest.69 (from afltest.38, near the year's end): a 50-galley company whose title is in the
-# year's last save (save_checks.txt). Any free ruler with ships founds it: by then few rulers'
-# own ports spare 50 and are free (the CI run of 1068 found none), and founding does not count.
+# afltest.69 (from afltest.38, near the year's end): up to three 50-galley companies, so that one's
+# title is in the year's last save (save_checks.txt). Any free ruler with ships founds one: by then
+# few rulers' own ports spare 50 and are free (the CI run of 1068 found none), and founding does not
+# count. Rulers above a count and at peace come first: a lone count founded the only one in a CI run
+# (51652404945), lost his land within the month, and his company dissolved before the save.
 character_event = {
 	id = afltest.69
 	hide_window = yes
@@ -521,11 +568,17 @@ character_event = {
 
 	immediate = {
 		clear_event_target = afltest_late
-		random_independent_ruler = {
-			limit = { is_landed = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
-			save_event_target_as = afltest_late
-			set_variable = { which = afl_ask value = 50 }
-			afl_found_company_effect = yes
+		while = {
+			count = 3
+			limit = { always = yes }
+			random_independent_ruler = {
+				limit = { afltest_free_ruler_trigger = yes is_landed = yes afl_can_found_trigger = yes any_demesne_title = { afl_has_ships_trigger = yes } }
+				preferred_limit = { war = no higher_tier_than = COUNT }
+				afltest_take_ruler_effect = yes
+				save_event_target_as = afltest_late
+				set_variable = { which = afl_ask value = 50 }
+				afl_found_company_effect = yes
+			}
 		}
 		if = { limit = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_late } } } log = "CK2TEST pass a late company runs into the year's last save" }
 		if = { limit = { NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = event_target:afltest_late } } } } log = "CK2TEST fail a late company runs into the year's last save: no free ruler with ships founded one" }

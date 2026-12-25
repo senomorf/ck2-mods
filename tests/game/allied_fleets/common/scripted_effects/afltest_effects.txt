@@ -25,3 +25,102 @@ afltest_expected_cut_effect = {
 	}
 }
 
+# afltest_take_ruler_effect: marks a ruler these tests do something to (afltest_free_ruler_trigger),
+# and gives it health once, so that it seldom dies of itself before its checks: in a CI game (run
+# 51669948017) the doge of Pisa died nine days into the company scenario. `health`:
+# vanilla/events/bastard_events.txt. Scope: the ruler.
+afltest_take_ruler_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = afltest_ruler } }
+		health = 5
+	}
+	set_character_flag = ck2test_ruler
+	set_character_flag = afltest_ruler
+}
+
+# afltest_ending_check_effect: right after a contract's end was tried. Either it closed, or its fleet
+# stayed (afl_fleet_stays_effect) and it is still open on both sides, with Ships away on the
+# lender's holdings. Scope: the borrower; event_target:afl_lender = the lender.
+afltest_ending_check_effect = {
+	if = { limit = { has_character_flag = afl_ending } log = "afltest: the fleet of [This.GetBestName] ([This.GetID]) stayed at its contract's end" }
+	if = { limit = { afltest_ending_right_trigger = yes } log = "CK2TEST pass a contract at its end closes, or waits for a fleet that stays" }
+	if = { limit = { NOT = { afltest_ending_right_trigger = yes } } log = "CK2TEST fail a contract at its end closes, or waits for a fleet that stays: neither for [This.GetBestName] ([This.GetID]) and [afl_lender.GetBestName] ([afl_lender.GetID])" }
+}
+
+# afltest_ai_charter_check_effect, afltest_ai_charter_ended_check_effect: afltest.33's checks, before
+# and after a charter is ended, for afltest.35 and .36 too: of afltest.33's twelve cases only one had
+# signed a charter in one CI game, so a year could pass with none. A lender that holds no ships any
+# more, or a new holder of its title who has not taken the charter over yet, is not checked.
+# Scope: the borrower; event_target:afl_lender = the lender.
+afltest_ai_charter_check_effect = {
+	if = { limit = { has_earmarked_regiments = afl_charter } log = "CK2TEST pass an AI charter's borrower has the fleet" }
+	if = { limit = { NOT = { has_earmarked_regiments = afl_charter } } log = "CK2TEST fail an AI charter's borrower has the fleet: [This.GetBestName] ([This.GetID]) has no fleet" }
+	if = {
+		limit = { event_target:afl_lender = { has_character_flag = afl_lending any_demesne_title = { afl_has_ships_trigger = yes } } }
+		if = { limit = { event_target:afl_lender = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } log = "CK2TEST pass an AI charter puts Ships away on the lender's own holdings" }
+		if = { limit = { event_target:afl_lender = { NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST fail an AI charter puts Ships away on the lender's own holdings: none on [afl_lender.GetBestName] ([afl_lender.GetID])" }
+	}
+}
+afltest_ai_charter_ended_check_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = afl_ending } }
+		if = { limit = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass ending an AI charter takes Ships away off the lender's holdings" }
+		if = { limit = { NAND = { NOT = { has_earmarked_regiments = afl_charter } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail ending an AI charter takes Ships away off the lender's holdings: the fleet or a modifier of [afl_lender.GetBestName] ([afl_lender.GetID]) is still there" }
+	}
+}
+
+# afltest_start_war_effect: a ruler at peace attacks another, so that a test finds one at war
+# (afltest.9, afltest.94). The two capitals are far apart, so that the war is not won within weeks, but
+# joined by land, so that the attacker looks for no ships of its own (afl_ai_overseas_trigger). One
+# try: an attacker without such a neighbour starts none. Adds 1 to afltest_wars when the war is on; the
+# attacker gets afltest_own_war.
+# Constructs: unsafe_war as in afltest.91 (afltest_ai_events.txt); can_land_path_to with target and
+# distance, and distance with where (mods/allied_fleets/common/scripted_triggers/afl_ai_triggers.txt).
+# Scope and ROOT: the ruler a test's chain runs on.
+afltest_start_war_effect = {
+	clear_event_target = afltest_wa
+	clear_event_target = afltest_wd
+	random_independent_ruler = {
+		limit = {
+			afltest_war_side_trigger = yes
+			NOT = { character = ROOT }
+			NOT = { controls_religion = yes } # as afltest_b in afltest.10
+		}
+		set_character_flag = afltest_war_tried
+		save_event_target_as = afltest_wa
+		capital_scope = { save_event_target_as = afltest_wacap }
+	}
+	if = {
+		limit = { event_target:afltest_wa = { always = yes } }
+		random_independent_ruler = {
+			limit = {
+				afltest_war_side_trigger = yes
+				NOT = { character = ROOT }
+				NOT = { is_allied_with = event_target:afltest_wa }
+				capital_scope = {
+					can_land_path_to = { target = event_target:afltest_wacap distance < 1000 }
+					NOT = { distance = { where = event_target:afltest_wacap distance < 300 } }
+				}
+			}
+			set_character_flag = afltest_war_tried
+			save_event_target_as = afltest_wd
+			capital_scope = { save_event_target_as = afltest_wdcap }
+		}
+	}
+	if = {
+		limit = { event_target:afltest_wd = { always = yes } }
+		change_variable = { which = afltest_wars value = 1 }
+		event_target:afltest_wd = { afltest_take_ruler_effect = yes }
+		event_target:afltest_wa = {
+			afltest_take_ruler_effect = yes
+			set_character_flag = afltest_own_war
+			log = "afltest: a war for the scenario: [This.GetBestName] ([This.GetID]) attacks [afltest_wd.GetBestName] ([afltest_wd.GetID])"
+			unsafe_war = {
+				target = event_target:afltest_wd
+				casus_belli = duchy_adventure
+				thirdparty_title = event_target:afltest_wdcap
+				tier = DUKE
+			}
+		}
+	}
+}
