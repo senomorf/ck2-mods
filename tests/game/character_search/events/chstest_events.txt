@@ -33,7 +33,63 @@ character_event = {
 		set_global_flag = chs_test_started
 		set_character_flag = ck2test_ruler
 		log = "chstest: searcher [Root.GetBestName] ([Root.GetID])"
+		character_event = { id = chstest.2 }
 		character_event = { id = chstest.10 days = 1 }
+	}
+}
+
+# chstest.2: do marks count as traits? Vanilla asks how many traits someone has before it gives or takes
+# one: personality_traits, lifestyle_traits, health_traits, and all of them, num_of_traits and num_traits
+# (vanilla/events/friends_rivals_events.txt, childhood_personality_traits_events.txt). A ruler with few
+# traits gets all eight marks and loses them again at once. The first three must not count them; what the
+# last two do is only logged, since a mark cannot change it.
+character_event = {
+	id = chstest.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_playable_ruler = {
+			limit = {
+				NOT = { num_of_traits = 6 }
+				NOT = { num_traits = 6 }
+				NOT = { personality_traits = 6 }
+				NOT = { lifestyle_traits = 1 }
+				NOT = { health_traits = 1 }
+				NOT = { chs_any_mark_trigger = yes }
+			}
+			add_trait = chs_sought_1
+			add_trait = chs_sought_2
+			add_trait = chs_sought_3
+			add_trait = chs_sought_4
+			add_trait = chs_sought_5
+			add_trait = chs_sought_6
+			add_trait = chs_sought_7
+			add_trait = chs_sought_8
+			if = {
+				limit = {
+					trait = chs_sought_1
+					trait = chs_sought_8
+					NOT = { personality_traits = 6 }
+					NOT = { lifestyle_traits = 1 }
+					NOT = { health_traits = 1 }
+				}
+				log = "CK2TEST pass marks are no personality, lifestyle or health traits"
+			}
+			else = { log = "CK2TEST fail marks are no personality, lifestyle or health traits: [This.GetBestName] ([This.GetID])" }
+			if = { limit = { num_of_traits = 8 } log = "chstest: num_of_traits counts marks" }
+			else = { log = "chstest: num_of_traits leaves marks out" }
+			if = { limit = { num_traits = 8 } log = "chstest: num_traits counts marks" }
+			else = { log = "chstest: num_traits leaves marks out" }
+			remove_trait = chs_sought_1
+			remove_trait = chs_sought_2
+			remove_trait = chs_sought_3
+			remove_trait = chs_sought_4
+			remove_trait = chs_sought_5
+			remove_trait = chs_sought_6
+			remove_trait = chs_sought_7
+			remove_trait = chs_sought_8
+		}
 	}
 }
 
