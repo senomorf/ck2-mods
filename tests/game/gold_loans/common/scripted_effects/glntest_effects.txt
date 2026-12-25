@@ -98,8 +98,8 @@ glntest_big_land_pair_effect = {
 		limit = { glntest_free_ruler = yes num_of_count_titles = 4 }
 		set_character_flag = ck2test_ruler
 		save_event_target_as = gln_borrower
+		glntest_lender_effect = yes
 	}
-	glntest_lender_effect = yes
 	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID]), with three counties to pledge"
 }
 
@@ -189,6 +189,32 @@ glntest_zero_effect = {
 	export_to_variable = { which = glntest_w value = wealth }
 	multiply_variable = { which = glntest_w value = -1 }
 	wealth = glntest_w
+}
+
+# glntest_note_gold_effect and glntest_compare_gold_effect: the gold of lender and borrower before and after an
+# offer or a request; glntest_gold_moved marks one who has more or less than before. Scope: any.
+glntest_note_gold_effect = {
+	event_target:gln_lender = { export_to_variable = { which = glntest_g value = wealth } }
+	event_target:gln_borrower = { export_to_variable = { which = glntest_g value = wealth } }
+}
+glntest_compare_gold_effect = {
+	event_target:gln_lender = { glntest_gold_moved_effect = yes }
+	event_target:gln_borrower = { glntest_gold_moved_effect = yes }
+	log = "glntest: gold moved: [gln_lender.glntest_h.GetValue] to [gln_lender.GetBestName] ([gln_lender.GetID]), [gln_borrower.glntest_h.GetValue] to [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+}
+# Scope: one of the two.
+glntest_gold_moved_effect = {
+	export_to_variable = { which = glntest_h value = wealth }
+	subtract_variable = { which = glntest_h which = glntest_g }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { which = glntest_h value = 0.5 }
+				NOT = { check_variable = { which = glntest_h value = -0.5 } }
+			}
+		}
+		set_character_flag = glntest_gold_moved
+	}
 }
 
 # glntest_draft_effect: 100 gold for five years at 5 a year, no pledge. Scope: the borrower.

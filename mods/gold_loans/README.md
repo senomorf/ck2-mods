@@ -116,7 +116,7 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 
 | Rule | Check that goes red | What it misses |
 | --- | --- | --- |
-| No gold moves until both agree | `a request the lender refuses changes nothing`, `an offer the borrower refuses changes nothing` | the gold: they look at the debt and its marks only |
+| No gold moves until both agree | `a request the lender refuses changes nothing`, `an offer the borrower refuses changes nothing` | |
 | A borrower has one loan at a time | `a borrower can't take a second loan`, `an heir with a loan keeps only its own` | |
 | The answer an AI gives follows its score | `an AI borrower takes a loan it scores 0 or more`, `an AI lender refuses a loan it scores below 0` | a borrower who should refuse, a lender who should agree |
 | Interest costs the lender piety, and a free loan costs none | `25 gold of interest costs a Christian lender 5 piety`, `a loan without interest costs no piety` | a Muslim lender |
