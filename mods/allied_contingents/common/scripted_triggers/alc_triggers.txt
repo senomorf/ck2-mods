@@ -1,0 +1,176 @@
+# Allied Contingents scripted triggers. Each condition lives here once: the decisions, the events and
+# the in-game tests (tests/game/allied_contingents/) all call the same one.
+# Pattern: vanilla/common/scripted_triggers/00_scripted_triggers.txt, called as `NAME = yes`.
+# Event targets: alc_sender, the ruler who sends the men; alc_host, the ally they are sent to.
+# Constructs: any_war with any_attacker and any_defender (vanilla/events/HFP_crusade_events.txt),
+# has_raised_levies = THIS (vanilla/decisions/jd_grace_decisions.txt),
+# can_land_path_to with target and distance (vanilla/events/HF_warrior_lodge_mission_events.txt),
+# any_army with location (vanilla/events/hl_raiding_adventurers_events.txt, docs/ck2-notes.md),
+# has_earmarked_regiments (vanilla/events/HF_warrior_lodge_powers_events.txt), a variable as the
+# value of `wealth` (vanilla/ChangeLog.txt: "Most effects and triggers that take a number can now
+# take a variable name").
+
+# alc_war_partner_trigger: the two are on the same side of a war. For a targeted decision.
+# ROOT: the ally; FROM: the ruler sending men.
+alc_war_partner_trigger = {
+	any_war = {
+		OR = {
+			AND = {
+				any_attacker = { character = ROOT }
+				any_attacker = { character = FROM }
+			}
+			AND = {
+				any_defender = { character = ROOT }
+				any_defender = { character = FROM }
+			}
+		}
+	}
+}
+
+# alc_same_side_trigger: the same, for event targets.
+# Scope: a character in the war, either of the two; event_target:alc_sender and event_target:alc_host.
+alc_same_side_trigger = {
+	any_war = {
+		OR = {
+			AND = {
+				any_attacker = { character = event_target:alc_sender }
+				any_attacker = { character = event_target:alc_host }
+			}
+			AND = {
+				any_defender = { character = event_target:alc_sender }
+				any_defender = { character = event_target:alc_host }
+			}
+		}
+	}
+}
+
+# alc_levies_home_trigger: none of the levies of the ruler's own lands are raised (has_raised_levies
+# leaves out vassals' levies, .cwtools/triggers.cwt). The contingent is taken from levies that are at
+# home, so the same men can't serve twice. Scope: the ruler sending men.
+alc_levies_home_trigger = {
+	NOT = { has_raised_levies = THIS }
+}
+
+# alc_free_to_send_trigger: no contingent out, and no offer of the last month still open. An offer the
+# ally never answered (it died, or left the game) lapses after 30 days.
+# Scope: the ruler sending men.
+alc_free_to_send_trigger = {
+	NOT = { has_character_flag = alc_month }
+	NOT = { has_character_flag = alc_own_late }
+	OR = {
+		NOT = { has_character_flag = alc_sending }
+		had_character_flag = { flag = alc_sending days = 30 }
+	}
+}
+
+# alc_can_pay_passage_trigger: has the gold for the ships that carry the men (none by land).
+# Scope: the ruler sending men, with alc_fee set.
+alc_can_pay_passage_trigger = {
+	OR = {
+		NOT = { check_variable = { which = alc_fee value = 0.1 } }
+		wealth = alc_fee
+	}
+}
+
+# alc_can_pay_men_trigger: has six months' pay for the men offered. Scope: the ally, with alc_due set
+# (alc_offer_effect).
+alc_can_pay_men_trigger = {
+	wealth = alc_due
+}
+
+# alc_host_free_trigger: the ally commands no other ruler's contingent yet. Its men are told apart by
+# one earmark, so there is one at a time. Scope: the ally.
+alc_host_free_trigger = {
+	NOT = { has_character_flag = alc_hosting }
+	NOT = { has_earmarked_regiments = alc_lent }
+}
+
+# alc_host_lost_trigger: the ally is dead and nobody holds its title (alc_find_host_effect).
+# Scope: the sender; event_target:alc_host.
+alc_host_lost_trigger = {
+	character = event_target:alc_host
+}
+
+# alc_host_enemy_trigger: the two went to war with each other, whatever else they fight side by side.
+# any_current_enemy rather than war_with: docs/ck2-notes.md (box probes 25 and 26).
+# Scope: the sender; event_target:alc_host.
+alc_host_enemy_trigger = {
+	any_current_enemy = { character = event_target:alc_host }
+}
+
+# alc_army_gone_trigger: the contingent has arrived, but no regiment of it is left.
+# Scope: the ruler who sent it; event_target:alc_host.
+alc_army_gone_trigger = {
+	NOT = { has_character_flag = alc_marching }
+	OR = {
+		AND = {
+			is_variable_equal = { which = alc_kind value = 1 }
+			NOT = { has_earmarked_regiments = alc_own }
+		}
+		AND = {
+			is_variable_equal = { which = alc_kind value = 2 }
+			event_target:alc_host = { NOT = { has_earmarked_regiments = alc_lent } }
+		}
+	}
+}
+
+# alc_host_owes_trigger: the ally feeds the men this month: it agreed to, and they have served two
+# months at the sender's cost, a little more than the forty days a vassal owed.
+# Scope: the ruler who sent them.
+alc_host_owes_trigger = {
+	has_character_flag = alc_host_pays
+	check_variable = { which = alc_months value = 2 }
+}
+
+# alc_month_due_trigger: a month has passed since the last check, so a check left over from an
+# earlier contingent does nothing. had_character_flag: vanilla/events/lifestyle_event.txt.
+# Scope: the ruler who sent the men.
+alc_month_due_trigger = {
+	has_character_flag = alc_month
+	had_character_flag = { flag = alc_month days = 25 }
+}
+
+# alc_for_this_war_trigger: the contingent was sent for the war that has just ended.
+# Scope: the ruler who sent it; event_target:alc_attacker and event_target:alc_defender, the war's
+# leaders.
+alc_for_this_war_trigger = {
+	has_character_flag = alc_month
+	OR = {
+		AND = {
+			NOT = { has_character_flag = alc_defending }
+			persistent_event_target:alc_leader = { character = event_target:alc_attacker }
+			persistent_event_target:alc_foe = { character = event_target:alc_defender }
+		}
+		AND = {
+			has_character_flag = alc_defending
+			persistent_event_target:alc_leader = { character = event_target:alc_defender }
+			persistent_event_target:alc_foe = { character = event_target:alc_attacker }
+		}
+	}
+}
+
+# --- Test hooks ----------------------------------------------------------------------------------
+
+# alc_test_not_a_trigger to _c: an in-game test wants another option than the first, second or third
+# (alc_test_pick_*_effect), so the AI must not choose this one. Never true in a normal game. Scope: a ruler.
+alc_test_not_a_trigger = {
+	OR = {
+		has_character_flag = alc_test_option_b
+		has_character_flag = alc_test_option_c
+		has_character_flag = alc_test_option_d
+	}
+}
+alc_test_not_b_trigger = {
+	OR = {
+		has_character_flag = alc_test_option_a
+		has_character_flag = alc_test_option_c
+		has_character_flag = alc_test_option_d
+	}
+}
+alc_test_not_c_trigger = {
+	OR = {
+		has_character_flag = alc_test_option_a
+		has_character_flag = alc_test_option_b
+		has_character_flag = alc_test_option_d
+	}
+}

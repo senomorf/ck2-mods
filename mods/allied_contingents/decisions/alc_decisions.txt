@@ -1,0 +1,74 @@
+# Allied Contingents decisions.
+# alc_send: a targeted decision in the diplomacy menu of a ruler who fights on our side. ROOT = the
+# ally, FROM = the ruler sending men. Pattern: break_non_aggression_pact
+# (vanilla/decisions/rip_various_decisions.txt), a decision targeting a character outside the realm.
+# alc_recall: the sender's own decision while its men are out. Pattern:
+# vanilla/decisions/unit_decisions.txt.
+# Players only: ai = no. AI rulers bring their own armies to a war, as in vanilla.
+
+targeted_decisions = {
+
+	alc_send = {
+		ai_target_filter = self
+		ai = no
+
+		from_potential = {
+			is_playable = yes
+			is_nomadic = no # a horde's men are no levy, so alc_men_away_effect could not take them
+			war = yes
+		}
+		potential = {
+			is_landed = yes
+			NOT = { character = FROM }
+			alc_war_partner_trigger = yes # common/scripted_triggers/alc_triggers.txt
+			NOT = { any_current_enemy = { character = FROM } }
+		}
+		allow = {
+			FROM = {
+				custom_tooltip = { text = alc_free_to_send_tt alc_free_to_send_trigger = yes }
+				custom_tooltip = { text = alc_levies_home_tt alc_levies_home_trigger = yes }
+			}
+		}
+		effect = {
+			custom_tooltip = { text = alc_send_tt }
+			hidden_tooltip = {
+				save_event_target_as = alc_host
+				FROM = {
+					alc_open_effect = yes # common/scripted_effects/alc_effects.txt
+				}
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
+
+decisions = {
+
+	alc_recall = {
+		ai = no
+
+		potential = {
+			has_character_flag = alc_month
+		}
+		allow = {
+			has_character_flag = alc_month
+		}
+		effect = {
+			custom_tooltip = { text = alc_recall_tt }
+			hidden_tooltip = {
+				alc_recall_effect = yes # common/scripted_effects/alc_effects.txt
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

@@ -1,0 +1,26 @@
+# Triggers for the tests of allied_contingents.
+
+# alctest_men_away_trigger: the ruler's levy is smaller for the men it sent, by any step
+# (common/event_modifiers/alc_modifiers.txt).
+alctest_men_away_trigger = {
+	OR = {
+		has_character_modifier = alc_men_away_1
+		has_character_modifier = alc_men_away_2
+		has_character_modifier = alc_men_away_3
+		has_character_modifier = alc_men_away_4
+		has_character_modifier = alc_men_away_5
+		has_character_modifier = alc_men_away_6
+		has_character_modifier = alc_men_away_7
+		has_character_modifier = alc_men_away_8
+		has_character_modifier = alc_men_away_9
+		has_character_modifier = alc_men_away_10
+		has_character_modifier = alc_men_away_11
+		has_character_modifier = alc_men_away_12
+		has_character_modifier = alc_men_away_13
+		has_character_modifier = alc_men_away_14
+		has_character_modifier = alc_men_away_15
+		has_character_modifier = alc_men_away_16
+		has_character_modifier = alc_men_away_17
+		has_character_modifier = alc_men_away_18
+	}
+}

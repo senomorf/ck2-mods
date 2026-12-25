@@ -1,0 +1,72 @@
+# UI test (docs/test-pipeline.md, "UI tests"): as King Svend II of Denmark, at war beside King Harold
+# II of England, send Harold half the levy from his diplomacy menu, under Svend's own banner, as a
+# player would, read the notice that the men left, and call them home from the decisions list
+# (Intrigue, F7). It starts from vanilla's first day, 1066.9.15, with send_contingent_effects.txt.
+# The pointer rests on a button some seconds before the click: on a slow runner a click has missed the
+# button and closed every window (run 51677576449).
+# By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui allied_contingents send_contingent
+launch -startgame -start_save=%SAVE%
+effects send_contingent_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: King Svend II of Denmark \(101515\) fights beside
+type play 101515       # play Svend
+key Return
+wait 3
+type hello 122         # open Harold's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190         # Harold's portrait: the diplomacy menu
+movetext 15 Send a Contingent   # its tooltip lists the requirements
+wait 3
+shot menu
+clicktext 5 Send a Contingent   # the decision's window
+seetext 15 Do it!
+shot window
+movetext 5 Do it!
+wait 3
+clicktext 5 Do it!
+until 20 CK2TEST took alc_send root=122 from=101515
+seetext 15 On second thought, nobody goes.   # alc.10: how many
+shot share
+movetext 5 Half of the levy
+wait 3
+clicktext 5 Half of the levy
+until 20 CK2TEST chose alc.10 EVTOPTB_alc_10 root=101515
+seetext 15 They fight under our own banner.   # alc.11: whose command, with the cost
+shot command
+movetext 5 They fight under our own banner.
+wait 3
+clicktext 5 They fight under our own banner.
+until 20 CK2TEST chose alc.11 EVTOPTA_alc_11 root=101515
+until 20 CK2TEST chose alc.20   # Harold, an AI ruler, answers
+seetext 15 May they come home again.   # alc.21: the men left
+shot left
+movetext 5 May they come home again.
+wait 3
+clicktext 5 May they come home again.
+until 20 CK2TEST chose alc.21 EVTOPTA_alc_21 root=101515
+key F7                 # Intrigue: the decisions list
+wait 4
+scrolltext 60 250 200 Call the Contingent Home   # below the fold when the other mods add decisions
+movetext 5 @470 Call the Contingent Home   # its button, at the row's right end; its tooltip
+wait 4
+shot recall
+clicktext 5 @470 Call the Contingent Home
+until 20 CK2TEST took alc_recall root=101515
+until 20 CK2TEST fired alc.42 root=101515   # the men, still on the way, turn back
+seetext 15 So be it.
+shot home
+movetext 5 So be it.
+wait 3
+clicktext 5 So be it.
+until 20 CK2TEST chose alc.42 EVTOPTA_alc_42 root=101515
