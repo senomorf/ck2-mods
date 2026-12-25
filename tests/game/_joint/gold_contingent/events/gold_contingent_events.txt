@@ -4,7 +4,8 @@ namespace = gold_contingent
 # and gold lent between two rulers who fight in one war. S sends the men, H gets them, L leads the war.
 # gold_contingent.10 to .14: S lends H gold as well, and H refuses to repay: S goes to war for the debt,
 #   and its men must not go on serving H. (H = L)
-# gold_contingent.20 to .25: S leads the war, owes H gold and dies: its heir has both the debt and the men.
+# gold_contingent.20 to .25: S, a theocracy if one is free, leads the war, owes H gold and dies: whoever gets
+#   its main title has both the debt and the men, though the game may name another as heir at the death.
 # The loan is 100 gold for five years at 5%: 125 to repay. The mods' own effects run, on the event targets they
 # use in play: alc_sender, alc_host, gln_lender, gln_borrower. The men arrive by a monthly check run by hand
 # (alc_month_effect), so that each case is over within days; if its war ends by itself even so, it starts
@@ -300,57 +301,89 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		clr_global_flag = gold_contingent_war_2
+		clr_global_flag = gold_contingent_abbot
 		random_independent_ruler = {
 			limit = {
 				gold_contingent_free = yes
-				is_primary_war_attacker = yes
-				is_primary_war_defender = no
-				realm_levies = 500
-				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
-				any_war = {
-					attacker = { character = PREVPREV }
-					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
-				}
+				gold_contingent_at_peace = yes
+				is_theocracy = yes
 			}
 			gold_contingent_take_effect = yes
 			save_event_target_as = gold_contingent_l
-			any_war = {
-				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
-				defender = {
-					set_character_flag = ck2test_ruler
-					save_event_target_as = gold_contingent_e
-				}
-			}
-			set_global_flag = gold_contingent_war_2
-			character_event = { id = gold_contingent.29 }
-		}
-		if = {
-			limit = { NOT = { has_global_flag = gold_contingent_war_2 } }
 			random_independent_ruler = {
 				limit = {
 					gold_contingent_free = yes
 					gold_contingent_at_peace = yes
+					is_within_diplo_range = event_target:gold_contingent_l
+					NOT = { is_allied_with = event_target:gold_contingent_l }
+					NOT = { has_non_aggression_pact_with = event_target:gold_contingent_l }
+					NOT = { has_truce = event_target:gold_contingent_l }
+					NOT = { reverse_has_truce = event_target:gold_contingent_l }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = gold_contingent_e
+				event_target:gold_contingent_l = {
+					war = { target = event_target:gold_contingent_e casus_belli = gold_contingent_war }
+					character_event = { id = gold_contingent.29 days = 1 }
+				}
+				set_global_flag = gold_contingent_abbot
+				log = "gold_contingent: case 2: [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]), a theocracy, goes to war with [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID]) for the test"
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = gold_contingent_abbot } }
+			clr_global_flag = gold_contingent_war_2
+			random_independent_ruler = {
+				limit = {
+					gold_contingent_free = yes
+					is_primary_war_attacker = yes
+					is_primary_war_defender = no
+					realm_levies = 500
+					NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+					any_war = {
+						attacker = { character = PREVPREV }
+						defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+					}
 				}
 				gold_contingent_take_effect = yes
 				save_event_target_as = gold_contingent_l
+				any_war = {
+					limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+					defender = {
+						set_character_flag = ck2test_ruler
+						save_event_target_as = gold_contingent_e
+					}
+				}
+				set_global_flag = gold_contingent_war_2
+				character_event = { id = gold_contingent.29 }
+			}
+			if = {
+				limit = { NOT = { has_global_flag = gold_contingent_war_2 } }
 				random_independent_ruler = {
 					limit = {
 						gold_contingent_free = yes
 						gold_contingent_at_peace = yes
-						is_within_diplo_range = event_target:gold_contingent_l
-						NOT = { is_allied_with = event_target:gold_contingent_l }
-						NOT = { has_non_aggression_pact_with = event_target:gold_contingent_l }
-						NOT = { has_truce = event_target:gold_contingent_l }
-						NOT = { reverse_has_truce = event_target:gold_contingent_l }
 					}
-					set_character_flag = ck2test_ruler
-					save_event_target_as = gold_contingent_e
-					event_target:gold_contingent_l = {
-						war = { target = event_target:gold_contingent_e casus_belli = gold_contingent_war }
-						character_event = { id = gold_contingent.29 days = 1 }
+					gold_contingent_take_effect = yes
+					save_event_target_as = gold_contingent_l
+					random_independent_ruler = {
+						limit = {
+							gold_contingent_free = yes
+							gold_contingent_at_peace = yes
+							is_within_diplo_range = event_target:gold_contingent_l
+							NOT = { is_allied_with = event_target:gold_contingent_l }
+							NOT = { has_non_aggression_pact_with = event_target:gold_contingent_l }
+							NOT = { has_truce = event_target:gold_contingent_l }
+							NOT = { reverse_has_truce = event_target:gold_contingent_l }
+						}
+						set_character_flag = ck2test_ruler
+						save_event_target_as = gold_contingent_e
+						event_target:gold_contingent_l = {
+							war = { target = event_target:gold_contingent_e casus_belli = gold_contingent_war }
+							character_event = { id = gold_contingent.29 days = 1 }
+						}
+						log = "gold_contingent: case 2: [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) goes to war with [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID]) for the test"
 					}
-					log = "gold_contingent: case 2: [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) goes to war with [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID]) for the test"
 				}
 			}
 		}
