@@ -90,6 +90,7 @@ The owner asked for new works and copies together, with a share for the book's o
 - Copies keep the conditions of their book: a copy that works only for a religion or culture does nothing for others.
 - A few titles in the base game are made from the reader's name or government, and so are their copies'.
 - If an author changes court after taking the order, nothing changes: the book still comes.
+- The game quietly removes lesser courtiers from other rulers' large courts, and when a ruler dies. An author would vanish with them, and your money would buy a pupil's work. So the mod marks an author at another ruler's court, and any author whose patron dies, as someone the game keeps. The mark can't be taken off: should such an author join your court later, you can't ask them to leave.
 - The search looks through every character in your realm when you pick a subject. [Unverified] A very large realm may pause for a moment.
 
 ## Save and multiplayer

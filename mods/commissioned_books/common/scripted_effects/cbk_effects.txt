@@ -49,6 +49,19 @@ cbk_recall_author_effect = {
 	persistent_event_target:cbk_writer = { save_event_target_as = cbk_author }
 }
 
+# Keep an author from being cleared away. The game removes lesser courtiers: each month at AI courts of
+# more than ten, from age 40 (COURT_PRUNE_SIZE, vanilla/common/defines.lua), and "non-important
+# courtiers" on a character's death (vanilla/ChangeLog.txt). It can't be undone, and a courtier so marked
+# can't be asked to leave (can_be_asked_to_leave_court_trigger, vanilla/common/scripted_triggers/
+# 00_scripted_triggers.txt), so an author at a player's court is marked only when the patron dies.
+# Scope: the author.
+cbk_protect_author_effect = {
+	if = {
+		limit = { is_alive = yes is_ruler = no }
+		set_immune_to_pruning = yes
+	}
+}
+
 # A new work: pay, keep the terms, and set the first check (cbk.9) 8 to 16 months ahead.
 # Scope and ROOT: the patron, with event_target:cbk_author, cbk_subject and cbk_grade set.
 cbk_begin_work_effect = {
@@ -57,6 +70,10 @@ cbk_begin_work_effect = {
 	save_persistent_event_target = { name = cbk_writer scope = event_target:cbk_author }
 	event_target:cbk_author = {
 		add_character_modifier = { name = cbk_at_work duration = 1500 }
+		if = {
+			limit = { host = { ai = yes } }
+			cbk_protect_author_effect = yes
+		}
 	}
 	clr_character_flag = cbk_pupil
 	clr_character_flag = cbk_inherited
@@ -168,6 +185,10 @@ cbk_close_order_effect = {
 # variables set_variable copies (docs/ck2-notes.md). Scope and ROOT: the dying patron.
 cbk_pass_order_effect = {
 	cbk_recall_author_effect = yes
+	if = {
+		limit = { has_character_modifier = cbk_new_work_ordered }
+		event_target:cbk_author = { cbk_protect_author_effect = yes }
+	}
 	current_heir = {
 		if = {
 			limit = {
