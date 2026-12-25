@@ -268,10 +268,7 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
-	trigger = {
-		has_character_flag = alc_hosting
-		current_heir = { is_alive = yes }
-	}
+	trigger = { has_character_flag = alc_hosting }
 
 	immediate = { alc_ally_dies_effect = yes }
 }

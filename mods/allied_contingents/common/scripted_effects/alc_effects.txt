@@ -10,7 +10,7 @@
 #   alc_leader  the war's leader on their side; alc_foe, the leader of the other side
 #   alc_place   the province the men go to
 #   alc_own_title, alc_heir   from the sender's death to the next day: its main title, and who gets the
-#               contract; alc_host_heir likewise for the ally
+#               contract; alc_host_heir likewise for the ally, unless it had no heir
 # Persistent event targets on the sender: alc_host_ruler (the ally), alc_host_title (its main title,
 # by which an heir is found), alc_leader, alc_foe.
 # Variables on the sender:
@@ -38,6 +38,8 @@
 # alc_host_pays (the ally agreed to pay the men from the third month), alc_men_due (from the sender's or the
 # ally's death to the next day: the men stood in the field then). Flag on the ally: alc_hosting (commands a contingent, alc_kind 2).
 # alc_own_late, alc_lent_late, on the ruler in whose army they are: men who did not disband yet (alc.44).
+# Flags of a death: alc_heir_named on the dead ruler, alc_stands_in on a courtier (alc_name_heir_effect).
+# alc_test_no_heir, set only by tests/game/_joint/heirless/, hides a ruler's heir.
 # Earmarks: alc_own (kind 1), alc_lent (kind 2).
 # Constructs: spawn_unit with troops, merge, maintenance_multiplier and disband_on_peace
 # (vanilla/events/HF_religious_events.txt, vanilla/events/jd_chinese_war_events.txt,
@@ -46,7 +48,8 @@
 # docs/ck2-notes.md); save_persistent_event_target and clear_persistent_event_target
 # (vanilla/ChangeLog.txt, vanilla/events/hf_warrior_lodge_legends_events.txt); export_to_variable
 # (vanilla/events/jd_chinese_war_events.txt); `wealth = <variable>`
-# (vanilla/events/HFP_crusade_events.txt).
+# (vanilla/events/HFP_crusade_events.txt); random_courtier with is_landed (.cwtools/scopes.cwt,
+# vanilla/events/HFP_crusade_events.txt).
 
 # --- Preparing -----------------------------------------------------------------------------------
 
@@ -1085,22 +1088,60 @@ alc_forget_effect = {
 	clear_persistent_event_target = alc_foe
 }
 
-# alc_inherit_effect: the sender died with a contingent out. Its heir takes the terms over, and takes
-# up the contract the next day (alc.36), once the titles are passed on. An heir with a contingent of its
-# own keeps that one: the old one goes home. Scope: the dying sender (on_death fires before the
-# succession, .cwtools/on_actions.cwt).
-alc_inherit_effect = {
-	alc_find_host_effect = yes
+# alc_name_heir_effect: alc_heir takes a dying sender's terms over until the next day, when they go to
+# whoever got its main title, alc_own_title. That is the heir the game names, unless that one is the ally or
+# has a contingent of its own. Some rulers have no heir, such as a pope before his successor is chosen; a
+# courtier of the ally who holds no land then keeps the terms for that day (alc_stands_in). Not one of the dead
+# ruler's own: the game removes many of those within the day (docs/ck2-notes/court-and-money.md). The flag
+# alc_heir_named tells whether there is anybody. Scope: the dying sender; event_target:alc_host.
+alc_name_heir_effect = {
+	primary_title = { save_event_target_as = alc_own_title }
 	if = {
 		limit = {
-			current_heir = {
-				NOT = { has_character_flag = alc_sending }
-				NOT = { character = event_target:alc_host }
-			}
-			NOT = { alc_host_lost_trigger = yes }
+			current_heir = { is_alive = yes }
+			NOT = { has_character_flag = alc_test_no_heir }
 		}
-		primary_title = { save_event_target_as = alc_own_title }
-		current_heir = { save_event_target_as = alc_heir }
+		if = {
+			limit = {
+				current_heir = {
+					NOT = { has_character_flag = alc_sending }
+					NOT = { character = event_target:alc_host }
+				}
+			}
+			current_heir = { save_event_target_as = alc_heir }
+			set_character_flag = alc_heir_named
+		}
+	}
+	else = {
+		event_target:alc_host = {
+			random_courtier = {
+				limit = {
+					is_landed = no
+					NOT = { has_character_flag = alc_sending }
+				}
+				save_event_target_as = alc_heir
+				set_character_flag = alc_stands_in
+				event_target:alc_sender = { set_character_flag = alc_heir_named }
+				log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) died without an heir; [alc_heir.GetBestName] ([alc_heir.GetID]) at the ally's court keeps the terms for a day"
+			}
+		}
+	}
+}
+
+# alc_inherit_effect: the sender died with a contingent out. Its heir takes the terms over, and takes
+# up the contract the next day (alc.36), once the titles are passed on. An heir with a contingent of its
+# own keeps that one: the old one goes home. Without an heir, whoever gets the title the next day takes up
+# the contract (alc_name_heir_effect). Scope: the dying sender (on_death fires before the succession,
+# .cwtools/on_actions.cwt).
+alc_inherit_effect = {
+	alc_find_host_effect = yes
+	clr_character_flag = alc_heir_named
+	if = {
+		limit = { NOT = { alc_host_lost_trigger = yes } }
+		alc_name_heir_effect = yes
+	}
+	if = {
+		limit = { has_character_flag = alc_heir_named }
 		alc_hand_over_effect = yes
 		event_target:alc_heir = { character_event = { id = alc.36 days = 1 } }
 		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) is dead; the heir takes over the men sent to [alc_host.GetBestName] ([alc_host.GetID])"
@@ -1174,7 +1215,8 @@ alc_hand_over_effect = {
 # alc_take_over_effect: the day after the old sender's death. The heir named at the death is not always
 # the one who rules the next day: a monastery's title went to another monk, and the army with it
 # (docs/ck2-notes.md). The contract follows the old sender's main title, unless its holder is the ally or
-# has a contingent of its own, or the heir has the men. Scope: the heir; event_target:alc_own_title.
+# has a contingent of its own, or the heir has the men. Scope: the heir, or the courtier who stands in for
+# one; event_target:alc_own_title.
 alc_take_over_effect = {
 	alc_find_host_effect = yes
 	if = {
@@ -1199,10 +1241,12 @@ alc_take_over_effect = {
 		event_target:alc_heir = { alc_take_up_effect = yes }
 	}
 	else = { alc_take_up_effect = yes }
+	clr_character_flag = alc_stands_in
 }
 
 # alc_take_up_effect: the new ruler carries the contract on if it holds land and fights on the ally's
-# side; otherwise the men go home. Scope: the new ruler.
+# side; otherwise the men go home, called back without a reward if only a courtier answers for them.
+# Scope: the new ruler.
 alc_take_up_effect = {
 	alc_find_host_effect = yes
 	if = {
@@ -1226,18 +1270,31 @@ alc_take_up_effect = {
 	}
 	else = {
 		set_variable = { which = alc_result value = 2 }
+		if = {
+			limit = {
+				has_character_flag = alc_stands_in
+				is_landed = no
+			}
+			set_variable = { which = alc_result value = 5 }
+		}
 		alc_settle_effect = yes
 	}
 }
 
 # alc_ally_dies_effect: the ally who commands the men dies (alc.37). Its heir is the sender's ally from
-# now on; the next day alc.38 looks who got the title and the men. Scope: the dying ally.
+# now on; the next day alc.38 looks who got the title and the men. Without an heir, nobody commands them
+# until then. Scope: the dying ally.
 alc_ally_dies_effect = {
 	save_event_target_as = alc_host
 	primary_title = { save_event_target_as = alc_host_title }
-	current_heir = {
-		save_event_target_as = alc_host_heir
-		set_character_flag = alc_hosting
+	clr_character_flag = alc_heir_named
+	if = {
+		limit = { current_heir = { is_alive = yes } }
+		current_heir = {
+			save_event_target_as = alc_host_heir
+			set_character_flag = alc_hosting
+		}
+		set_character_flag = alc_heir_named
 	}
 	any_playable_ruler = {
 		limit = {
@@ -1245,21 +1302,26 @@ alc_ally_dies_effect = {
 			is_variable_equal = { which = alc_kind value = 2 }
 			persistent_event_target:alc_host_ruler = { character = event_target:alc_host }
 		}
-		save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host_heir }
 		save_persistent_event_target = { name = alc_host_title scope = event_target:alc_host_title }
 		if = {
 			limit = { event_target:alc_host = { has_earmarked_regiments = alc_lent } }
 			set_character_flag = alc_men_due
 		}
 		character_event = { id = alc.38 days = 1 }
-		log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) is dead; the men of [This.GetBestName] ([This.GetID]) serve the heir, [alc_host_heir.GetBestName] ([alc_host_heir.GetID])"
+		if = {
+			limit = { event_target:alc_host = { has_character_flag = alc_heir_named } }
+			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host_heir }
+			log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) is dead; the men of [This.GetBestName] ([This.GetID]) serve the heir, [alc_host_heir.GetBestName] ([alc_host_heir.GetID])"
+		}
+		else = { log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) died without an heir; the men of [This.GetBestName] ([This.GetID]) wait for whoever gets the title" }
 	}
 }
 
 # alc_new_host_effect: the day after the ally's death. The command follows the dead ally's main title, as
 # in alc_take_over_effect, unless the heir has the men. If the succession lost them, they are back with the
 # new ally, as long as the two fight on one side; otherwise the monthly check ends the contingent.
-# Scope: the sender; event_target:alc_host_heir, the heir named at the death.
+# If the ally had no heir, alc_find_host_effect finds who holds its title.
+# Scope: the sender; event_target:alc_host_heir, the heir named at the death, if any.
 alc_new_host_effect = {
 	save_event_target_as = alc_sender
 	if = {
