@@ -1,6 +1,6 @@
-# For the fleet_raised UI test (fleet_raised.txt), run by the console's `run` three times: before
-# King Svend II of Denmark (101515) raises his ships, while they are raised, and once they are
-# dismissed. Each run logs its number and what the mod's own conditions say of him. The first run
+# For the fleet_raised UI test (fleet_raised.txt), run by the console's `run` four times: before
+# King Svend II of Denmark (101515) raises his ships, while they are raised, once they are dismissed,
+# and once he has raised them again. Each run logs its number and what the mod's own conditions say of him. The first run
 # also gives King Harold II of England (122) 100 gold, so that only the fleet keeps him from hiring.
 # Run by a player, the file's scope is that player, whom random_playable_ruler leaves out
 # (docs/ck2-notes.md), so the later runs read the scope itself.
@@ -29,10 +29,23 @@ else_if = {
 	if = { limit = { character = 101515 afl_can_found_trigger = yes } log = "uitest: 2: Svend may found a company: yes" }
 	if = { limit = { character = 101515 NOT = { afl_can_found_trigger = yes } } log = "uitest: 2: Svend may found a company: no" }
 }
-else = {
+else_if = {
+	limit = { NOT = { has_global_flag = uit_fleet_3 } }
+	set_global_flag = uit_fleet_3
 	if = { limit = { NOT = { character = 101515 } } log = "uitest: 3: the console's scope is not Svend" }
 	if = { limit = { character = 101515 afl_fleet_raised_trigger = yes } log = "uitest: 3: Svend has a fleet raised: yes" }
 	if = { limit = { character = 101515 NOT = { afl_fleet_raised_trigger = yes } } log = "uitest: 3: Svend has a fleet raised: no" }
 	if = { limit = { character = 101515 afl_can_lend_trigger = yes } log = "uitest: 3: Svend may lend: yes" }
 	if = { limit = { character = 101515 NOT = { afl_can_lend_trigger = yes } } log = "uitest: 3: Svend may lend: no" }
+	if = { limit = { character = 101515 afl_can_found_trigger = yes } log = "uitest: 3: Svend may found a company: yes" }
+	if = { limit = { character = 101515 NOT = { afl_can_found_trigger = yes } } log = "uitest: 3: Svend may found a company: no" }
+}
+else = {
+	if = { limit = { NOT = { character = 101515 } } log = "uitest: 4: the console's scope is not Svend" }
+	if = { limit = { character = 101515 afl_fleet_raised_trigger = yes } log = "uitest: 4: Svend has a fleet raised: yes" }
+	if = { limit = { character = 101515 NOT = { afl_fleet_raised_trigger = yes } } log = "uitest: 4: Svend has a fleet raised: no" }
+	if = { limit = { character = 101515 afl_can_lend_trigger = yes } log = "uitest: 4: Svend may lend: yes" }
+	if = { limit = { character = 101515 NOT = { afl_can_lend_trigger = yes } } log = "uitest: 4: Svend may lend: no" }
+	if = { limit = { character = 101515 afl_can_found_trigger = yes } log = "uitest: 4: Svend may found a company: yes" }
+	if = { limit = { character = 101515 NOT = { afl_can_found_trigger = yes } } log = "uitest: 4: Svend may found a company: no" }
 }

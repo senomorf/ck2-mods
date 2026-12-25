@@ -2,6 +2,8 @@
 # England, ask his ally King Svend II of Denmark for ships and take 50; the ships come, and the first
 # month's margin is paid. Then as Svend, recall them from the decisions list; the next monthly check
 # sends them home. Harald and not Harold of England, who in observe runs loses his war within months.
+# After the switch to Svend the first day brings "You have a new Heir", which pauses the game (joint run
+# 51681027873), so the steps close it with Return and set the clock going again.
 # It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
 #   tools/box-run.sh tools/campaign.sh --ui allied_fleets war_loan
 launch -startgame -start_save=%SAVE%
@@ -68,7 +70,17 @@ key grave
 wait 3
 type game_paused false
 key Return
+wait 5
+key grave
+wait 2
+key Return             # the OK of "You have a new Heir" (vanilla/interface/eventwindow.gui)
+wait 3
+shot heir
+key grave
+wait 3
+type game_paused false # no change if it runs
+key Return
 until 240 afl: war loan over: the lender recalled the ships
-until 5 afl: war loan ended
+until 120 afl: war loan ended   # at once, or once Harald's army is off the sea (afl.25)
 wait 3
 shot ended             # afl.23: the ships are home
