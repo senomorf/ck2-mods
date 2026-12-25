@@ -2,9 +2,10 @@ namespace = carouse_again
 
 # Joint test of Carousing Invitations and Reminders (#97; docs/test-pipeline.md, "All mods together"): a host
 # invites everyone at once, and the carousing reminder comes once, when everyone can be invited again.
-# Two hosts, so that one death does not leave the test without an answer. Each is an AI ruler who stands in
-# for a player (rmd_test_player). The party comes after 120 days; an AI's next one may come 350 days after
-# that (party_timer, vanilla/events/wol_carousing_events.txt, WoL.4800), so the test cuts that wait to 30.
+# Two hosts, so that one death does not leave the test without an answer. Both are AI rulers, whom the weekly
+# check skips, so the test runs its carousing part itself (rmd_check_carous_effect). The party comes after 120
+# days; an AI's next one may come 350 days after that (party_timer, vanilla/events/wol_carousing_events.txt,
+# WoL.4800), so the test cuts that wait to 30.
 # Needs Way of Life, which has the Carousing focus.
 # Constructs: tests/game/carousing_invites/events/cinvtest_events.txt, tests/game/reminders/events/rmdtest_events.txt.
 
@@ -67,7 +68,6 @@ character_event = {
 				}
 			}
 			set_character_flag = ck2test_ruler
-			set_variable = { which = rmd_test_player value = 1 }
 			set_focus = focus_carousing
 			log = "carouse_again: host [This.GetBestName] ([This.GetID])"
 			character_event = { id = carouse_again.3 days = 1 }
@@ -75,7 +75,7 @@ character_event = {
 	}
 }
 
-# The host invites everyone, and the weekly check (rmd.1) starts.
+# The host invites everyone.
 character_event = {
 	id = carouse_again.3
 	hide_window = yes
@@ -83,7 +83,7 @@ character_event = {
 
 	immediate = {
 		cinv_invite_everyone_effect = yes
-		character_event = { id = rmd.1 }
+		rmd_check_carous_effect = yes
 		character_event = { id = carouse_again.4 days = 8 }
 	}
 }
@@ -95,6 +95,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		rmd_check_carous_effect = yes
 		if = {
 			limit = { rmd_carous_waiting_trigger = yes has_character_flag = rmd_wait_carous }
 			log = "CK2TEST pass a party for everyone holds the reminder back"
@@ -105,7 +106,7 @@ character_event = {
 	}
 }
 
-# From the party on, a look every five days: rmd_wait_carous goes only when the reminder is sent, as long as
+# From the party on, a check every five days: rmd_wait_carous goes only when the reminder is sent, as long as
 # the host keeps the focus.
 character_event = {
 	id = carouse_again.5
@@ -121,6 +122,7 @@ character_event = {
 			add_character_modifier = { name = party_timer duration = 30 }
 			log = "carouse_again: the party of [Root.GetBestName] ([Root.GetID]) is over"
 		}
+		rmd_check_carous_effect = yes
 		if = {
 			limit = { NOT = { rmd_carous_relevant_trigger = yes } }
 			log = "CK2TEST pass the reminder comes when everyone can be invited again: not checked, [Root.GetBestName] ([Root.GetID]) gave up the focus"
@@ -153,6 +155,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		rmd_check_carous_effect = yes
 		if = {
 			limit = { OR = { NOT = { has_character_flag = rmd_wait_carous } rmd_carous_waiting_trigger = yes } }
 			log = "CK2TEST pass the reminder comes once"

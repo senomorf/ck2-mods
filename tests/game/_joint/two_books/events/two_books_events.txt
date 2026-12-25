@@ -3,10 +3,10 @@ namespace = two_books
 # Joint test of Commissioned Books and Reminders (#97; docs/test-pipeline.md, "All mods together"): one ruler
 # writes a book (vanilla's write_a_book, vanilla/decisions/jd_decisions.txt) and has another written on
 # order. The order must not hold back or repeat the reminder to write, nor the writing the order.
-# Two rulers, so that one death does not leave the test without an answer. Each is an AI who stands in for a
-# player (rmd_test_player). The writing itself is only its marks: the flag currently_working_on_a_book, then
+# Two rulers, so that one death does not leave the test without an answer. Both are AI rulers, whom the weekly
+# check skips, so the test runs its part for books itself (rmd_check_book_effect). The writing itself is only its marks: the flag currently_working_on_a_book, then
 # the modifier uninspired, 20 days here for vanilla's 20 years (vanilla/events/jd_artifact_events.txt).
-#   day 1   the weekly check starts: with Jade Dragon, the reminder to write comes
+#   day 1   the first check: with Jade Dragon, the reminder to write comes
 #   day 9   a book on war is ordered
 #   day 17  the ruler starts to write
 #   day 25  the ordered book arrives
@@ -60,7 +60,6 @@ character_event = {
 				cbk_free_to_order_trigger = yes
 			}
 			set_character_flag = ck2test_ruler
-			set_variable = { which = rmd_test_player value = 1 }
 			wealth = 5000
 			log = "two_books: writer and patron [This.GetBestName] ([This.GetID])"
 			character_event = { id = two_books.3 days = 1 }
@@ -75,7 +74,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		character_event = { id = rmd.1 }
+		rmd_check_book_effect = yes
 		character_event = { id = two_books.4 days = 8 }
 	}
 }
@@ -119,13 +118,14 @@ character_event = {
 	}
 }
 
-# Day 17: the check has come by since the order. Then the ruler starts to write.
+# Day 17: a check since the order. Then the ruler starts to write.
 character_event = {
 	id = two_books.5
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		rmd_check_book_effect = yes
 		if = {
 			limit = { NOT = { has_character_flag = two_books_told } }
 			log = "CK2TEST pass an order does not repeat the reminder to write: not checked, needs Jade Dragon and a ruler who can write"
@@ -151,6 +151,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		rmd_check_book_effect = yes
 		if = {
 			limit = { has_character_modifier = cbk_new_work_ordered rmd_book_waiting_trigger = yes NOT = { has_character_flag = rmd_told_book } }
 			log = "CK2TEST pass writing holds the reminder back, not the order"
@@ -168,6 +169,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		rmd_check_book_effect = yes
 		if = {
 			limit = {
 				OR = { has_artifact = cbk_war_1 has_artifact = cbk_war_2 has_artifact = cbk_war_3 has_artifact = cbk_war_4 }
@@ -191,6 +193,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		rmd_check_book_effect = yes
 		if = {
 			limit = { NOT = { has_character_flag = two_books_told } }
 			log = "CK2TEST pass the reminder to write comes again: not checked, needs Jade Dragon and a ruler who can write"

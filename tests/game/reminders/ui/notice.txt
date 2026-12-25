@@ -3,7 +3,8 @@
 # notice_effects.txt (docs/test-pipeline.md, "UI tests"). By hand, on the box:
 #   tools/box-run.sh tools/campaign.sh --ui reminders notice
 # Notification events go to the high-priority message tab by default (NOTIFICATION_EVENT, priority=2,
-# vanilla/interface/messagetypes.txt).
+# vanilla/interface/messagetypes.txt), which shows the newest one at once (CI run 51681027873). A click on
+# the tab itself hides that window.
 launch -startgame -start_save=%SAVE%
 effects notice_effects.txt
 until 300 Launching SINGLEPLAYER-game
@@ -21,10 +22,7 @@ until 10 uitest: King Svend II of Denmark \(101515\) is ready, at peace
 key grave
 until 20 CK2TEST fired rmd.120 
 wait 5
-shot notice            # the high-priority tab counts one message more
-click 1266 98          # that tab, at the right edge: its list of messages
+shot notice            # a small window at the top right shows the text of the newest notice, without its title
+click 1203 90          # its middle button: the list of messages, by title
 seetext 15 Reminder: Hold a Grand Tournament
 shot list
-clicktext 5 Reminder: Hold a Grand Tournament   # the message itself
-wait 3
-shot message

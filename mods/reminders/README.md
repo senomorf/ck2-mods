@@ -48,7 +48,7 @@ The exact conditions, with the vanilla file each comes from, are in `tools/gen/r
 
 ## Caveats
 
-- **Where the notices show** follows your own message setting for *Notification Events*. The game's default is the high-priority message tab at the edge of the screen (`priority=2` in `vanilla/interface/messagetypes.txt`), without a pause. If you switched those messages off, you will not see the reminders.
+- **Where the notices show** follows your own message setting for *Notification Events*. The game's default is the high-priority message tab (`priority=2` in `vanilla/interface/messagetypes.txt`): a small window at the top right shows the text of the newest notice, without a pause, and the tab counts the rest (seen in a CI run, 2026-12-25). If you switched those messages off, you will not see the reminders.
 - **A notice is about you, not your target.** Whether a certain guest, liege, rival or courtier can be chosen depends on them: someone who refused your party, or was lately asked for land, may still be blocked. The notice says you can act again, not that everyone will do.
 - **What it can't see.** Some waits are inside the game's engine, and no script condition reads them: a law the council turned down, the ten years of reign some laws ask, a realm peace just ended, a new ambition within three years, a non-aggression pact, usurping titles [Inference: no trigger found in `vanilla/` or `.cwtools/`]. They have no reminder.
 - **Left out on purpose:** waits that belong to one target or place, such as sacrilege in one province, pillaging one holding or swaying one person.
