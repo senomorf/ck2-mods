@@ -425,12 +425,35 @@ E.append(ev(129, "ROOT = the stand-in for a player.", "\n".join([
 
 # ---- 130-139 scores, ledger, save
 cases.append((34, 130))
-E.append(ev(130, "How AI rulers score terms. Each check changes one thing and compares the two scores. The borrower has 100\ngold a year or more, so that its income weighs the same in each.", """
+EARNER = "glntest_free_ruler = yes glntest_earner = yes"
+E.append(ev(2, "Sets two rulers aside for glntest.130 while many are still free: few earn enough (one joint game had none left\nafter a month, run 51812582457).", """
+while = {
+	count = 2
+	random_playable_ruler = {
+		limit = { %s }
+		set_character_flag = ck2test_ruler
+		set_character_flag = glntest_set_aside
+		log = "glntest: [This.GetBestName] ([This.GetID]) is set aside for glntest.130"
+	}
+}
+""" % EARNER))
+cases.insert(0, (1, 2))
+E.append(ev(130, "How AI rulers score terms. Each check changes one thing and compares the two scores. The borrower earns enough\n(glntest_earner) for its income to weigh the same in each.", """
+any_playable_ruler = {
+	limit = { has_character_flag = glntest_set_aside }
+	clr_character_flag = glntest_set_aside
+	clr_character_flag = ck2test_ruler
+}
 random_playable_ruler = {
-	limit = { glntest_free_ruler = yes yearly_income = 100 NOT = { yearly_income = 900 } }
+	limit = { %s }
 	set_character_flag = ck2test_ruler
 	save_event_target_as = gln_borrower
 }
+""" % EARNER + """event_target:gln_borrower = {
+	export_to_variable = { which = glntest_year value = monthly_income }
+	multiply_variable = { which = glntest_year value = 12 }
+}
+log = "glntest: [gln_borrower.GetBestName] ([gln_borrower.GetID]) weighs offers and requests; last month's income makes [gln_borrower.glntest_year.GetValue] gold a year"
 glntest_lender_effect = yes
 """ + nxt(131, 0, L) + "\n" + nxt(132, 5, L)))
 def score(var, sets):
@@ -785,6 +808,16 @@ glntest_free_ruler = {
 	is_theocracy = no
 	is_republic = no
 	NOT = { controls_religion = yes }
+}
+
+# glntest_earner: for this ruler's income a debt of 60 gold is less than a year of it, and one of 4,000 more than
+# four (gln_burden_effect, which counts at least 100 gold a year for a king).
+glntest_earner = {
+	OR = {
+		yearly_income = 75
+		higher_tier_than = DUKE
+	}
+	NOT = { yearly_income = 900 }
 }
 
 # glntest_churchman: a ruler of a church realm no other case has.

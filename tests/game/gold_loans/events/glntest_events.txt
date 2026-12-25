@@ -34,6 +34,7 @@ character_event = {
 	immediate = {
 		set_global_flag = gln_test_started
 		set_character_flag = ck2test_ruler
+		character_event = { id = glntest.2 days = 1 }
 		character_event = { id = glntest.10 days = 1 }
 		character_event = { id = glntest.24 days = 1 }
 		character_event = { id = glntest.12 days = 2 }
@@ -2224,19 +2225,49 @@ character_event = {
 	}
 }
 
-# How AI rulers score terms. Each check changes one thing and compares the two scores. The borrower has 100
-# gold a year or more, so that its income weighs the same in each.
+# Sets two rulers aside for glntest.130 while many are still free: few earn enough (one joint game had none left
+# after a month, run 51812582457).
+character_event = {
+	id = glntest.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		while = {
+			count = 2
+			random_playable_ruler = {
+				limit = { glntest_free_ruler = yes glntest_earner = yes }
+				set_character_flag = ck2test_ruler
+				set_character_flag = glntest_set_aside
+				log = "glntest: [This.GetBestName] ([This.GetID]) is set aside for glntest.130"
+			}
+		}
+	}
+}
+
+# How AI rulers score terms. Each check changes one thing and compares the two scores. The borrower earns enough
+# (glntest_earner) for its income to weigh the same in each.
 character_event = {
 	id = glntest.130
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		any_playable_ruler = {
+			limit = { has_character_flag = glntest_set_aside }
+			clr_character_flag = glntest_set_aside
+			clr_character_flag = ck2test_ruler
+		}
 		random_playable_ruler = {
-			limit = { glntest_free_ruler = yes yearly_income = 100 NOT = { yearly_income = 900 } }
+			limit = { glntest_free_ruler = yes glntest_earner = yes }
 			set_character_flag = ck2test_ruler
 			save_event_target_as = gln_borrower
 		}
+		event_target:gln_borrower = {
+			export_to_variable = { which = glntest_year value = monthly_income }
+			multiply_variable = { which = glntest_year value = 12 }
+		}
+		log = "glntest: [gln_borrower.GetBestName] ([gln_borrower.GetID]) weighs offers and requests; last month's income makes [gln_borrower.glntest_year.GetValue] gold a year"
 		glntest_lender_effect = yes
 		event_target:gln_lender = { character_event = { id = glntest.131 } }
 		event_target:gln_lender = { character_event = { id = glntest.132 days = 5 } }

@@ -15,6 +15,16 @@ glntest_free_ruler = {
 	NOT = { controls_religion = yes }
 }
 
+# glntest_earner: for this ruler's income a debt of 60 gold is less than a year of it, and one of 4,000 more than
+# four (gln_burden_effect, which counts at least 100 gold a year for a king).
+glntest_earner = {
+	OR = {
+		yearly_income = 75
+		higher_tier_than = DUKE
+	}
+	NOT = { yearly_income = 900 }
+}
+
 # glntest_churchman: a ruler of a church realm no other case has.
 glntest_churchman = {
 	ai = yes
