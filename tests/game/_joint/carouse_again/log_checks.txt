@@ -1,0 +1,2 @@
+# Checks on the all-mods run's game.log for the joint test carouse_again (tools/harness.py report; format there).
+count line reminder comes when everyone can be invited again >= 1   # one of the two hosts lived to see it, or no Way of Life

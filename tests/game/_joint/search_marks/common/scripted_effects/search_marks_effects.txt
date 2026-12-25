@@ -1,0 +1,22 @@
+# search_marks_all_on_effect, search_marks_all_off_effect: all eight of Character Search's marks, as if eight
+# players had found this character. Scope: a character.
+search_marks_all_on_effect = {
+	add_trait = chs_sought_1
+	add_trait = chs_sought_2
+	add_trait = chs_sought_3
+	add_trait = chs_sought_4
+	add_trait = chs_sought_5
+	add_trait = chs_sought_6
+	add_trait = chs_sought_7
+	add_trait = chs_sought_8
+}
+search_marks_all_off_effect = {
+	remove_trait = chs_sought_1
+	remove_trait = chs_sought_2
+	remove_trait = chs_sought_3
+	remove_trait = chs_sought_4
+	remove_trait = chs_sought_5
+	remove_trait = chs_sought_6
+	remove_trait = chs_sought_7
+	remove_trait = chs_sought_8
+}

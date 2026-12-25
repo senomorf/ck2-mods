@@ -1,0 +1,205 @@
+namespace = corsair_charter
+
+# Joint test of Allied Fleets and Rival Corsairs (#97; docs/test-pipeline.md, "All mods together"): corsairs
+# raid the coast of a ruler whose ships are hired out. The raid must neither end the charter nor send the
+# ships home, and the end of one must leave the other alone.
+#   day 0    L hires 50 galleys out to H; B, L's rival, pays corsairs to raid L's coast
+#   day 1    both are on
+#   day 36   the charter has counted a month and "Ships away" was renewed; L pays to hunt the corsairs
+#   day 69   the corsairs are gone, the ships still away; a new raid starts, and the charter is ended
+#   day 81   the ships are home, the raid goes on; the test ends it
+# The mods' own effects run on the event targets they use in play: afl_lender (L), afl_borrower (H),
+# crs_victim (L), crs_backer (B). The ships come from a ruler with fewer than 50 galleys, which leaves the few
+# great fleets to Allied Fleets' own tests. ck2test_ruler marks the rulers taken.
+# Constructs: tests/game/_joint/fleet_loan/events/, tests/game/rival_corsairs/events/crstest_events.txt,
+# tests/game/allied_fleets/events/afltest_charter_events.txt (afl_end_charter_effect).
+
+# The first ruler on_startup reaches starts the test, once. The other joint tests take their rulers in the
+# first five days.
+character_event = {
+	id = corsair_charter.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		age = 16
+		NOT = { age = 45 }
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_global_flag = corsair_charter_started }
+	}
+
+	immediate = {
+		set_global_flag = corsair_charter_started
+		set_character_flag = ck2test_ruler # no other test may end this ruler, whose event starts the case
+		character_event = { id = corsair_charter.10 days = 7 }
+	}
+}
+
+# Finds L, with some ships and a coast, and H, near enough to hire them.
+character_event = {
+	id = corsair_charter.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { corsair_charter_free = yes afl_can_lend_trigger = yes }
+			afl_count_base_effect = yes
+		}
+		random_independent_ruler = {
+			limit = {
+				corsair_charter_free = yes
+				crs_can_be_raided = yes
+				afl_can_lend_trigger = yes
+				check_variable = { which = afl_base value = 6 }
+				NOT = { check_variable = { which = afl_base value = 50 } }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = afl_lender
+		}
+		random_independent_ruler = {
+			limit = {
+				corsair_charter_free = yes
+				afl_can_charter_trigger = yes
+				is_within_diplo_range = event_target:afl_lender
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = afl_borrower
+		}
+		event_target:afl_lender = {
+			character_event = { id = corsair_charter.11 }
+		}
+	}
+}
+
+# Day 0, ROOT = L: finds B, as crstest.2 does. The charter is signed, then the corsairs are paid. B takes the
+# captain's offer (first option of crs.1) and L endures the raid (fourth option of crs.2).
+character_event = {
+	id = corsair_charter.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+				NOT = { character = ROOT }
+				NOT = { has_character_flag = ck2test_ruler }
+				ai = yes
+				is_within_diplo_range = ROOT
+				crs_has_port = yes
+				NOT = { is_allied_with = ROOT }
+				NOT = { has_non_aggression_pact_with = ROOT }
+				NOT = { crs_tributary_tie = yes }
+				NOT = { any_current_enemy = { character = ROOT } }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = corsair_charter_b
+		}
+		event_target:corsair_charter_b = {
+			wealth = 300
+			add_rival = ROOT
+			crs_test_pick_a_effect = yes
+		}
+		add_rival = event_target:corsair_charter_b
+		crs_test_pick_d_effect = yes
+		log = "corsair_charter: ships from [afl_lender.GetBestName] ([afl_lender.GetID]) to [afl_borrower.GetBestName] ([afl_borrower.GetID]), corsairs paid by [corsair_charter_b.GetBestName] ([corsair_charter_b.GetID])"
+		event_target:afl_borrower = {
+			wealth = 300 # for the ships
+			set_character_flag = afl_request_pending
+			set_character_flag = afl_charter
+			set_variable = { which = afl_ask value = 50 }
+		}
+		event_target:afl_lender = {
+			set_character_flag = afl_request_incoming
+		}
+		event_target:afl_borrower = {
+			afl_set_charter_terms_effect = yes
+		}
+		event_target:afl_lender = {
+			afl_start_charter_effect = yes
+		}
+		if = { limit = { crs_can_be_raided = yes event_target:corsair_charter_b = { crs_can_back_corsairs = yes } } log = "CK2TEST pass a rival can back corsairs against a ruler whose ships are hired out" }
+		else = { log = "CK2TEST fail a rival can back corsairs against a ruler whose ships are hired out: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		save_event_target_as = crs_victim
+		event_target:corsair_charter_b = {
+			crs_offer_corsairs_effect = yes
+		}
+		character_event = { id = corsair_charter.12 days = 1 }
+	}
+}
+
+# Day 1.
+character_event = {
+	id = corsair_charter.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { corsair_charter_raided = yes } log = "CK2TEST pass corsairs raid a ruler whose ships are hired out" }
+		else = { log = "CK2TEST fail corsairs raid a ruler whose ships are hired out: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		if = { limit = { corsair_charter_runs = yes } log = "CK2TEST pass a raid leaves the lender's charter alone" }
+		else = { log = "CK2TEST fail a raid leaves the lender's charter alone: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		character_event = { id = corsair_charter.13 days = 35 }
+	}
+}
+
+# Day 36: the charter's first monthly check (afl.20) came on day 30. L pays the hunters, who take 30 days.
+character_event = {
+	id = corsair_charter.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { corsair_charter_runs = yes event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 1 } } } log = "CK2TEST pass a raided lender's charter counts its month" }
+		else = { log = "CK2TEST fail a raided lender's charter counts its month: [afl_borrower.afl_months.GetValue] months, [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		if = { limit = { corsair_charter_raided = yes } log = "CK2TEST pass the charter's monthly check leaves the raid on" }
+		else = { log = "CK2TEST fail the charter's monthly check leaves the raid on: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		wealth = 100
+		crs_pay_hunters_effect = yes
+		crs_hunt_corsairs_effect = yes
+		character_event = { id = corsair_charter.14 days = 33 }
+	}
+}
+
+# Day 69: the hunters were done on day 66, and the charter's second check came on day 60. Then the other way
+# round: a raid is on when the charter ends.
+character_event = {
+	id = corsair_charter.14
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { corsair_charter_quiet = yes } log = "CK2TEST pass a ruler whose ships are hired out can hunt corsairs down" }
+		else = { log = "CK2TEST fail a ruler whose ships are hired out can hunt corsairs down: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		if = { limit = { corsair_charter_runs = yes event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 2 } } } log = "CK2TEST pass the end of a raid leaves the ships away" }
+		else = { log = "CK2TEST fail the end of a raid leaves the ships away: [afl_borrower.afl_months.GetValue] months, [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		crs_start_raids_effect = yes
+		event_target:afl_borrower = {
+			afl_end_charter_effect = yes
+		}
+		character_event = { id = corsair_charter.15 days = 12 }
+	}
+}
+
+# Day 81: a fleet that would not disband at once has had two more tries (afl.25).
+character_event = {
+	id = corsair_charter.15
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { corsair_charter_ships_away = yes } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } } log = "CK2TEST pass a charter that ends in a raid sends the ships home" }
+		else = { log = "CK2TEST fail a charter that ends in a raid sends the ships home: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		if = { limit = { corsair_charter_raided = yes } log = "CK2TEST pass the ships' return leaves the raid on" }
+		else = { log = "CK2TEST fail the ships' return leaves the raid on: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		crs_end_raids_effect = yes
+		if = { limit = { corsair_charter_quiet = yes NOT = { corsair_charter_ships_away = yes } } log = "CK2TEST pass a raid and a charter leave nothing behind" }
+		else = { log = "CK2TEST fail a raid and a charter leave nothing behind: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		crs_test_pick_none_effect = yes
+		event_target:corsair_charter_b = {
+			crs_test_pick_none_effect = yes
+		}
+		log = "CK2TEST done"
+	}
+}

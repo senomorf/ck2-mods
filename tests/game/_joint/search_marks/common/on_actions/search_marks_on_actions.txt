@@ -1,0 +1,6 @@
+# Starts the joint test of Character Search and the other mods (events/search_marks_events.txt).
+on_startup = {
+	events = {
+		search_marks.1
+	}
+}

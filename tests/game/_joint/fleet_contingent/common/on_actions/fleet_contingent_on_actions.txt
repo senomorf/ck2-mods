@@ -1,0 +1,6 @@
+# Starts the joint test of Allied Contingents and Allied Fleets (events/fleet_contingent_events.txt).
+on_startup = {
+	events = {
+		fleet_contingent.1
+	}
+}

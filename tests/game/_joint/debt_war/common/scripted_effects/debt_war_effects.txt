@@ -1,0 +1,26 @@
+# debt_war_zero_effect: no gold and no debt (clear_wealth leaves a debt; docs/ck2-notes.md). Scope: a character.
+debt_war_zero_effect = {
+	export_to_variable = { which = debt_war_w value = wealth }
+	multiply_variable = { which = debt_war_w value = -1 }
+	wealth = debt_war_w
+}
+
+# debt_war_borrow_effect: signs for 100 gold, 125 back in five years, no pledge. Scope: the borrower;
+# event_target:gln_lender and gln_borrower saved.
+debt_war_borrow_effect = {
+	set_variable = { which = gln_d_lent value = 100 }
+	set_variable = { which = gln_d_years value = 5 }
+	set_variable = { which = gln_d_rate value = 5 }
+	gln_total_effect = yes
+	gln_sign_effect = yes
+}
+
+# debt_war_release_effect: this ruler's case is over, so other tests may take it. Scope: a character.
+debt_war_release_effect = {
+	if = {
+		limit = { is_alive = yes }
+		clr_character_flag = ck2test_ruler
+		gln_test_pick_none_effect = yes
+		alc_test_pick_none_effect = yes
+	}
+}
