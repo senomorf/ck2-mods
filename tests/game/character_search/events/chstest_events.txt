@@ -342,10 +342,12 @@ character_event = {
 	immediate = {
 		if = { limit = { has_character_flag = chs_picking } log = "CK2TEST pass choosing traits starts" }
 		if = { limit = { NOT = { has_character_flag = chs_picking } } log = "CK2TEST fail choosing traits starts" }
-		# the trait decisions players take: set two choices by hand, as chs_s1_add_genius and
-		# chs_s1_add_martial do
+		# the trait decisions players take: set four choices by hand, as chs_s1_add_genius,
+		# chs_s1_add_martial, chs_s1_add_shrewd and chs_s1_add_robust do
 		set_character_flag = chs_s1_genius
 		set_character_flag = chs_s1_martial
+		set_character_flag = chs_s1_shrewd
+		set_character_flag = chs_s1_robust
 		clr_character_flag = chs_picking
 		set_variable = { which = chs_test_pick value = 5 }
 		character_event = { id = chs.4 }
@@ -417,6 +419,20 @@ character_event = {
 			limit = { OR = { NOT = { any_character = { chs_candidate_trigger = yes chs_slot1_match_trigger = yes } } check_variable = { which = chs_found value = 1 } } }
 			log = "CK2TEST pass slot1 search counts what it finds"
 		}
+		# And by the traits themselves, not by the mod's own trigger.
+		if = {
+			limit = {
+				NOT = {
+					any_character = {
+						OR = { trait = genius trait = shrewd trait = robust }
+						NOT = { character = ROOT }
+						NOT = { chs_has_mark_trigger = yes }
+					}
+				}
+			}
+			log = "CK2TEST pass a saved search misses nobody who is a Genius, Shrewd or Brawny"
+		}
+		else = { log = "CK2TEST fail a saved search misses nobody who is a Genius, Shrewd or Brawny" }
 		set_variable = { which = chs_test_pick value = 1 }
 		character_event = { id = chs.3 }
 		character_event = { id = chstest.24 days = 2 }
