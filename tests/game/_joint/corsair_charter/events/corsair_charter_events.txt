@@ -97,7 +97,7 @@ character_event = {
 			save_event_target_as = corsair_charter_b
 		}
 		event_target:corsair_charter_b = {
-			wealth = 300
+			while = { count = 100 limit = { NOT = { wealth = 300 } } wealth = 25 } # one may be deep in debt
 			add_rival = ROOT
 			crs_test_pick_a_effect = yes
 		}
@@ -121,6 +121,13 @@ character_event = {
 		}
 		if = { limit = { crs_can_be_raided = yes event_target:corsair_charter_b = { crs_can_back_corsairs = yes } } log = "CK2TEST pass a rival can back corsairs against a ruler whose ships are hired out" }
 		else = { log = "CK2TEST fail a rival can back corsairs against a ruler whose ships are hired out: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
+		# Which part failed, if it did: it once was a caliph with every DLC on, and nothing said why (run 51763787120).
+		if = { limit = { NOT = { crs_can_be_raided = yes } } log = "corsair_charter: [afl_lender.GetBestName] ([afl_lender.GetID]) can't be raided: at war, a tributary, or raided already" }
+		event_target:corsair_charter_b = {
+			if = { limit = { NOT = { crs_can_pay_corsairs = yes } } log = "corsair_charter: [corsair_charter_b.GetBestName] ([corsair_charter_b.GetID]) can't pay corsairs" }
+			if = { limit = { NOT = { is_rival = ROOT } } log = "corsair_charter: [corsair_charter_b.GetBestName] ([corsair_charter_b.GetID]) did not become a rival" }
+			if = { limit = { crs_tributary_tie = yes } log = "corsair_charter: [corsair_charter_b.GetBestName] ([corsair_charter_b.GetID]) is bound by tribute" }
+		}
 		save_event_target_as = crs_victim
 		event_target:corsair_charter_b = {
 			crs_offer_corsairs_effect = yes
