@@ -89,12 +89,12 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 
 | Rule | Check that goes red | What it misses |
 | --- | --- | --- |
-| Prices are shares of the payer's income, as under Balance | `a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's` and its likes | the share itself: they check the least and greatest price and the split with the author or owner |
+| Prices are shares of the payer's income, as under Balance | `a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's` and its likes, against the game's yearly income of a middling and a poor payer; `tests/test_commissioned_books_tables.py` holds this page's shares and chances to the tables | the greatest price: no ruler's income reaches it in 1067 |
 | A quarter of a copy's price goes to the owner, who has to be willing | `a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's`, `a ruler who dislikes the patron does not lend` | that the menu leaves out the unwilling |
 | A better author writes better books | `an author of grade 1 writes books of the right qualities` and its likes | how often each quality comes out |
-| One order at a time | `a patron with a book on order can't order another` | a copy on order |
+| One order at a time | `a patron with a book on order can't order another`, `a patron with a copy on order can't order another` | an order while a book's owner has not answered |
 | A dead author's book is finished by a pupil, and a dead patron's goes to the heir | `a pupil takes over from a dead author`, `the heir gets the book`, `the heir gets the copy` | |
-| The game doesn't clear away an author at work | `an author is alive after 330 days` | that an order gives the protection: the test gives it itself |
+| The game doesn't clear away an author at work | `the game keeps an author whose patron is an AI ruler`, `an author is alive after 330 days`, `an author outlives the patron's court` | a court that ends because its ruler loses the last title |
 | Only the best work on a subject counts, and a copy does nothing beside its book | `only the best work on subject 1 counts`, `a copy does nothing beside one's own book` | |
 | AI rulers lend books, and never order them | `a ruler who thinks well of the patron lends`, `took cbk_commission_book == 0`, `took cbk_commission_author == 0`, `took cbk_copy_book == 0` | |
 | Closing or leaving a menu orders nothing | `leaving the first page or the authors orders nothing`, `closing the second page orders nothing`, `not now orders nothing` | |
