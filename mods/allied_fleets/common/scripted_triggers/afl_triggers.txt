@@ -17,13 +17,58 @@
 # Scope: a character.
 afl_in_contract_trigger = {
 	OR = {
+		afl_has_contract_trigger = yes
+		afl_awaits_answer_trigger = yes
+	}
+}
+
+# afl_has_contract_trigger: lends or borrows ships now, or has founded a galley company.
+# Scope: a character.
+afl_has_contract_trigger = {
+	OR = {
 		has_character_flag = afl_company
 		has_character_flag = afl_borrowing
 		has_character_flag = afl_lending
-		has_character_flag = afl_request_pending
-		has_character_flag = afl_request_incoming
-		has_character_flag = afl_offer_out
-		has_character_flag = afl_offer_in
+	}
+}
+
+# afl_awaits_answer_trigger: has a request or a charter offer out or in, made within the last 180
+# days. Its marks lapse after that, since nobody may be left to answer: a ruler can die while a
+# player's letter is open, and the other would keep the mark for life (#123).
+# Construct: had_character_flag, true once the flag is that old (vanilla/events/lifestyle_event.txt).
+# Scope: a character.
+afl_awaits_answer_trigger = {
+	OR = {
+		afl_request_waits_trigger = yes
+		AND = {
+			has_character_flag = afl_request_incoming
+			NOT = { had_character_flag = { flag = afl_request_incoming days = 180 } }
+		}
+		AND = {
+			has_character_flag = afl_offer_out
+			NOT = { had_character_flag = { flag = afl_offer_out days = 180 } }
+		}
+		AND = {
+			has_character_flag = afl_offer_in
+			NOT = { had_character_flag = { flag = afl_offer_in days = 180 } }
+		}
+	}
+}
+
+# afl_request_waits_trigger: asked for ships within the last 180 days, and has no answer yet.
+# Scope: a character.
+afl_request_waits_trigger = {
+	has_character_flag = afl_request_pending
+	NOT = { had_character_flag = { flag = afl_request_pending days = 180 } }
+}
+
+# afl_too_late_trigger: nothing can come of a request or an offer any more, whatever the answer:
+# one of the two rulers has died, or has a contract of its own by now.
+# Scope: any; event_target:afl_borrower and event_target:afl_lender.
+afl_too_late_trigger = {
+	OR = {
+		event_target:afl_borrower = { OR = { is_alive = no afl_has_contract_trigger = yes } }
+		event_target:afl_lender = { OR = { is_alive = no afl_has_contract_trigger = yes } }
 	}
 }
 

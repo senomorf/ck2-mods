@@ -45,7 +45,7 @@ afl_ai_cap_trigger = {
 		ai = yes
 		OR = {
 			has_character_flag = afl_borrowing
-			has_character_flag = afl_request_pending
+			afl_request_waits_trigger = yes
 		}
 	}
 }

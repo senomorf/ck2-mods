@@ -1,7 +1,8 @@
-# Setup for the probe letter_asker_dies (issue #123), run by the console's `run`: as
-# ai_asks_player_effects.txt, which explains it; the second run kills one of the two rulers while the
-# letter is open, and every later run logs what marks are left.
-# death = { death_reason = ... }: tests/game/allied_fleets/events/afltest_events.txt.
+# Setup for the UI test letter_asker_dies (#123), run by the console's `run`. The first run is
+# ai_asks_player_effects.txt's, which explains it; the second kills one of the two rulers while the
+# letter is open; the third logs what the answer left.
+# death = { death_reason = ... }: tests/game/allied_fleets/events/afltest_events.txt;
+# export_to_variable: found_company_effects.txt.
 if = {
 	limit = { NOT = { has_global_flag = uit_ai_asks_started } }
 	set_global_flag = uit_ai_asks_started
@@ -65,31 +66,22 @@ else_if = {
 		limit = { character = 476 }
 		death = { death_reason = death_accident_drowning }
 	}
+	export_to_variable = { which = uit_before value = wealth }
 	log = "uitest: Salamon, who asked, dies"
 }
 else = {
-	log = "uitest: scope now [This.GetBestName] ([This.GetID])"
-	random_playable_ruler = {
-		limit = { character = 101515 }
-		log = "uitest: Svend is alive"
+	export_to_variable = { which = uit_paid value = wealth }
+	subtract_variable = { which = uit_paid which = uit_before }
+	if = {
+		limit = {
+			character = 101515
+			is_variable_equal = { which = uit_paid value = 0 }
+			NOT = { afl_in_contract_trigger = yes }
+			NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } }
+		}
+		log = "uitest: the player is free, unpaid and lends nothing"
 	}
-	any_playable_ruler = {
-		limit = { has_character_flag = afl_request_pending }
-		log = "uitest: marked as asking: [This.GetBestName] ([This.GetID])"
+	else = {
+		log = "uitest: something is left on [This.GetBestName] ([This.GetID]), who was paid [This.uit_paid.GetValue]"
 	}
-	if = { limit = { has_character_flag = afl_request_incoming } log = "uitest: the player is marked as asked" }
-	if = { limit = { has_character_flag = afl_lending } log = "uitest: the player is marked as lending" }
-	if = { limit = { afl_in_contract_trigger = yes } log = "uitest: the player may not lend, ask or found" }
-	else = { log = "uitest: the player is free" }
-	random_playable_ruler = {
-		limit = { character = 476 }
-		if = { limit = { has_character_flag = afl_request_pending } log = "uitest: Salamon is marked as asking" }
-		if = { limit = { afl_in_contract_trigger = yes } log = "uitest: Salamon may not ask again" }
-		else = { log = "uitest: Salamon is free" }
-	}
-	k_hungary = { holder_scope = {
-		log = "uitest: Hungary's king is [This.GetBestName] ([This.GetID])"
-		if = { limit = { has_earmarked_regiments = afl_charter } log = "uitest: Hungary's king has the galleys" }
-	} }
-	log = "uitest: report done"
 }

@@ -37,14 +37,38 @@
 # Scope: the ruler asking; event_target:afl_lender saved by the decision.
 afl_ask_war_loan_effect = {
 	save_event_target_as = afl_borrower
-	set_character_flag = afl_request_pending
+	afl_mark_request_effect = yes
 	event_target:afl_lender = {
-		set_character_flag = afl_request_incoming
 		afl_count_base_effect = yes
 		event_target:afl_borrower = { set_variable = { which = afl_base which = PREV } }
 	}
 	log = "afl: request from [afl_borrower.GetBestName] ([afl_borrower.GetID]) to [afl_lender.GetBestName] ([afl_lender.GetID]), who can spare [This.afl_base.GetValue]"
 	character_event = { id = afl.10 }
+}
+
+# afl_mark_request_effect: marks both rulers until the request is answered or lapses
+# (afl_awaits_answer_trigger). A lapsed mark may still be there, so it comes off first, to count the
+# days anew. Scope: the ruler asking.
+afl_mark_request_effect = {
+	clr_character_flag = afl_request_pending
+	set_character_flag = afl_request_pending
+	event_target:afl_lender = {
+		clr_character_flag = afl_request_incoming
+		set_character_flag = afl_request_incoming
+	}
+}
+
+# afl_clear_marks_effect: takes the marks of a request or an offer off a ruler. The charter's flag
+# goes too, unless the ruler has a contract by now, which it may belong to. Scope: the ruler.
+afl_clear_marks_effect = {
+	clr_character_flag = afl_request_pending
+	clr_character_flag = afl_request_incoming
+	clr_character_flag = afl_offer_out
+	clr_character_flag = afl_offer_in
+	if = {
+		limit = { NOT = { afl_has_contract_trigger = yes } }
+		clr_character_flag = afl_charter
+	}
 }
 
 # afl_send_request_effect: the ruler asking has chosen afl_ask; the lender learns the terms
@@ -72,20 +96,18 @@ afl_set_terms_effect = {
 # afl_withdraw_request_effect: the ruler asking for a war loan or a charter thought better of it.
 # Scope: the ruler asking.
 afl_withdraw_request_effect = {
-	clr_character_flag = afl_request_pending
-	clr_character_flag = afl_charter
-	event_target:afl_lender = { clr_character_flag = afl_request_incoming }
+	afl_clear_marks_effect = yes
+	event_target:afl_lender = { afl_clear_marks_effect = yes }
 	log = "afl: request withdrawn by [afl_borrower.GetBestName] ([afl_borrower.GetID])"
 }
 
 # afl_refuse_war_loan_effect: the lender refuses a war loan or a charter.
 # Scope: the lender.
 afl_refuse_war_loan_effect = {
-	clr_character_flag = afl_request_incoming
+	afl_clear_marks_effect = yes
 	log = "afl: refused by [afl_lender.GetBestName] ([afl_lender.GetID]) to [afl_borrower.GetBestName] ([afl_borrower.GetID])"
 	event_target:afl_borrower = {
-		clr_character_flag = afl_request_pending
-		clr_character_flag = afl_charter
+		afl_clear_marks_effect = yes
 		# v0.2: an AI ruler refused waits a year before it asks again (afl_ai_may_ask_again_trigger)
 		if = {
 			limit = { ai = yes }
@@ -101,11 +123,11 @@ afl_refuse_war_loan_effect = {
 # monthly check starts. No money changes hands now: the margin is paid monthly.
 # Scope: the lender.
 afl_start_war_loan_effect = {
-	clr_character_flag = afl_request_incoming
+	afl_clear_marks_effect = yes # a charter's request that lapsed leaves flag afl_charter
 	set_character_flag = afl_lending
 	primary_title = { save_event_target_as = afl_lender_title }
 	event_target:afl_borrower = {
-		clr_character_flag = afl_request_pending
+		afl_clear_marks_effect = yes
 		set_character_flag = afl_borrowing
 		afl_ai_served_effect = yes # v0.2
 		save_persistent_event_target = { name = afl_lender_title scope = event_target:afl_lender_title }
@@ -453,10 +475,9 @@ afl_close_war_loan_effect = {
 # Scope: the ruler hiring; event_target:afl_lender saved by the decision.
 afl_ask_charter_effect = {
 	save_event_target_as = afl_borrower
-	set_character_flag = afl_request_pending
+	afl_mark_request_effect = yes
 	set_character_flag = afl_charter
 	event_target:afl_lender = {
-		set_character_flag = afl_request_incoming
 		afl_count_base_effect = yes
 		event_target:afl_borrower = { set_variable = { which = afl_base which = PREV } }
 	}
@@ -519,9 +540,12 @@ afl_port_effect = {
 # Scope: the lender; event_target:afl_borrower saved by the decision.
 afl_offer_charter_effect = {
 	save_event_target_as = afl_lender
+	# taken off first, as in afl_mark_request_effect
+	clr_character_flag = afl_offer_out
 	set_character_flag = afl_offer_out
 	afl_count_base_effect = yes
 	event_target:afl_borrower = {
+		clr_character_flag = afl_offer_in
 		set_character_flag = afl_offer_in
 		set_character_flag = afl_charter
 	}
@@ -543,34 +567,44 @@ afl_send_offer_effect = {
 # afl_withdraw_offer_effect: the lender thought better of its offer.
 # Scope: the lender.
 afl_withdraw_offer_effect = {
-	clr_character_flag = afl_offer_out
-	event_target:afl_borrower = {
-		clr_character_flag = afl_offer_in
-		clr_character_flag = afl_charter
-	}
+	afl_clear_marks_effect = yes
+	event_target:afl_borrower = { afl_clear_marks_effect = yes }
 	log = "afl: charter offer withdrawn by [afl_lender.GetBestName] ([afl_lender.GetID])"
 }
 
 # afl_decline_offer_effect: the ruler offered the ships declines; the lender is told (afl.54).
 # Scope: the ruler offered the ships.
 afl_decline_offer_effect = {
-	clr_character_flag = afl_offer_in
-	clr_character_flag = afl_charter
+	afl_clear_marks_effect = yes
 	log = "afl: charter offer declined by [afl_borrower.GetBestName] ([afl_borrower.GetID]) to [afl_lender.GetBestName] ([afl_lender.GetID])"
 	event_target:afl_lender = {
-		clr_character_flag = afl_offer_out
+		afl_clear_marks_effect = yes
 		character_event = { id = afl.54 }
 	}
 }
 
-# The three "yes" answers check again that the lender has no fleet raised
-# (afl_fleet_raised_trigger), since it may have raised one while the window was open. If it has,
-# the answer counts as a refusal, and the option's tooltip says so beforehand. Pattern: if and else
-# in an option, vanilla/events/mnm_artifacts_events.txt (MNM.40000).
+# The three "yes" answers check again that both rulers live and have no other contract
+# (afl_too_late_trigger), and that the lender has no fleet raised (afl_fleet_raised_trigger), since
+# all that may change while the window is open. If it has, the answer counts as a refusal, and the
+# option's tooltip says so beforehand. Pattern: if and else in an option,
+# vanilla/events/mnm_artifacts_events.txt (MNM.40000).
+
+# afl_too_late_log_effect: Scope: any.
+afl_too_late_log_effect = {
+	log = "afl: too late: [afl_borrower.GetBestName] ([afl_borrower.GetID]) or [afl_lender.GetBestName] ([afl_lender.GetID]) is dead or has another contract"
+}
 
 # afl_answer_war_loan_effect: the lender agrees to a war loan (afl.11). Scope: the lender.
 afl_answer_war_loan_effect = {
 	if = {
+		limit = { afl_too_late_trigger = yes }
+		custom_tooltip = { text = afl_too_late_tt }
+		hidden_tooltip = {
+			afl_too_late_log_effect = yes
+			afl_refuse_war_loan_effect = yes
+		}
+	}
+	else_if = {
 		limit = { afl_fleet_raised_trigger = yes }
 		custom_tooltip = { text = afl_fleet_raised_tt }
 		hidden_tooltip = {
@@ -588,6 +622,14 @@ afl_answer_war_loan_effect = {
 # is told (afl.44). Scope: the lender.
 afl_answer_charter_effect = {
 	if = {
+		limit = { afl_too_late_trigger = yes }
+		custom_tooltip = { text = afl_too_late_tt }
+		hidden_tooltip = {
+			afl_too_late_log_effect = yes
+			afl_refuse_war_loan_effect = yes
+		}
+	}
+	else_if = {
 		limit = { afl_fleet_raised_trigger = yes }
 		custom_tooltip = { text = afl_fleet_raised_tt }
 		hidden_tooltip = {
@@ -608,6 +650,14 @@ afl_answer_charter_effect = {
 # Scope: the ruler offered the ships.
 afl_answer_offer_effect = {
 	if = {
+		limit = { afl_too_late_trigger = yes }
+		custom_tooltip = { text = afl_too_late_tt }
+		hidden_tooltip = {
+			afl_too_late_log_effect = yes
+			afl_decline_offer_effect = yes
+		}
+	}
+	else_if = {
 		limit = { event_target:afl_lender = { afl_fleet_raised_trigger = yes } }
 		custom_tooltip = { text = afl_lender_fleet_raised_tt }
 		hidden_tooltip = {

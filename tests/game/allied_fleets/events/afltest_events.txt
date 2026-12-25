@@ -72,7 +72,8 @@ character_event = {
 		character_event = { id = afltest.90 days = 3 } # afltest_ai_events.txt
 		character_event = { id = afltest.110 days = 5 } # afltest_fleet_events.txt
 		character_event = { id = afltest.115 days = 8 } # afltest_enemy_events.txt
-		character_event = { id = afltest.119 } # the same file: who has a fleet raised on load
+		character_event = { id = afltest.120 days = 4 } # afltest_lapse_events.txt, after the cap's check (afltest.97), which counts requests
+		character_event = { id = afltest.119 } # afltest_enemy_events.txt: who has a fleet raised on load
 	}
 }
 
