@@ -1,6 +1,13 @@
 # In-game test helpers for commissioned_books (tests/game/commissioned_books/events/).
 # Constructs: create_character with attributes (vanilla/events/religious_events.txt), new_character.
 
+# A story is over: the ruler keeps less than 1500 gold of what it was given for its orders, and other tests may
+# take it. Scope: the ruler. Constructs: while with count and limit (tests/game/allied_fleets/events/).
+cbktest_free_ruler_effect = {
+	while = { count = 40 limit = { wealth = 1500 } wealth = -500 }
+	clr_character_flag = ck2test_ruler
+}
+
 # The game gives a created character a base health of 4, 5 or 6. Of those aged 45 with 4, 10 of 27 died
 # within a year, some in the first days, and of 67 with 6 or more none did (docs/ck2-notes/court-and-money.md),
 # so each scholar is brought to 6: a test is not to fail on that. It stays below 7, from which the game

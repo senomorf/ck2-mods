@@ -25,7 +25,8 @@ namespace = cbktest
 # that search reads. A check that never
 # reports fails the run, so a character not found shows there.
 # The flag ck2test_ruler keeps two mods' tests off the same ruler when all mods run together
-# (docs/test-pipeline.md).
+# (docs/test-pipeline.md). Each story clears it at its end (cbktest_free_ruler_effect): held all year, the
+# kings of Castile and Poland were missing when a test of Allied Fleets looked for one in July (run 51783975600).
 character_event = {
 	id = cbktest.1
 	hide_window = yes
@@ -227,7 +228,10 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
-	immediate = { cbktest_works_rest_effect = yes }
+	immediate = {
+		cbktest_works_rest_effect = yes
+		cbktest_free_ruler_effect = yes
+	}
 }
 
 # cbktest.10: a work on war by a master at court, through the menu.
@@ -494,6 +498,7 @@ character_event = {
 	immediate = {
 		if = { limit = { cbk_free_to_order_trigger = yes NOR = { has_character_flag = cbk_found_1 has_character_flag = cbk_found_2 has_character_flag = cbk_found_3 has_character_flag = cbk_book_found_1 has_character_flag = cbk_book_found_2 has_character_flag = cbk_author_chosen has_character_flag = cbk_one_library } } log = "CK2TEST pass closing the second page orders nothing" }
 		if = { limit = { NAND = { cbk_free_to_order_trigger = yes NOR = { has_character_flag = cbk_found_1 has_character_flag = cbk_found_2 has_character_flag = cbk_found_3 has_character_flag = cbk_book_found_1 has_character_flag = cbk_book_found_2 has_character_flag = cbk_author_chosen has_character_flag = cbk_one_library } } } log = "CK2TEST fail closing the second page orders nothing: subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue], [Root.GetBestName] ([Root.GetID])" }
+		cbktest_free_ruler_effect = yes
 		character_event = { id = cbktest.90 days = 10 }
 	}
 }
@@ -720,6 +725,9 @@ character_event = {
 	immediate = {
 		if = { limit = { cbk_free_to_order_trigger = yes } log = "CK2TEST pass a refusal frees the patron" }
 		if = { limit = { NAND = { cbk_free_to_order_trigger = yes } } log = "CK2TEST fail a refusal frees the patron: [Root.GetBestName] ([Root.GetID])" }
+		cbktest_free_ruler_effect = yes
+		event_target:cbktest_lender = { cbktest_free_ruler_effect = yes }
+		event_target:cbktest_lender_2 = { cbktest_free_ruler_effect = yes }
 	}
 }
 
@@ -805,6 +813,7 @@ character_event = {
 			limit = { NOT = { has_character_flag = cbktest_own_realm } }
 			log = "cbktest: not checked: an author outlives the patron's court; no free independent ruler has another as heir, [Root.GetBestName] ([Root.GetID]) took over"
 		}
+		cbktest_free_ruler_effect = yes
 	}
 }
 
@@ -878,6 +887,7 @@ character_event = {
 	immediate = {
 		if = { limit = { has_artifact = cbk_copy_war_4 cbk_free_to_order_trigger = yes } log = "CK2TEST pass the heir gets the copy" }
 		if = { limit = { NAND = { has_artifact = cbk_copy_war_4 cbk_free_to_order_trigger = yes } } log = "CK2TEST fail the heir gets the copy: [Root.GetBestName] ([Root.GetID])" }
+		cbktest_free_ruler_effect = yes
 	}
 }
 
