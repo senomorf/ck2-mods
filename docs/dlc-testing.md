@@ -66,9 +66,10 @@ a sign-in or a refresh, which the owner starts.
   never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.
 - **Steam missing.** On a runner that sets `CK2_STEAM_IPC` but has no socket, the campaign refuses
   to start and says so. The smoke test boots without DLC and warns.
-- **Shared memory.** Each game that uses Steam leaves a 130 MB file in the runner's `/dev/shm`. After 31
-  games in one job the next three died at once with `Bus error` (run 51747346317). [Inference] It was
-  full. `tools/campaign.sh` now deletes the file after each game and logs how much was used.
+- **Shared memory.** Each game that uses Steam leaves a file of 130 MB in the runner's `/dev/shm`. It
+  takes about 3 MB there, and a job has 63 MB (runs 51763787120 and 51771206778, 2026-12-25). After 31 games in
+  one job the next three died at once with `Bus error` (run 51747346317): [Inference] it was full.
+  `tools/campaign.sh` now deletes the file after each game and logs how much was used.
 - **Cache.** Vanilla's save and base versions' saves made with DLC are kept apart from those made
   without (`dlc/` in `CAMPAIGN_CACHE`).
 
