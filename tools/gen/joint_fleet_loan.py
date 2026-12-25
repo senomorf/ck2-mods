@@ -22,17 +22,19 @@ DEBT = GB+" = { has_character_flag = gln_in_debt has_character_modifier = gln_de
 NO_DEBT = GB+" = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } "+GL+" = { NOT = { has_character_modifier = gln_lending } }"
 REFUSED = GB+" = { gln_defaulted_on_root = yes }"
 
-def setup(first):
-    return on("any_independent_ruler", "limit = { fleet_loan_free = yes afl_can_lend_trigger = yes }\nafl_count_base_effect = yes")+"\n"+on("random_independent_ruler", """limit = {
+def setup(start, found):
+    """The rulers, picked one inside the other, so that a case that starts again never runs on with its old
+    ones. ROOT = the starter."""
+    return "\n".join([on("any_independent_ruler", "limit = { fleet_loan_free = yes afl_can_lend_trigger = yes }\nafl_count_base_effect = yes"),
+        "clr_character_flag = fleet_loan_found", on("while", "count = 5\nlimit = { NOT = { has_character_flag = fleet_loan_found } }\n"+on("random_independent_ruler", """limit = {
 	fleet_loan_free = yes
 	afl_can_lend_trigger = yes
 	check_variable = { which = afl_base value = 6 }
 	NOT = { check_variable = { which = afl_base value = 50 } }
 }
-set_character_flag = ck2test_ruler
-add_trait = immortal
-primary_title = { save_event_target_as = fleet_loan_lender_title }
-save_event_target_as = afl_lender""")+"\n"+on("random_independent_ruler", """limit = {
+save_event_target_as = afl_lender
+"""+on("random_independent_ruler", """limit = {
+	NOT = { character = event_target:afl_lender }
 	fleet_loan_free = yes
 	afl_can_charter_trigger = yes
 	is_within_diplo_range = event_target:afl_lender
@@ -41,10 +43,11 @@ save_event_target_as = afl_lender""")+"\n"+on("random_independent_ruler", """lim
 	NOT = { has_truce = event_target:afl_lender }
 	NOT = { reverse_has_truce = event_target:afl_lender }
 }
-set_character_flag = ck2test_ruler
-add_trait = immortal
-primary_title = { save_event_target_as = fleet_loan_borrower_title }
-save_event_target_as = afl_borrower""")+"\n"+first
+save_event_target_as = afl_borrower
+"""+on(AL, "set_character_flag = ck2test_ruler\nadd_trait = immortal\nprimary_title = { save_event_target_as = fleet_loan_lender_title }")+"\n"
+        +on(AB, "set_character_flag = ck2test_ruler\nadd_trait = immortal\nprimary_title = { save_event_target_as = fleet_loan_borrower_title }")+"\n"
+        +on("ROOT", "set_character_flag = fleet_loan_found")+"\n"+start))),
+        chk(found, "has_character_flag = fleet_loan_found", "five tries; the last lender was [afl_lender.GetBestName] ([afl_lender.GetID])")])
 
 def unless_spoiled(first, body):
     """body, or the case from its start with other rulers."""
@@ -109,9 +112,10 @@ character_event = {
 }
 """)
 
-def case(n, doc, roles, gold, gold_name, months, after, last, last_name, done):
+def case(n, doc, roles, gold, gold_name, after, last, last_name):
     lenders = {"both": (AL, AB), "cross": (AB, AL)}[roles]
-    E.append(ev(n, doc, setup(on(lenders[0], "save_event_target_as = gln_lender")+"\n"+on(lenders[1], "save_event_target_as = gln_borrower")+"\n"+on(GL, nxt(n+1)))))
+    E.append(ev(n, doc, setup(on(lenders[0], "save_event_target_as = gln_lender")+"\n"+on(lenders[1], "save_event_target_as = gln_borrower")+"\n"+on(GL, nxt(n+1)),
+        "%s, once the rulers are found" % after)))
     E.append(ev(n+1, "Both contracts are signed. ROOT = the lender of the gold.", "\n".join([
         'log = "fleet_loan: gold lender [gln_lender.GetBestName] ([gln_lender.GetID]), gold borrower [gln_borrower.GetBestName] ([gln_borrower.GetID]), ships from [afl_lender.GetBestName] ([afl_lender.GetID])"',
         sign(),
@@ -131,16 +135,16 @@ def case(n, doc, roles, gold, gold_name, months, after, last, last_name, done):
         chk("%s, the debt outlives the charter" % after, REFUSED+" "+DEBT),
         last, nxt(n+5, 1)]))))
     E.append(ev(n+5, "A day later.", "\n".join([chk(last_name, "NOT = { %s } %s %s" % (AT_WAR, NO_DEBT, NO_FLEET)),
-        GL+" = { fleet_loan_release_effect = yes }\n"+GB+" = { fleet_loan_release_effect = yes }"]+(['event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }\nlog = "CK2TEST done"'] if done else []))))
+        GL+" = { fleet_loan_release_effect = yes }\n"+GB+" = { fleet_loan_release_effect = yes }", "fleet_loan_over_effect = yes"])))
 case(10, "One ruler lends both. The rulers: a lender with some ships, a borrower near enough, both free.", "both",
-    "wealth = 930 NOT = { wealth = 931 } "+GB+" = { wealth = 70 NOT = { wealth = 71 } }", "one ruler lends both, 100 gold comes, 30 goes for the ships", None, "one ruler lends both",
+    "wealth = 930 NOT = { wealth = 931 } "+GB+" = { wealth = 70 NOT = { wealth = 71 } }", "one ruler lends both, 100 gold comes, 30 goes for the ships", "one ruler lends both",
     "fleet_loan_zero_effect = yes\n"+on(GB, "fleet_loan_zero_effect = yes")+"\n"+on("any_war", "limit = { attacker = { character = event_target:gln_lender } defender = { character = event_target:gln_borrower } }\nend_war = success")
     +"\n"+chk("one ruler lends both, the war won brings the debt and a quarter", "wealth = 156 "+GB+" = { NOT = { wealth = -156 } }"),
-    "one ruler lends both, the war won leaves nothing of either contract", False)
+    "one ruler lends both, the war won leaves nothing of either contract")
 case(20, "The gold and the ships go opposite ways. The rulers as in fleet_loan.10.", "cross",
-    "wealth = 870 NOT = { wealth = 871 } "+GB+" = { wealth = 130 NOT = { wealth = 131 } }", "gold and ships cross, the borrower gets the loan and the ships' price", None, "gold and ships cross",
+    "wealth = 870 NOT = { wealth = 871 } "+GB+" = { wealth = 130 NOT = { wealth = 131 } }", "gold and ships cross, the borrower gets the loan and the ships' price", "gold and ships cross",
     on(GB, "wealth = 500\ngln_repay_effect = yes"),
-    "gold and ships cross, paying in the war ends it and leaves nothing of either contract", True)
+    "gold and ships cross, paying in the war ends it and leaves nothing of either contract")
 
 def w(p, t):
     p = os.path.join(D, p); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -169,6 +173,17 @@ fleet_loan_release_effect = {
 	gln_test_pick_none_effect = yes
 }
 
+# fleet_loan_over_effect: a case is over. After the second one the starter is free too, and the test is done.
+# Scope: any; fleet_loan_starter saved.
+fleet_loan_over_effect = {
+	if = {
+		limit = { has_global_flag = fleet_loan_one_over }
+		event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }
+		log = "CK2TEST done"
+	}
+	else = { set_global_flag = fleet_loan_one_over }
+}
+
 # fleet_loan_again_effect: gives up a spoiled case: no war, no debt, both rulers free. The charter runs on with
 # the title's new holder. Scope: any; the four rulers saved.
 fleet_loan_again_effect = {
@@ -182,6 +197,7 @@ fleet_loan_again_effect = {
 			limit = { has_character_flag = gln_in_debt }
 			gln_forgive_effect = yes
 		}
+		remove_character_modifier = gln_defaulter
 	}
 	event_target:afl_lender = { fleet_loan_release_effect = yes }
 	event_target:afl_borrower = { fleet_loan_release_effect = yes }
