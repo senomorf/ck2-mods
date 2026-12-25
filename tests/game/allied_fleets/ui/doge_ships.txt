@@ -1,0 +1,78 @@
+# UI test (The Republic): a player can be a doge, and a doge's family palace counts toward the ships he
+# can spare. As the Doge of Venice, open the count page of Found a Galley Company and leave it, then
+# open Hire Ships with King Svend II of Denmark up to its count page and leave that; then, as King
+# Harold II of England, ask the doge for 50 galleys and wait for his answer. The doge's city gives 30
+# galleys and his family palace 43 (docs/ck2-notes.md), so without the palace every page
+# would say 30 and offer nothing.
+# Without The Republic nobody can play a doge, so the test needs that DLC. It starts from vanilla's
+# first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"), with doge_ships_effects.txt, which gives
+# the doge and Harold 100 gold each. By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui allied_fleets doge_ships
+launch -startgame -start_save=%SAVE%
+effects doge_ships_effects.txt
+until 300 Launching SINGLEPLAYER-game
+dlc The Republic
+wait 25                # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+until 10 uitest: ready
+type play 7800         # play the doge
+key Return
+wait 4
+key grave
+wait 4
+shot doge
+key F7                 # Intrigue: the decisions list
+wait 4
+scrolltext 60 250 200 Found a Galley Company
+clicktext 5 @470 Found a Galley Company   # its button, at the row's right end
+until 20 CK2TEST took afl_found_company root=7800
+seetext 15 spare up to 73   # 30 of the city and 43 of the palace
+shot palace
+clicktext 5 On second thought, we keep our ships.
+until 20 CK2TEST chose afl.60 EVTOPTD_afl_60 root=7800
+wait 3
+key grave
+wait 3
+type hello 101515      # open Svend's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190         # Svend's portrait: the diplomacy menu
+movetext 15 Hire Ships
+wait 3
+shot menu
+clicktext 5 Hire Ships
+clicktext 15 Do it!
+until 20 CK2TEST took afl_hire_ships root=101515 from=7800
+seetext 15 50 galleys, for   # afl.40
+shot counts
+clicktext 5 On second thought, we will manage without.
+until 20 CK2TEST chose afl.40 EVTOPTD_afl_40 root=7800
+wait 3
+key grave
+wait 3
+type play 122          # play Harold; the doge is an AI ruler again
+key Return
+wait 3
+type hello 7800        # open the doge's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190         # the doge's portrait
+movetext 15 Hire Ships
+wait 3
+shot doge_menu
+clicktext 5 Hire Ships
+clicktext 15 Do it!
+until 20 CK2TEST took afl_hire_ships root=7800 from=122
+clicktext 15 50 galleys, for
+until 20 afl: charter request from .* \(122\) to .* \(7800\), who can spare 73
+until 20 afl: (charter fleet of 50 galleys ready in|refused by)
+wait 3
+shot answer            # the doge signs (afl.44) or refuses (afl.13), as the AI chances fall
