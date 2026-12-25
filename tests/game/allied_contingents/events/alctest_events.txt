@@ -1151,6 +1151,7 @@ character_event = {
 					realm_levies = 500
 					NOT = { has_character_flag = ck2test_ruler }
 					any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
+					is_nomadic = no
 					any_war = {
 						attacker = { character = PREVPREV }
 						defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
@@ -1185,6 +1186,7 @@ character_event = {
 						alc_levies_home_trigger = yes
 						NOT = { has_character_flag = ck2test_ruler }
 						any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
+						is_nomadic = no
 					}
 					set_character_flag = ck2test_ruler
 					save_event_target_as = alctest_s6
@@ -1226,6 +1228,7 @@ character_event = {
 					alc_levies_home_trigger = yes
 					NOT = { has_character_flag = ck2test_ruler }
 					any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
+					is_nomadic = no
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s6
