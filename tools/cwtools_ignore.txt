@@ -67,3 +67,6 @@
 # portrait in an event: vanilla/events/HFP_eldership_events.txt (HFP.24006, a character_event);
 # vanilla/events/HF_warrior_lodge_mission_events.txt (HF.10514, a letter_event)
 ^portrait is unexpected in (character|letter)_event$
+# flags that only a joint test sets, on a ruler whose heir a mod is to overlook:
+# tests/game/_joint/heirless/events/heirless_events.txt (heirless.12, .34 and .41)
+^Expected defined value of character_flag, got (gln|alc)_test_no_heir$
