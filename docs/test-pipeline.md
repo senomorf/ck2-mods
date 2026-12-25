@@ -433,6 +433,10 @@ inferred from the times in `steps.log`. So `rclick` and `clicktext` wait until t
 screens, at most 6 s each time, before they click and again before the pointer leaves. `click` and `hold`
 do not wait: give them a `wait` after.
 
+**Or half a command.** In run 51687711269 the console took more than 3 s to open, so the first letters
+of `run ck2test_effects.txt` went to the map, where the space started the clock, and the console
+answered "Unknown command". So `key grave` waits until the console shows or is gone, 20 s at most.
+
 | Step | Does |
 |---|---|
 | `seetext SECONDS TEXT` | fails if TEXT is not on the screen within SECONDS |

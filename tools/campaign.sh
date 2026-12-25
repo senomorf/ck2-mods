@@ -86,7 +86,8 @@
 #                           wait up to SECONDS until the screen shows TEXT, for a list longer than its
 #                           box: when it is not in sight, the mouse wheel over X,Y takes the list to its
 #                           top, then down a little between looks; fails the run
-#   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space)
+#   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space). After `key grave` it
+#                           waits until the console has opened or closed on the screen (console_key)
 #   type TEXT               type TEXT
 #   wait SECONDS            sleep
 #   focus                   give the game's window the X input focus
@@ -524,6 +525,32 @@ press() {
   xdotool click "$1" sleep 1; drawn 2 6
   xdotool mousemove "${PARK[@]}"
 }
+# console_shown: whether the console is on the screen, `yes` or `no`: six pixels of its entry line's top
+# and bottom borders, the same on every screenshot of it so far, from both runners.
+console_shown() {
+  xwd -root -display "$DISPLAY" 2>/dev/null | xwdtopnm 2>/dev/null | python3 -I -c '
+import re, sys
+d = sys.stdin.buffer.read()
+m = re.match(rb"P6\s+(?:#[^\n]*\n\s*)*(\d+)\s+(\d+)\s+255\s", d)
+border = {208: (107, 103, 109), 255: (120, 114, 124), 302: (128, 123, 136),
+          349: (128, 127, 137), 396: (135, 135, 142), 443: (127, 126, 133)}
+def near(x, y, want):
+    at = m.end() + (y * int(m[1]) + x) * 3
+    return len(d) >= at + 3 and all(abs(a - b) <= 8 for a, b in zip(d[at:at + 3], want))
+print("yes" if m and all(near(x, y, c) for y in (666, 694) for x, c in border.items()) else "no")
+' 2>/dev/null || echo no
+}
+# console_key: press the key that opens and closes the console, and wait until it has, 20 s at most. A slow
+# machine took more than 3 s to open it (run 51687711269): the first letters typed went to the map,
+# where a space starts the clock, and the console got half a command.
+console_key() {
+  local was t0; was=$(console_shown); t0=$SECONDS
+  xdotool key --delay 150 grave
+  while [ "$(console_shown)" = "$was" ]; do
+    if [ $((SECONDS - t0)) -ge 20 ]; then log "  no console seen to open or close in 20s"; return 0; fi
+    sleep 0.5
+  done
+}
 run_steps() {
   local line cmd rest x y tx ty secs re t0 wid keys c0 file tries here rx ry rw rh h0 h1 h2 tc cc thc
   here=$(dirname "$1")
@@ -565,7 +592,8 @@ run_steps() {
           xdotool mousemove "$x" "$y" sleep 0.5 click "${keys[@]}" mousemove "${PARK[@]}" sleep 1
         done
         ;;
-      key) read -ra keys <<< "$rest"; xdotool key --delay 150 "${keys[@]}" ;;
+      key)
+        if [ "$rest" = grave ]; then console_key; else read -ra keys <<< "$rest"; xdotool key --delay 150 "${keys[@]}"; fi ;;
       type) xdotool type --delay 100 "$rest" ;;
       wait) sleep "$rest" ;;
       focus)
