@@ -2,8 +2,8 @@
 # The counts are lower bounds: with every mod loaded, other tests order books too (tests/game/_joint/).
 count line cbk: new work for >= 4                    # three from the first patron, one from the third
 count line cbk: work delivered to >= 4               # and each arrived, one at the heir's
-count line cbk: copy for >= 5                        # four for the second patron, one for the fourth
-count line cbk: copy delivered to >= 5               # and each arrived, one at the heir's
+count line cbk: copy for >= 6                        # four for the second patron, one each for the first and the fourth
+count line cbk: copy delivered to >= 6               # and each arrived, one at the heir's
 count line inherits the order of >= 2                # both dead patrons' orders passed on
 count fired cbk.10 >= 2                              # two authors lived to ask for more
 count fired cbk.12 >= 2                              # two died and left the book to a pupil

@@ -96,7 +96,7 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | A dead author's book is finished by a pupil, and a dead patron's goes to the heir | `a pupil takes over from a dead author`, `the heir gets the book`, `the heir gets the copy` | |
 | The game doesn't clear away an author at work | `the game keeps an author whose patron is an AI ruler`, `an author is alive after 330 days`, `an author outlives the patron's court` | a court that ends because its ruler loses the last title |
 | Only the best work on a subject counts, and a copy does nothing beside its book | `only the best work on subject 1 counts`, `a copy does nothing beside one's own book` | |
-| AI rulers lend books, and never order them | `a ruler who thinks well of the patron lends`, `took cbk_commission_book == 0`, `took cbk_commission_author == 0`, `took cbk_copy_book == 0` | |
+| AI rulers lend books, their own works too, and never order any | `a ruler who thinks well of the patron lends`, `a book a ruler wrote is in the menu of books to copy`, `the copy names the ruler who wrote the book`, `a copy names who wrote the book, not who owns it`, `took cbk_commission_book == 0`, `took cbk_commission_author == 0`, `took cbk_copy_book == 0` | whether AI rulers take up writing: the test starts at the base game's event that hands over the finished book |
 | Closing or leaving a menu orders nothing | `leaving the first page or the authors orders nothing`, `closing the second page orders nothing`, `not now orders nothing` | |
 | A player can order a work or a copy, and lend a book, through the menus | `ui/commission_book`, `ui/commission_author`, `ui/copy_book`, `ui/lend_book` | |
 
