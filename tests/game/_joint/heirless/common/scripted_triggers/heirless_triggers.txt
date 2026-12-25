@@ -1,0 +1,82 @@
+# heirless_free: an AI ruler that no test has taken and no contract of either mod binds, with two people at
+# court to stand in for the heir of the other party, one for a debt and one for a claim (gln_name_heir_effect,
+# alc_name_heir_effect). Scope: a character.
+heirless_free = {
+	ai = yes
+	is_landed = yes
+	wealth = 0
+	NOT = { has_character_flag = ck2test_ruler }
+	gln_can_borrow = yes
+	NOT = { has_character_modifier = gln_lending }
+	NOT = { has_character_flag = alc_sending }
+	NOT = { has_character_flag = alc_hosting }
+	any_courtier = {
+		count = 2
+		is_landed = no
+	}
+}
+
+# heirless_at_peace: this ruler has 500 men or more, at home, and nobody to answer to. Scope: a character.
+heirless_at_peace = {
+	war = no
+	is_tributary = no
+	is_nomadic = no
+	realm_levies = 500
+	alc_levies_home_trigger = yes
+}
+
+# heirless_can_spare: a count at peace, with nobody to answer to and a county besides its capital to give away.
+# Scope: a character.
+heirless_can_spare = {
+	heirless_free = yes
+	tier = COUNT
+	war = no
+	is_tributary = no
+	is_nomadic = no
+	any_demesne_title = {
+		can_be_given_away = yes
+		tier = count
+		location = { is_capital = no }
+	}
+}
+
+# heirless_can_help: this ruler can join the war of event_target:heirless_l on event_target:heirless_e.
+# Scope: a character.
+heirless_can_help = {
+	heirless_free = yes
+	heirless_at_peace = yes
+	is_within_diplo_range = event_target:heirless_l
+	NOT = { is_allied_with = event_target:heirless_e }
+	NOT = { has_truce = event_target:heirless_e }
+	NOT = { reverse_has_truce = event_target:heirless_e }
+}
+
+# heirless_joined: event_target:heirless_a fights beside event_target:heirless_l. Scope: heirless_a.
+heirless_joined = {
+	any_war = {
+		any_attacker = { character = event_target:heirless_a }
+		any_attacker = { character = event_target:heirless_l }
+	}
+}
+
+# heirless_owes: this ruler owes the 125 gold of a test's loan. Scope: a character.
+heirless_owes = {
+	has_character_flag = gln_in_debt
+	has_character_modifier = gln_debtor
+	is_variable_equal = { which = gln_due value = 125 }
+}
+
+# heirless_clear: no debt and no claim is left. Scope: a character.
+heirless_clear = {
+	NOT = { has_character_flag = gln_in_debt }
+	NOT = { has_character_modifier = gln_debtor }
+	NOT = { has_character_modifier = gln_lending }
+	NOT = { has_character_flag = gln_stands_in }
+}
+
+# heirless_no_terms: this character has no contract for men it sent. Scope: a character.
+heirless_no_terms = {
+	NOT = { has_character_flag = alc_month }
+	NOT = { has_character_flag = alc_sending }
+	NOT = { has_character_flag = alc_stands_in }
+}

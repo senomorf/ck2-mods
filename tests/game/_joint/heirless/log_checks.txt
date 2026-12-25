@@ -1,0 +1,5 @@
+# Checks on the all-mods run's game.log for the joint test heirless (tools/harness.py report; format there).
+count line heirless: case 1: >= 1                    # each case found its rulers
+count line heirless: case 2: >= 1
+count line heirless: case 3: >= 1
+count line rules without an heir >= 2                # the game named no heir for the rulers of cases 1 and 2

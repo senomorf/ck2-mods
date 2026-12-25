@@ -1,0 +1,6 @@
+# Starts the joint test of rulers who die without an heir (events/heirless_events.txt).
+on_startup = {
+	events = {
+		heirless.1
+	}
+}

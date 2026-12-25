@@ -1,0 +1,46 @@
+# The war of each case (events/heirless_events.txt).
+# Only an event starts it: like vanilla's wars of adventurers (duchy_adventure,
+# vanilla/common/cb_types/00_cb_types.txt) it isn't permanent, so no ruler can choose it. It settles nothing.
+# Names: vanilla's Rivalry.
+heirless_war = {
+	name = CB_NAME_RIVALRY
+	war_name = WAR_NAME_RIVALRY
+	sprite = 7
+	truce_days = 3650
+
+	can_use = {
+		ROOT = { has_character_flag = ck2test_ruler }
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	on_success = {
+		ROOT = { prestige = 10 }
+	}
+
+	on_fail = {
+		ROOT = { prestige = -10 }
+	}
+
+	on_reverse_demand = {
+		FROM = { prestige = 10 }
+	}
+
+	attacker_ai_victory_worth = {
+		factor = -1 # always accept
+	}
+
+	attacker_ai_defeat_worth = {
+		factor = 100
+	}
+
+	defender_ai_victory_worth = {
+		factor = -1 # always accept
+	}
+
+	defender_ai_defeat_worth = {
+		factor = 100
+	}
+}

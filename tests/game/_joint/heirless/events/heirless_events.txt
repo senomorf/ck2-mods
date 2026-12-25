@@ -1,0 +1,537 @@
+namespace = heirless
+
+# Joint test of Allied Contingents and Gold Loans (#111; docs/test-pipeline.md, "All mods together"): rulers who
+# die without an heir. The game names none for some, such as a pope before his successor is chosen; a courtier
+# of the other party then keeps the contracts until the next day (gln_name_heir_effect, alc_name_heir_effect),
+# when they go to whoever got the title. For cases 1 and 2 the test makes such a ruler, a count without kin
+# (heirless_make_effect). Case 3 and the end of case 2 act a death out on a ruler who lives, with a flag that
+# makes the mods overlook its heir.
+# Case 1 (heirless.20 to .25): L leads a war, has 400 men with A, owes A gold and is owed gold by A, and dies.
+# Case 2 (heirless.30 to .35): L leads a war, commands 400 men of A, and dies. Then A's death is acted out for a title
+#   nobody holds: the men go home.
+# Case 3 (heirless.40, .41): two rulers at peace; the deaths of a borrower and a lender are acted out for a title
+#   nobody holds: the loan lapses.
+# heirless_l leads the war of cases 1 and 2, which run one after the other, on heirless_e, whose county it got;
+# heirless_a joins it;
+# heirless_t is the main title of L, and heirless_n who gets it. A loan is 100 gold for five years at 5%: 125 to repay.
+# ck2test_ruler marks the rulers taken.
+# Constructs: tests/game/_joint/gold_contingent/ (the loan, the men and the war); e_roman_empire, a title that
+# only an event creates (vanilla/common/landed_titles/landed_titles.txt), stands for one nobody holds.
+
+# The first ruler on_startup reaches starts the cases, once. The game has counted no levies on the day a
+# save is loaded (docs/ck2-notes.md), so they begin days later.
+character_event = {
+	id = heirless.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		age = 16
+		NOT = { age = 35 }
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_global_flag = heirless_started }
+	}
+
+	immediate = {
+		set_global_flag = heirless_started
+		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events run the cases
+		save_event_target_as = heirless_starter
+		set_variable = { which = global_heirless_tries value = 0 }
+		any_playable_ruler = {
+			limit = { NOT = { current_heir = { is_alive = yes } } }
+			log = "heirless: [This.GetBestName] ([This.GetID]) has no heir at the start"
+		}
+		character_event = { id = heirless.10 days = 7 }
+		character_event = { id = heirless.40 days = 9 }
+		character_event = { id = heirless.2 days = 200 }
+	}
+}
+
+# Every case has reported.
+character_event = {
+	id = heirless.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "CK2TEST done"
+	}
+}
+
+# Cases 1 and 2: L gets its county.
+character_event = {
+	id = heirless.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		heirless_make_effect = yes
+		if = {
+			limit = { has_global_flag = heirless_found }
+			event_target:heirless_l = { character_event = { id = heirless.12 days = 1 } }
+		}
+		else = { heirless_again_effect = yes }
+	}
+}
+
+# A day later, ROOT = L, who goes to war. If the game names an heir after all, the mods overlook it, and the
+# count of rulers without one (log_checks.txt) is too low.
+character_event = {
+	id = heirless.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { current_heir = { is_alive = yes } }
+			current_heir = { save_event_target_as = heirless_h }
+			set_character_flag = gln_test_no_heir
+			set_character_flag = alc_test_no_heir
+			log = "heirless: the heir of [heirless_l.GetBestName] ([heirless_l.GetID]) is [heirless_h.GetBestName] ([heirless_h.GetID])"
+		}
+		else = { log = "heirless: [heirless_l.GetBestName] ([heirless_l.GetID]) rules without an heir" }
+		war = { target = event_target:heirless_e casus_belli = heirless_war }
+		character_event = { id = heirless.11 days = 1 }
+	}
+}
+
+# ROOT = L. A joins the war, and the case begins. If nobody can, the search starts again.
+character_event = {
+	id = heirless.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		heirless_join_effect = yes
+		heirless_join_effect = yes
+		heirless_join_effect = yes
+		if = {
+			limit = { event_target:heirless_a = { heirless_joined = yes } }
+			if = {
+				limit = { NOT = { has_global_flag = heirless_case_2 } }
+				log = "heirless: case 1: [heirless_l.GetBestName] ([heirless_l.GetID]) has men and gold with [heirless_a.GetBestName] ([heirless_a.GetID])"
+				character_event = { id = heirless.20 }
+			}
+			else = {
+				log = "heirless: case 2: [heirless_l.GetBestName] ([heirless_l.GetID]) commands men of [heirless_a.GetBestName] ([heirless_a.GetID])"
+				event_target:heirless_a = { character_event = { id = heirless.30 } }
+			}
+		}
+		else = {
+			log = "heirless: nobody can join a war of [heirless_l.GetBestName] ([heirless_l.GetID]); another try"
+			save_event_target_as = heirless_n
+			heirless_over_effect = yes
+			heirless_again_effect = yes
+		}
+	}
+}
+
+# Case 1. ROOT = L, who will die. Each of the two lends the other gold, and L sends men under its own banner.
+character_event = {
+	id = heirless.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:heirless_a = { save_event_target_as = gln_lender }
+		save_event_target_as = gln_borrower
+		heirless_loan_effect = yes
+		save_event_target_as = gln_lender
+		event_target:heirless_a = { save_event_target_as = gln_borrower }
+		heirless_loan_effect = yes
+		event_target:heirless_a = { save_event_target_as = alc_host }
+		alc_test_pick_a_effect = yes
+		heirless_send_effect = yes
+		character_event = { id = heirless.21 days = 2 }
+	}
+}
+
+# Two days later the men arrive.
+character_event = {
+	id = heirless.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		heirless_arrive_effect = yes
+		character_event = { id = heirless.22 days = 1 }
+	}
+}
+
+# L dies.
+character_event = {
+	id = heirless.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:heirless_a = {
+			character_event = { id = heirless.25 days = 1 }
+			character_event = { id = heirless.23 days = 3 }
+		}
+		death = { death_reason = death_natural }
+	}
+}
+
+# A day later, ROOT = A: in the log only, who holds the title when the contracts are to follow it.
+character_event = {
+	id = heirless.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:heirless_t = {
+			if = {
+				limit = { has_holder = yes }
+				holder_scope = {
+					log = "heirless: case 1: a day after the death [This.GetBestName] ([This.GetID]) holds the title"
+					if = {
+						limit = { any_war = { attacker = { character = PREVPREV } } }
+						log = "heirless: case 1: and leads the war"
+					}
+				}
+			}
+			else = { log = "heirless: case 1: a day after the death nobody holds the title" }
+		}
+	}
+}
+
+# Three days later, ROOT = A. Then both repay, and the men are called home.
+character_event = {
+	id = heirless.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:heirless_t = { holder_scope = { save_event_target_as = heirless_n } }
+		log = "heirless: case 1: [heirless_n.GetBestName] ([heirless_n.GetID]) got the title"
+		any_courtier = {
+			limit = {
+				OR = {
+					heirless_clear = no
+					heirless_no_terms = no
+				}
+			}
+			log = "heirless: case 1: at court with a contract: [This.GetBestName] ([This.GetID])"
+		}
+		if = {
+			limit = {
+				event_target:heirless_n = {
+					heirless_owes = yes
+					persistent_event_target:gln_creditor = { character = event_target:heirless_a }
+				}
+				has_character_modifier = gln_lending
+			}
+			log = "CK2TEST pass without an heir, a debt goes to whoever gets the title"
+		}
+		else = { log = "CK2TEST fail without an heir, a debt goes to whoever gets the title: [heirless_n.GetBestName] ([heirless_n.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		if = {
+			limit = {
+				heirless_owes = yes
+				persistent_event_target:gln_creditor = { character = event_target:heirless_n }
+				event_target:heirless_n = { has_character_modifier = gln_lending }
+			}
+			log = "CK2TEST pass without an heir, a claim goes to whoever gets the title"
+		}
+		else = { log = "CK2TEST fail without an heir, a claim goes to whoever gets the title: [heirless_n.GetBestName] ([heirless_n.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		if = {
+			limit = {
+				event_target:heirless_n = {
+					has_character_flag = alc_month
+					has_earmarked_regiments = alc_own
+					persistent_event_target:alc_host_ruler = { character = event_target:heirless_a }
+				}
+			}
+			log = "CK2TEST pass without an heir, the men sent go to whoever gets the title"
+		}
+		else = { log = "CK2TEST fail without an heir, the men sent go to whoever gets the title: [heirless_n.GetBestName] ([heirless_n.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		if = {
+			limit = {
+				NOT = {
+					any_courtier = {
+						is_landed = no
+						OR = {
+							heirless_clear = no
+							heirless_no_terms = no
+						}
+					}
+				}
+			}
+			log = "CK2TEST pass nobody at court keeps a contract a day after the death"
+		}
+		else = { log = "CK2TEST fail nobody at court keeps a contract a day after the death: [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		event_target:heirless_n = {
+			wealth = 500
+			gln_repay_effect = yes
+			alc_recall_effect = yes
+		}
+		wealth = 500
+		gln_repay_effect = yes
+		character_event = { id = heirless.24 days = 1 }
+	}
+}
+
+# A day later, ROOT = A. Then case 2 begins.
+character_event = {
+	id = heirless.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				heirless_clear = yes
+				event_target:heirless_n = {
+					heirless_clear = yes
+					heirless_no_terms = yes
+					NOT = { has_earmarked_regiments = alc_own }
+				}
+			}
+			log = "CK2TEST pass whoever gets the title of a ruler without an heir can end its contracts"
+		}
+		else = { log = "CK2TEST fail whoever gets the title of a ruler without an heir can end its contracts: [heirless_n.GetBestName] ([heirless_n.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		heirless_over_effect = yes
+		clr_character_flag = ck2test_ruler
+		set_global_flag = heirless_case_2
+		event_target:heirless_starter = { character_event = { id = heirless.10 days = 10 } }
+	}
+}
+
+# Case 2. ROOT = A, who sends men under L's command.
+character_event = {
+	id = heirless.30
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:heirless_l = { save_event_target_as = alc_host }
+		alc_test_pick_b_effect = yes
+		heirless_send_effect = yes
+		character_event = { id = heirless.31 days = 2 }
+	}
+}
+
+# Two days later the men arrive.
+character_event = {
+	id = heirless.31
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		heirless_arrive_effect = yes
+		event_target:heirless_l = { character_event = { id = heirless.32 days = 1 } }
+		character_event = { id = heirless.33 days = 4 }
+	}
+}
+
+# L dies.
+character_event = {
+	id = heirless.32
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		death = { death_reason = death_natural }
+	}
+}
+
+# Three days later, ROOT = A. Whoever got the title may have nobody at court (campaign run 51782062801), and
+# somebody there has to keep the terms next, so it gets a courtier.
+character_event = {
+	id = heirless.33
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:heirless_t = { holder_scope = { save_event_target_as = heirless_n } }
+		log = "heirless: case 2: [heirless_n.GetBestName] ([heirless_n.GetID]) got the title"
+		if = {
+			limit = {
+				has_character_flag = alc_month
+				persistent_event_target:alc_host_ruler = { character = event_target:heirless_n }
+				event_target:heirless_n = {
+					has_character_flag = alc_hosting
+					has_earmarked_regiments = alc_lent
+				}
+			}
+			log = "CK2TEST pass without an heir, the command goes to whoever gets the title"
+		}
+		else = { log = "CK2TEST fail without an heir, the command goes to whoever gets the title: [heirless_n.GetBestName] ([heirless_n.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		event_target:heirless_n = {
+			create_character = {
+				random_traits = no
+				dynasty = none
+				religion = event_target:heirless_e
+				culture = event_target:heirless_e
+				female = no
+				age = 30
+			}
+		}
+		character_event = { id = heirless.34 days = 1 }
+	}
+}
+
+# A day later, ROOT = A, whose own death is acted out: no heir, and a title nobody holds.
+character_event = {
+	id = heirless.34
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_character_flag = alc_test_no_heir
+		alc_inherit_effect = yes
+		clr_character_flag = alc_test_no_heir
+		alc_men_home_effect = yes # a dead ruler's levy needs no such care
+		event_target:alc_heir = {
+			save_event_target_as = heirless_c
+			clear_delayed_event = { id = alc.36 }
+		}
+		if = {
+			limit = {
+				event_target:heirless_c = {
+					has_character_flag = alc_stands_in
+					has_character_flag = alc_sending
+					is_landed = no
+				}
+			}
+			log = "CK2TEST pass a courtier keeps the terms for a day"
+		}
+		else = { log = "CK2TEST fail a courtier keeps the terms for a day: [heirless_c.GetBestName] ([heirless_c.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		e_roman_empire = { save_event_target_as = alc_own_title }
+		event_target:heirless_c = { alc_take_over_effect = yes }
+		character_event = { id = heirless.35 days = 1 }
+	}
+}
+
+# A day later, ROOT = A.
+character_event = {
+	id = heirless.35
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				heirless_no_terms = yes
+				event_target:heirless_c = { heirless_no_terms = yes }
+				event_target:heirless_n = {
+					NOT = { has_character_flag = alc_hosting }
+					NOT = { has_earmarked_regiments = alc_lent }
+				}
+			}
+			log = "CK2TEST pass the men go home if nobody gets the title"
+		}
+		else = { log = "CK2TEST fail the men go home if nobody gets the title: [heirless_n.GetBestName] ([heirless_n.GetID]) and [heirless_a.GetBestName] ([heirless_a.GetID])" }
+		heirless_over_effect = yes
+		clr_character_flag = ck2test_ruler
+	}
+}
+
+# Case 3. A borrower and a lender.
+character_event = {
+	id = heirless.40
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_playable_ruler = {
+			limit = {
+				heirless_free = yes
+				war = no
+			}
+			heirless_take_effect = yes
+			save_event_target_as = gln_borrower
+			random_playable_ruler = {
+				limit = {
+					heirless_free = yes
+					war = no
+				}
+				heirless_take_effect = yes
+				save_event_target_as = gln_lender
+				log = "heirless: case 3: [gln_lender.GetBestName] ([gln_lender.GetID]) lends [gln_borrower.GetBestName] ([gln_borrower.GetID]) gold"
+				character_event = { id = heirless.41 }
+			}
+		}
+	}
+}
+
+# ROOT = the lender. The borrower's death is acted out, then, with another loan, the lender's.
+character_event = {
+	id = heirless.41
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = heirless_d
+		event_target:gln_borrower = { save_event_target_as = heirless_b }
+		heirless_loan_effect = yes
+		event_target:heirless_b = {
+			set_character_flag = gln_test_no_heir
+			gln_borrower_died_effect = yes
+			clr_character_flag = gln_test_no_heir
+			clear_delayed_event = { id = gln.20 }
+			remove_character_modifier = gln_debtor
+		}
+		event_target:gln_heir = { save_event_target_as = heirless_c }
+		if = {
+			limit = {
+				event_target:heirless_c = {
+					has_character_flag = gln_stands_in
+					heirless_owes = yes
+					is_landed = no
+				}
+				has_character_modifier = gln_lending
+			}
+			log = "CK2TEST pass a courtier keeps a debt for a day"
+		}
+		else = { log = "CK2TEST fail a courtier keeps a debt for a day: [heirless_c.GetBestName] ([heirless_c.GetID]) and [heirless_b.GetBestName] ([heirless_b.GetID])" }
+		e_roman_empire = { save_event_target_as = gln_own_title }
+		event_target:heirless_c = { gln_debt_follows_title_effect = yes }
+		if = {
+			limit = {
+				heirless_clear = yes
+				event_target:heirless_c = { heirless_clear = yes }
+				event_target:heirless_b = { heirless_clear = yes }
+			}
+			log = "CK2TEST pass a debt lapses if nobody gets the title"
+		}
+		else = { log = "CK2TEST fail a debt lapses if nobody gets the title: [heirless_c.GetBestName] ([heirless_c.GetID]) and [heirless_b.GetBestName] ([heirless_b.GetID])" }
+		save_event_target_as = gln_lender
+		event_target:heirless_b = { save_event_target_as = gln_borrower }
+		heirless_loan_effect = yes
+		set_character_flag = gln_test_no_heir
+		gln_lender_died_effect = yes
+		clr_character_flag = gln_test_no_heir
+		remove_character_modifier = gln_lending
+		event_target:gln_heir = { save_event_target_as = heirless_c }
+		if = {
+			limit = {
+				event_target:heirless_c = {
+					has_character_flag = gln_stands_in
+					has_character_modifier = gln_lending
+					is_landed = no
+				}
+				event_target:heirless_b = {
+					heirless_owes = yes
+					persistent_event_target:gln_creditor = { character = event_target:heirless_c }
+				}
+			}
+			log = "CK2TEST pass a courtier keeps a claim for a day"
+		}
+		else = { log = "CK2TEST fail a courtier keeps a claim for a day: [heirless_c.GetBestName] ([heirless_c.GetID]) and [heirless_d.GetBestName] ([heirless_d.GetID])" }
+		e_roman_empire = { save_event_target_as = gln_own_title }
+		event_target:heirless_c = { gln_claims_follow_title_effect = yes }
+		if = {
+			limit = {
+				heirless_clear = yes
+				event_target:heirless_c = { heirless_clear = yes }
+				event_target:heirless_b = { heirless_clear = yes }
+			}
+			log = "CK2TEST pass a claim lapses if nobody gets the title"
+		}
+		else = { log = "CK2TEST fail a claim lapses if nobody gets the title: [heirless_c.GetBestName] ([heirless_c.GetID]) and [heirless_d.GetBestName] ([heirless_d.GetID])" }
+		clr_character_flag = ck2test_ruler
+		event_target:heirless_b = { clr_character_flag = ck2test_ruler }
+	}
+}
