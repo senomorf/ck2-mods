@@ -196,6 +196,7 @@ character_event = {
 			log = "CK2TEST pass a retinue in the field is no raised levy: not checked, Legacy of Rome is not active"
 			log = "CK2TEST pass a ruler whose retinue is in the field can send men: not checked, Legacy of Rome is not active"
 			log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes: not checked, Legacy of Rome is not active"
+			log = "CK2TEST pass the count notices a retinue cut down on purpose: not checked, Legacy of Rome is not active"
 		}
 		if = {
 			limit = { has_dlc = "Horse Lords" }
@@ -3104,7 +3105,8 @@ character_event = {
 }
 
 # alctest.159 (day 273): the rulers at peace whose retinue has grown by 40 men or more since January, for case 15.
-# Their vassals' levies, which the difference holds too, are small.
+# Their vassals' levies, which the difference holds too, are small. One of them, if there are two, loses nine
+# tenths of its retinue on purpose, to see that the count would show it.
 character_event = {
 	id = alctest.159
 	hide_window = yes
@@ -3138,15 +3140,17 @@ character_event = {
 					check_variable = { which = alctest_gain value = 40 }
 					NOT = { check_variable = { which = alctest_rest value = 500 } }
 				}
+				if = { # the second of them loses its retinue
+					limit = { has_global_flag = alctest_found NOT = { has_global_flag = alctest_cut } }
+					set_global_flag = alctest_cut
+					set_character_flag = alctest_cut
+				}
 				set_global_flag = alctest_found
 				set_character_flag = ck2test_ruler
 				character_event = { id = alctest.150 }
 			}
 		}
-		if = {
-			limit = { NOT = { has_global_flag = alctest_found } }
-			log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes: not checked, no retinue at peace has grown enough"
-		}
+		character_event = { id = alctest.154 days = 68 }
 	}
 }
 
@@ -3391,6 +3395,11 @@ character_event = {
 		log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest.GetValue] men, [This.alctest_gain.GetValue] more than in January; own levy [This.alc_total.GetValue]"
 		save_event_target_as = alc_sender
 		save_event_target_as = alc_host
+		if = {
+			limit = { has_character_flag = alctest_cut }
+			any_army = { troops = -0.9 } # pattern: vanilla/events/siege_events.txt
+			log = "alctest: case 15, [This.GetBestName] ([This.GetID]) loses nine tenths of its retinue on purpose"
+		}
 		random_army = { limit = { location = { is_land = yes } } location = { save_event_target_as = alc_place } }
 		set_variable = { which = alc_kind value = 1 }
 		set_variable = { which = alc_men value = 200 }
@@ -3462,12 +3471,41 @@ character_event = {
 			subtract_variable = { which = alctest_low value = 15 }
 			set_variable = { which = alctest_high which = alctest_rest }
 			change_variable = { which = alctest_high value = 100 }
-			if = { limit = { check_variable = { which = alctest_rest1 which = alctest_low } check_variable = { which = alctest_high which = alctest_rest1 } check_variable = { which = alctest_points1 which = alctest_points } } log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes" }
-			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a retinue keeps its men while a contingent comes and goes" }
+			if = {
+				limit = {
+					check_variable = { which = alctest_rest1 which = alctest_low }
+					check_variable = { which = alctest_high which = alctest_rest1 }
+					check_variable = { which = alctest_points1 which = alctest_points }
+				}
+				if = { limit = { has_character_flag = alctest_cut } set_global_flag = alctest_cut_hidden }
+				else = { set_global_flag = alctest_kept }
+			}
+			else_if = { limit = { has_character_flag = alctest_cut } set_global_flag = alctest_cut_seen }
+			else = { set_global_flag = alctest_lost }
 		}
 		else = { log = "alctest: case 15, its ruler has raised levies, not checked" }
 		alc_men_home_effect = yes
 		clr_character_flag = ck2test_ruler
+	}
+}
+
+# alctest.154 (day 341, ROOT = the ruler who runs the cases): what the rulers of case 15 found.
+character_event = {
+	id = alctest.154
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_global_flag = alctest_kept } log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes" }
+		else_if = { limit = { has_global_flag = alctest_lost } log = "CK2TEST fail a retinue keeps its men while a contingent comes and goes: see the lines of case 15" }
+		else = {
+			log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes: not checked, no such ruler was still at peace with a retinue that had grown enough"
+		}
+		if = { limit = { has_global_flag = alctest_cut_seen } log = "CK2TEST pass the count notices a retinue cut down on purpose" }
+		else_if = { limit = { has_global_flag = alctest_cut_hidden } log = "CK2TEST fail the count notices a retinue cut down on purpose: see the lines of case 15" }
+		else = {
+			log = "CK2TEST pass the count notices a retinue cut down on purpose: not checked, no such ruler was still at peace with a retinue that had grown enough"
+		}
 	}
 }
 

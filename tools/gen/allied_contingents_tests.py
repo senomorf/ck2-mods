@@ -366,6 +366,7 @@ RETINUE = (
     "a retinue in the field is no raised levy",
     "a ruler whose retinue is in the field can send men",
     "a retinue keeps its men while a contingent comes and goes",
+    "the count notices a retinue cut down on purpose",
 )
 NOMAD = (
     "no nomad ruler can send men",
@@ -1413,7 +1414,7 @@ def release(n):
 
 @event(
     159,
-    "(day 273): the rulers at peace whose retinue has grown by 40 men or more since January, for case 15.\nTheir vassals' levies, which the difference holds too, are small.",
+    "(day 273): the rulers at peace whose retinue has grown by 40 men or more since January, for case 15.\nTheir vassals' levies, which the difference holds too, are small. One of them, if there are two, loses nine\ntenths of its retinue on purpose, to see that the count would show it.",
 )
 def _():
     t.w(f"""clr_global_flag = alctest_found
@@ -1433,15 +1434,17 @@ any_playable_ruler = {{
 			check_variable = {{ which = alctest_gain value = 40 }}
 			NOT = {{ check_variable = {{ which = alctest_rest value = 500 }} }}
 		}}
+		if = {{ # the second of them loses its retinue
+			limit = {{ has_global_flag = alctest_found NOT = {{ has_global_flag = alctest_cut }} }}
+			set_global_flag = alctest_cut
+			set_character_flag = alctest_cut
+		}}
 		set_global_flag = alctest_found
 		set_character_flag = ck2test_ruler
 		character_event = {{ id = alctest.150 }}
 	}}
-}}""")
-    t.nested(
-        NONE_YET,
-        lambda: not_checked(RETINUE[2:], "no retinue at peace has grown enough"),
-    )
+}}
+character_event = {{ id = alctest.154 days = 68 }}""")
 
 
 def points(var):
@@ -1497,6 +1500,11 @@ def _():
         """log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest.GetValue] men, [This.alctest_gain.GetValue] more than in January; own levy [This.alc_total.GetValue]"
 save_event_target_as = alc_sender
 save_event_target_as = alc_host
+if = {
+	limit = { has_character_flag = alctest_cut }
+	any_army = { troops = -0.9 } # pattern: vanilla/events/siege_events.txt
+	log = "alctest: case 15, [This.GetBestName] ([This.GetID]) loses nine tenths of its retinue on purpose"
+}
 random_army = { limit = { location = { is_land = yes } } location = { save_event_target_as = alc_place } }
 set_variable = { which = alc_kind value = 1 }
 set_variable = { which = alc_men value = 200 }
@@ -1545,12 +1553,17 @@ def _():
 subtract_variable = { which = alctest_low value = 15 }
 set_variable = { which = alctest_high which = alctest_rest }
 change_variable = { which = alctest_high value = 100 }""")
-        check_any(
-            RETINUE[2],
-            "check_variable = { which = alctest_rest1 which = alctest_low } "
-            "check_variable = { which = alctest_high which = alctest_rest1 } "
-            "check_variable = { which = alctest_points1 which = alctest_points }",
-        )
+        t.w("""if = {
+	limit = {
+		check_variable = { which = alctest_rest1 which = alctest_low }
+		check_variable = { which = alctest_high which = alctest_rest1 }
+		check_variable = { which = alctest_points1 which = alctest_points }
+	}
+	if = { limit = { has_character_flag = alctest_cut } set_global_flag = alctest_cut_hidden }
+	else = { set_global_flag = alctest_kept }
+}
+else_if = { limit = { has_character_flag = alctest_cut } set_global_flag = alctest_cut_seen }
+else = { set_global_flag = alctest_lost }""")
 
     guard(
         "war = no alc_levies_home_trigger = yes alctest_men_away_trigger = yes NOT = { has_earmarked_regiments = alc_own }",
@@ -1558,6 +1571,17 @@ change_variable = { which = alctest_high value = 100 }""")
         "case 15, its ruler has raised levies",
     )
     t.w("alc_men_home_effect = yes\nclr_character_flag = ck2test_ruler")
+
+
+@event(154, "(day 341, ROOT = the ruler who runs the cases): what the rulers of case 15 found.")
+def _():
+    for name, good, bad in ((RETINUE[2], "kept", "lost"), (RETINUE[3], "cut_seen", "cut_hidden")):
+        t.w(f"""if = {{ limit = {{ has_global_flag = alctest_{good} }} log = "CK2TEST pass {name}" }}
+else_if = {{ limit = {{ has_global_flag = alctest_{bad} }} log = "CK2TEST fail {name}: see the lines of case 15" }}""")
+        t.nested(
+            "else = {",
+            lambda: not_checked([name], "no such ruler was still at peace with a retinue that had grown enough"),
+        )
 
 
 # --- Case 12: a nomad ally ---------------------------------------------------------------------------
