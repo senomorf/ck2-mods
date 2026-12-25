@@ -67,11 +67,12 @@ jobs:
        github.event.pull_request.user.login != 'renovate[bot]' &&
        !startsWith(github.head_ref, 'renovate/'))
     runs-on: ${{ fromJSON(inputs.dlc && '["self-hosted", "linux", "ck2", "ck2-dlc"]' || '["self-hosted", "linux", "ck2"]') }}
-    timeout-minutes: ${{ inputs.dlc && 480 || 300 }}
+    timeout-minutes: 480
     env:
       CK2_DLC: ${{ inputs.dlc && 'on' || 'off' }}   # off: no Steam, on whichever runner this lands
-      # Seconds per game year: with every DLC a year took more than 1500 on dunkirk (run 51698217089).
-      CAMPAIGN_TIMEOUT: ${{ inputs.dlc && '3600' || '1500' }}
+      # Seconds a game year may take. nyx needs about 110, but dunkirk, when its host is busy, more than
+      # 1500, with DLC (run 51698217089) or without (run 51732782353).
+      CAMPAIGN_TIMEOUT: '3600'
     steps:
       - uses: actions/checkout@v7
         with:

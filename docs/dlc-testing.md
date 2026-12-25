@@ -59,8 +59,8 @@ a sign-in or a refresh, which the owner starts.
   after the job has ended, and none for a job whose runner stopped (campaign run 51674997576).
 - **Only when asked.** Without the input `dlc` the workflows set `CK2_DLC=off`, and the run stays off
   Steam wherever it lands, so an ordinary run plays the same game on every runner.
-- **Longer limit.** A run with `dlc` may take an hour for a game year instead of 25 minutes, and eight
-  hours in all: on dunkirk one year with every DLC took longer than 25 minutes (run 51698217089).
+- **Long limit.** Every campaign run may take an hour for a game year, and eight hours in all: on
+  dunkirk a year with every DLC took longer than 25 minutes (run 51698217089).
 - **DLC expected.** With Steam, `tools/campaign.sh` sets `CK2_EXPECT_DLC=all` unless it is already
   set (to a comma-separated list of those names), and the report fails when one is off or the probe
   never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.
