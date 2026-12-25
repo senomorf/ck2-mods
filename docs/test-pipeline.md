@@ -40,7 +40,7 @@ keeps a copy of the game instead.
 
 Jobs run on pushes to `main`,
 pull requests **from branches of this repository only** (`head.repo.full_name == github.repository`), except Renovate's (author `renovate[bot]` or branch `renovate/*`),
-and by hand (`workflow_dispatch`). The job-level `if` is evaluated before a runner is assigned, so a fork's
+and by hand (`workflow_dispatch`). A push that changes pages alone (`docs/`, a README) starts none (#127). The job-level `if` is evaluated before a runner is assigned, so a fork's
 pull request never reaches a self-hosted runner. See [Security](#security).
 
 So a Renovate update to an action in `smoke.yml` first runs on the fleet runner after it merges, on `main`.
