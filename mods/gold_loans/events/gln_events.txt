@@ -795,7 +795,7 @@ letter_event = {
 }
 
 ##########################################################################
-# Deaths: gln.40 to gln.44
+# Deaths: gln.40 to gln.46
 ##########################################################################
 
 # gln.40: a borrower dies (on_death, common/on_actions/gln_on_actions.txt). Hidden. ROOT = the dead ruler.
@@ -820,7 +820,7 @@ character_event = {
 	immediate = { gln_lender_died_effect = yes }
 }
 
-# gln.42: the heir learns of the debt it takes over. ROOT = the heir.
+# gln.42: the new ruler learns of the debt it takes over (gln.45). ROOT = the new ruler.
 character_event = {
 	id = gln.42
 	desc = EVTDESC_gln_42
@@ -835,8 +835,8 @@ character_event = {
 	}
 }
 
-# gln.43: the heir learns that others owe it gold. ROOT = the heir. Not sent if every borrower was the heir
-# itself.
+# gln.43: the new ruler learns that others owe it gold (gln.46). ROOT = the new ruler. Not sent if every
+# borrower was the heir itself.
 character_event = {
 	id = gln.43
 	desc = EVTDESC_gln_43
@@ -863,6 +863,28 @@ character_event = {
 	option = {
 		name = EVTOPTA_gln_44
 	}
+}
+
+# gln.45: the day after a borrower's death: the debt goes to whoever got the title. Hidden. ROOT = the heir.
+character_event = {
+	id = gln.45
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = gln_in_debt }
+
+	immediate = { gln_debt_follows_title_effect = yes }
+}
+
+# gln.46: the day after a lender's death: the claims go to whoever got the title. Hidden. ROOT = the heir.
+character_event = {
+	id = gln.46
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = gln_lending }
+
+	immediate = { gln_claims_follow_title_effect = yes }
 }
 
 ##########################################################################
