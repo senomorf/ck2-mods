@@ -3794,10 +3794,10 @@ character_event = {
 }
 
 # alctest.152 (day 339): the retinue is all there, with the levy still cut, and nobody of the contingent is left in it.
-# Sixty-five days on, since a change shows in the realm's levies up to two months later
-# (docs/ck2-notes/war-and-levies.md): in run 51781975927 the count was some 180 men too high after 41, for both rulers,
-# which hid any loss. 15 men may be missing (event 159 took only retinues that had gained 40), and it may have gained half of the 200: 1,000 points of
-# retinue gain ten men a month.
+# More than two months on, since a change shows in the realm's levies that late
+# (docs/ck2-notes/war-and-levies.md): in run 51814851929 they held the contingent's men 29, 40 and 52 days after these
+# had left, and no longer after 64. 15 men may be missing (event 159 took only retinues that had gained 40), and it may
+# have gained half of the 200: 1,000 points of retinue gain ten men a month.
 character_event = {
 	id = alctest.152
 	hide_window = yes
