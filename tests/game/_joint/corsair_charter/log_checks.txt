@@ -1,0 +1,2 @@
+# Checks on the all-mods run's game.log for the joint test corsair_charter (tools/harness.py report; format there).
+count line corsair_charter: >= 1                      # the case found its rulers

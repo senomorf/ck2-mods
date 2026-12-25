@@ -1,0 +1,6 @@
+# Starts the joint test of Allied Fleets and Rival Corsairs (events/corsair_charter_events.txt).
+on_startup = {
+	events = {
+		corsair_charter.1
+	}
+}
