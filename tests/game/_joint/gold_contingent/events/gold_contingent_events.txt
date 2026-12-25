@@ -2,8 +2,9 @@ namespace = gold_contingent
 
 # Joint test of Allied Contingents and Gold Loans (#97; docs/test-pipeline.md, "All mods together"): men
 # and gold lent between two rulers who fight in one war. S sends the men, H gets them, L leads the war.
-# gold_contingent.10 to .14: S lends H gold as well, and H refuses to repay: S goes to war for the debt,
-#   and its men must not go on serving H. (H = L)
+# gold_contingent.10 to .14: S lends H gold as well. The debt and the claim are handed to courtiers and come back
+#   to who holds the title (gln_debt_follows_title_effect, gln_claims_follow_title_effect). Then H refuses
+#   to repay: S goes to war for the debt, and its men must not go on serving H. (H = L)
 # gold_contingent.20 to .25: S, a theocracy if one is free, leads the war, owes H gold and dies: whoever gets
 #   its main title has both the debt and the men, though the game may name another as heir at the death.
 # The loan is 100 gold for five years at 5%: 125 to repay. The mods' own effects run, on the event targets they
@@ -216,6 +217,41 @@ character_event = {
 		}
 		if = { limit = { event_target:gold_contingent_s = { has_character_flag = alc_month gold_contingent_men_away = yes has_character_modifier = gln_lending } event_target:gold_contingent_h = { has_character_flag = alc_hosting has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } } } log = "CK2TEST pass a ruler can lend an ally both men and gold" }
 		else = { log = "CK2TEST fail a ruler can lend an ally both men and gold: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		# H's debt goes to a courtier, as to an heir who never got the title, and comes back to who holds it.
+		event_target:gold_contingent_h = {
+			primary_title = { save_event_target_as = gln_own_title }
+			current_heir = { save_event_target_as = gln_heir save_event_target_as = gold_contingent_c }
+			random_courtier = {
+				limit = { is_landed = no }
+				save_event_target_as = gln_heir
+				save_event_target_as = gold_contingent_c
+			}
+			clear_delayed_event = { id = gln.20 }
+			gln_targets_effect = yes
+			gln_pass_debt_effect = yes
+			remove_character_modifier = gln_debtor
+		}
+		event_target:gold_contingent_c = { gln_debt_follows_title_effect = yes }
+		if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } } has_character_modifier = gln_lending event_target:gold_contingent_c = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } } } log = "CK2TEST pass a debt follows the title, not the heir who missed it" }
+		else = { log = "CK2TEST fail a debt follows the title, not the heir who missed it: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		# So does S's claim.
+		primary_title = { save_event_target_as = gln_own_title }
+		current_heir = { save_event_target_as = gold_contingent_d }
+		random_courtier = {
+			limit = { is_landed = no }
+			save_event_target_as = gold_contingent_d
+		}
+		event_target:gold_contingent_h = {
+			save_persistent_event_target = { name = gln_creditor scope = event_target:gold_contingent_d }
+			set_character_flag = gln_claim_passed
+		}
+		remove_character_modifier = gln_lending
+		event_target:gold_contingent_d = {
+			add_character_modifier = { name = gln_lending duration = -1 }
+			gln_claims_follow_title_effect = yes
+		}
+		if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } NOT = { has_character_flag = gln_claim_passed } persistent_event_target:gln_creditor = { character = event_target:gold_contingent_s } } has_character_modifier = gln_lending event_target:gold_contingent_d = { NOT = { has_character_modifier = gln_lending } } } log = "CK2TEST pass a claim follows the title, not the heir who missed it" }
+		else = { log = "CK2TEST fail a claim follows the title, not the heir who missed it: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
 		character_event = { id = gold_contingent.12 days = 2 }
 	}
 }
