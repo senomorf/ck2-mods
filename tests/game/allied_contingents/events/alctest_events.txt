@@ -5,8 +5,9 @@ namespace = alctest
 # every ruler is AI; the tests open the offer as the decision does (alc_open_effect) and steer each
 # answer with the mod's test hooks (alc_test_pick_a_effect to _d and _none).
 #
-# alctest.n9 finds, for case n, a ruler who leads a war (H, alctest_hn), its enemy (E) and a ruler
-# at peace (S, alctest_sn), who joins the war on H's side. Case 1 runs at the game's own pace;
+# alctest.n9 finds, for case n, a ruler who leads a war (H, alctest_hn) and its enemy (E); when the other
+# tests have taken them all, two rulers at peace go to war for it (common/cb_types/alctest_cb_types.txt).
+# alctest.n8 finds a ruler at peace (S, alctest_sn), who joins the war on H's side. Case 1 runs at the game's own pace;
 # the others call the monthly check (alc_month_effect) themselves, so that each is over within days.
 # Should the war of one end by itself even so, the case starts again, once, with another pair.
 # - 1: half the levy under H's command, march, a month's pay, victory.
@@ -85,13 +86,14 @@ character_event = {
 	}
 }
 
-# alctest.19: finds the rulers for case 1.
+# alctest.19: finds the war for case 1.
 character_event = {
 	id = alctest.19
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_1
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -104,6 +106,7 @@ character_event = {
 					defender = { realm_levies = 1500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_1
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h1
 			wealth = 500
@@ -117,7 +120,58 @@ character_event = {
 					save_event_target_as = alctest_e1
 				}
 			}
+			event_target:alctest_h1 = { character_event = { id = alctest.18 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_1 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 1500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h1
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 1500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h1
+						NOT = { is_allied_with = event_target:alctest_h1 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h1 }
+						NOT = { has_truce = event_target:alctest_h1 }
+						NOT = { reverse_has_truce = event_target:alctest_h1 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e1
+					event_target:alctest_h1 = { war = { target = event_target:alctest_e1 casus_belli = alctest_war } }
+					log = "alctest: case 1: [alctest_h1.GetBestName] ([alctest_h1.GetID]) goes to war with [alctest_e1.GetBestName] ([alctest_e1.GetID]) for the test"
+					event_target:alctest_h1 = { character_event = { id = alctest.18 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.18 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.18
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -127,11 +181,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h1
 				NOT = { is_allied_with = event_target:alctest_e1 }
 				NOT = { has_truce = event_target:alctest_e1 }
 				NOT = { reverse_has_truce = event_target:alctest_e1 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s1
@@ -149,11 +203,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h1
 					NOT = { is_allied_with = event_target:alctest_e1 }
 					NOT = { has_truce = event_target:alctest_e1 }
 					NOT = { reverse_has_truce = event_target:alctest_e1 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s1
@@ -172,11 +226,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h1
 					NOT = { is_allied_with = event_target:alctest_e1 }
 					NOT = { has_truce = event_target:alctest_e1 }
 					NOT = { reverse_has_truce = event_target:alctest_e1 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s1
@@ -196,13 +250,14 @@ character_event = {
 	}
 }
 
-# alctest.29: finds the rulers for case 2.
+# alctest.29: finds the war for case 2.
 character_event = {
 	id = alctest.29
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_2
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -215,6 +270,7 @@ character_event = {
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_2
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h2
 			wealth = 500
@@ -228,7 +284,58 @@ character_event = {
 					save_event_target_as = alctest_e2
 				}
 			}
+			event_target:alctest_h2 = { character_event = { id = alctest.28 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_2 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h2
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h2
+						NOT = { is_allied_with = event_target:alctest_h2 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h2 }
+						NOT = { has_truce = event_target:alctest_h2 }
+						NOT = { reverse_has_truce = event_target:alctest_h2 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e2
+					event_target:alctest_h2 = { war = { target = event_target:alctest_e2 casus_belli = alctest_war } }
+					log = "alctest: case 2: [alctest_h2.GetBestName] ([alctest_h2.GetID]) goes to war with [alctest_e2.GetBestName] ([alctest_e2.GetID]) for the test"
+					event_target:alctest_h2 = { character_event = { id = alctest.28 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.28 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.28
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -238,11 +345,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h2
 				NOT = { is_allied_with = event_target:alctest_e2 }
 				NOT = { has_truce = event_target:alctest_e2 }
 				NOT = { reverse_has_truce = event_target:alctest_e2 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s2
@@ -260,11 +367,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h2
 					NOT = { is_allied_with = event_target:alctest_e2 }
 					NOT = { has_truce = event_target:alctest_e2 }
 					NOT = { reverse_has_truce = event_target:alctest_e2 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s2
@@ -283,11 +390,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h2
 					NOT = { is_allied_with = event_target:alctest_e2 }
 					NOT = { has_truce = event_target:alctest_e2 }
 					NOT = { reverse_has_truce = event_target:alctest_e2 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s2
@@ -307,13 +414,14 @@ character_event = {
 	}
 }
 
-# alctest.39: finds the rulers for case 3.
+# alctest.39: finds the war for case 3.
 character_event = {
 	id = alctest.39
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_3
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -326,6 +434,7 @@ character_event = {
 					attacker = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_3
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h3
 			wealth = 500
@@ -339,7 +448,58 @@ character_event = {
 					save_event_target_as = alctest_e3
 				}
 			}
+			event_target:alctest_h3 = { character_event = { id = alctest.38 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_3 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h3
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h3
+						NOT = { is_allied_with = event_target:alctest_h3 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h3 }
+						NOT = { has_truce = event_target:alctest_h3 }
+						NOT = { reverse_has_truce = event_target:alctest_h3 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e3
+					event_target:alctest_e3 = { war = { target = event_target:alctest_h3 casus_belli = alctest_war } }
+					log = "alctest: case 3: [alctest_e3.GetBestName] ([alctest_e3.GetID]) goes to war with [alctest_h3.GetBestName] ([alctest_h3.GetID]) for the test"
+					event_target:alctest_h3 = { character_event = { id = alctest.38 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.38 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.38
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -349,11 +509,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h3
 				NOT = { is_allied_with = event_target:alctest_e3 }
 				NOT = { has_truce = event_target:alctest_e3 }
 				NOT = { reverse_has_truce = event_target:alctest_e3 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s3
@@ -371,11 +531,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h3
 					NOT = { is_allied_with = event_target:alctest_e3 }
 					NOT = { has_truce = event_target:alctest_e3 }
 					NOT = { reverse_has_truce = event_target:alctest_e3 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s3
@@ -394,11 +554,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h3
 					NOT = { is_allied_with = event_target:alctest_e3 }
 					NOT = { has_truce = event_target:alctest_e3 }
 					NOT = { reverse_has_truce = event_target:alctest_e3 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s3
@@ -418,13 +578,14 @@ character_event = {
 	}
 }
 
-# alctest.49: finds the rulers for case 4.
+# alctest.49: finds the war for case 4.
 character_event = {
 	id = alctest.49
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_4
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -437,6 +598,7 @@ character_event = {
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_4
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h4
 			wealth = 500
@@ -450,7 +612,58 @@ character_event = {
 					save_event_target_as = alctest_e4
 				}
 			}
+			event_target:alctest_h4 = { character_event = { id = alctest.48 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_4 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h4
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h4
+						NOT = { is_allied_with = event_target:alctest_h4 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h4 }
+						NOT = { has_truce = event_target:alctest_h4 }
+						NOT = { reverse_has_truce = event_target:alctest_h4 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e4
+					event_target:alctest_h4 = { war = { target = event_target:alctest_e4 casus_belli = alctest_war } }
+					log = "alctest: case 4: [alctest_h4.GetBestName] ([alctest_h4.GetID]) goes to war with [alctest_e4.GetBestName] ([alctest_e4.GetID]) for the test"
+					event_target:alctest_h4 = { character_event = { id = alctest.48 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.48 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.48
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -460,11 +673,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h4
 				NOT = { is_allied_with = event_target:alctest_e4 }
 				NOT = { has_truce = event_target:alctest_e4 }
 				NOT = { reverse_has_truce = event_target:alctest_e4 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s4
@@ -482,11 +695,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h4
 					NOT = { is_allied_with = event_target:alctest_e4 }
 					NOT = { has_truce = event_target:alctest_e4 }
 					NOT = { reverse_has_truce = event_target:alctest_e4 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s4
@@ -505,11 +718,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h4
 					NOT = { is_allied_with = event_target:alctest_e4 }
 					NOT = { has_truce = event_target:alctest_e4 }
 					NOT = { reverse_has_truce = event_target:alctest_e4 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s4
@@ -529,13 +742,14 @@ character_event = {
 	}
 }
 
-# alctest.59: finds the rulers for case 5.
+# alctest.59: finds the war for case 5.
 character_event = {
 	id = alctest.59
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_5
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -548,6 +762,7 @@ character_event = {
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_5
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h5
 			wealth = 500
@@ -561,7 +776,58 @@ character_event = {
 					save_event_target_as = alctest_e5
 				}
 			}
+			event_target:alctest_h5 = { character_event = { id = alctest.58 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_5 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h5
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h5
+						NOT = { is_allied_with = event_target:alctest_h5 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h5 }
+						NOT = { has_truce = event_target:alctest_h5 }
+						NOT = { reverse_has_truce = event_target:alctest_h5 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e5
+					event_target:alctest_h5 = { war = { target = event_target:alctest_e5 casus_belli = alctest_war } }
+					log = "alctest: case 5: [alctest_h5.GetBestName] ([alctest_h5.GetID]) goes to war with [alctest_e5.GetBestName] ([alctest_e5.GetID]) for the test"
+					event_target:alctest_h5 = { character_event = { id = alctest.58 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.58 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.58
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -571,11 +837,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h5
 				NOT = { is_allied_with = event_target:alctest_e5 }
 				NOT = { has_truce = event_target:alctest_e5 }
 				NOT = { reverse_has_truce = event_target:alctest_e5 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s5
@@ -593,11 +859,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h5
 					NOT = { is_allied_with = event_target:alctest_e5 }
 					NOT = { has_truce = event_target:alctest_e5 }
 					NOT = { reverse_has_truce = event_target:alctest_e5 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s5
@@ -616,11 +882,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h5
 					NOT = { is_allied_with = event_target:alctest_e5 }
 					NOT = { has_truce = event_target:alctest_e5 }
 					NOT = { reverse_has_truce = event_target:alctest_e5 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s5
@@ -640,13 +906,14 @@ character_event = {
 	}
 }
 
-# alctest.69: finds the rulers for case 6.
+# alctest.69: finds the war for case 6.
 character_event = {
 	id = alctest.69
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_6
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -659,6 +926,7 @@ character_event = {
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_6
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s6
 			wealth = 500
@@ -672,7 +940,58 @@ character_event = {
 					save_event_target_as = alctest_e6
 				}
 			}
+			event_target:alctest_s6 = { character_event = { id = alctest.68 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_6 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_s6
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_s6
+						NOT = { is_allied_with = event_target:alctest_s6 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s6 }
+						NOT = { has_truce = event_target:alctest_s6 }
+						NOT = { reverse_has_truce = event_target:alctest_s6 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e6
+					event_target:alctest_s6 = { war = { target = event_target:alctest_e6 casus_belli = alctest_war } }
+					log = "alctest: case 6: [alctest_s6.GetBestName] ([alctest_s6.GetID]) goes to war with [alctest_e6.GetBestName] ([alctest_e6.GetID]) for the test"
+					event_target:alctest_s6 = { character_event = { id = alctest.68 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.68 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.68
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -682,11 +1001,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_s6
 				NOT = { is_allied_with = event_target:alctest_e6 }
 				NOT = { has_truce = event_target:alctest_e6 }
 				NOT = { reverse_has_truce = event_target:alctest_e6 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h6
@@ -704,11 +1023,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_s6
 					NOT = { is_allied_with = event_target:alctest_e6 }
 					NOT = { has_truce = event_target:alctest_e6 }
 					NOT = { reverse_has_truce = event_target:alctest_e6 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_h6
@@ -727,11 +1046,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_s6
 					NOT = { is_allied_with = event_target:alctest_e6 }
 					NOT = { has_truce = event_target:alctest_e6 }
 					NOT = { reverse_has_truce = event_target:alctest_e6 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_h6
@@ -751,13 +1070,14 @@ character_event = {
 	}
 }
 
-# alctest.79: finds the rulers for case 7.
+# alctest.79: finds the war for case 7.
 character_event = {
 	id = alctest.79
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_war_7
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -770,6 +1090,7 @@ character_event = {
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
 				}
 			}
+			set_global_flag = alctest_war_7
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h7
 			wealth = 500
@@ -783,7 +1104,58 @@ character_event = {
 					save_event_target_as = alctest_e7
 				}
 			}
+			event_target:alctest_h7 = { character_event = { id = alctest.78 } }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_war_7 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h7
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h7
+						NOT = { is_allied_with = event_target:alctest_h7 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h7 }
+						NOT = { has_truce = event_target:alctest_h7 }
+						NOT = { reverse_has_truce = event_target:alctest_h7 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e7
+					event_target:alctest_h7 = { war = { target = event_target:alctest_e7 casus_belli = alctest_war } }
+					log = "alctest: case 7: [alctest_h7.GetBestName] ([alctest_h7.GetID]) goes to war with [alctest_e7.GetBestName] ([alctest_e7.GetID]) for the test"
+					event_target:alctest_h7 = { character_event = { id = alctest.78 days = 1 } }
+				}
+			}
+		}
+	}
+}
+
+# alctest.78 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.78
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -793,11 +1165,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h7
 				NOT = { is_allied_with = event_target:alctest_e7 }
 				NOT = { has_truce = event_target:alctest_e7 }
 				NOT = { reverse_has_truce = event_target:alctest_e7 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s7
@@ -815,11 +1187,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h7
 					NOT = { is_allied_with = event_target:alctest_e7 }
 					NOT = { has_truce = event_target:alctest_e7 }
 					NOT = { reverse_has_truce = event_target:alctest_e7 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s7
@@ -838,11 +1210,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h7
 					NOT = { is_allied_with = event_target:alctest_e7 }
 					NOT = { has_truce = event_target:alctest_e7 }
 					NOT = { reverse_has_truce = event_target:alctest_e7 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s7
@@ -862,7 +1234,7 @@ character_event = {
 	}
 }
 
-# alctest.89: finds the rulers for case 8.
+# alctest.89: finds the war for case 8.
 character_event = {
 	id = alctest.89
 	hide_window = yes
@@ -873,28 +1245,49 @@ character_event = {
 			limit = {
 				is_landed = yes
 				ai = yes
-				is_primary_war_attacker = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
 				realm_levies = 500
+				alc_levies_home_trigger = yes
 				NOT = { has_character_flag = ck2test_ruler }
-				any_war = {
-					attacker = { character = PREVPREV }
-					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
-				}
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h8
 			wealth = 500
-			any_war = {
+			random_independent_ruler = {
 				limit = {
-					attacker = { character = event_target:alctest_h8 }
-					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_h8
+					NOT = { is_allied_with = event_target:alctest_h8 }
+					NOT = { has_non_aggression_pact_with = event_target:alctest_h8 }
+					NOT = { has_truce = event_target:alctest_h8 }
+					NOT = { reverse_has_truce = event_target:alctest_h8 }
 				}
-				defender = {
-					set_character_flag = ck2test_ruler
-					save_event_target_as = alctest_e8
-				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_e8
+				event_target:alctest_h8 = { war = { target = event_target:alctest_e8 casus_belli = alctest_war } }
+				log = "alctest: case 8: [alctest_h8.GetBestName] ([alctest_h8.GetID]) goes to war with [alctest_e8.GetBestName] ([alctest_e8.GetID]) for the test"
+				event_target:alctest_h8 = { character_event = { id = alctest.88 days = 1 } }
 			}
 		}
+	}
+}
+
+# alctest.88 (ROOT = the ruler who leads it): finds the ruler who joins it.
+character_event = {
+	id = alctest.88
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -904,11 +1297,11 @@ character_event = {
 				is_nomadic = no
 				realm_levies = 1200
 				alc_levies_home_trigger = yes
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h8
 				NOT = { is_allied_with = event_target:alctest_e8 }
 				NOT = { has_truce = event_target:alctest_e8 }
 				NOT = { reverse_has_truce = event_target:alctest_e8 }
-				NOT = { has_character_flag = ck2test_ruler }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_s8
@@ -926,11 +1319,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h8
 					NOT = { is_allied_with = event_target:alctest_e8 }
 					NOT = { has_truce = event_target:alctest_e8 }
 					NOT = { reverse_has_truce = event_target:alctest_e8 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s8
@@ -949,11 +1342,11 @@ character_event = {
 					is_nomadic = no
 					realm_levies = 1200
 					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h8
 					NOT = { is_allied_with = event_target:alctest_e8 }
 					NOT = { has_truce = event_target:alctest_e8 }
 					NOT = { reverse_has_truce = event_target:alctest_e8 }
-					NOT = { has_character_flag = ck2test_ruler }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s8
@@ -1693,7 +2086,7 @@ character_event = {
 	}
 }
 
-# alctest.80 (day 351, ROOT = S of case 8): a contingent still out when the year ends.
+# alctest.80 (days 352 to 354, ROOT = S of case 8): a contingent still out when the year ends.
 character_event = {
 	id = alctest.80
 	hide_window = yes
@@ -1708,7 +2101,7 @@ character_event = {
 	}
 }
 
-# alctest.81 (day 353): 1,300 men arrive: one thousand and three hundreds.
+# alctest.81 (two days later): 1,300 men arrive: one thousand and three hundreds.
 character_event = {
 	id = alctest.81
 	hide_window = yes
@@ -1973,8 +2366,7 @@ character_event = {
 	}
 }
 
-# alctest.90 (day 37, ROOT = S of case 9): with its realm's levies gone, S joins a war and sends men
-# under its own banner. The steps of alc_open_effect without its question: it has nobody to count.
+# alctest.90 (day 37, ROOT = S of case 9): with its realm's levies gone, S needs a war to join.
 character_event = {
 	id = alctest.90
 	hide_window = yes
@@ -1987,26 +2379,69 @@ character_event = {
 			limit = {
 				is_landed = yes
 				ai = yes
-				is_primary_war_attacker = yes
-				realm_levies = 1500
-				is_within_diplo_range = event_target:alctest_s9
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				realm_levies = 1000
+				alc_levies_home_trigger = yes
 				NOT = { has_character_flag = ck2test_ruler }
-				any_war = {
-					attacker = { character = PREVPREV }
-					defender = {
-						realm_levies = 1500
-						NOT = { is_allied_with = event_target:alctest_s9 }
-						NOT = { has_truce = event_target:alctest_s9 }
-						NOT = { reverse_has_truce = event_target:alctest_s9 }
-					}
-				}
+				is_within_diplo_range = event_target:alctest_s9
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = alctest_h9
 			wealth = 500
-			event_target:alctest_s9 = { wealth = 500 join_attacker_wars = event_target:alctest_h9 }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 1000
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_h9
+					NOT = { is_allied_with = event_target:alctest_h9 }
+					NOT = { has_non_aggression_pact_with = event_target:alctest_h9 }
+					NOT = { has_truce = event_target:alctest_h9 }
+					NOT = { reverse_has_truce = event_target:alctest_h9 }
+					NOT = { is_allied_with = event_target:alctest_s9 }
+					NOT = { has_non_aggression_pact_with = event_target:alctest_s9 }
+					NOT = { has_truce = event_target:alctest_s9 }
+					NOT = { reverse_has_truce = event_target:alctest_s9 }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_e9
+				event_target:alctest_h9 = { war = { target = event_target:alctest_e9 casus_belli = alctest_war } }
+				log = "alctest: case 9: [alctest_h9.GetBestName] ([alctest_h9.GetID]) goes to war with [alctest_e9.GetBestName] ([alctest_e9.GetID]) for the test"
+				event_target:alctest_s9 = { character_event = { id = alctest.93 days = 1 } }
+			}
 		}
+	}
+}
+
+# alctest.93 (day 38): S joins it.
+character_event = {
+	id = alctest.93
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		wealth = 500
+		join_attacker_wars = event_target:alctest_h9
 		log = "alctest: case 9, [alctest_s9.GetBestName] ([alctest_s9.GetID]) with [alctest_h9.GetBestName] ([alctest_h9.GetID]), other levies [This.alctest_low.GetValue]"
+		character_event = { id = alctest.94 days = 1 }
+	}
+}
+
+# alctest.94 (day 39): S sends men under its own banner. The steps of alc_open_effect without its
+# question: it has nobody to count.
+character_event = {
+	id = alctest.94
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		save_event_target_as = alc_sender
 		event_target:alctest_h9 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
 		alc_test_pick_a_effect = yes
@@ -2021,7 +2456,7 @@ character_event = {
 	}
 }
 
-# alctest.91 (day 39): 2,000 men arrive, S's only army.
+# alctest.91 (day 41): 2,000 men arrive, S's only army.
 character_event = {
 	id = alctest.91
 	hide_window = yes
