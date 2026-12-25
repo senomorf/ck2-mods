@@ -344,7 +344,11 @@ random_independent_ruler = {
 	}
 }
 """ + nxt(83, 2, B)))
-E.append(ev(83, "ROOT = the borrower and heir.", "\n".join([on_l("wealth = 500"), sign(), on_l("death = { death_reason = death_accident_drowning }"), nxt(84, 3)])))
+E.append(ev(83, "ROOT = the borrower and heir. Another may be the heir by now (run 51820509372): then the case starts again.",
+ "if = {\n\tlimit = { %s = { current_heir = { character = ROOT } } }\n" % L
+ + ind("\n".join([on_l("wealth = 500"), sign(), on_l("death = { death_reason = death_accident_drowning }"), nxt(84, 3)]), 1)
+ + '\n}\nelse = {\n\tlog = "glntest: [Root.GetBestName] ([Root.GetID]) is no longer the heir of [gln_lender.GetBestName] ([gln_lender.GetID]): again with others"\n\t'
+ + OVER + "\n\t" + nxt(82, 1) + "\n}"))
 E.append(ev(84, "Three days later.", chk("a borrower who inherits from the lender owes nothing", NODEBT+" NOT = { has_character_modifier = gln_lending }", "[Root.GetBestName] ([Root.GetID])")+"\n"+OVER))
 
 # ---- 100-129 terms

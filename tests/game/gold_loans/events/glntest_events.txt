@@ -1558,22 +1558,30 @@ character_event = {
 	}
 }
 
-# ROOT = the borrower and heir.
+# ROOT = the borrower and heir. Another may be the heir by now (run 51820509372): then the case starts again.
 character_event = {
 	id = glntest.83
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		event_target:gln_lender = {
-			wealth = 500
+		if = {
+			limit = { event_target:gln_lender = { current_heir = { character = ROOT } } }
+			event_target:gln_lender = {
+				wealth = 500
+			}
+			glntest_draft_effect = yes
+			gln_sign_effect = yes
+			event_target:gln_lender = {
+				death = { death_reason = death_accident_drowning }
+			}
+			character_event = { id = glntest.84 days = 3 }
 		}
-		glntest_draft_effect = yes
-		gln_sign_effect = yes
-		event_target:gln_lender = {
-			death = { death_reason = death_accident_drowning }
+		else = {
+			log = "glntest: [Root.GetBestName] ([Root.GetID]) is no longer the heir of [gln_lender.GetBestName] ([gln_lender.GetID]): again with others"
+			glntest_over_effect = yes
+			character_event = { id = glntest.82 days = 1 }
 		}
-		character_event = { id = glntest.84 days = 3 }
 	}
 }
 
