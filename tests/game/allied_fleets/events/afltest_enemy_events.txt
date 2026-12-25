@@ -84,10 +84,11 @@ character_event = {
 }
 
 # afltest.118: ROOT = the borrower, three days after the monthly check. The charter is over, unless the
-# borrower has men aboard: then the fleet can't disband, and the mod marks the contract as ending
-# (afl_ending) and tries again every five days (afl.25), so the test looks again as often, for six
-# months. A charter that nobody has marked by the first look fails at once: it may still end for
-# another reason, such as unpaid wages. In run 51762631855 it was over 17 days after the first look.
+# game left the fleet standing: then the mod marks the contract as ending (afl_ending) and tries again
+# every five days (afl.25), so the test looks again as often, for six months. A charter that is not
+# marked by the first look fails at once: it may still end for another reason, such as unpaid wages.
+# In run 51762631855 it was over 17 days after the first look. What this would not notice: a fleet that
+# stays for months for no good reason. The mod logs at each try whether the borrower has an army at sea.
 character_event = {
 	id = afltest.118
 	hide_window = yes
