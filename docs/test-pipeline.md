@@ -439,7 +439,7 @@ answered "Unknown command". So `key grave` waits until the console shows or is g
 
 | Step | Does |
 |---|---|
-| `seetext SECONDS TEXT` | fails if TEXT is not on the screen within SECONDS |
+| `seetext SECONDS TEXT` | fails if TEXT is not on the screen within SECONDS (15 when SECONDS is less, here and in the next two) |
 | `clicktext SECONDS TEXT` | clicks TEXT |
 | `clicktext SECONDS +X+Y TEXT` | clicks X right and Y down of TEXT's middle (`+0-24` is 24 above it) |
 | `clicktext SECONDS @X TEXT` | clicks level with TEXT, X from the screen's left edge: a button at the end of TEXT's row |

@@ -72,8 +72,8 @@
 #   hold X Y                the same as click, with the button held for 1 s: Find Characters' search
 #                           box takes focus only this way (docs/ck2-notes.md)
 #   move X Y                move the pointer to X,Y
-#   seetext SECONDS TEXT    wait up to SECONDS until the screen shows TEXT, on one line, drawn with one
-#                           of the game's fonts (tools/gametext.py); fails the run
+#   seetext SECONDS TEXT    wait up to SECONDS, at least 15, until the screen shows TEXT, on one line,
+#                           drawn with one of the game's fonts (tools/gametext.py); fails the run
 #   clicktext SECONDS [+X+Y|@X] TEXT
 #                           the same, then left-click the middle of TEXT, or X,Y pixels from it (-X-Y
 #                           for left and up), or the place level with it X pixels from the screen's
@@ -575,6 +575,8 @@ run_steps() {
           rx=${BASH_REMATCH[1]} re=${BASH_REMATCH[2]}
         fi
         [ "$cmd" = seetext ] || file=park
+        # A busy machine took longer than 5 s to take a tooltip off the text under it (run 51727879477).
+        [ "$secs" -ge 15 ] || secs=15
         find_text "$secs" "$re" "$file" || { fail "text not found at step $n"; return 1; }
         [ -z "$rx" ] || tx=$rx
         # After a click the pointer leaves: resting there, it raises tooltips over the next window.
