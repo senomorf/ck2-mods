@@ -1,0 +1,6 @@
+# Starts the joint test of Allied Fleets and Gold Loans (events/fleet_loan_events.txt).
+on_startup = {
+	events = {
+		fleet_loan.1
+	}
+}

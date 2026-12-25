@@ -1,0 +1,6 @@
+# Starts the joint test of Carousing Invitations and Reminders (events/carouse_again_events.txt).
+on_startup = {
+	events = {
+		carouse_again.1
+	}
+}

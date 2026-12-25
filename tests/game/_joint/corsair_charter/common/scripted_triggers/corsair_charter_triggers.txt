@@ -1,0 +1,55 @@
+# corsair_charter_free: a healthy AI ruler at peace that no test has taken and no contract of ships binds.
+# Scope: a character.
+corsair_charter_free = {
+	ai = yes
+	is_landed = yes
+	war = no
+	prisoner = no
+	is_ill = no
+	age = 20
+	NOT = { age = 45 }
+	is_tributary = no
+	NOT = { has_character_flag = ck2test_ruler }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { afl_in_contract_trigger = yes }
+}
+
+# corsair_charter_ships_away: a holding of this ruler carries Allied Fleets' "Ships away". Scope: a character.
+corsair_charter_ships_away = {
+	any_demesne_title = {
+		OR = {
+			has_holding_modifier = afl_ships_away_10
+			has_holding_modifier = afl_ships_away_1
+		}
+	}
+}
+
+# corsair_charter_raided: corsairs raid this ruler's coast. Scope: a character.
+corsair_charter_raided = {
+	has_character_modifier = crs_corsairs_at_large
+	any_realm_province = {
+		has_province_modifier = crs_corsair_raids
+	}
+}
+
+# corsair_charter_quiet: nothing of a raid is left. Scope: a character.
+corsair_charter_quiet = {
+	NOT = { has_character_modifier = crs_corsairs_at_large }
+	NOT = {
+		any_realm_province = {
+			has_province_modifier = crs_corsair_raids
+		}
+	}
+}
+
+# corsair_charter_runs: the charter between the test's two rulers is on. Scope: any.
+corsair_charter_runs = {
+	event_target:afl_lender = {
+		has_character_flag = afl_lending
+		corsair_charter_ships_away = yes
+	}
+	event_target:afl_borrower = {
+		has_character_flag = afl_borrowing
+		has_earmarked_regiments = afl_charter
+	}
+}

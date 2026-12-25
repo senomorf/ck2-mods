@@ -1,0 +1,815 @@
+namespace = fleet_contingent
+
+# Joint test of Allied Contingents and Allied Fleets (#97; docs/test-pipeline.md, "All mods together"):
+# men and ships lent in the same war, which then ends. L leads a war, S sends men, H gets them.
+# fleet_contingent.10 to .14: S sends H half its levy and lends it 50 galleys; the war ends. (H = L)
+# fleet_contingent.20 to .24: S sends H men under its own banner and borrows H's galleys, which go home
+#   first; then the war ends.
+# fleet_contingent.30 to .34: as the first, but S calls its men home while the ships stay. (H = L)
+# The mods' own effects run, on the event targets they use in play: alc_sender, alc_host, afl_lender,
+# afl_borrower. The men arrive by a monthly check run by hand (alc_month_effect), so that each case is over
+# within days; if its war ends by itself even so, it starts again, once, with other rulers.
+# When the other tests have taken every ruler at war, two at peace go to war for the case
+# (common/cb_types/fleet_contingent_cb_types.txt).
+# The ships come from rulers with fewer than 50 galleys, which leaves the few great fleets to Allied
+# Fleets' own tests. ck2test_ruler marks the rulers taken.
+# Constructs: tests/game/allied_contingents/events/alctest_events.txt, tests/game/allied_fleets/events/,
+# tests/game/_joint/fleet_loan/events/; is_primary_war_defender (vanilla/common/cb_types/00_cb_types.txt).
+
+# The first ruler on_startup reaches starts the cases, once. The game has counted no levies on the day a
+# save is loaded (docs/ck2-notes.md), so they begin days later.
+character_event = {
+	id = fleet_contingent.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		age = 16
+		NOT = { age = 35 }
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_global_flag = fleet_contingent_started }
+	}
+
+	immediate = {
+		set_global_flag = fleet_contingent_started
+		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events run the cases
+		character_event = { id = fleet_contingent.10 days = 3 }
+		character_event = { id = fleet_contingent.20 days = 3 }
+		character_event = { id = fleet_contingent.30 days = 4 }
+		character_event = { id = fleet_contingent.2 days = 300 }
+	}
+}
+
+# Every case has reported.
+character_event = {
+	id = fleet_contingent.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "CK2TEST done"
+	}
+}
+
+# Case 1. Finds its war, which H leads. S, at peace, has men and ships, and joins it.
+character_event = {
+	id = fleet_contingent.10
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { fleet_contingent_free = yes war = no }
+			save_event_target_as = alc_sender
+			alc_count_effect = yes
+			afl_count_base_effect = yes
+		}
+		clr_global_flag = fleet_contingent_war_1
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				is_primary_war_attacker = yes
+				is_primary_war_defender = no
+				realm_levies = 500
+				afl_can_borrow_trigger = yes
+				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+				any_war = {
+					attacker = { character = PREVPREV }
+					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+				}
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_l
+			any_war = {
+				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+				defender = {
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+				}
+			}
+			set_global_flag = fleet_contingent_war_1
+			character_event = { id = fleet_contingent.19 }
+		}
+		if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_war_1 } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					fleet_contingent_at_peace = yes
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_l
+				random_independent_ruler = {
+					limit = {
+						fleet_contingent_free = yes
+						fleet_contingent_at_peace = yes
+						is_within_diplo_range = event_target:fleet_contingent_l
+						NOT = { is_allied_with = event_target:fleet_contingent_l }
+						NOT = { has_non_aggression_pact_with = event_target:fleet_contingent_l }
+						NOT = { has_truce = event_target:fleet_contingent_l }
+						NOT = { reverse_has_truce = event_target:fleet_contingent_l }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+					event_target:fleet_contingent_l = {
+						war = { target = event_target:fleet_contingent_e casus_belli = fleet_contingent_war }
+						character_event = { id = fleet_contingent.19 days = 1 }
+					}
+					log = "fleet_contingent: case 1: [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) goes to war with [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID]) for the test"
+				}
+			}
+		}
+	}
+}
+
+# ROOT = L, who leads the war of case 1. S, at peace, has what the case needs, and joins the war.
+character_event = {
+	id = fleet_contingent.19
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:fleet_contingent_l = { save_event_target_as = fleet_contingent_h }
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				alc_levies_home_trigger = yes
+				check_variable = { which = alc_m50 value = 200 }
+				afl_can_lend_trigger = yes
+				check_variable = { which = afl_base value = 6 }
+				NOT = { check_variable = { which = afl_base value = 50 } }
+				is_within_diplo_range = event_target:fleet_contingent_l
+				NOT = { is_allied_with = event_target:fleet_contingent_e }
+				NOT = { has_truce = event_target:fleet_contingent_e }
+				NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_s
+			join_attacker_wars = event_target:fleet_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_s
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_s
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		log = "fleet_contingent: case 1: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
+		event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.11 } }
+	}
+}
+
+# ROOT = S. Half its levy, under H's command, and 50 galleys.
+character_event = {
+	id = fleet_contingent.11
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_sender
+		event_target:fleet_contingent_h = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_b_effect = yes
+		alc_open_effect = yes
+		event_target:fleet_contingent_h = {
+			save_event_target_as = afl_borrower
+			set_character_flag = afl_request_pending
+			set_variable = { which = afl_ask value = 50 }
+		}
+		event_target:fleet_contingent_s = {
+			save_event_target_as = afl_lender
+			set_character_flag = afl_request_incoming
+		}
+		event_target:afl_borrower = { afl_set_terms_effect = yes }
+		event_target:afl_lender = { afl_start_war_loan_effect = yes }
+		if = { limit = { event_target:fleet_contingent_s = { has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_lending fleet_contingent_ships_away = yes } event_target:fleet_contingent_h = { has_character_flag = alc_hosting has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } } log = "CK2TEST pass one ally can send men and lend ships in the same war" }
+		else = { log = "CK2TEST fail one ally can send men and lend ships in the same war: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		character_event = { id = fleet_contingent.12 days = 2 }
+	}
+}
+
+# Two days later the men arrive, and the war ends without a victor.
+character_event = {
+	id = fleet_contingent.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { OR = { has_global_flag = fleet_contingent_again_1 event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } } }
+			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			if = { limit = { event_target:fleet_contingent_s = { has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_lending fleet_contingent_ships_away = yes } event_target:fleet_contingent_h = { has_earmarked_regiments = alc_lent has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } } log = "CK2TEST pass one ally sends both: the men arrive beside the ships" }
+			else = { log = "CK2TEST fail one ally sends both: the men arrive beside the ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			event_target:fleet_contingent_l = {
+				any_war = {
+					limit = { attacker = { character = event_target:fleet_contingent_l } }
+					end_war = whitepeace
+				}
+			}
+			character_event = { id = fleet_contingent.13 days = 1 }
+		}
+		else = {
+			log = "fleet_contingent: case 1: the war ended by itself, so the case starts again"
+			set_global_flag = fleet_contingent_again_1
+			character_event = { id = fleet_contingent.10 days = 1 }
+		}
+	}
+}
+
+# A day later.
+character_event = {
+	id = fleet_contingent.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { event_target:fleet_contingent_s = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } has_character_modifier = alc_men_return } event_target:fleet_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } log = "CK2TEST pass one ally sends both: peace sends the men home" }
+		else = { log = "CK2TEST fail one ally sends both: peace sends the men home: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		character_event = { id = fleet_contingent.14 days = 30 }
+	}
+}
+
+# Are the ships of case 1 home? A loan stays open while the borrower has an army at sea (afl.25), and
+# one that nobody recalled while the borrower is at war with anyone; then it looks again 15 days later.
+character_event = {
+	id = fleet_contingent.14
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:fleet_contingent_h = { has_character_flag = afl_borrowing OR = { war = yes has_character_flag = afl_ending } } }
+			log = "fleet_contingent: [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) is at war again or has an army at sea, so the ships stay"
+			character_event = { id = fleet_contingent.14 days = 15 }
+		}
+		else_if = {
+			limit = { event_target:fleet_contingent_h = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_war_loan } } event_target:fleet_contingent_s = { NOT = { has_character_flag = afl_lending } NOT = { fleet_contingent_ships_away = yes } } }
+			log = "CK2TEST pass one ally sends both: the ships are home too"
+		}
+		else = { log = "CK2TEST fail one ally sends both: the ships are home too: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+	}
+}
+
+# Case 2. Finds its war, which L leads. S, with men, and H, with ships, both at peace, join it.
+character_event = {
+	id = fleet_contingent.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { fleet_contingent_free = yes war = no }
+			save_event_target_as = alc_sender
+			alc_count_effect = yes
+			afl_count_base_effect = yes
+		}
+		clr_global_flag = fleet_contingent_war_2
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				is_primary_war_attacker = yes
+				is_primary_war_defender = no
+				realm_levies = 500
+				afl_can_borrow_trigger = yes
+				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+				any_war = {
+					attacker = { character = PREVPREV }
+					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+				}
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_l
+			any_war = {
+				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+				defender = {
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+				}
+			}
+			set_global_flag = fleet_contingent_war_2
+			character_event = { id = fleet_contingent.29 }
+		}
+		if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_war_2 } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					fleet_contingent_at_peace = yes
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_l
+				random_independent_ruler = {
+					limit = {
+						fleet_contingent_free = yes
+						fleet_contingent_at_peace = yes
+						is_within_diplo_range = event_target:fleet_contingent_l
+						NOT = { is_allied_with = event_target:fleet_contingent_l }
+						NOT = { has_non_aggression_pact_with = event_target:fleet_contingent_l }
+						NOT = { has_truce = event_target:fleet_contingent_l }
+						NOT = { reverse_has_truce = event_target:fleet_contingent_l }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+					event_target:fleet_contingent_l = {
+						war = { target = event_target:fleet_contingent_e casus_belli = fleet_contingent_war }
+						character_event = { id = fleet_contingent.29 days = 1 }
+					}
+					log = "fleet_contingent: case 2: [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) goes to war with [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID]) for the test"
+				}
+			}
+		}
+	}
+}
+
+# ROOT = L, who leads the war of case 2. The rulers at peace join the war.
+character_event = {
+	id = fleet_contingent.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				alc_levies_home_trigger = yes
+				check_variable = { which = alc_m50 value = 200 }
+				is_within_diplo_range = event_target:fleet_contingent_l
+				NOT = { is_allied_with = event_target:fleet_contingent_e }
+				NOT = { has_truce = event_target:fleet_contingent_e }
+				NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_s
+			join_attacker_wars = event_target:fleet_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_s
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_s
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				afl_can_lend_trigger = yes
+				check_variable = { which = afl_base value = 6 }
+				NOT = { check_variable = { which = afl_base value = 50 } }
+				is_within_diplo_range = event_target:fleet_contingent_l
+				NOT = { is_allied_with = event_target:fleet_contingent_e }
+				NOT = { has_truce = event_target:fleet_contingent_e }
+				NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_h
+			join_attacker_wars = event_target:fleet_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_h = { any_war = { any_attacker = { character = event_target:fleet_contingent_h } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_h
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_h = { any_war = { any_attacker = { character = event_target:fleet_contingent_h } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_h
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		log = "fleet_contingent: case 2: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
+		event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.21 } }
+	}
+}
+
+# ROOT = S. A quarter of its levy, under its own banner, and H's 50 galleys.
+character_event = {
+	id = fleet_contingent.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_sender
+		event_target:fleet_contingent_h = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_a_effect = yes
+		alc_open_effect = yes
+		event_target:fleet_contingent_s = {
+			save_event_target_as = afl_borrower
+			set_character_flag = afl_request_pending
+			set_variable = { which = afl_ask value = 50 }
+		}
+		event_target:fleet_contingent_h = {
+			save_event_target_as = afl_lender
+			set_character_flag = afl_request_incoming
+		}
+		event_target:afl_borrower = { afl_set_terms_effect = yes }
+		event_target:afl_lender = { afl_start_war_loan_effect = yes }
+		if = { limit = { event_target:fleet_contingent_s = { has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } event_target:fleet_contingent_h = { has_character_flag = afl_lending fleet_contingent_ships_away = yes NOT = { has_character_flag = alc_hosting } } } log = "CK2TEST pass two allies can send each other men and ships" }
+		else = { log = "CK2TEST fail two allies can send each other men and ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		character_event = { id = fleet_contingent.22 days = 2 }
+	}
+}
+
+# Two days later the men arrive, H calls its ships home (a monthly check by hand), and the war ends.
+character_event = {
+	id = fleet_contingent.22
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { OR = { has_global_flag = fleet_contingent_again_2 event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } } }
+			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			if = { limit = { has_earmarked_regiments = alc_own has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan event_target:fleet_contingent_h = { has_character_flag = afl_lending fleet_contingent_ships_away = yes } } log = "CK2TEST pass men and ships cross: the sender has both its own men and the ships" }
+			else = { log = "CK2TEST fail men and ships cross: the sender has both its own men and the ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			event_target:fleet_contingent_h = { set_character_flag = afl_recalling }
+			afl_monthly_check_effect = yes
+			if = { limit = { OR = { has_character_flag = afl_ending NOT = { has_character_flag = afl_borrowing } } has_earmarked_regiments = alc_own has_character_flag = alc_month fleet_contingent_men_away = yes } log = "CK2TEST pass men and ships cross: ships called home leave the men" }
+			else = { log = "CK2TEST fail men and ships cross: ships called home leave the men: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			event_target:fleet_contingent_l = {
+				any_war = {
+					limit = { attacker = { character = event_target:fleet_contingent_l } }
+					end_war = whitepeace
+				}
+			}
+			character_event = { id = fleet_contingent.23 days = 1 }
+			character_event = { id = fleet_contingent.24 days = 1 }
+		}
+		else = {
+			log = "fleet_contingent: case 2: the war ended by itself, so the case starts again"
+			set_global_flag = fleet_contingent_again_2
+			character_event = { id = fleet_contingent.20 days = 1 }
+		}
+	}
+}
+
+# A day later.
+character_event = {
+	id = fleet_contingent.23
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass men and ships cross: peace sends the men home" }
+		else = { log = "CK2TEST fail men and ships cross: peace sends the men home: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+	}
+}
+
+# Are the ships of case 2 home? A loan stays open while the borrower has an army at sea (afl.25), and
+# one that nobody recalled while the borrower is at war with anyone; then it looks again 5 days later.
+character_event = {
+	id = fleet_contingent.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:fleet_contingent_s = { has_character_flag = afl_borrowing OR = { war = yes has_character_flag = afl_ending } } }
+			log = "fleet_contingent: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) is at war again or has an army at sea, so the ships stay"
+			character_event = { id = fleet_contingent.24 days = 5 }
+		}
+		else_if = {
+			limit = { event_target:fleet_contingent_s = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_war_loan } } event_target:fleet_contingent_h = { NOT = { has_character_flag = afl_lending } NOT = { fleet_contingent_ships_away = yes } } }
+			log = "CK2TEST pass men and ships cross: the ships are home too"
+		}
+		else = { log = "CK2TEST fail men and ships cross: the ships are home too: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+	}
+}
+
+# Case 3. Finds its war, as case 1.
+character_event = {
+	id = fleet_contingent.30
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		any_independent_ruler = {
+			limit = { fleet_contingent_free = yes war = no }
+			save_event_target_as = alc_sender
+			alc_count_effect = yes
+			afl_count_base_effect = yes
+		}
+		clr_global_flag = fleet_contingent_war_3
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				is_primary_war_attacker = yes
+				is_primary_war_defender = no
+				realm_levies = 500
+				afl_can_borrow_trigger = yes
+				NOT = { any_war = { NOT = { attacker = { character = PREVPREV } } } }
+				any_war = {
+					attacker = { character = PREVPREV }
+					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
+				}
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_l
+			any_war = {
+				limit = { defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } } }
+				defender = {
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+				}
+			}
+			set_global_flag = fleet_contingent_war_3
+			character_event = { id = fleet_contingent.39 }
+		}
+		if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_war_3 } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					fleet_contingent_at_peace = yes
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_l
+				random_independent_ruler = {
+					limit = {
+						fleet_contingent_free = yes
+						fleet_contingent_at_peace = yes
+						is_within_diplo_range = event_target:fleet_contingent_l
+						NOT = { is_allied_with = event_target:fleet_contingent_l }
+						NOT = { has_non_aggression_pact_with = event_target:fleet_contingent_l }
+						NOT = { has_truce = event_target:fleet_contingent_l }
+						NOT = { reverse_has_truce = event_target:fleet_contingent_l }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+					event_target:fleet_contingent_l = {
+						war = { target = event_target:fleet_contingent_e casus_belli = fleet_contingent_war }
+						character_event = { id = fleet_contingent.39 days = 1 }
+					}
+					log = "fleet_contingent: case 3: [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) goes to war with [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID]) for the test"
+				}
+			}
+		}
+	}
+}
+
+# ROOT = L, who leads the war of case 3. S, at peace, has what the case needs, and joins the war.
+character_event = {
+	id = fleet_contingent.39
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:fleet_contingent_l = { save_event_target_as = fleet_contingent_h }
+		random_independent_ruler = {
+			limit = {
+				fleet_contingent_free = yes
+				war = no
+				is_tributary = no
+				is_nomadic = no
+				alc_levies_home_trigger = yes
+				check_variable = { which = alc_m50 value = 200 }
+				afl_can_lend_trigger = yes
+				check_variable = { which = afl_base value = 6 }
+				NOT = { check_variable = { which = afl_base value = 50 } }
+				is_within_diplo_range = event_target:fleet_contingent_l
+				NOT = { is_allied_with = event_target:fleet_contingent_e }
+				NOT = { has_truce = event_target:fleet_contingent_e }
+				NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+			}
+			fleet_contingent_take_effect = yes
+			save_event_target_as = fleet_contingent_s
+			join_attacker_wars = event_target:fleet_contingent_l
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_s
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		if = {
+			limit = { NOT = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } } } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					alc_levies_home_trigger = yes
+					check_variable = { which = alc_m50 value = 200 }
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+					is_within_diplo_range = event_target:fleet_contingent_l
+					NOT = { is_allied_with = event_target:fleet_contingent_e }
+					NOT = { has_truce = event_target:fleet_contingent_e }
+					NOT = { reverse_has_truce = event_target:fleet_contingent_e }
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_s
+				join_attacker_wars = event_target:fleet_contingent_l
+			}
+		}
+		log = "fleet_contingent: case 3: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
+		event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.31 } }
+	}
+}
+
+# ROOT = S. Half its levy, under H's command, and 50 galleys.
+character_event = {
+	id = fleet_contingent.31
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_sender
+		event_target:fleet_contingent_h = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_b_effect = yes
+		alc_open_effect = yes
+		event_target:fleet_contingent_h = {
+			save_event_target_as = afl_borrower
+			set_character_flag = afl_request_pending
+			set_variable = { which = afl_ask value = 50 }
+		}
+		event_target:fleet_contingent_s = {
+			save_event_target_as = afl_lender
+			set_character_flag = afl_request_incoming
+		}
+		event_target:afl_borrower = { afl_set_terms_effect = yes }
+		event_target:afl_lender = { afl_start_war_loan_effect = yes }
+		character_event = { id = fleet_contingent.32 days = 2 }
+	}
+}
+
+# Two days later the men arrive, S calls them home, and then the ships (a monthly check by hand).
+character_event = {
+	id = fleet_contingent.32
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { OR = { has_global_flag = fleet_contingent_again_3 event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } } }
+			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			alc_recall_effect = yes
+			if = { limit = { event_target:fleet_contingent_s = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } has_character_flag = afl_lending fleet_contingent_ships_away = yes } event_target:fleet_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } } log = "CK2TEST pass men called home leave the ships with the ally" }
+			else = { log = "CK2TEST fail men called home leave the ships with the ally: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			set_character_flag = afl_recalling
+			event_target:fleet_contingent_h = { afl_monthly_check_effect = yes }
+			character_event = { id = fleet_contingent.34 days = 1 }
+		}
+		else = {
+			log = "fleet_contingent: case 3: the war ended by itself, so the case starts again"
+			set_global_flag = fleet_contingent_again_3
+			character_event = { id = fleet_contingent.30 days = 1 }
+		}
+	}
+}
+
+# Are the ships of case 3 home? A loan stays open while the borrower has an army at sea (afl.25), and
+# one that nobody recalled while the borrower is at war with anyone; then it looks again 5 days later.
+character_event = {
+	id = fleet_contingent.34
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:fleet_contingent_h = { has_character_flag = afl_borrowing OR = { war = yes has_character_flag = afl_ending } } }
+			log = "fleet_contingent: [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) is at war again or has an army at sea, so the ships stay"
+			character_event = { id = fleet_contingent.34 days = 5 }
+		}
+		else_if = {
+			limit = { event_target:fleet_contingent_h = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_war_loan } } event_target:fleet_contingent_s = { NOT = { has_character_flag = afl_lending } NOT = { fleet_contingent_ships_away = yes } } }
+			log = "CK2TEST pass men called home first: the ships can follow"
+		}
+		else = { log = "CK2TEST fail men called home first: the ships can follow: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+	}
+}
