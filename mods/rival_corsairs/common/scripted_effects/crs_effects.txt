@@ -226,9 +226,9 @@ crs_lift_vanilla_pirates_effect = {
 	log = "crs: lifted vanilla's marauding pirates from the realm of [This.GetBestName] ([This.GetID])"
 }
 
-# Test hooks. The events' AI chances favour an option by 1000 when its ruler holds
-# crs_test_option_a (first option), _b, _c or _d. Only the in-game tests (tests/game/rival_corsairs/)
-# call these, to take each option on purpose; nothing in play does.
+# Test hooks. A ruler that holds crs_test_option_a (first option), _b, _c or _d may choose only that
+# option (crs_test_allows_a to _d, common/scripted_triggers/crs_triggers.txt). Only the in-game tests
+# (tests/game/rival_corsairs/) call these; nothing in play does.
 # Scope: the ruler who will answer.
 crs_test_pick_a_effect = {
 	crs_test_pick_none_effect = yes

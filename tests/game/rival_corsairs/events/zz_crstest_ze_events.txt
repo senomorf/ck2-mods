@@ -19,7 +19,7 @@ character_event = {
 		random_independent_ruler = {
 			limit = {
 			NOT = { character = ROOT }
-				NOT = { has_character_flag = crs_test_used }
+				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = ROOT
 				crs_has_port = yes
 				NOT = { is_allied_with = ROOT }
@@ -27,7 +27,7 @@ character_event = {
 				NOT = { crs_tributary_tie = yes }
 				NOT = { any_current_enemy = { character = ROOT } }
 			}
-			set_character_flag = crs_test_used
+			set_character_flag = ck2test_ruler
 			save_event_target_as = crstest_b2
 		}
 		event_target:crstest_b2 = {

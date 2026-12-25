@@ -70,4 +70,4 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 - `common/event_modifiers/crs_modifiers.txt`: `crs_corsair_raids` (−5% local tax) and the hidden `crs_corsairs_at_large`.
 - `common/opinion_modifiers/crs_opinion_modifiers.txt`: `crs_opinion_backed_corsairs` (−25).
 - `common/on_actions/crs_on_actions.txt`: crs.100 on load; crs.0 in a yearly draw of its own.
-- AI chances also react to the flags `crs_test_option_a` to `_d`, set only by the test hooks `crs_test_pick_*_effect`, which only the in-game tests call (`tests/game/rival_corsairs/`).
+- Options check `crs_test_allows_a` to `_d`, which are always true in play. They let the in-game tests (`tests/game/rival_corsairs/`) leave an AI ruler exactly one option, by giving it a flag with `crs_test_pick_*_effect`.
