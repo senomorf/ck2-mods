@@ -1,3 +1,4 @@
+# Written by tools/gen/joint_fleet_contingent.py: change it there, then run it.
 # fleet_contingent_free: an AI ruler that no test has taken and no contract of either mod binds.
 # Scope: a character.
 fleet_contingent_free = {

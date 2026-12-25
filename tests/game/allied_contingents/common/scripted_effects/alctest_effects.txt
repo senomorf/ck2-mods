@@ -1,3 +1,4 @@
+# Written by tools/gen/allied_contingents_tests.py: change it there, then run it.
 # Effects for the tests of allied_contingents.
 
 # alctest_count_army_effect: alctest_army is about how many men the ruler has in the field: no script can read

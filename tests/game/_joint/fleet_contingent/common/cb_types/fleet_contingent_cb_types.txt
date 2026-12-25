@@ -1,3 +1,4 @@
+# Written by tools/gen/joint_fleet_contingent.py: change it there, then run it.
 # The war of a case that found none to use (events/fleet_contingent_events.txt).
 # Only an event starts it: like vanilla's wars of adventurers (duchy_adventure,
 # vanilla/common/cb_types/00_cb_types.txt) it isn't permanent, so no ruler can choose it. It settles nothing.

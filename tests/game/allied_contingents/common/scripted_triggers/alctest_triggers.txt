@@ -1,3 +1,4 @@
+# Written by tools/gen/allied_contingents_tests.py: change it there, then run it.
 # Triggers for the tests of allied_contingents.
 
 # alctest_men_away_trigger: the ruler's levy is smaller for the men it sent, by any step

@@ -1,3 +1,4 @@
+# Written by tools/gen/allied_contingents_tests.py: change it there, then run it.
 namespace = alctest
 
 # In-game tests for allied_contingents, run by tools/campaign.sh through tools/harness.py
@@ -1681,7 +1682,7 @@ character_event = {
 }
 
 # alctest.11 (day 4): the men are on their way; the march is cut to a month.
-# # alc_mustered: an AI ruler at war may have raised its levies, which would call the men back (case 6).
+# alc_mustered: an AI ruler at war may have raised its levies, which would call the men back (case 6).
 character_event = {
 	id = alctest.11
 	hide_window = yes
@@ -1720,7 +1721,7 @@ character_event = {
 }
 
 # alctest.13 (day 69): S paid H for a month; then H wins the war. Six months and an ally of 5,000 men
-# # are set by hand, so that the reward does not hang on how large a ruler H is.
+# are set by hand, so that the reward does not hang on how large a ruler H is.
 character_event = {
 	id = alctest.13
 	hide_window = yes
@@ -3697,7 +3698,9 @@ character_event = {
 			if = { limit = { is_merchant_republic = yes alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } log = "CK2TEST pass a doge can send men" }
 			if = { limit = { NAND = { is_merchant_republic = yes alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } } log = "CK2TEST fail a doge can send men: [Root.GetBestName] ([Root.GetID])" }
 		}
-		else = { log = "CK2TEST pass a doge can send men: not checked, The Republic is not active" }
+		else = {
+			log = "CK2TEST pass a doge can send men: not checked, The Republic is not active"
+		}
 		save_event_target_as = alc_sender
 		event_target:alctest_h14 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
 		alc_test_pick_b_effect = yes

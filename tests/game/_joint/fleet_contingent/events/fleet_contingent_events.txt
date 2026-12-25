@@ -1,3 +1,4 @@
+# Written by tools/gen/joint_fleet_contingent.py: change it there, then run it.
 namespace = fleet_contingent
 
 # Joint test of Allied Contingents and Allied Fleets (#97; docs/test-pipeline.md, "All mods together"):
