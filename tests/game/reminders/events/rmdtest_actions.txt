@@ -12207,7 +12207,7 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanass"
-		add_character_modifier = { name = assassins_debt duration = -1 } set_variable = { which = assassins_debt value = 50 } join_society = the_assassins if = { limit = { NOT = { any_society_member = { is_society_grandmaster = yes } } } set_society_grandmaster = yes }
+		add_character_modifier = { name = assassins_debt duration = -1 } set_variable = { which = assassins_debt value = 50 } join_society = the_assassins if = { limit = { NOT = { any_society_member = { is_society_grandmaster = yes society_member_of = the_assassins } } } set_society_grandmaster = yes }
 		if = {
 			limit = { rmd_loanass_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanass_fits

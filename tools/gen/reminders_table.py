@@ -1074,7 +1074,7 @@ SETUP = {
     "loanisr": ("religion_group = christian", modifier("borrowed_from_jews_special"), ""),
     "loanrad": ("religion_group = christian", modifier("borrowed_from_radhanites"), ""),
     "loanass": (f"{FREE} religion_group = muslim", modifier("assassins_debt") + " set_variable = { which = assassins_debt value = 50 } "
-                + member("the_assassins") + " if = { limit = { NOT = { any_society_member = { is_society_grandmaster = yes } } } "
+                + member("the_assassins") + " if = { limit = { NOT = { any_society_member = { is_society_grandmaster = yes society_member_of = the_assassins } } } "
                 "set_society_grandmaster = yes }",
                 "set_variable = { which = assassins_debt value = 0 }"),
     "baptism": (f"{INDEPENDENT} is_tribal = yes religion_group = pagan_group is_reformed_religion = no "
