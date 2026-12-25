@@ -9,6 +9,8 @@ namespace = fleet_contingent
 # The mods' own effects run, on the event targets they use in play: alc_sender, alc_host, afl_lender,
 # afl_borrower. The men arrive by a monthly check run by hand (alc_month_effect), so that each case is over
 # within days; if its war ends by itself even so, it starts again, once, with other rulers.
+# When the other tests have taken every ruler at war, two at peace go to war for the case
+# (common/cb_types/fleet_contingent_cb_types.txt).
 # The ships come from rulers with fewer than 50 galleys, which leaves the few great fleets to Allied
 # Fleets' own tests. ck2test_ruler marks the rulers taken.
 # Constructs: tests/game/allied_contingents/events/alctest_events.txt, tests/game/allied_fleets/events/,
@@ -50,7 +52,7 @@ character_event = {
 	}
 }
 
-# Case 1. Finds its rulers: H leads a war; S, at peace, has men and ships, and joins it.
+# Case 1. Finds its war, which H leads. S, at peace, has men and ships, and joins it.
 character_event = {
 	id = fleet_contingent.10
 	hide_window = yes
@@ -63,6 +65,7 @@ character_event = {
 			alc_count_effect = yes
 			afl_count_base_effect = yes
 		}
+		clr_global_flag = fleet_contingent_war_1
 		random_independent_ruler = {
 			limit = {
 				fleet_contingent_free = yes
@@ -85,7 +88,48 @@ character_event = {
 					save_event_target_as = fleet_contingent_e
 				}
 			}
+			set_global_flag = fleet_contingent_war_1
+			character_event = { id = fleet_contingent.19 }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_war_1 } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					fleet_contingent_at_peace = yes
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_l
+				random_independent_ruler = {
+					limit = {
+						fleet_contingent_free = yes
+						fleet_contingent_at_peace = yes
+						is_within_diplo_range = event_target:fleet_contingent_l
+						NOT = { is_allied_with = event_target:fleet_contingent_l }
+						NOT = { has_non_aggression_pact_with = event_target:fleet_contingent_l }
+						NOT = { has_truce = event_target:fleet_contingent_l }
+						NOT = { reverse_has_truce = event_target:fleet_contingent_l }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+					event_target:fleet_contingent_l = {
+						war = { target = event_target:fleet_contingent_e casus_belli = fleet_contingent_war }
+						character_event = { id = fleet_contingent.19 days = 1 }
+					}
+					log = "fleet_contingent: case 1: [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) goes to war with [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID]) for the test"
+				}
+			}
+		}
+	}
+}
+
+# ROOT = L, who leads the war of case 1. S, at peace, has what the case needs, and joins the war.
+character_event = {
+	id = fleet_contingent.19
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		event_target:fleet_contingent_l = { save_event_target_as = fleet_contingent_h }
 		random_independent_ruler = {
 			limit = {
@@ -250,7 +294,7 @@ character_event = {
 	}
 }
 
-# Case 2. Finds its rulers: L leads a war; S, with men, and H, with ships, both at peace, join it.
+# Case 2. Finds its war, which L leads. S, with men, and H, with ships, both at peace, join it.
 character_event = {
 	id = fleet_contingent.20
 	hide_window = yes
@@ -263,6 +307,7 @@ character_event = {
 			alc_count_effect = yes
 			afl_count_base_effect = yes
 		}
+		clr_global_flag = fleet_contingent_war_2
 		random_independent_ruler = {
 			limit = {
 				fleet_contingent_free = yes
@@ -285,7 +330,48 @@ character_event = {
 					save_event_target_as = fleet_contingent_e
 				}
 			}
+			set_global_flag = fleet_contingent_war_2
+			character_event = { id = fleet_contingent.29 }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_war_2 } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					fleet_contingent_at_peace = yes
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_l
+				random_independent_ruler = {
+					limit = {
+						fleet_contingent_free = yes
+						fleet_contingent_at_peace = yes
+						is_within_diplo_range = event_target:fleet_contingent_l
+						NOT = { is_allied_with = event_target:fleet_contingent_l }
+						NOT = { has_non_aggression_pact_with = event_target:fleet_contingent_l }
+						NOT = { has_truce = event_target:fleet_contingent_l }
+						NOT = { reverse_has_truce = event_target:fleet_contingent_l }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+					event_target:fleet_contingent_l = {
+						war = { target = event_target:fleet_contingent_e casus_belli = fleet_contingent_war }
+						character_event = { id = fleet_contingent.29 days = 1 }
+					}
+					log = "fleet_contingent: case 2: [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) goes to war with [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID]) for the test"
+				}
+			}
+		}
+	}
+}
+
+# ROOT = L, who leads the war of case 2. The rulers at peace join the war.
+character_event = {
+	id = fleet_contingent.29
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		random_independent_ruler = {
 			limit = {
 				fleet_contingent_free = yes
@@ -504,7 +590,7 @@ character_event = {
 	}
 }
 
-# Case 3. Finds its rulers, as case 1.
+# Case 3. Finds its war, as case 1.
 character_event = {
 	id = fleet_contingent.30
 	hide_window = yes
@@ -517,6 +603,7 @@ character_event = {
 			alc_count_effect = yes
 			afl_count_base_effect = yes
 		}
+		clr_global_flag = fleet_contingent_war_3
 		random_independent_ruler = {
 			limit = {
 				fleet_contingent_free = yes
@@ -539,7 +626,48 @@ character_event = {
 					save_event_target_as = fleet_contingent_e
 				}
 			}
+			set_global_flag = fleet_contingent_war_3
+			character_event = { id = fleet_contingent.39 }
 		}
+		if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_war_3 } }
+			random_independent_ruler = {
+				limit = {
+					fleet_contingent_free = yes
+					fleet_contingent_at_peace = yes
+				}
+				fleet_contingent_take_effect = yes
+				save_event_target_as = fleet_contingent_l
+				random_independent_ruler = {
+					limit = {
+						fleet_contingent_free = yes
+						fleet_contingent_at_peace = yes
+						is_within_diplo_range = event_target:fleet_contingent_l
+						NOT = { is_allied_with = event_target:fleet_contingent_l }
+						NOT = { has_non_aggression_pact_with = event_target:fleet_contingent_l }
+						NOT = { has_truce = event_target:fleet_contingent_l }
+						NOT = { reverse_has_truce = event_target:fleet_contingent_l }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = fleet_contingent_e
+					event_target:fleet_contingent_l = {
+						war = { target = event_target:fleet_contingent_e casus_belli = fleet_contingent_war }
+						character_event = { id = fleet_contingent.39 days = 1 }
+					}
+					log = "fleet_contingent: case 3: [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) goes to war with [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID]) for the test"
+				}
+			}
+		}
+	}
+}
+
+# ROOT = L, who leads the war of case 3. S, at peace, has what the case needs, and joins the war.
+character_event = {
+	id = fleet_contingent.39
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
 		event_target:fleet_contingent_l = { save_event_target_as = fleet_contingent_h }
 		random_independent_ruler = {
 			limit = {

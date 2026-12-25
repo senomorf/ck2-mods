@@ -11,6 +11,15 @@ gold_contingent_free = {
 	NOT = { has_character_flag = alc_hosting }
 }
 
+# gold_contingent_at_peace: this ruler has 500 men or more, at home, and nobody to answer to. Scope: a character.
+gold_contingent_at_peace = {
+	war = no
+	is_tributary = no
+	is_nomadic = no
+	realm_levies = 500
+	alc_levies_home_trigger = yes
+}
+
 # gold_contingent_men_away: this ruler's levy is cut for the men it sent. Scope: a character.
 gold_contingent_men_away = {
 	OR = {

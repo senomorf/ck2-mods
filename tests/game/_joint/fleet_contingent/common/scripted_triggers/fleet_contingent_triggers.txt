@@ -10,6 +10,15 @@ fleet_contingent_free = {
 	NOT = { has_character_flag = alc_hosting }
 }
 
+# fleet_contingent_at_peace: this ruler has 500 men or more, at home, and nobody to answer to. Scope: a character.
+fleet_contingent_at_peace = {
+	war = no
+	is_tributary = no
+	is_nomadic = no
+	realm_levies = 500
+	alc_levies_home_trigger = yes
+}
+
 # fleet_contingent_ships_away: a holding of this ruler carries Allied Fleets' "Ships away". Scope: a character.
 fleet_contingent_ships_away = {
 	any_demesne_title = {
