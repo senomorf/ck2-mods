@@ -2,7 +2,8 @@
 # with every option's tooltip. As King Svend II of Denmark: the captain's offer (crs.1), the raid
 # (crs.2), the spymaster's finding (crs.4) and the raided ruler's letter (crs.6), one stage for each
 # run of corsair_windows_effects.txt. Each click must reach its option, which the harness logs. It
-# starts from vanilla's first day, 1066.9.15, and stays paused (docs/test-pipeline.md, "UI tests").
+# starts from vanilla's first day, 1066.9.15, and stays paused until the letter has to travel, ten days
+# (docs/test-pipeline.md, "UI tests").
 # By hand, on the box:
 #   tools/box-run.sh env CAMPAIGN_CACHE=/tmp/ck2-cache tools/campaign.sh --ui rival_corsairs corsair_windows
 launch -startgame -start_save=%SAVE%
@@ -85,8 +86,8 @@ clicktext 5 Let every court know what he has done.
 until 20 CK2TEST chose crs.4 EVTOPTB_crs_4 root=101515
 wait 3
 
-# Stage 4, a demand reaches Svend as the backer: the damages shown must equal the offer's price (shot
-# demand_a). Pay.
+# Stage 4, King Stenkil's demand reaches Svend as the backer, ten days after it was sent. Stenkil must
+# have signed it, and the damages shown must equal the offer's price (shot demand_a). Pay.
 focus
 key grave
 wait 3
@@ -94,8 +95,14 @@ type run ck2test_effects.txt
 key Return
 wait 3
 until 10 uitest: stage 4
+type game_paused false # an event window pauses the game again (seen in allied_fleets' ai_asks_player)
+key Return
+wait 2
 key grave
+until 20 CK2TEST chose crs.4 EVTOPTA_crs_4 root=100522
+until 120 CK2TEST fired crs.6 root=101515
 seetext 15 Pay, and recall them.
+seetext 5 King Stenkil of Sweden     # the signature
 shot demand
 movetext 5 Pay, and recall them.
 seetext 10 The corsairs leave his coast.

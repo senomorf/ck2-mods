@@ -49,13 +49,16 @@ else_if = {
 	log = "uitest: stage 3"
 }
 else_if = {
-	# Stage 4: Stenkil's demand reaches Svend, now the backer (crs.6; FROM = Stenkil).
+	# Stage 4: Svend is the backer. Stenkil's spymaster names him (crs.4), Stenkil demands, and the letter
+	# (crs.6) arrives in ten days. Sent by crs.4 as in play, since the letter's sender is FROM: a crs.6
+	# fired from this file came signed by Svend himself (run 51681027873).
 	limit = { character = 101515 }
 	save_event_target_as = crs_backer
 	random_independent_ruler = {
 		limit = { character = 100522 }
 		save_event_target_as = crs_victim
-		event_target:crs_backer = { letter_event = { id = crs.6 } }
+		crs_test_pick_a_effect = yes
+		character_event = { id = crs.4 }
 	}
 	log = "uitest: stage 4"
 }
