@@ -36,10 +36,9 @@ Keep it under ten steps and each expectation observable on screen.
 
 ### DLC and multiplayer
 
-CI hosts no multiplayer game. It has DLC only when the campaign job lands on the runner with the
-owner's offline Steam (`docs/dlc-testing.md`): its report then says `DLC active: 16 of 16`. The other
-runner and the live test box load no DLC: a save that needs one is refused, and Multiplayer is
-greyed out (#21 item 10).
+CI hosts no multiplayer game. It has DLC only in a campaign or soak run started by hand with the input
+`dlc` (`docs/dlc-testing.md`): its report then says `DLC active: 16 of 16`. Every other run and the live
+test box load no DLC: a save that needs one is refused, and Multiplayer is greyed out (#21 item 10).
 
 - **DLC.** List what the change does differently with a DLC: a trigger like `has_dlc`, content
   gated by a DLC's game rule or mechanic (societies, artifacts, Conclave council), or vanilla files
@@ -57,4 +56,4 @@ greyed out (#21 item 10).
 1. If the user sent an error.log (an upload or pasted text), run `python3 tools/errorlog.py <file> <folder>`.
 2. Map each line to a file and construct; check the syntax with the `ck2-syntax` skill before changing it.
 3. Fix, lint, push, and post a new, shorter test list for only what changed.
-4. Record anything the test confirmed in `docs/ck2-notes.md` with "confirmed in game, <date>, CK2 <version>".
+4. Record anything the test confirmed on its page of `docs/ck2-notes.md` with "confirmed in game, <date>, CK2 <version>".
