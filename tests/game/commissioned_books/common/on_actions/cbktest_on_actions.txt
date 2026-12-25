@@ -5,3 +5,8 @@ on_startup = {
 		cbktest.1
 	}
 }
+on_death = {
+	events = {
+		cbktest.84
+	}
+}

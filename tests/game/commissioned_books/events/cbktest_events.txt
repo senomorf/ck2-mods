@@ -13,7 +13,7 @@ namespace = cbktest
 #   cbktest.55-57   the same for a copy
 #   cbktest.60-62   the conditions of the two targeted decisions, where the patron is FROM
 #   cbktest.70-73   every price, copy, work and the odds (cbktest_gen_effects.txt), and which works count
-#   cbktest.80-83   whether the game clears an author away, at a court or with a dead patron
+#   cbktest.80-84   whether the game clears an author away, at a court or with a dead patron
 #   cbktest.90      the end
 # Constructs: random_independent_ruler with save_event_target_as (allied_fleets' tests), death
 # (vanilla/events/jd_CB_events.txt). The bad opinions given here stay: one can't be given and taken back
@@ -71,8 +71,8 @@ character_event = {
 			save_event_target_as = cbktest_lender_2
 		}
 		# The third patron's heir rules already, if there is such a pair: then the dead patron's court ends
-		# with them (campaign run 51747346317).
-		random_independent_ruler = {
+		# with them (campaign run 51747346317, cbk.21).
+		random_playable_ruler = {
 			limit = {
 				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
 				higher_tier_than = COUNT current_heir = { is_ruler = yes ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
@@ -818,6 +818,8 @@ character_event = {
 		event_target:cbktest_writer = { character_event = { id = cbktest.82 days = 330 } }
 		cbktest_make_writer_effect = yes
 		event_target:cbktest_writer = {
+			set_character_flag = cbktest_author
+			add_character_modifier = { name = cbk_at_work duration = 1500 }
 			cbk_protect_author_effect = yes
 			character_event = { id = cbktest.81 days = 330 }
 		}
@@ -846,6 +848,25 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = { log = "cbktest: a scholar without an order outlives the patron's court" }
+}
+
+# cbktest.84: one of cbktest.80's authors dies, from on_death; what of tells whether the game cleared them
+# away. ROOT: the author.
+character_event = {
+	id = cbktest.84
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = cbktest_author }
+
+	immediate = {
+		log = "cbktest: an author dies, [Root.GetBestName] ([Root.GetID])"
+		if = { limit = { death_reason = death_natural } log = "cbktest: [Root.GetID] died a natural death" }
+		if = { limit = { death_reason = death_poor_health } log = "cbktest: [Root.GetID] died of poor health" }
+		if = { limit = { death_reason = death_vanished } log = "cbktest: [Root.GetID] vanished" }
+		if = { limit = { death_reason = death_missing } log = "cbktest: [Root.GetID] went missing" }
+		host = { log = "cbktest: [Root.GetID] was at the court of [This.GetBestName] ([This.GetID])" }
+	}
 }
 
 # cbktest.60: the conditions of cbk_copy_book. ROOT: the lender, FROM: the second patron.

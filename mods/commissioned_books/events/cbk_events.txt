@@ -5,7 +5,7 @@ namespace = cbk
 #   cbk.6      ordering a copy: the book
 #   cbk.9-13   a new work on its way: the author's letter, the author's death, the delivery
 #   cbk.14-17  a copy: the letter to an owner who is a player, the answers, the delivery
-#   cbk.20     the patron's death
+#   cbk.20-21  the patron's death, and that of a ruler with an author at court
 # An event window shows four options at most (docs/ck2-notes.md), hence the pages. The menus open for
 # players only; the variables cbk_pick_N in ai_chance let the in-game tests, where every character is
 # AI, walk through them (tests/game/commissioned_books/). Patterns: `desc` and `name` with a trigger,
@@ -543,4 +543,29 @@ character_event = {
 	}
 
 	immediate = { cbk_pass_order_effect = yes }
+}
+
+# cbk.21: a ruler dies whose heir already has a court elsewhere. The dead ruler's court ends, and the game
+# removes its lesser courtiers within a day, even those kept from pruning (docs/ck2-notes.md); an author at
+# work there moves to the heir's court instead. Pattern for the move: vanilla/events/, `move_character =
+# event_target:new_court`. ROOT: the dying ruler, from on_death, before the succession.
+character_event = {
+	id = cbk.21
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		current_heir = { is_ruler = yes }
+		any_courtier = { has_character_modifier = cbk_at_work }
+	}
+
+	immediate = {
+		current_heir = { save_event_target_as = cbk_new_host }
+		any_courtier = {
+			limit = { has_character_modifier = cbk_at_work }
+			move_character = event_target:cbk_new_host
+			log = "cbk: the author [This.GetBestName] ([This.GetID]) goes from the court of [Root.GetBestName] ([Root.GetID]) to that of [cbk_new_host.GetBestName] ([cbk_new_host.GetID])"
+		}
+	}
 }

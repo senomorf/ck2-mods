@@ -90,7 +90,8 @@ The owner asked for new works and copies together, with a share for the book's o
 - Copies keep the conditions of their book: a copy that works only for a religion or culture does nothing for others.
 - A few titles in the base game are made from the reader's name or government, and so are their copies'.
 - If an author changes court after taking the order, nothing changes: the book still comes.
-- The game quietly removes lesser courtiers from other rulers' large courts, and when a ruler dies. An author would vanish with them, and your money would buy a pupil's work. So the mod marks an author at another ruler's court, and any author whose patron dies, as someone the game keeps. The mark can't be taken off: should such an author join your court later, you can't ask them to leave.
+- The game quietly removes older, lesser courtiers from computer-played rulers' large courts: in a test, all ten scholars placed at such courts were gone within a year. Your author would vanish with them, and your money would buy a pupil's work. So the mod marks an author at such a court as someone the game keeps. The mark can't be taken off: should that author join your court later, you can't ask them to leave.
+- When a ruler dies and the heir already rules elsewhere, the dead ruler's court ends and its lesser courtiers vanish. An author at work there moves to the heir's court instead.
 - The search looks through every character in your realm when you pick a subject. [Unverified] A very large realm may pause for a moment.
 
 ## Save and multiplayer
@@ -105,7 +106,7 @@ New files only; no base game file is replaced. Existing saves should load with i
 | `events/cbk_events.txt` | The menus, letters, checks and deliveries (list at the top) |
 | `common/scripted_triggers/cbk_triggers.txt` | Who may order, write and lend |
 | `common/scripted_effects/cbk_effects.txt` | The steps of an order, and what state it keeps |
-| `common/on_actions/cbk_on_actions.txt` | A patron's death |
+| `common/on_actions/cbk_on_actions.txt` | The death of a patron, or of a ruler with an author at court |
 | `common/event_modifiers/cbk_modifiers.txt` | The marks for a book on order |
 | `cbk_gen_*` in `common/` and `localisation/` | Books, prices, odds and searches, written by `tools/gen/commissioned_books.py` from its tables |
 

@@ -49,12 +49,11 @@ cbk_recall_author_effect = {
 	persistent_event_target:cbk_writer = { save_event_target_as = cbk_author }
 }
 
-# Keep an author from being cleared away. The game removes lesser courtiers: each month at AI courts of
-# more than ten, from age 40 (COURT_PRUNE_SIZE, vanilla/common/defines.lua), and "non-important
-# courtiers" on a character's death (vanilla/ChangeLog.txt). It can't be undone, and a courtier so marked
-# can't be asked to leave (can_be_asked_to_leave_court_trigger, vanilla/common/scripted_triggers/
-# 00_scripted_triggers.txt), so an author at a player's court is marked only when the patron dies.
-# Scope: the author.
+# Keep an author from being cleared away. Each month the game removes lesser courtiers from AI courts of
+# more than ten, from age 40 (COURT_PRUNE_SIZE, vanilla/common/defines.lua; docs/ck2-notes.md). It can't
+# be undone, and a courtier so marked can't be asked to leave (can_be_asked_to_leave_court_trigger,
+# vanilla/common/scripted_triggers/00_scripted_triggers.txt), so an author at a player's court, which the
+# game leaves alone, is not marked. Scope: the author.
 cbk_protect_author_effect = {
 	if = {
 		limit = { is_alive = yes is_ruler = no }
@@ -185,10 +184,6 @@ cbk_close_order_effect = {
 # variables set_variable copies (docs/ck2-notes.md). Scope and ROOT: the dying patron.
 cbk_pass_order_effect = {
 	cbk_recall_author_effect = yes
-	if = {
-		limit = { has_character_modifier = cbk_new_work_ordered }
-		event_target:cbk_author = { cbk_protect_author_effect = yes }
-	}
 	current_heir = {
 		if = {
 			limit = {
