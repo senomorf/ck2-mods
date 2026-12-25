@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reminders_table import ACTIONS, CATS, SETUP  # noqa: E402
+from reminders_table import ACTIONS, AT_WAR, CATS, SETUP, UNTESTED  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 MOD = REPO / "mods" / "reminders"
@@ -443,6 +443,19 @@ RICH, UNRICH = purse(6000, 3000), purse(-6000, -3000)
 POOR, UNPOOR = purse(-20000, -3000), purse(20000, 3000)
 
 
+LEADS_A_SIDE = """
+	trigger = {
+		NOT = { has_global_flag = rmdtest_KEY_today }
+		any_war = {
+			OR = {
+				any_defender = { character = ROOT is_primary_war_defender = yes }
+				any_attacker = { character = ROOT is_primary_war_attacker = yes }
+			}
+		}
+	}
+"""
+
+
 def check_or_skip(name, sure, limit, why):
     """check(), only where `sure` holds: elsewhere the check could not fail, and says so."""
     who = "[Root.GetBestName] ([Root.GetID])"
@@ -563,7 +576,8 @@ character_event = {
     s += [action_test(a) for a in ACTIONS]
     s.append("""
 # rmdtest.7, four times in the first days: an action no ruler could take is tried on a ruler made to fit it
-# (SETUP in the table), one ruler for each, a vassal if it may be one, until one of them could take it. Each
+# (SETUP in the table), one ruler for each, a vassal if it may be one, until one of them could take it; and
+# once a month those that fit but were out of season (rmdtest_week_over is set in rmdtest.9). Each
 # is put back at once and marked by no flag: a Christian count left heathen among Christians would draw wars
 # into a game that other mods' tests share, and the independent rulers are few.
 character_event = {
@@ -575,9 +589,18 @@ character_event = {
 """)
     for a in ACTIONS:
         if a.key in SETUP:
-            who_may = " ".join(["age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler }", SETUP[a.key][0]]).strip()
+            who_may = " ".join(["age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler }",
+                                *([] if AT_WAR in SETUP[a.key][0] else ["war = no"]), SETUP[a.key][0]]).strip()
             vassal = "" if "independent" in who_may else "\t\t\t\tpreferred_limit = { independent = no }\n"
-            s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key}_ready }} }}\n\t\t\trandom_playable_ruler = {{\n"
+            which = "random_playable_ruler"
+            if AT_WAR in who_may:
+                # Only an event, whose ROOT is the ruler, can tell whether they lead a side: ask each in
+                # turn, until one has been tried today, and nobody twice.
+                which, vassal = "any_playable_ruler", ""
+                who_may = f"NOT = {{ has_character_flag = rmdtest_{a.key}_tried }} {who_may}"
+            s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key}_ready }} OR = {{ has_global_flag = rmdtest_{a.key}_fits NOT = {{ has_global_flag = rmdtest_week_over }} }} }}\n"
+                     + (f"\t\t\tclr_global_flag = rmdtest_{a.key}_today\n" if AT_WAR in who_may else "")
+                     + f"\t\t\t{which} = {{\n"
                      f"\t\t\t\tlimit = {{ {who_may} }}\n{vassal}"
                      f"\t\t\t\tcharacter_event = {{ id = rmdtest.{a.id + 200} }}\n\t\t\t}}\n\t\t}}\n")
     s.append("\t}\n}\n")
@@ -585,15 +608,17 @@ character_event = {
         if a.key in SETUP:
             _, effects_on, undo = SETUP[a.key]
             effects_on, undo = with_undo(effects_on, undo)
+            today = (f"\t\tset_global_flag = rmdtest_{a.key}_today\n\t\tset_character_flag = rmdtest_{a.key}_tried\n"
+                     if AT_WAR in SETUP[a.key][0] else "")
             s.append(f"""
 # {a.name}: made to fit
 character_event = {{
 	id = rmdtest.{a.id + 200}
 	hide_window = yes
 	is_triggered_only = yes
-
+{LEADS_A_SIDE.replace("KEY", a.key) if AT_WAR in SETUP[a.key][0] else ""}
 	immediate = {{
-		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for {a.key}"
+{today}		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for {a.key}"
 		{effects_on}
 		if = {{
 			limit = {{ rmd_{a.key}_relevant_trigger = yes }}
@@ -614,7 +639,7 @@ character_event = {
 """)
     for a in ACTIONS:
         s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key}_fits }} }}\n\t\t\trmd_check_{a.key}_effect = yes\n"
-                 + "".join(f'\t\t\tlog = "CK2TEST pass {n}: not checked, no ruler fits"\n' for n in test_names(a)) + "\t\t}\n")
+                 + "".join(f'\t\t\tlog = "CK2TEST pass {n}: not checked, {UNTESTED.get(a.key, 'no ruler fits')}"\n' for n in test_names(a)) + "\t\t}\n")
     s.append("""	}
 }
 
