@@ -1,9 +1,9 @@
 # UI test (#72): what Find Characters' Save Filters keeps. As King Svend II of Denmark, type "sought"
 # in the search box, look for women only and save both to a slot. Then reset, type "quick" instead (the
-# reset leaves the text) and load the slot: the box shows "sought" if a slot keeps the text, "quick" if
-# not, and Gender reads Women again. The README says what came back. All places but the texts are the
-# game's own window (1280x720). It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md,
-# "UI tests"). By hand, on the box:
+# reset leaves the text) and load the slot: Gender reads Women again, and the box still "quick", since a
+# slot does not keep the text (run 51741517420, docs/ck2-notes.md). It only takes screenshots. All places
+# but the texts are the game's own window (1280x720). It starts from vanilla's first day, 1066.9.15
+# (docs/test-pipeline.md, "UI tests"). By hand, on the box:
 #   tools/box-run.sh tools/campaign.sh --ui character_search save_filters
 launch -startgame -start_save=%SAVE%
 until 300 Launching SINGLEPLAYER-game
