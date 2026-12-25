@@ -34,6 +34,7 @@ character_event = {
 
 	immediate = {
 		set_global_flag = fleet_contingent_started
+		add_trait = immortal # it runs the cases (pattern: vanilla/events/rip_eternal_life_events.txt)
 		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events run the cases
 		character_event = { id = fleet_contingent.10 days = 3 }
 		character_event = { id = fleet_contingent.20 days = 3 }

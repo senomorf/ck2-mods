@@ -407,6 +407,7 @@ NOT = { has_global_flag = alc_test_started }""",
 )
 def _():
     t.w("""set_global_flag = alc_test_started
+add_trait = immortal # it runs the cases (pattern: vanilla/events/rip_eternal_life_events.txt)
 set_character_flag = ck2test_ruler # no other mod's test may end this ruler, whose events run the cases
 character_event = { id = alctest.3 days = 2 }
 character_event = { id = alctest.5 days = 3 }
