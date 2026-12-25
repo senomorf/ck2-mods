@@ -57,6 +57,7 @@ character_event = {
 				NOT = { check_variable = { which = afl_base value = 50 } }
 			}
 			set_character_flag = ck2test_ruler
+			add_trait = immortal # holds the case's later events
 			save_event_target_as = afl_lender
 		}
 		random_independent_ruler = {
@@ -66,11 +67,15 @@ character_event = {
 				is_within_diplo_range = event_target:afl_lender
 			}
 			set_character_flag = ck2test_ruler
+			add_trait = immortal # holds the charter's monthly check (afl.20)
 			save_event_target_as = afl_borrower
 		}
 		event_target:afl_lender = {
 			character_event = { id = corsair_charter.11 }
 		}
+		# The rest runs on L's events, so the ruler who started the case is free again.
+		remove_trait = immortal
+		clr_character_flag = ck2test_ruler
 	}
 }
 
@@ -144,7 +149,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { corsair_charter_raided = yes } log = "CK2TEST pass corsairs raid a ruler whose ships are hired out" }
+		if = { limit = { corsair_charter_raided = yes } set_character_flag = corsair_charter_was_raided log = "CK2TEST pass corsairs raid a ruler whose ships are hired out" }
 		else = { log = "CK2TEST fail corsairs raid a ruler whose ships are hired out: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
 		if = { limit = { corsair_charter_runs = yes } log = "CK2TEST pass a raid leaves the lender's charter alone" }
 		else = { log = "CK2TEST fail a raid leaves the lender's charter alone: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
@@ -178,7 +183,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { corsair_charter_quiet = yes } log = "CK2TEST pass a ruler whose ships are hired out can hunt corsairs down" }
+		if = { limit = { corsair_charter_quiet = yes has_character_flag = corsair_charter_was_raided } log = "CK2TEST pass a ruler whose ships are hired out can hunt corsairs down" }
 		else = { log = "CK2TEST fail a ruler whose ships are hired out can hunt corsairs down: [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
 		if = { limit = { corsair_charter_runs = yes event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 2 } } } log = "CK2TEST pass the end of a raid leaves the ships away" }
 		else = { log = "CK2TEST fail the end of a raid leaves the ships away: [afl_borrower.afl_months.GetValue] months, [afl_lender.GetBestName] ([afl_lender.GetID]) and [afl_borrower.GetBestName] ([afl_borrower.GetID])" }
@@ -207,6 +212,15 @@ character_event = {
 		crs_test_pick_none_effect = yes
 		event_target:corsair_charter_b = {
 			crs_test_pick_none_effect = yes
+		}
+		remove_trait = immortal
+		clr_character_flag = ck2test_ruler
+		event_target:afl_borrower = {
+			remove_trait = immortal
+			clr_character_flag = ck2test_ruler
+		}
+		event_target:corsair_charter_b = {
+			clr_character_flag = ck2test_ruler
 		}
 		log = "CK2TEST done"
 	}
