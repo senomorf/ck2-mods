@@ -13,7 +13,7 @@ Before any script, the owner gets one page: the history behind the idea, how the
    - What the mod adds, fixes or improves, in player terms, and why: the problem and the history behind it.
    - How it works, in a few plain sentences for a player who doesn't know CK2's internals.
    - Balance choices and their reasons; caveats, limits and DLC needed.
-   - What must hold: a table of at most ten promises and the check that goes red for each ("nothing yet" at first).
+   - What must hold: a table of at most ten promises and for each the check that goes red and what it misses ("nothing yet" at first).
    - Files it adds and any vanilla file it overrides (ideally none).
    - Save compatibility: does it load into an existing save? Why.
    - Multiplayer: all players need the same version; checksum changes.
