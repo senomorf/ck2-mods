@@ -76,7 +76,8 @@ a sign-in or a refresh, which the owner starts.
 To test DLC, start the campaign workflow by hand with `dlc` on: it waits for a runner that has them
 (label `ck2-dlc`), and `mods` keeps it short. Any other job lands on whichever runner is free and has no
 DLC, so write in-game tests that hold both with and without DLC: check `has_dlc`, and report "not checked"
-when it is off (`tests/game/carousing_invites` does). A UI test says which DLC it needs with a
+when it is off (`CK2TEST pass <name>: not checked, <why>`, as in `tests/game/carousing_invites`; the report
+lists it apart from the passes). A UI test says which DLC it needs with a
 `dlc NAME` step (`docs/test-pipeline.md`, UI tests).
 
 To check only that the game still counts the DLC, for example after a repair of that Steam, turn on

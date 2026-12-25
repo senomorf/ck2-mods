@@ -372,7 +372,9 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
 - **What the run can't show:** a decision's button and tooltips, since the run has no player
   (a UI test can: "UI tests" below), and multiplayer. Those stay in
   the owner's `test-round` checklist. DLC content runs only in a run started with `dlc`, so a check
-  on it needs a "not checked" branch for the others (`docs/dlc-testing.md`).
+  on it needs a "not checked" branch for the others (`docs/dlc-testing.md`). The same goes for a check that
+  finds no ruler to try it on: `CK2TEST pass <name>: not checked, <why>` is listed with its reason, and is no
+  pass.
 
 ### Trying effects by hand
 
