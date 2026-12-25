@@ -13,9 +13,7 @@ targeted_decisions = {
 		ai = no
 
 		from_potential = {
-			is_playable = yes
-			is_nomadic = no # a horde's men are no levy, so alc_men_away_effect could not take them
-			war = yes
+			alc_may_send_trigger = yes # common/scripted_triggers/alc_triggers.txt
 		}
 		potential = {
 			is_landed = yes

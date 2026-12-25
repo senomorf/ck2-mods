@@ -10,6 +10,14 @@
 # value of `wealth` (vanilla/ChangeLog.txt: "Most effects and triggers that take a number can now
 # take a variable name").
 
+# alc_may_send_trigger: a ruler who can send men at all. Not a nomad: a horde's men are no levy, so
+# alc_men_away_effect could not take them. Scope: the ruler sending men.
+alc_may_send_trigger = {
+	is_playable = yes
+	is_nomadic = no
+	war = yes
+}
+
 # alc_war_partner_trigger: the two are on the same side of a war. For a targeted decision.
 # ROOT: the ally; FROM: the ruler sending men.
 alc_war_partner_trigger = {
