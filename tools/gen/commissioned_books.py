@@ -198,10 +198,14 @@ def paid(pay: str, to: str, setup: str) -> str:
     return out
 
 
-def between(var: str, share: float) -> str:
-    """A price's own limits, half a coin apart for rounding."""
-    return (f"check_variable = {{ which = {var} value = {num(round(50 * share - 0.5, 2))} }} "
-            f"NOT = {{ check_variable = {{ which = {var} value = {num(round(1000 * share + 0.5, 2))} }} }}")
+def share_of_income(share: float) -> tuple[str, str]:
+    """Script and condition: what was paid is this share of the income the game itself gives (read once,
+    held between the price's limits), to within half a coin: a transfer moves whole tenths of a coin."""
+    fx = (f"\tset_variable = {{ which = global_cbktest_price which = global_cbktest_income }}\n"
+          f"\tmultiply_variable = {{ which = global_cbktest_price value = {num(share)} }}\n"
+          "\tsubtract_variable = { which = global_cbktest_price which = global_cbktest_paid }\n")
+    return fx, ("check_variable = { which = global_cbktest_price value = -0.5 } "
+                "NOT = { check_variable = { which = global_cbktest_price value = 0.5 } }")
 
 
 def near(limit: int = 1) -> str:
@@ -222,7 +226,8 @@ def ratio(share_paid: float, share_got: float) -> tuple[str, str]:
 
 def write_tests(copies: list[tuple[int, str, str, int]]) -> None:
     """Test effects that go through the tables: every price, every copy, every work, the odds."""
-    seen = "paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]"
+    seen = ("income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], "
+            "got [global_cbktest_got.GetValue]")
     off = seen + ", off by [global_cbktest_off.GetValue]"
     fx = [HEAD + """
 # In-game test effects for commissioned_books (tests/game/commissioned_books/events/) that go through
@@ -231,26 +236,35 @@ def write_tests(copies: list[tuple[int, str, str, int]]) -> None:
 # (vanilla/events/LT_wonder_flavor_events.txt), destroy_artifact (vanilla/events/HF_battle_events.txt).
 
 # Every price: the patron pays it, and the author or the book's owner gets their share of it.
+# The income is the game's own yearly_income, held between 50 and 1000 as the prices are; a line says when
+# it lies between, since a wrong share shows only then (log_checks.txt).
 # Scope and ROOT: a rich patron. event_target:cbktest_dummy: a character with no gold of their own.
 cbktest_prices_effect = {
+	export_to_variable = { which = global_cbktest_income value = yearly_income }
+	if = { limit = { check_variable = { which = global_cbktest_income value = 50 } NOT = { check_variable = { which = global_cbktest_income value = 1000 } } } log = "cbktest: prices checked on an income between the limits, [global_cbktest_income.GetValue]" }
+	if = { limit = { NOT = { check_variable = { which = global_cbktest_income value = 50 } } } set_variable = { which = global_cbktest_income value = 50 } }
+	if = { limit = { check_variable = { which = global_cbktest_income value = 1000 } } set_variable = { which = global_cbktest_income value = 1000 } }
 """]
     author = "\tevent_target:cbktest_dummy = { save_event_target_as = cbk_author }\n"
     for g, fee in FEES.items():
         total = MATERIALS + fee
         fx.append(paid("cbk_pay_work_effect", "event_target:cbk_author", (author if g == 1 else "") + f"\tset_variable = {{ which = cbk_grade value = {g} }}\n"))
         extra, close = ratio(total, fee)
-        fx.append(extra + check(f"a work by an author of grade {g} costs {num(total)} of a year's income, {num(fee)} of it the author's",
-                                f"{between('global_cbktest_paid', total)} {close}", off))
+        priced, right = share_of_income(total)
+        fx.append(priced + extra + check(f"a work by an author of grade {g} costs {num(total)} of a year's income, {num(fee)} of it the author's",
+                                f"{right} {close}", off))
     fx.append(paid("cbk_pay_extra_effect", "event_target:cbk_author", ""))
-    fx.append(check(f"the author's request costs {num(EXTRA)} of a year's income", between("global_cbktest_paid", EXTRA), seen))
+    priced, right = share_of_income(EXTRA)
+    fx.append(priced + check(f"the author's request costs {num(EXTRA)} of a year's income", right, seen))
     for q, share in COPY.items():
         give = f"add_artifact = cbk_war_{q} new_artifact = {{ save_event_target_as = cbk_book }}"
         lose = "event_target:cbk_book = { destroy_artifact = yes }"
         fx.append(paid("cbk_pay_copy_effect", "event_target:cbk_owner",
                        f"\tevent_target:cbktest_dummy = {{ save_event_target_as = cbk_owner {give} }}\n"))
         extra, close = ratio(share, share * OWNER_SHARE)
-        fx.append(extra + check(f"a copy of a book of quality {q} costs {num(share)} of a year's income, a quarter of it the owner's",
-                                f"{between('global_cbktest_paid', share)} {close}", off))
+        priced, right = share_of_income(share)
+        fx.append(priced + extra + check(f"a copy of a book of quality {q} costs {num(share)} of a year's income, a quarter of it the owner's",
+                                f"{right} {close}", off))
         fx.append(f"\tset_variable = {{ which = global_cbktest_full which = global_cbktest_paid }}\n\tevent_target:cbktest_dummy = {{ {lose} }}\n")
         fx.append(paid("cbk_pay_copy_effect", "event_target:cbktest_dummy", f"\tsave_event_target_as = cbk_owner\n\t{give}\n"))
         fx.append("\tset_variable = { which = global_cbktest_off which = global_cbktest_full }\n"

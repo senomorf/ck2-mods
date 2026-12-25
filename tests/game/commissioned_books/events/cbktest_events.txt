@@ -38,13 +38,67 @@ character_event = {
 
 	immediate = {
 		set_global_flag = cbk_test_started
+		# The third patron's heir rules already, if there is such a pair: then the dead patron's court ends
+		# with them (campaign run 51747346317, cbk.21). Two independent rulers first: when a prince of Hungary
+		# followed another, scholars nobody moved lived on too (run 51763281691), so that pair tells less.
+		random_independent_ruler = {
+			limit = {
+				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+				higher_tier_than = COUNT current_heir = { is_ruler = yes independent = yes ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = cbktest_p3
+			current_heir = { set_character_flag = ck2test_ruler }
+			ROOT = { set_character_flag = cbktest_ruling_heir }
+			log = "cbktest: the third patron's heir is an independent ruler too"
+		}
+		if = {
+			limit = { NOT = { has_character_flag = cbktest_ruling_heir } }
+			random_playable_ruler = {
+				limit = {
+					is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+					higher_tier_than = COUNT current_heir = { is_ruler = yes ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = cbktest_p3
+				current_heir = { set_character_flag = ck2test_ruler }
+				ROOT = { set_character_flag = cbktest_ruling_heir }
+			}
+		}
+		if = {
+			limit = { NOT = { has_character_flag = cbktest_ruling_heir } }
+			random_independent_ruler = {
+				limit = {
+					is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+					higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = cbktest_p3
+				current_heir = { set_character_flag = ck2test_ruler }
+			}
+		}
+		# The first patron pays every price (cbktest_prices_effect), so rather one whose income lies between
+		# the prices' limits.
 		random_independent_ruler = {
 			limit = {
 				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
 				higher_tier_than = DUKE any_vassal = { count = 3 is_adult = yes higher_tier_than = BARON war = no }
+				yearly_income = 60 NOT = { yearly_income = 900 }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p1
+			ROOT = { set_character_flag = cbktest_payer }
+		}
+		if = {
+			limit = { NOT = { has_character_flag = cbktest_payer } }
+			random_independent_ruler = {
+				limit = {
+					is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+					higher_tier_than = DUKE any_vassal = { count = 3 is_adult = yes higher_tier_than = BARON war = no }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = cbktest_p1
+			}
 		}
 		random_independent_ruler = {
 			limit = {
@@ -69,30 +123,6 @@ character_event = {
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_lender_2
-		}
-		# The third patron's heir rules already, if there is such a pair: then the dead patron's court ends
-		# with them (campaign run 51747346317, cbk.21).
-		random_playable_ruler = {
-			limit = {
-				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
-				higher_tier_than = COUNT current_heir = { is_ruler = yes ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
-			}
-			set_character_flag = ck2test_ruler
-			save_event_target_as = cbktest_p3
-			current_heir = { set_character_flag = ck2test_ruler }
-			ROOT = { set_character_flag = cbktest_ruling_heir }
-		}
-		if = {
-			limit = { NOT = { has_character_flag = cbktest_ruling_heir } }
-			random_independent_ruler = {
-				limit = {
-					is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
-					higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
-				}
-				set_character_flag = ck2test_ruler
-				save_event_target_as = cbktest_p3
-				current_heir = { set_character_flag = ck2test_ruler }
-			}
 		}
 		random_independent_ruler = {
 			limit = {
@@ -223,6 +253,8 @@ character_event = {
 		if = { limit = { NAND = { has_character_modifier = cbk_new_work_ordered is_variable_equal = { which = cbk_subject value = 1 } is_variable_equal = { which = cbk_grade value = 3 } persistent_event_target:cbk_writer = { character = event_target:cbktest_scholar } } } log = "CK2TEST fail a new work is ordered through the menu: subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue], [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { event_target:cbktest_scholar = { has_character_modifier = cbk_at_work has_character_flag = cbk_wrote_war NOT = { cbk_author_trigger = yes } } } log = "CK2TEST pass the author is at work and writes on the subject once" }
 		if = { limit = { NAND = { event_target:cbktest_scholar = { has_character_modifier = cbk_at_work has_character_flag = cbk_wrote_war NOT = { cbk_author_trigger = yes } } } } log = "CK2TEST fail the author is at work and writes on the subject once: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { event_target:cbktest_scholar = { is_immune_to_pruning = yes } } log = "CK2TEST pass the game keeps an author whose patron is an AI ruler" }
+		if = { limit = { NAND = { event_target:cbktest_scholar = { is_immune_to_pruning = yes } } } log = "CK2TEST fail the game keeps an author whose patron is an AI ruler: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { event_target:cbktest_scholar = { wealth = 34 } } log = "CK2TEST pass the author has the fee" }
 		if = { limit = { NAND = { event_target:cbktest_scholar = { wealth = 34 } } } log = "CK2TEST fail the author has the fee: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { NOT = { cbk_free_to_order_trigger = yes } } log = "CK2TEST pass a patron with a book on order can't order another" }
@@ -511,6 +543,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		if = { limit = { NOT = { cbk_free_to_order_trigger = yes } } log = "CK2TEST pass a patron with a copy on order can't order another" }
+		if = { limit = { NAND = { NOT = { cbk_free_to_order_trigger = yes } } } log = "CK2TEST fail a patron with a copy on order can't order another: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { has_character_modifier = cbk_copy_ordered is_variable_equal = { which = cbk_copy value = 4 } } log = "CK2TEST pass the best book of a library comes first" }
 		if = { limit = { NAND = { has_character_modifier = cbk_copy_ordered is_variable_equal = { which = cbk_copy value = 4 } } } log = "CK2TEST fail the best book of a library comes first: copy number [Root.cbk_copy.GetValue]" }
 		character_event = { id = cbk.15 }

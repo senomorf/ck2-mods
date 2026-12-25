@@ -6,8 +6,14 @@
 # (vanilla/events/LT_wonder_flavor_events.txt), destroy_artifact (vanilla/events/HF_battle_events.txt).
 
 # Every price: the patron pays it, and the author or the book's owner gets their share of it.
+# The income is the game's own yearly_income, held between 50 and 1000 as the prices are; a line says when
+# it lies between, since a wrong share shows only then (log_checks.txt).
 # Scope and ROOT: a rich patron. event_target:cbktest_dummy: a character with no gold of their own.
 cbktest_prices_effect = {
+	export_to_variable = { which = global_cbktest_income value = yearly_income }
+	if = { limit = { check_variable = { which = global_cbktest_income value = 50 } NOT = { check_variable = { which = global_cbktest_income value = 1000 } } } log = "cbktest: prices checked on an income between the limits, [global_cbktest_income.GetValue]" }
+	if = { limit = { NOT = { check_variable = { which = global_cbktest_income value = 50 } } } set_variable = { which = global_cbktest_income value = 50 } }
+	if = { limit = { check_variable = { which = global_cbktest_income value = 1000 } } set_variable = { which = global_cbktest_income value = 1000 } }
 	event_target:cbktest_dummy = { save_event_target_as = cbk_author }
 	set_variable = { which = cbk_grade value = 1 }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
@@ -17,13 +23,16 @@ cbktest_prices_effect = {
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.6 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 3 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 1 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 29.5 } NOT = { check_variable = { which = global_cbktest_paid value = 600.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 29.5 } NOT = { check_variable = { which = global_cbktest_paid value = 600.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = cbk_grade value = 2 }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_before value = wealth } }
@@ -32,13 +41,16 @@ cbktest_prices_effect = {
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.8 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 2 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 1 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 39.5 } NOT = { check_variable = { which = global_cbktest_paid value = 800.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 39.5 } NOT = { check_variable = { which = global_cbktest_paid value = 800.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a work by an author of grade 2 costs 0.8 of a year's income, 0.4 of it the author's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = cbk_grade value = 3 }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_before value = wealth } }
@@ -47,13 +59,16 @@ cbktest_prices_effect = {
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 1.1 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 11 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 7 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 54.5 } NOT = { check_variable = { which = global_cbktest_paid value = 1100.5 } } check_variable = { which = global_cbktest_off value = -7 } NOT = { check_variable = { which = global_cbktest_off value = 7 } } } log = "CK2TEST pass a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 54.5 } NOT = { check_variable = { which = global_cbktest_paid value = 1100.5 } } check_variable = { which = global_cbktest_off value = -7 } NOT = { check_variable = { which = global_cbktest_off value = 7 } } } } log = "CK2TEST fail a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -7 } NOT = { check_variable = { which = global_cbktest_off value = 7 } } } log = "CK2TEST pass a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -7 } NOT = { check_variable = { which = global_cbktest_off value = 7 } } } } log = "CK2TEST fail a work by an author of grade 3 costs 1.1 of a year's income, 0.7 of it the author's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_before value = wealth } }
 	cbk_pay_extra_effect = yes
@@ -61,8 +76,11 @@ cbktest_prices_effect = {
 	event_target:cbk_author = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 9.5 } NOT = { check_variable = { which = global_cbktest_paid value = 200.5 } } } log = "CK2TEST pass the author's request costs 0.2 of a year's income" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 9.5 } NOT = { check_variable = { which = global_cbktest_paid value = 200.5 } } } } log = "CK2TEST fail the author's request costs 0.2 of a year's income: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue]" }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.2 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } } log = "CK2TEST pass the author's request costs 0.2 of a year's income" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } } } log = "CK2TEST fail the author's request costs 0.2 of a year's income: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue]" }
 	event_target:cbktest_dummy = { save_event_target_as = cbk_owner add_artifact = cbk_war_1 new_artifact = { save_event_target_as = cbk_book } }
 	export_to_variable = { which = global_cbktest_paid value = wealth }
 	event_target:cbk_owner = { export_to_variable = { which = global_cbktest_before value = wealth } }
@@ -71,13 +89,16 @@ cbktest_prices_effect = {
 	event_target:cbk_owner = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.16 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 1 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 7.5 } NOT = { check_variable = { which = global_cbktest_paid value = 160.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 7.5 } NOT = { check_variable = { which = global_cbktest_paid value = 160.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -103,13 +124,16 @@ cbktest_prices_effect = {
 	event_target:cbk_owner = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.24 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 1 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 11.5 } NOT = { check_variable = { which = global_cbktest_paid value = 240.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 11.5 } NOT = { check_variable = { which = global_cbktest_paid value = 240.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 2 costs 0.24 of a year's income, a quarter of it the owner's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -135,13 +159,16 @@ cbktest_prices_effect = {
 	event_target:cbk_owner = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.4 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 1 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 19.5 } NOT = { check_variable = { which = global_cbktest_paid value = 400.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 19.5 } NOT = { check_variable = { which = global_cbktest_paid value = 400.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 3 costs 0.4 of a year's income, a quarter of it the owner's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
@@ -167,13 +194,16 @@ cbktest_prices_effect = {
 	event_target:cbk_owner = { export_to_variable = { which = global_cbktest_got value = wealth } }
 	subtract_variable = { which = global_cbktest_paid which = global_cbktest_after }
 	subtract_variable = { which = global_cbktest_got which = global_cbktest_before }
+	set_variable = { which = global_cbktest_price which = global_cbktest_income }
+	multiply_variable = { which = global_cbktest_price value = 0.64 }
+	subtract_variable = { which = global_cbktest_price which = global_cbktest_paid }
 	set_variable = { which = global_cbktest_off which = global_cbktest_got }
 	multiply_variable = { which = global_cbktest_off value = 4 }
 	set_variable = { which = global_cbktest_due which = global_cbktest_paid }
 	multiply_variable = { which = global_cbktest_due value = 1 }
 	subtract_variable = { which = global_cbktest_off which = global_cbktest_due }
-	if = { limit = { check_variable = { which = global_cbktest_paid value = 31.5 } NOT = { check_variable = { which = global_cbktest_paid value = 640.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's" }
-	if = { limit = { NAND = { check_variable = { which = global_cbktest_paid value = 31.5 } NOT = { check_variable = { which = global_cbktest_paid value = 640.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's: paid [global_cbktest_paid.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
+	if = { limit = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } log = "CK2TEST pass a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's" }
+	if = { limit = { NAND = { check_variable = { which = global_cbktest_price value = -0.5 } NOT = { check_variable = { which = global_cbktest_price value = 0.5 } } check_variable = { which = global_cbktest_off value = -1 } NOT = { check_variable = { which = global_cbktest_off value = 1 } } } } log = "CK2TEST fail a copy of a book of quality 4 costs 0.64 of a year's income, a quarter of it the owner's: income [global_cbktest_income.GetValue], paid [global_cbktest_paid.GetValue], off by [global_cbktest_price.GetValue], got [global_cbktest_got.GetValue], off by [global_cbktest_off.GetValue]" }
 	set_variable = { which = global_cbktest_full which = global_cbktest_paid }
 	event_target:cbktest_dummy = { event_target:cbk_book = { destroy_artifact = yes } }
 	save_event_target_as = cbk_owner
