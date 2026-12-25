@@ -664,6 +664,14 @@ run_steps() {
           sleep 2; h0=$(region "$rx" "$ry" "$rw" "$rh"); sleep 5; h1=$(region "$rx" "$ry" "$rw" "$rh")
           sleep 5; h2=$(region "$rx" "$ry" "$rw" "$rh")
           log "  looks (hash red): ${h0:-none} / ${h1:-none} / ${h2:-none}"
+          # No red, but not two changes: the game runs, and a day takes longer than the looks are apart
+          # (dunkirk's test box, 2026-12-25). Another click would pause it, so look again instead.
+          for _ in 1 2 3 4 5 6; do
+            if [ "${h1#* }" != 0 ] || [ "${h2#* }" != 0 ] || { [ "$h0" != "$h1" ] && [ "$h1" != "$h2" ]; }; then break; fi
+            if [ "$h1" != "$h2" ]; then h0=$h1 h1=$h2; fi
+            sleep 5; h2=$(region "$rx" "$ry" "$rw" "$rh")
+            log "  looks (hash red): ${h0:-none} / ${h1:-none} / ${h2:-none}"
+          done
           # A failed look is empty and is no change; a red pixel is the pause sign.
           [ -n "$h0" ] && [ -n "$h1" ] && [ -n "$h2" ] && [ "$h0" != "$h1" ] && [ "$h1" != "$h2" ] \
             && [ "${h1#* }" = 0 ] && [ "${h2#* }" = 0 ] && break
