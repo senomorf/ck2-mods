@@ -1,0 +1,242 @@
+namespace = search_marks
+
+# Joint test of Character Search with Carousing Invitations, Commissioned Books, Gold Loans and Reminders
+# (#97; docs/test-pipeline.md, "All mods together"). Character Search marks whom it finds with a trait, and
+# the other mods read traits and leave marks of their own (flags and modifiers). So:
+#   - someone with all eight search marks is still fit to write a book, be invited, borrow, and be reminded
+#     of a Grand Hunt, which asks for a character without health traits;
+#   - a search finds people the other mods have marked: a writer at work, a guest who accepted, a debtor.
+# Three characters: an author and a guest, new at the searcher's court, and a ruler who leads troops and
+# borrows from the searcher.
+# Character Search's own tests (tests/game/character_search/) check on day 53 and again 250 days later that
+# nobody has a mark, so this test starts on day 65 and takes its marks off in the event that puts them on. It
+# marks with the mod's own triggers and effects, not through the menu, whose uses those tests count. The
+# searcher has mark 8, which they never reach. The book is not ordered, only its author marked, since
+# Commissioned Books' tests count the orders.
+# Constructs: tests/game/character_search/events/chstest_events.txt, fleet_loan and two_books beside this one.
+
+# The first ruler on_startup reaches sends the start to every independent ruler, since any one of them may
+# die before the day comes.
+character_event = {
+	id = search_marks.1
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		is_ruler = yes
+		NOT = { has_global_flag = search_marks_started }
+	}
+
+	immediate = {
+		set_global_flag = search_marks_started
+		any_independent_ruler = {
+			character_event = { id = search_marks.2 days = 65 }
+		}
+	}
+}
+
+# Day 65, the first ruler reached: picks the searcher, who gets two learned courtiers.
+character_event = {
+	id = search_marks.2
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		NOT = { has_global_flag = search_marks_ran }
+	}
+
+	immediate = {
+		set_global_flag = search_marks_ran
+		random_playable_ruler = {
+			limit = {
+				ai = yes
+				age = 20
+				NOT = { age = 50 }
+				war = no
+				is_ill = no
+				is_theocracy = no
+				NOT = { has_character_flag = ck2test_ruler }
+				gln_fit_ruler = yes
+				NOT = { has_character_flag = gln_in_debt }
+				NOT = { has_character_modifier = gln_lending }
+			}
+			set_character_flag = ck2test_ruler
+			log = "search_marks: searcher [This.GetBestName] ([This.GetID])"
+			character_event = { id = search_marks.3 }
+		}
+	}
+}
+
+# ROOT = the searcher.
+character_event = {
+	id = search_marks.3
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		wealth = 1000
+		create_character = {
+			random_traits = no
+			dynasty = none
+			religion = ROOT
+			culture = ROOT
+			female = no
+			age = 35
+			attributes = { martial = 20 diplomacy = 5 stewardship = 5 intrigue = 5 learning = 12 }
+		}
+		new_character = {
+			add_trait = genius
+			save_event_target_as = cbk_author
+		}
+		create_character = {
+			random_traits = no
+			dynasty = none
+			religion = ROOT
+			culture = ROOT
+			female = yes
+			age = 25
+		}
+		new_character = {
+			add_trait = genius
+			save_event_target_as = search_marks_guest
+		}
+		character_event = { id = search_marks.4 days = 1 }
+	}
+}
+
+# Day 66: everything else, in one go, so that no mark outlasts the event. ROOT = the searcher.
+character_event = {
+	id = search_marks.4
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		random_playable_ruler = {
+			limit = {
+				NOT = { character = ROOT }
+				ai = yes
+				age = 16
+				NOT = { age = 60 }
+				NOT = { has_character_flag = ck2test_ruler }
+				chs_commander_trigger = yes
+				gln_can_borrow = yes
+				NOT = { has_character_modifier = gln_lending }
+				rmd_can_host_trigger = yes
+				NOT = { health_traits = 1 }
+			}
+			set_character_flag = ck2test_ruler
+			wealth = 1000
+			save_event_target_as = gln_borrower
+			log = "search_marks: debtor [This.GetBestName] ([This.GetID])"
+		}
+		save_event_target_as = gln_lender
+
+		# What each mod says of the three before anyone is marked.
+		if = { limit = { event_target:cbk_author = { cbk_war_author_trigger = yes } } set_character_flag = search_marks_author }
+		if = { limit = { event_target:search_marks_guest = { cinv_guest_trigger = yes } } set_character_flag = search_marks_guest }
+		if = { limit = { event_target:gln_borrower = { gln_can_borrow = yes } } set_character_flag = search_marks_borrower }
+		if = { limit = { event_target:gln_borrower = { rmd_hunt_ready_trigger = yes } } set_character_flag = search_marks_hunter }
+
+		# And with all eight marks.
+		event_target:cbk_author = { search_marks_all_on_effect = yes }
+		event_target:search_marks_guest = { search_marks_all_on_effect = yes }
+		event_target:gln_borrower = { search_marks_all_on_effect = yes }
+		if = {
+			limit = {
+				event_target:cbk_author = { trait = chs_sought_1 trait = chs_sought_8 }
+				event_target:search_marks_guest = { trait = chs_sought_1 trait = chs_sought_8 }
+				event_target:gln_borrower = { trait = chs_sought_1 trait = chs_sought_8 }
+			}
+			log = "CK2TEST pass one character can have every player's mark"
+		}
+		else = { log = "CK2TEST fail one character can have every player's mark" }
+		if = { limit = { has_character_flag = search_marks_author event_target:cbk_author = { cbk_war_author_trigger = yes } } log = "CK2TEST pass a marked courtier can still be asked to write a book" }
+		else_if = { limit = { has_character_flag = search_marks_author } log = "CK2TEST fail a marked courtier can still be asked to write a book: [cbk_author.GetBestName] ([cbk_author.GetID])" }
+		else = { log = "CK2TEST fail a marked courtier can still be asked to write a book: [cbk_author.GetBestName] ([cbk_author.GetID]) could not before the marks" }
+		if = { limit = { has_character_flag = search_marks_guest event_target:search_marks_guest = { cinv_guest_trigger = yes } } log = "CK2TEST pass a marked guest can still be invited" }
+		else_if = { limit = { has_character_flag = search_marks_guest } log = "CK2TEST fail a marked guest can still be invited: [search_marks_guest.GetBestName] ([search_marks_guest.GetID])" }
+		else = { log = "CK2TEST fail a marked guest can still be invited: [search_marks_guest.GetBestName] ([search_marks_guest.GetID]) could not before the marks" }
+		if = { limit = { has_character_flag = search_marks_borrower event_target:gln_borrower = { gln_can_borrow = yes } } log = "CK2TEST pass a marked ruler can still borrow" }
+		else_if = { limit = { has_character_flag = search_marks_borrower } log = "CK2TEST fail a marked ruler can still borrow: [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		else = { log = "CK2TEST fail a marked ruler can still borrow: [gln_borrower.GetBestName] ([gln_borrower.GetID]) could not before the marks" }
+		if = { limit = { has_character_flag = search_marks_hunter event_target:gln_borrower = { rmd_hunt_ready_trigger = yes } } log = "CK2TEST pass marks are no illness that holds back the Grand Hunt reminder" }
+		else_if = { limit = { has_character_flag = search_marks_hunter } log = "CK2TEST fail marks are no illness that holds back the Grand Hunt reminder: [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		else = { log = "CK2TEST fail marks are no illness that holds back the Grand Hunt reminder: [gln_borrower.GetBestName] ([gln_borrower.GetID]) was not ready before the marks" }
+		event_target:cbk_author = { search_marks_all_off_effect = yes }
+		event_target:search_marks_guest = { search_marks_all_off_effect = yes }
+		event_target:gln_borrower = { search_marks_all_off_effect = yes }
+
+		# The other mods mark all three: the author is at work on a book (cbk_begin_work_effect without the
+		# order), the guest has accepted, the ruler has borrowed 100 gold for 5 years.
+		set_variable = { which = cbk_subject value = 1 }
+		cbk_mark_author_effect = yes
+		event_target:cbk_author = { add_character_modifier = { name = cbk_at_work duration = 30 } }
+		event_target:search_marks_guest = { cinv_accept_effect = yes }
+		event_target:gln_borrower = {
+			set_variable = { which = gln_d_lent value = 100 }
+			set_variable = { which = gln_d_years value = 5 }
+			set_variable = { which = gln_d_rate value = 5 }
+			gln_total_effect = yes
+			gln_sign_effect = yes
+		}
+		if = {
+			limit = {
+				event_target:cbk_author = { cbk_war_author_trigger = no }
+				event_target:search_marks_guest = { cinv_guest_trigger = no }
+				event_target:gln_borrower = { gln_can_borrow = no }
+			}
+			log = "CK2TEST pass the other mods' marks are on all three"
+		}
+		else = { log = "CK2TEST fail the other mods' marks are on all three" }
+
+		# The two ready searches that fit them: spouses for the courtiers, commanders for the ruler.
+		set_character_flag = chs_owner_8
+		chs_clear_marks_effect = yes
+		any_character = {
+			limit = { chs_candidate_trigger = yes chs_spouse_trigger = yes }
+			chs_mark_effect = yes
+		}
+		if = { limit = { event_target:cbk_author = { chs_has_mark_trigger = yes } } log = "CK2TEST pass a search finds a writer at work on a book" }
+		else = { log = "CK2TEST fail a search finds a writer at work on a book: [cbk_author.GetBestName] ([cbk_author.GetID])" }
+		if = { limit = { event_target:search_marks_guest = { chs_has_mark_trigger = yes } } log = "CK2TEST pass a search finds a guest who accepted an invitation" }
+		else = { log = "CK2TEST fail a search finds a guest who accepted an invitation: [search_marks_guest.GetBestName] ([search_marks_guest.GetID])" }
+		chs_clear_marks_effect = yes
+		any_character = {
+			limit = { chs_candidate_trigger = yes chs_commander_trigger = yes }
+			chs_mark_effect = yes
+		}
+		if = { limit = { event_target:gln_borrower = { chs_has_mark_trigger = yes } } log = "CK2TEST pass a search finds a ruler in debt" }
+		else = { log = "CK2TEST fail a search finds a ruler in debt: [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+
+		# Searching takes nothing the other mods left.
+		if = {
+			limit = {
+				event_target:cbk_author = { has_character_modifier = cbk_at_work has_character_flag = cbk_wrote_war }
+				event_target:search_marks_guest = { has_character_flag = do_not_disturb has_character_flag = cinv_said_yes }
+				event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor }
+			}
+			log = "CK2TEST pass searching leaves the other mods' marks alone"
+		}
+		else = { log = "CK2TEST fail searching leaves the other mods' marks alone" }
+
+		# Everything off again: the search marks, the guest's promise, the author's work, the loan.
+		chs_clear_marks_effect = yes
+		clr_character_flag = chs_owner_8
+		event_target:cbk_author = { remove_character_modifier = cbk_at_work }
+		event_target:search_marks_guest = {
+			clr_character_flag = do_not_disturb
+			clr_character_flag = cinv_said_yes
+		}
+		event_target:gln_borrower = { gln_repay_effect = yes }
+		clr_character_flag = search_marks_author
+		clr_character_flag = search_marks_guest
+		clr_character_flag = search_marks_borrower
+		clr_character_flag = search_marks_hunter
+		if = {
+			limit = { NOT = { any_character = { trait = chs_sought_8 } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } } }
+			log = "CK2TEST pass the test leaves no mark and no debt"
+		}
+		else = { log = "CK2TEST fail the test leaves no mark and no debt" }
+		log = "CK2TEST done"
+	}
+}
