@@ -43,11 +43,11 @@ on:
         description: "Only UI tests, no year: a mod folder, then test names (none: all its tests); every mod is loaded"
         required: false
       dlc:
-        description: "Wait for the runner that has the DLC (docs/dlc-testing.md)"
+        description: "Wait for a runner that has the DLC (docs/dlc-testing.md)"
         type: boolean
         default: false
       dlc_only:
-        description: "Only count the DLC in a loaded game, no mod, in minutes; with dlc on, or it may land on the runner without them"
+        description: "Only count the DLC in a loaded game, no mod, in minutes; with dlc on, or the run stays without them"
         type: boolean
         default: false
 permissions:
@@ -68,9 +68,11 @@ jobs:
        github.event.pull_request.user.login != 'renovate[bot]' &&
        !startsWith(github.head_ref, 'renovate/'))
     runs-on: ${{ fromJSON(inputs.dlc && '["self-hosted", "linux", "ck2", "ck2-dlc"]' || '["self-hosted", "linux", "ck2"]') }}
-    timeout-minutes: 180
+    timeout-minutes: ${{ inputs.dlc && 480 || 180 }}
     env:
       CK2_DLC: ${{ inputs.dlc && 'on' || 'off' }}   # off: no Steam, on whichever runner this lands
+      # Seconds per game year: with every DLC a year took more than 1500 on dunkirk (run 51698217089).
+      CAMPAIGN_TIMEOUT: ${{ inputs.dlc && '3600' || '1500' }}
     steps:
       - uses: actions/checkout@v7
         with:
