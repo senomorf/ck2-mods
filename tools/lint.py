@@ -14,6 +14,8 @@ Errors (exit 1):
   - localisation line without ';' separators
   - the same file path in two mods: loaded together, the game keeps one of the two files and
     drops the other without a word (checked against every mod, whichever ones are linted)
+  - a joint test (tests/game/_joint/<case>/) whose mods.txt names fewer than two mods or one that
+    is not in mods/, whose name is a mod's, or whose files don't start with its name
 Warnings:
   - non-ASCII characters (check they show correctly in game)
   - UTF-8 byte order mark
@@ -36,10 +38,12 @@ from annotate import annotate
 
 ROOT = Path(__file__).resolve().parent.parent
 MODS = ROOT / "mods"
+JOINT = ROOT / "tests" / "game" / "_joint"
 VANILLA = ROOT / "vanilla"
 SCRIPT_SUFFIXES = {".txt", ".gui", ".gfx", ".lua"}
 ENCODING = "cp1252"
 NOT_GAME_FILES = {"README.md", "PREFIX", ".gitkeep"}
+LOC_SEPARATORS = 14  # per localisation line: the key, 13 language columns, x
 
 EVENT_ID = re.compile(r"^\s*id\s*=\s*([A-Za-z0-9_]+\.[0-9]+)\b", re.M)
 LOC_REF = re.compile(r"\b(?:desc|name|title)\s*=\s*([A-Za-z][A-Za-z0-9_]*)\s*(?:#|$)", re.M)
@@ -136,6 +140,9 @@ def load_loc(files: list[Path], rep: Report | None, keys: dict[str, Path]) -> No
                     rep.error(path, f"line {n}: no ';' separator")
                 continue
             key = line.split(";", 1)[0].strip()
+            if rep and line.count(";") != LOC_SEPARATORS:
+                rep.error(path, f"line {n}: {line.count(';')} ';' separators, not {LOC_SEPARATORS}: a ';' "
+                                f"inside a text cuts it off there in the game")
             if rep and key in keys and keys[key].parent == path.parent:
                 rep.error(path, f"line {n}: duplicate key {key} (also in {rel(keys[key])})")
             keys.setdefault(key, path)
@@ -211,6 +218,29 @@ def check_shared_files(folders: list[str], rep: Report) -> None:
                           + ", ".join(rel(p) for p in others))
 
 
+def check_joint_tests(rep: Report) -> None:
+    """Joint tests (tools/harness.py): tools/campaign.sh leaves out one whose mods aren't all loaded, so
+    a wrong name in mods.txt would keep it from ever running."""
+    for case in sorted(p for p in JOINT.glob("*") if p.is_dir()):
+        needs = case / "mods.txt"
+        if not re.fullmatch(r"[a-z0-9_]+", case.name) or (MODS / case.name).is_dir():
+            rep.error(case, "a joint test's name is lower-case letters, digits and _, and no mod's")
+        if not needs.is_file():
+            rep.error(case, "no mods.txt with the mods this joint test needs, one folder per line")
+            continue
+        mods = [ln.split()[0] for ln in needs.read_text(encoding=ENCODING).splitlines() if ln.strip() and not ln.startswith("#")]
+        for m in mods:
+            if not (MODS / f"{m}.mod").is_file():
+                rep.error(needs, f"no mod {m} in mods/")
+        if len(set(mods)) < 2:
+            rep.error(needs, "a joint test needs two mods or more; one mod's tests go in tests/game/<mod>/")
+        for path in sorted(p for p in case.glob("*/**/*") if p.is_file()):
+            if not path.name.startswith(case.name):
+                rep.error(path, f"file name must start with {case.name}: files at the same path replace each other")
+            if path.suffix == ".txt" and (text := read(path, rep)) is not None:
+                check_braces(path, strip_comments(text), rep)
+
+
 def main(argv: list[str]) -> int:
     use_cwtools = "--cwtools" in argv
     argv = [a for a in argv if a != "--cwtools"]
@@ -224,6 +254,7 @@ def main(argv: list[str]) -> int:
         if (MODS / folder).is_dir():
             xref.check_mod(folder, lambda kind, path, line, msg: (rep.error if kind == "error" else rep.warn)(path, f"line {line}: {msg}"))
     check_shared_files(folders, rep)
+    check_joint_tests(rep)
     print(f"{len(folders)} mod(s) checked: {rep.errors} error(s), {rep.warnings} warning(s)")
     if use_cwtools and folders:
         import cwtools_check

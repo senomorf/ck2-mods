@@ -174,6 +174,16 @@ class ToolsTest(unittest.TestCase):
         _, out = self.lint()
         self.assertIn("EVTDESC_zzt_3 not found", out)
 
+    def test_semicolon_inside_a_text(self) -> None:
+        loc = self.mod / "localisation" / "zzt_more.csv"
+        loc.write_text("#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x\nzzt_a;Two came, one left" + ";" * 13 + "x\n")
+        code, out = self.lint()
+        self.assertEqual(code, 0, out)
+        loc.write_text("zzt_a;Two came; one left" + ";" * 13 + "x\n")
+        code, out = self.lint()
+        self.assertEqual(code, 1)
+        self.assertIn("line 1: 15 ';' separators, not 14", out)
+
     def test_invalid_encoding(self) -> None:
         (self.mod / "events" / "zzt_enc.txt").write_bytes(b"x = \x81\n")
         code, out = self.lint()
@@ -373,10 +383,45 @@ class HarnessTest(unittest.TestCase):
             r = run("tools/harness.py", "report", "zz_one", str(log))
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertNotIn("(x2)", r.stdout)
+            quiet = Path(tmp) / "quiet.log"   # a long game: no test events, so only counts
+            quiet.write_text("")
+            self.assertEqual(run("tools/harness.py", "report", "zz_one", str(quiet)).returncode, 1)
+            r = run("tools/harness.py", "report", "zz_one", str(quiet), "--no-tests")
+            self.assertEqual(r.returncode, 0, r.stdout)
             r = run("tools/harness.py", "report", "zz_two", str(log))
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("FAIL: b", r.stdout)
             self.assertIn("did not log CK2TEST done", r.stdout)
+
+    def test_joint_test(self) -> None:
+        """A joint test installs as a mod of its own and is reported like one; lint checks its mods."""
+        case = ROOT / "tests" / "game" / "_joint" / "zz_pair"
+        self.addCleanup(lambda: case.parent.exists() and not any(case.parent.iterdir()) and case.parent.rmdir())
+        self.addCleanup(shutil.rmtree, case, ignore_errors=True)
+        (case / "events").mkdir(parents=True)
+        (case / "mods.txt").write_text("# both lend\nallied_fleets\nzz_nomod\n")
+        (case / "log_checks.txt").write_text("count pass a == 1\n")
+        (case / "events" / "zz_pair_events.txt").write_text('immediate = { log = "CK2TEST pass a" log = "CK2TEST done" }\n')
+        (case / "events" / "other.txt").write_text("a = {\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "zz_pair"
+            r = run("tools/harness.py", "install", "zz_pair", str(dest))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('path = "mod/zz_pair"', (Path(tmp) / "zz_pair.mod").read_text())
+            self.assertFalse((dest / "mods.txt").exists())
+            self.assertIn("CK2TEST:zz_pair pass a", (dest / "events" / "zz_pair_events.txt").read_text())
+            log = Path(tmp) / "game.log"
+            log.write_text("CK2TEST:zz_pair pass a\nCK2TEST:zz_pair done\nCK2TEST:zz_one fail b\n")
+            r = run("tools/harness.py", "report", "zz_pair", str(log))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("tests in tests/game/_joint/zz_pair", r.stdout)
+            log.write_text("")
+            self.assertEqual(run("tools/harness.py", "report", "zz_pair", str(log)).returncode, 1)
+        out = run("tools/lint.py", "allied_fleets").stdout
+        self.assertIn("no mod zz_nomod in mods/", out)
+        self.assertIn("file name must start with zz_pair", out)
+        self.assertIn("1 unclosed '{'", out)
+        self.assertNotIn("needs two mods", out)
 
     def test_ui_steps(self) -> None:
         """Every UI test loads the first day's save, its effects file is there and none is unused, and
@@ -465,6 +510,21 @@ class HarnessTest(unittest.TestCase):
             r = report(*done[:3], *done[4:], "CK2TEST pass c")
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("untested: zzh.2 (needs a four-year war)", r.stdout)
+            # The report says it was excused, and never counts it as fired.
+            self.assertIn("events fired: 1 of 2 (1 marked untested); options chosen: 2 of 2", r.stdout)
+            # `without DLC` excuses the event only while that DLC is off or unknown.
+            (tests / "log_checks.txt").write_text("untested zzh.2 without Way of Life   # gated\n")
+            unreached = (*done[:3], *done[4:], "CK2TEST pass c")
+            r = report(*unreached)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("untested: zzh.2 (Way of Life is not active, gated)", r.stdout)
+            self.assertEqual(report(*unreached, "CK2TEST dlc Way of Life off").returncode, 0)
+            r = report(*unreached, "CK2TEST dlc Way of Life on")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("never fired: zzh.2", r.stdout)
+            self.assertIn("events fired: 1 of 2; options chosen: 2 of 2", r.stdout)
+            (tests / "log_checks.txt").write_text("untested zzh.2 without Way of Lyfe\n")
+            self.assertIn("FAIL: untested zzh.2 without Way of Lyfe (not understood", report(*unreached).stdout)
             (tests / "log_checks.txt").write_text("untested zzh.1\n")
             r = report(*done[3:], "CK2TEST pass c")
             self.assertEqual(r.returncode, 0, r.stdout)

@@ -2,7 +2,7 @@
 
 CK2 counts a DLC only when a Steam client that owns it answers the game. Two of the three `ck2`
 runners have such a client, the owner's own Steam, signed in by the owner and kept offline: the one on
-dunkirk and, since 2026-12-25, one of the two on nyx. Each host has a Steam of its own. A campaign run
+dunkirk and, since 2026-12-25, one of the two on nyx. Each host has a Steam of its own. A campaign or soak run
 that asks for the DLC (input `dlc`) plays with every DLC active on whichever of the two is free. nyx
 is much faster: vanilla's year with every DLC took 78 to 87 seconds there, or almost five minutes with
 other work on the host (run 51724866538), and more than 25 minutes on dunkirk (run 51698217089). But
