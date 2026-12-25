@@ -236,13 +236,13 @@ def write_tests(copies: list[tuple[int, str, str, int]]) -> None:
 # (vanilla/events/LT_wonder_flavor_events.txt), destroy_artifact (vanilla/events/HF_battle_events.txt).
 
 # Every price: the patron pays it, and the author or the book's owner gets their share of it.
-# The income is the game's own yearly_income, held between 50 and 1000 as the prices are; a line says when
-# it lies between, since a wrong share shows only then (log_checks.txt).
+# The income is the game's own yearly_income, held between 50 and 1000 as the prices are. A line says where
+# it lies: a wrong share shows only between the limits, a missing least price only below (log_checks.txt).
 # Scope and ROOT: a rich patron. event_target:cbktest_dummy: a character with no gold of their own.
 cbktest_prices_effect = {
 	export_to_variable = { which = global_cbktest_income value = yearly_income }
 	if = { limit = { check_variable = { which = global_cbktest_income value = 50 } NOT = { check_variable = { which = global_cbktest_income value = 1000 } } } log = "cbktest: prices checked on an income between the limits, [global_cbktest_income.GetValue]" }
-	if = { limit = { NOT = { check_variable = { which = global_cbktest_income value = 50 } } } set_variable = { which = global_cbktest_income value = 50 } }
+	if = { limit = { NOT = { check_variable = { which = global_cbktest_income value = 50 } } } log = "cbktest: prices checked on an income below the limits, [global_cbktest_income.GetValue]" set_variable = { which = global_cbktest_income value = 50 } }
 	if = { limit = { check_variable = { which = global_cbktest_income value = 1000 } } set_variable = { which = global_cbktest_income value = 1000 } }
 """]
     author = "\tevent_target:cbktest_dummy = { save_event_target_as = cbk_author }\n"

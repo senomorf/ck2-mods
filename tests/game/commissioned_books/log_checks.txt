@@ -12,8 +12,9 @@ count chose cbk.14 EVTOPTA_cbk_14 == count fired cbk.16
 count chose cbk.14 EVTOPTB_cbk_14 == count fired cbk.17
 count ran cbk_give_work_effect >= 24                 # 20 in the table test, 4 delivered
 count line an author is alive after 330 days >= 7    # of 10 at large AI courts; of 10 scholars without an order, none was (run 51754197189)
-count line prices checked on an income between the limits >= 1   # at the floor a wrong share would not show
-count fired cbk.21 >= 1                              # the dead patron's author moved to the heir's court
+count line prices checked on an income between the limits >= 1   # at the least price a wrong share would not show
+count line prices checked on an income below the limits >= 1     # and only there a missing least price shows
+count fired cbk.21 >= 1                              # a patron died whose heir rules already; cbktest.54 asks the author
 count took cbk_commission_book == 0                  # the decisions are for players only
 count took cbk_commission_author == 0
 count took cbk_copy_book == 0
