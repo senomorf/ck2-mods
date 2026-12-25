@@ -6,7 +6,7 @@ namespace = gln
 # Options run their effects in hidden_tooltip, with a custom_tooltip saying what happens, as
 # allied_fleets and rival_corsairs do (vanilla/events/HFP_crusade_events.txt).
 # An event window shows at most four options (docs/ck2-notes.md), so the terms take a page each.
-# portrait: the other ruler, where the event may come from its own ruler's hidden event (gln.20, gln.50) or
+# portrait: the other ruler, where the event may come from its own ruler's hidden event (gln.20, gln.45) or
 # page, which would show that ruler alone. As HF.10514 (vanilla/events/HF_warrior_lodge_mission_events.txt)
 # does in a letter.
 #
@@ -826,6 +826,7 @@ character_event = {
 	desc = EVTDESC_gln_42
 	picture = GFX_evt_council
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	trigger = { has_character_flag = gln_in_debt }
@@ -835,13 +836,14 @@ character_event = {
 	}
 }
 
-# gln.43: the new ruler learns that others owe it gold (gln.46). ROOT = the new ruler. Not sent if every
-# borrower was the heir itself.
+# gln.43: the new ruler learns that others owe it gold (gln.46), with the portrait of one of them. ROOT = the
+# new ruler. Not sent if every borrower was the heir itself.
 character_event = {
 	id = gln.43
 	desc = EVTDESC_gln_43
 	picture = GFX_evt_council
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_borrower
 	is_triggered_only = yes
 
 	trigger = { has_character_modifier = gln_lending }

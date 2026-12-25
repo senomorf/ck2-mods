@@ -31,6 +31,18 @@ glntest_pair_effect = {
 	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])"
 }
 
+# glntest_church_effect: a ruler of a church realm, saved as glntest_clerk, with its main title and named heir.
+glntest_church_effect = {
+	random_playable_ruler = {
+		limit = { glntest_churchman = yes }
+		set_character_flag = ck2test_ruler
+		save_event_target_as = glntest_clerk
+		primary_title = { save_event_target_as = glntest_title }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = glntest_church_heir }
+	}
+	log = "glntest: churchman [glntest_clerk.GetBestName] ([glntest_clerk.GetID]), named heir [glntest_church_heir.GetBestName] ([glntest_church_heir.GetID])"
+}
+
 # glntest_land_pair_effect: the borrower is independent and has a county to pledge and one to spare.
 glntest_land_pair_effect = {
 	random_independent_ruler = {
@@ -169,6 +181,7 @@ glntest_over_effect = {
 	event_target:gln_borrower = { glntest_release_effect = yes }
 	event_target:glntest_lender_heir = { glntest_release_effect = yes }
 	event_target:glntest_borrower_heir = { glntest_release_effect = yes }
+	event_target:glntest_church_heir = { glntest_release_effect = yes }
 }
 
 # glntest_zero_effect: no gold and no debt (clear_wealth seemed to leave a debt standing). Scope: a character.

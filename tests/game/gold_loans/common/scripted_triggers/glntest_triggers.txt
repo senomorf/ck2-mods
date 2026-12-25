@@ -1,5 +1,6 @@
 # Gold Loans tests: glntest_free_ruler: a count or higher no other case has, at peace, grown up, not old,
 # and no head of a religion (ending a caliph's wars crashed the game in Allied Fleets' tests, 2026-11-15).
+# No church realm and no republic: there somebody else than the heir may get the title (glntest.155 to .160).
 glntest_free_ruler = {
 	ai = yes
 	gln_can_borrow = yes
@@ -10,7 +11,26 @@ glntest_free_ruler = {
 	age = 16
 	NOT = { age = 50 }
 	is_theocracy = no
+	is_republic = no
 	NOT = { controls_religion = yes }
+}
+
+# glntest_churchman: a ruler of a church realm no other case has.
+glntest_churchman = {
+	ai = yes
+	is_theocracy = yes
+	gln_can_borrow = yes
+	NOT = { has_character_flag = ck2test_ruler }
+	NOT = { has_character_flag = glntest_used }
+	NOT = { has_character_modifier = gln_lending }
+	war = no
+	age = 16
+	NOT = { controls_religion = yes }
+	current_heir = {
+		is_alive = yes
+		NOT = { has_character_flag = ck2test_ruler }
+		NOT = { has_character_flag = gln_in_debt }
+	}
 }
 
 # glntest_late_ruler: enough for a loan that only has to last to the end of the year: no test has this ruler

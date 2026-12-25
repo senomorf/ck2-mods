@@ -495,10 +495,13 @@ gln_debt_follows_title_effect = {
 		}
 		log = "gln: the title went to [gln_heir.GetBestName] ([gln_heir.GetID]), not to [gln_first_heir.GetBestName] ([gln_first_heir.GetID]), and the debt follows it"
 		gln_pass_debt_effect = yes
+		if = {
+			limit = { has_character_flag = gln_county_pledge }
+			clear_persistent_event_target = gln_pledged_county
+		}
 		clr_character_flag = gln_county_pledge
 		clr_character_flag = gln_treasure_pledge
 		clr_character_flag = gln_defaulted
-		clear_persistent_event_target = gln_pledged_county
 		remove_character_modifier = gln_debtor
 		remove_opinion = { who = event_target:gln_lender modifier = gln_opinion_lent_gold }
 		event_target:gln_lender = {
@@ -557,8 +560,8 @@ gln_lender_died_effect = {
 
 # gln_claims_follow_title_effect: the day after a lender's death. What others owed the dead ruler goes with
 # its main title, as a debt does (gln_debt_follows_title_effect); what they owed the first heir before stays
-# (gln_claim_passed marks the claims just passed on). A borrower who got the title itself still owes the
-# first heir. Whoever has the claims is told (gln.43). Scope: the heir; gln_own_title saved.
+# (gln_claim_passed marks the claims just passed on). A borrower who got the title itself owes nothing more.
+# Whoever has the claims is told (gln.43). Scope: the heir; gln_own_title saved.
 gln_claims_follow_title_effect = {
 	save_event_target_as = gln_first_heir
 	if = {
@@ -571,17 +574,26 @@ gln_claims_follow_title_effect = {
 			}
 		}
 		event_target:gln_own_title = {
-			holder_scope = {
-				save_event_target_as = gln_heir
-				save_event_target_as = gln_lender
+			holder_scope = { save_event_target_as = gln_heir }
+		}
+		event_target:gln_heir = {
+			if = {
+				limit = {
+					has_character_flag = gln_claim_passed
+					has_character_flag = gln_in_debt
+					persistent_event_target:gln_creditor = { character = event_target:gln_first_heir }
+				}
+				gln_targets_effect = yes
+				log = "gln: [gln_borrower.GetBestName] ([gln_borrower.GetID]) got the title of its dead lender and owes nothing more"
+				gln_close_effect = yes
 			}
+			save_event_target_as = gln_lender
 		}
 		any_playable_ruler = {
 			limit = {
 				has_character_flag = gln_claim_passed
 				has_character_flag = gln_in_debt
 				persistent_event_target:gln_creditor = { character = event_target:gln_first_heir }
-				NOT = { character = event_target:gln_heir }
 			}
 			clr_character_flag = gln_claim_passed
 			save_event_target_as = gln_borrower

@@ -9,7 +9,7 @@ namespace = glntest
 #   glntest.10 to .29    each step of a loan, called and checked at once
 #   glntest.30 to .49    the day the debt is due: every answer, through the mod's own events
 #   glntest.50 to .69    war for the debt, and every way it ends
-#   glntest.70 to .89    deaths
+#   glntest.70 to .89    deaths (and .155 to .160, in church realms)
 #   glntest.100 to .129  settling the terms, page by page, and an AI ruler's request
 #   glntest.130 to .139  how the AI scores an offer or a request; the lender's ledger; a loan left for the save
 # Constructs: export_to_variable value = wealth, piety and prestige (vanilla/events/jd_chinese_diplomacy_events.txt),
@@ -73,6 +73,8 @@ character_event = {
 		character_event = { id = glntest.138 days = 140 }
 		character_event = { id = glntest.150 days = 19 }
 		character_event = { id = glntest.153 days = 20 }
+		character_event = { id = glntest.155 days = 25 }
+		character_event = { id = glntest.158 days = 26 }
 	}
 }
 
@@ -2703,6 +2705,119 @@ character_event = {
 				limit = { has_character_flag = gln_in_debt }
 				gln_forgive_effect = yes
 			}
+		}
+		glntest_over_effect = yes
+	}
+}
+
+# A borrower dies who rules a church realm: the debt goes to whoever gets the title, not always the heir
+# named at the death (campaign run 51700068141).
+character_event = {
+	id = glntest.155
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		glntest_church_effect = yes
+		glntest_lender_effect = yes
+		event_target:glntest_clerk = { save_event_target_as = gln_borrower }
+		event_target:gln_lender = { character_event = { id = glntest.156 } }
+	}
+}
+
+# ROOT = the lender.
+character_event = {
+	id = glntest.156
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		wealth = 500
+		event_target:gln_borrower = {
+			glntest_draft_effect = yes
+			gln_sign_effect = yes
+			death = { death_reason = death_accident_drowning }
+		}
+		character_event = { id = glntest.157 days = 3 }
+	}
+}
+
+# Three days later. ROOT = the lender.
+character_event = {
+	id = glntest.157
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:glntest_title = { holder_scope = { save_event_target_as = gln_borrower } }
+		log = "glntest: the title of [glntest_clerk.GetBestName] ([glntest_clerk.GetID]) went to [gln_borrower.GetBestName] ([gln_borrower.GetID]); the named heir was [glntest_church_heir.GetBestName] ([glntest_church_heir.GetID])"
+		if = { limit = { event_target:gln_borrower = { is_alive = yes gln_owes_root = yes is_variable_equal = { which = gln_due value = 125 } has_character_modifier = gln_debtor } } log = "CK2TEST pass a churchman's debt goes to whoever gets his title" }
+		else = { log = "CK2TEST fail a churchman's debt goes to whoever gets his title: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		event_target:gln_borrower = {
+			if = {
+				limit = { has_character_flag = gln_in_debt }
+				gln_forgive_effect = yes
+			}
+		}
+		glntest_over_effect = yes
+	}
+}
+
+# A lender dies who rules a church realm: the claim goes to whoever gets the title.
+character_event = {
+	id = glntest.158
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		glntest_church_effect = yes
+		glntest_borrower_effect = yes
+		event_target:glntest_clerk = { save_event_target_as = gln_lender }
+		event_target:gln_borrower = { character_event = { id = glntest.159 } }
+	}
+}
+
+# ROOT = the borrower.
+character_event = {
+	id = glntest.159
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:gln_lender = {
+			wealth = 500
+		}
+		glntest_draft_effect = yes
+		gln_sign_effect = yes
+		event_target:gln_lender = {
+			death = { death_reason = death_accident_drowning }
+		}
+		character_event = { id = glntest.160 days = 3 }
+	}
+}
+
+# Three days later. ROOT = the borrower.
+character_event = {
+	id = glntest.160
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:glntest_title = { holder_scope = { save_event_target_as = gln_lender } }
+		log = "glntest: the title of [glntest_clerk.GetBestName] ([glntest_clerk.GetID]) went to [gln_lender.GetBestName] ([gln_lender.GetID]); the named heir was [glntest_church_heir.GetBestName] ([glntest_church_heir.GetID])"
+		if = { limit = { has_character_flag = gln_in_debt persistent_event_target:gln_creditor = { character = event_target:gln_lender } event_target:gln_lender = { is_alive = yes has_character_modifier = gln_lending } } log = "CK2TEST pass a churchman's claim goes to whoever gets his title" }
+		else = { log = "CK2TEST fail a churchman's claim goes to whoever gets his title: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		# as if the borrower itself had got the dead lender's title
+		primary_title = { save_event_target_as = gln_own_title }
+		set_character_flag = gln_claim_passed
+		event_target:gln_lender = {
+			gln_claims_follow_title_effect = yes
+		}
+		if = { limit = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } } log = "CK2TEST pass a borrower who gets the dead lender's title owes nothing" }
+		else = { log = "CK2TEST fail a borrower who gets the dead lender's title owes nothing: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		if = {
+			limit = { has_character_flag = gln_in_debt }
+			gln_forgive_effect = yes
 		}
 		glntest_over_effect = yes
 	}
