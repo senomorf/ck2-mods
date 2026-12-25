@@ -102,13 +102,14 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 
 ## Caveats
 
-- **DLC.** No script here asks for a DLC, and a test game with none active ordered, delivered and inherited books and copies. The base game's own book writing needs Jade Dragon, and without it other rulers write no books, so there is less to copy. [Unverified] Whether the treasury screen shows books with no DLC active.
+- **DLC.** No script here asks for a DLC, and a test game with none active ordered, delivered and inherited books and copies. The base game's own book writing needs Jade Dragon, and without it other rulers write no books, so there is less to copy. The treasury in the character window shows your books without a DLC too.
 - A payment to an author or owner is a share of the payer's income, whatever the receiver earns (tested in game).
 - Copies keep the conditions of their book: a copy that works only for a religion or culture does nothing for others.
 - A few titles in the base game are made from the reader's name or government, and so are their copies'.
 - If an author changes court after taking the order, nothing changes: the book still comes.
 - The game quietly removes older, lesser courtiers from computer-played rulers' large courts: in a test, all ten scholars placed at such courts were gone within a year. Your author would vanish with them, and your money would buy a pupil's work. So the mod marks an author at such a court as someone the game keeps. The mark can't be taken off: should that author join your court later, you can't ask them to leave.
-- When a ruler dies and the heir already rules elsewhere, the dead ruler's court ends and its lesser courtiers vanish. An author at work there moves to the heir's court instead.
+- When a ruler dies and the heir already rules elsewhere, the dead ruler's court can end and its lesser courtiers vanish. An author at work there moves to the heir's court instead.
+- A scholar whom an event or a decision has just created is often sickly: in a test, 10 of 27 of them aged 45 and in the worst health were dead within a year, against none of 25 courtiers in their forties who had been at court before. For a book that takes two or three years, someone you have known for a while is the safer author.
 - The search looks through every character in your realm when you pick a subject. [Unverified] A very large realm may pause for a moment.
 
 ## Save and multiplayer

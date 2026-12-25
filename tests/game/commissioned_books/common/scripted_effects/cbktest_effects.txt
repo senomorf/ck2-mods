@@ -1,6 +1,16 @@
 # In-game test helpers for commissioned_books (tests/game/commissioned_books/events/).
 # Constructs: create_character with attributes (vanilla/events/religious_events.txt), new_character.
 
+# The game gives a created character a base health of 4, 5 or 6. Of those aged 45 with 4, 10 of 27 died
+# within a year, some in the first days, and of 67 with 6 or more none did (docs/ck2-notes/court-and-money.md),
+# so each scholar is brought to 6: a test is not to fail on that. It stays below 7, from which the game
+# would not clear them away (HEALTH_IMMUNITY_TO_PRUNING, vanilla/common/defines.lua).
+# Scope: a new character. Constructs: health = N (vanilla/events/HFP_health_events.txt).
+cbktest_healthy_effect = {
+	if = { limit = { NOT = { base_health = 5 } } health = 2 }
+	if = { limit = { NOT = { base_health = 6 } } health = 1 }
+}
+
 # A grown scholar at the scoped ruler's court, of the religion and culture of ROOT, with the
 # attributes a test needs: event_target:cbktest_scholar. Traits are left out so attributes stay near these.
 # Scope: a ruler.
@@ -14,7 +24,7 @@ cbktest_make_soldier_effect = {
 		age = 35
 		attributes = { martial = 22 diplomacy = 1 stewardship = 1 intrigue = 1 learning = 9 }
 	}
-	new_character = { save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
+	new_character = { cbktest_healthy_effect = yes save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
 }
 cbktest_make_steward_effect = {
 	create_character = {
@@ -26,7 +36,7 @@ cbktest_make_steward_effect = {
 		age = 35
 		attributes = { martial = 5 diplomacy = 5 stewardship = 22 intrigue = 5 learning = 9 }
 	}
-	new_character = { save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
+	new_character = { cbktest_healthy_effect = yes save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
 }
 cbktest_make_cleric_effect = {
 	create_character = {
@@ -38,7 +48,7 @@ cbktest_make_cleric_effect = {
 		age = 35
 		attributes = { martial = 5 diplomacy = 5 stewardship = 5 intrigue = 5 learning = 24 }
 	}
-	new_character = { save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
+	new_character = { cbktest_healthy_effect = yes save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
 }
 # Older and of middling gifts, the kind of courtier the game clears away.
 cbktest_make_writer_effect = {
@@ -51,5 +61,5 @@ cbktest_make_writer_effect = {
 		age = 45
 		attributes = { martial = 5 diplomacy = 5 stewardship = 12 intrigue = 5 learning = 12 }
 	}
-	new_character = { save_event_target_as = cbktest_writer }
+	new_character = { cbktest_healthy_effect = yes save_event_target_as = cbktest_writer }
 }
