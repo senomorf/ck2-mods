@@ -36,6 +36,7 @@ character_event = {
 		random_independent_ruler = {
 			limit = {
 				higher_tier_than = DUKE
+				is_adult = yes # a child may not host: with the 14-year-old king of Hungary the focus check failed (run 51724866538)
 				NOT = { age = 45 } # a host who dies ends the test
 				is_playable = yes # a pope may not have a focus
 				cinv_host_allow_trigger = yes
@@ -60,6 +61,7 @@ character_event = {
 				NOT = { character = event_target:cinvtest_host }
 				any_vassal = {
 					higher_tier_than = BARON
+					is_adult = yes
 					NOT = { age = 45 }
 					is_playable = yes
 					cinv_host_allow_trigger = yes
@@ -70,6 +72,7 @@ character_event = {
 			random_vassal = {
 				limit = {
 					higher_tier_than = BARON
+					is_adult = yes
 					NOT = { age = 45 }
 					is_playable = yes
 					cinv_host_allow_trigger = yes
