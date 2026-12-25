@@ -448,20 +448,22 @@ wait_save() {
 
 # find_text SECONDS TEXT [park]: wait until the screen shows TEXT; its centre in $tx $ty, or 1. With
 # park, a first look that misses moves the pointer off the windows, since a tooltip under it can cover
-# TEXT (the diplomacy menu's, on the first run in the game, 2026-12-24).
+# TEXT (the diplomacy menu's, on the first run in the game, 2026-12-24). It looks twice at least: on
+# dunkirk one look took all of 15 s, and the text was free only after the move (run 51763787120).
 find_text() {
-  local secs=$1 text=$2 park=${3:-} t0=$SECONDS hits
+  local secs=$1 text=$2 park=${3:-} t0=$SECONDS hits looks=0
   while :; do
+    looks=$((looks + 1))
     hits=$(xwd -root -display "$DISPLAY" 2>/dev/null | xwdtopnm 2>/dev/null \
       | CK2_GAME_DIR=$game python3 "$repo/tools/gametext.py" find - "$text" 2>>"$dest/gametext.log") || hits=
     if [ -n "$hits" ]; then
       read -r tx ty _ <<< "$hits"
       log "  \"$text\" at ${hits//$'\n'/, } after $((SECONDS - t0))s"; return 0
     fi
-    if [ $((SECONDS - t0)) -ge "$secs" ] || ! kill -0 "$pid" 2>/dev/null; then
-      log "  \"$text\" not on the screen in $((SECONDS - t0))s"; return 1
+    if { [ $((SECONDS - t0)) -ge "$secs" ] && [ "$looks" -ge 2 ]; } || ! kill -0 "$pid" 2>/dev/null; then
+      log "  \"$text\" not on the screen in $((SECONDS - t0))s ($looks looks)"; return 1
     fi
-    [ -z "$park" ] || { xdotool mousemove "${PARK[@]}"; park=''; }
+    [ -z "$park" ] || { xdotool mousemove "${PARK[@]}"; park=''; drawn 2 6; }
     sleep 1
   done
 }
