@@ -32,6 +32,22 @@ History plays little part: the mod changes how invitations are sent, not what a 
 - **AI hosts are unchanged.** They still invite one guest at a time, so the mod doesn't make AI parties larger.
 - **The game's timers stay:** invitations close 90 days after the first one, and a guest who has just caroused can't come again yet.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| The decision needs the Carousing focus | `no invitations without the Carousing focus` | |
+| Only guests vanilla would let you invite are invited | `nobody the rules exclude can be invited` | diplomatic range, and who refused in the past two years |
+| Everyone invited answers or gets vanilla's letter | `every invitation gets an answer or a letter`, `a guest sent vanilla's letter answers it` | |
+| AI guests answer with vanilla's odds | Nothing yet | the odds are copied from vanilla by hand |
+| A refusal costs what it does in vanilla, without a cap (owner, 2026-11-28 and 2026-12-24) | `the refusals cost the prestige the summary shows` | a price changed in both places |
+| Who refused can't be asked again for two years | `a guest who declines can't be invited again`, `nobody is left to invite` | the two years are not waited out |
+| Vanilla's own party takes place with those who accepted | `vanilla's party begins with the guests` | needs Way of Life |
+| Nobody stays busy after the party | `a guest who left the realm before the party is free again`, `nobody is left busy after the party` | the second leaves out those who were at the party, whom vanilla frees |
+| AI hosts still invite one guest at a time | Nothing yet | the decision asks for `ai = no` |
+
 ## Caveats
 
 - **Needs Way of Life**, which gives the Carousing focus.

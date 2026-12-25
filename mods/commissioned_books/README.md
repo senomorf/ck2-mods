@@ -83,6 +83,23 @@ Prices are shares of your yearly income, as for the base game's own book writing
 
 The owner asked for new works and copies together, with a share for the book's owner, and accepted a DLC requirement. The rest are defaults, easy to change: the five subjects, the prices and odds above, a quarter as the owner's share, clergy allowed as authors, copies of originals only, an owner's opinion of 0 as the line, heirs taking over an order, and no orders by AI rulers.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| Prices are shares of the payer's income, as under Balance | `a work by an author of grade 1 costs 0.6 of a year's income, 0.2 of it the author's` and its likes | the share itself: they check the least and greatest price and the split with the author or owner |
+| A quarter of a copy's price goes to the owner, who has to be willing | `a copy of a book of quality 1 costs 0.16 of a year's income, a quarter of it the owner's`, `a ruler who dislikes the patron does not lend` | that the menu leaves out the unwilling |
+| A better author writes better books | `an author of grade 1 writes books of the right qualities` and its likes | how often each quality comes out |
+| One order at a time | `a patron with a book on order can't order another` | a copy on order |
+| A dead author's book is finished by a pupil, and a dead patron's goes to the heir | `a pupil takes over from a dead author`, `the heir gets the book`, `the heir gets the copy` | |
+| The game doesn't clear away an author at work | `an author is alive after 330 days` | that an order gives the protection: the test gives it itself |
+| Only the best work on a subject counts, and a copy does nothing beside its book | `only the best work on subject 1 counts`, `a copy does nothing beside one's own book` | |
+| AI rulers lend books, and never order them | `a ruler who thinks well of the patron lends`, `took cbk_commission_book == 0`, `took cbk_commission_author == 0`, `took cbk_copy_book == 0` | |
+| Closing or leaving a menu orders nothing | `leaving the first page or the authors orders nothing`, `closing the second page orders nothing`, `not now orders nothing` | |
+| A player can order a work or a copy, and lend a book, through the menus | `ui/commission_book`, `ui/commission_author`, `ui/copy_book`, `ui/lend_book` | |
+
 ## Caveats
 
 - **DLC.** No script here asks for a DLC, and a test game with none active ordered, delivered and inherited books and copies. The base game's own book writing needs Jade Dragon, and without it other rulers write no books, so there is less to copy. [Unverified] Whether the treasury screen shows books with no DLC active.

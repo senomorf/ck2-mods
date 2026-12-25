@@ -53,6 +53,23 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
   - ZE.9101 to ZE.9132, vanilla's accusation letters, do nothing: they are kept only so that a letter already on its way in an old save has an event to arrive as.
 - **Conflicts** with any other mod that replaces the same file. CK2 3.3.5.1 is the final version, so no game update will change the file under it.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| Vanilla's pirates, −20% tax for five years, are gone, from old saves too | `absent marauding_pirates`, `vanilla's marauding pirates are lifted` | that loading a save starts the clean-up: the test starts it itself |
+| Opinion alone makes a backer only of a ruler nearby; a rival may be anywhere | `no far-off ruler backs corsairs over opinion alone`, `a rival with a port and gold can back corsairs` | a rival far away |
+| Allies, pact partners and tributaries never back corsairs | Nothing yet | `crs_can_back_corsairs` rules them out, and no test tries one |
+| One raid on a ruler at a time | `a raided ruler can't be raided again` | |
+| Prices stay between their floor and cap, and damages equal the captain's price | `the captain's price is between 5 and 100 gold`, `the hunters' price is between 1 and 20 gold`, `damages cost the backer as much as the captain did, to a tenth` | the cap, unless a ruler with over 1000 gold a year comes up |
+| Each answer does what it says | `hunting ends the raid`, `a working harbour watch ends the raid`, `a failed harbour watch leaves the raid on`, `a backer who pays off the demand ends the raid` | the steward's and the spymaster's odds, and that their answers start at all |
+| The end of a raid lifts its penalty | `ending the raid lifts its modifiers` | |
+| The penalty is 5% of coastal tax for one year (owner's figure) | Nothing yet | neither the 5% nor the year is checked |
+| No reason for war comes of it (owner, 2026-12-24) | Nothing yet | |
+| An idle ally may still leave after four years, as in vanilla (owner, 2026-12-24) | Nothing yet | no test war has lasted four years (ZE.9000) |
+
 ## Caveats
 
 - **The file replacement works on the test runner:** the game's load log lists `events/ze_alliance_events_2.txt` once, with this mod's event count, and a test event placed in it ran. Without DLC none of the events in the ZE group (vanilla's Conclave events) run when fired, in this file or in another, with no error. With every DLC active they do (run 51724866538): the yearly pulse reached ZE.9100 for 738 rulers and it did nothing, as meant, and ZE.9001 and the retired letters ran when the tests fired them. ZE.9000 is still untested: it needs an ally who sits out a war for four years.

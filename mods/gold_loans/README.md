@@ -110,6 +110,23 @@ War on a borrower who won't repay is what was asked for. The rest are ours, and 
 - An AI lender who was refused and is clearly the stronger goes to war by itself.
 - Left for later: repaying by service, such as joining the lender's war.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| No gold moves until both agree | `a request the lender refuses changes nothing`, `an offer the borrower refuses changes nothing` | the gold: they look at the debt and its marks only |
+| A borrower has one loan at a time | `a borrower can't take a second loan`, `an heir with a loan keeps only its own` | |
+| The answer an AI gives follows its score | `an AI borrower takes a loan it scores 0 or more`, `an AI lender refuses a loan it scores below 0` | a borrower who should refuse, a lender who should agree |
+| Interest costs the lender piety, and a free loan costs none | `25 gold of interest costs a Christian lender 5 piety`, `a loan without interest costs no piety` | a Muslim lender |
+| Giving up the pledge settles the debt | `a county given up settles the debt`, `an artifact given up belongs to the lender and settles the debt` | |
+| War needs a refusal first (#80) | `no war can be declared before the borrower refuses`, `a war can be declared once the borrower refuses` | |
+| A won war takes the pledge, or else the debt and a quarter; a lost one strikes the debt out | `a war won takes the pledged county`, `a war won without a pledge brings the debt and a quarter`, `a war lost strikes the debt out` | a pledged artifact |
+| Debt and claim go with the main title | `a debt follows the title, not the heir who missed it`, `a claim follows the title, not the heir who missed it` | |
+| A borrower can't pledge its capital, and never loses its last county | Nothing yet | `gln_can_pledge_county` asks for two counties, and no test tries a ruler with one |
+| AI rulers don't lend to each other | Nothing yet | the decisions ask for a player |
+
 ## Caveats
 
 - **Vassals of another realm** can borrow, but the game doesn't let you attack them, so a debt they refuse can't be collected by war until they are independent or in your realm. The letter that tells you they refused says so.
