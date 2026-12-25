@@ -6,6 +6,8 @@ click 828 526          # a message's Ok, or an event's last option; with no wind
 wait 1
 click 680 424          # the last option of a small event (war_loan_clock.steps)
 wait 1
+click 680 385          # a letter's only answer, such as a guest's to the feast he was asked to (run 51763787120)
+wait 1
 key grave              # the console
 wait 2
 type game_paused false # no change if it runs

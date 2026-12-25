@@ -2,7 +2,8 @@
 # Denmark (101515, vanilla/history/characters/danish.txt) is the player, whose scope such a run has
 # (docs/ck2-notes.md): gold and prestige for a Grand Tournament, then the weekly check (rmd.1). With
 # every DLC he was also ready for a court physician and a runestone, and the last notice covered the
-# tournament's (run 51747346317), so those two reminders are off.
+# tournament's (run 51747346317); once it was the notice about composing a book (run 51763787120). So those
+# three reminders are off.
 # Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth, prestige and
 # character_event (vanilla/decisions/realm_decisions.txt, hold_a_epic_tournament).
 log = "uitest: start for [This.GetBestName] ([This.GetID])"
@@ -12,6 +13,7 @@ if = {
 	prestige = 1000
 	set_dynasty_flag = rmd_off_physic
 	set_dynasty_flag = rmd_off_rune
+	set_dynasty_flag = rmd_off_book
 	log = "uitest: [This.GetBestName] ([This.GetID]) is ready, at peace"
 	character_event = { id = rmd.1 }
 }
