@@ -3,12 +3,26 @@
 # true (no Windows runner is planned; tools/smoke.ps1 is for checks by hand).
 name: smoke
 on:
+  # Not for a page alone: such a push has nothing to boot, and would cancel the run of the mods merged
+  # before it (#127). All of tools/, since `linux static` runs lint from there.
   push:
     branches: [main]
+    paths:
+      - mods/**
+      - '!mods/*/README.md'
+      - tests/game/**
+      - tools/**
+      - .github/workflows/smoke.yml
   # A draft runs lint only: the game runs start when it is marked ready, and on each push after that.
   # On a draft, start them by hand on its branch (workflow_dispatch).
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - mods/**
+      - '!mods/*/README.md'
+      - tests/game/**
+      - tools/**
+      - .github/workflows/smoke.yml
   workflow_dispatch:
     inputs:
       mods:
