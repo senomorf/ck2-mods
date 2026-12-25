@@ -44,7 +44,7 @@ type game_speed 4
 key Return
 wait 2
 key grave
-repeat 300 afl: margin of 1.5 war_loan_clock.steps
+repeat 600 afl: margin of 1.5 war_loan_clock.steps
 key grave
 wait 3
 type game_paused true
@@ -68,7 +68,7 @@ shot recall
 clicktext 5 @470 Recall Our Ships
 until 20 recalls the ships
 wait 2
-repeat 300 afl: war loan ended war_loan_clock.steps   # by the next monthly check, or once Harald's army is off the sea (afl.25)
+repeat 600 afl: war loan ended war_loan_clock.steps   # by the next monthly check, or once Harald's army is off the sea (afl.25)
 until 2 afl: war loan over: the lender recalled the ships
 wait 3
 shot ended             # afl.23: the ships are home

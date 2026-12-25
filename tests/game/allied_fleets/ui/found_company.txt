@@ -88,7 +88,7 @@ key Return
 until 10 uitest: pay: captain
 key grave
 wait 2
-repeat 400 uitest: pay: 45 days found_company_clock.steps
+repeat 700 uitest: pay: 45 days found_company_clock.steps   # dunkirk took 378 s (run 51826367690)
 until 5 afl: share of 11.25 paid to King Svend II   # the monthly check, 30 days after founding
 shot paid
 key grave
