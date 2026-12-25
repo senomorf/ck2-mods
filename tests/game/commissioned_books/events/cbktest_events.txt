@@ -740,6 +740,8 @@ character_event = {
 		if = { limit = { any_artifact = { has_artifact_flag = cbk_copy is_artifact_active = no } cbk_free_to_order_trigger = yes } log = "CK2TEST pass a copy does nothing beside one's own book" }
 		if = { limit = { NAND = { any_artifact = { has_artifact_flag = cbk_copy is_artifact_active = no } cbk_free_to_order_trigger = yes } } log = "CK2TEST fail a copy does nothing beside one's own book: [Root.GetBestName] ([Root.GetID])" }
 		any_artifact = { limit = { artifact_type = cbk_court_3 } destroy_artifact = yes }
+		# The copy cbktest.33 ordered can be of this very title, from a third library (run 51826872439).
+		any_artifact = { limit = { artifact_type = cbk_copy_realm_2 } destroy_artifact = yes }
 		event_target:cbktest_book = { save_event_target_as = cbk_book }
 		event_target:cbktest_lender = { save_event_target_as = cbk_owner }
 		add_character_modifier = { name = cbk_awaiting_answer duration = 60 }
