@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reminders_table import ACTIONS, AT_WAR, CATS, SETUP, UNTESTED  # noqa: E402
+from reminders_table import ACTIONS, AT_WAR, BOUND, BY_CHANCE, CATS, SETUP, UNTESTED  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 MOD = REPO / "mods" / "reminders"
@@ -112,7 +112,6 @@ rmd_can_host_trigger = {
 # rmd_can_travel_trigger: fit for a long pilgrimage (minor_decisions.txt, catholic_pilgrimage).
 rmd_can_travel_trigger = {
 	NOR = {
-		trait = pregnant
 		trait = blinded
 		trait = has_tuberculosis
 		trait = has_typhoid_fever
@@ -180,8 +179,8 @@ rmd_has_society_virtues_trigger = {
 			}
 			OR = {
 				AND = { NOT = { society_rank >= 2 } calc_true_if = { amount = 1 VIRTUES } }
-				AND = { NOT = { society_rank >= 3 } calc_true_if = { amount = 2 VIRTUES } }
-				calc_true_if = { amount = 3 VIRTUES }
+				AND = { society_rank >= 2 NOT = { society_rank >= 3 } calc_true_if = { amount = 2 VIRTUES } }
+				AND = { society_rank >= 3 calc_true_if = { amount = 3 VIRTUES } }
 			}
 		}
 	}
@@ -196,6 +195,7 @@ rmd_can_deal_with_china_trigger = {
 		has_character_modifier = china_raid_grace_cd
 		has_character_modifier = failed_invasion_of_china
 	}
+	primary_title = { NOT = { has_title_flag = rebel_general_title } }
 	offmap_china = {
 		NOT = { has_policy = china_isolationist }
 		governor = {
@@ -493,8 +493,10 @@ character_event = {{
 """, RICH]
     if a.timers:
         # Everything else is there, so only the timer holds the reminder back.
+        waits = f"rmd_{a.key}_waiting_trigger = yes {untold}"
         s += [clear, timer_lines(a, True, 2), run,
-              check(next(names), f"rmd_{a.key}_waiting_trigger = yes {untold}", who), timer_lines(a, False, 2)]
+              check_or_skip(next(names), BOUND[a.key], waits, "its cooldown does not bind") if a.key in BOUND
+              else check(next(names), waits, who), timer_lines(a, False, 2)]
     s += [arm, POOR, run,
           check_or_skip(next(names), f"NAND = {{ {ready} }}", untold, "nothing is missing for"), UNPOOR]
     name = next(names)
@@ -627,6 +629,27 @@ character_event = {{
 			character_event = {{ id = rmdtest.{a.id} }}
 		}}
 """ + (f"\t\t{undo}\n" if undo else "") + "\t}\n}\n")
+    needed = sorted({"Zeus", *re.findall(r'has_dlc = "([^"]+)"', " ".join(a.relevant for a in ACTIONS))})
+    s.append("""
+# rmdtest.12, once, in December: with every DLC, each action a ruler can be made to fit (SETUP in the table)
+# was ready for one of them. Without this, a setup that no longer works would only be "not checked".
+character_event = {
+	id = rmdtest.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+""" + "".join(f'\t\t\t\thas_dlc = "{n}"\n' for n in needed) + "\t\t\t}\n")
+    staged = [a.key for a in ACTIONS if a.key in SETUP and a.key not in UNTESTED and a.key not in BY_CHANCE]
+    for key in staged:
+        s.append(f"\t\t\tif = {{\n\t\t\t\tlimit = {{ has_global_flag = rmdtest_{key}_ready }}\n"
+                 f'\t\t\t\tlog = "CK2TEST pass {key} found its ruler"\n\t\t\t}}\n'
+                 f'\t\t\telse = {{ log = "CK2TEST fail {key} found its ruler: none was ready all year" }}\n')
+    s.append("\t\t}\n\t\telse = {\n"
+             + "".join(f'\t\t\tlog = "CK2TEST pass {key} found its ruler: not checked, a DLC is missing"\n' for key in staged)
+             + "\t\t}\n\t}\n}\n")
     s.append("""
 # rmdtest.3, once, after the tests above: actions that fitted no ruler of this date and DLC are
 # reported as not checked, and their checks run once so that the harness sees them work.

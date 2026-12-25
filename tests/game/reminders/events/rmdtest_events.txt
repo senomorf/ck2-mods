@@ -19,6 +19,7 @@ namespace = rmdtest
 #   May      rmdtest.26   and hears of it in May
 #   October  rmdtest.27   nothing of the feast before November
 #   November rmdtest.29   and hears of it in November
+#   December rmdtest.12   with every DLC, each action a ruler can be made to fit found one (generated)
 
 # Every mod's tests can share one game, so a ruler a test keeps for days gets the character flag
 # ck2test_ruler, and only rulers without it are taken (docs/test-pipeline.md). Here those are two vassals:
@@ -63,6 +64,7 @@ character_event = {
 		character_event = { id = rmdtest.5 days = 287 }
 		character_event = { id = rmdtest.5 days = 318 }
 		character_event = { id = rmdtest.5 days = 348 }
+		character_event = { id = rmdtest.12 days = 352 }
 	}
 }
 

@@ -10254,10 +10254,14 @@ character_event = {
 		add_character_modifier = { name = recently_donated_to_charity duration = 30 hidden = yes }
 		rmd_check_charity_effect = yes
 		if = {
-			limit = { rmd_charity_waiting_trigger = yes NOT = { has_character_flag = rmd_told_charity } }
-			log = "CK2TEST pass charity waits for its cooldown: [Root.GetBestName] ([Root.GetID])"
+			limit = { NOT = { has_quest = quest_monastic_order_donate_to_charity } }
+			if = {
+				limit = { rmd_charity_waiting_trigger = yes NOT = { has_character_flag = rmd_told_charity } }
+				log = "CK2TEST pass charity waits for its cooldown: [Root.GetBestName] ([Root.GetID])"
+			}
+			else = { log = "CK2TEST fail charity waits for its cooldown: [Root.GetBestName] ([Root.GetID])" }
 		}
-		else = { log = "CK2TEST fail charity waits for its cooldown: [Root.GetBestName] ([Root.GetID])" }
+		else = { log = "CK2TEST pass charity waits for its cooldown: not checked, its cooldown does not bind [Root.GetBestName] ([Root.GetID])" }
 		remove_character_modifier = recently_donated_to_charity
 		clr_character_flag = rmd_told_charity
 		wealth = -20000
@@ -10891,10 +10895,14 @@ character_event = {
 		add_character_modifier = { name = lodge_call_of_the_steppe_boost duration = 30 hidden = yes }
 		rmd_check_steppe_effect = yes
 		if = {
-			limit = { rmd_steppe_waiting_trigger = yes NOT = { has_character_flag = rmd_told_steppe } }
-			log = "CK2TEST pass steppe waits for its cooldown: [Root.GetBestName] ([Root.GetID])"
+			limit = { is_nomadic = yes }
+			if = {
+				limit = { rmd_steppe_waiting_trigger = yes NOT = { has_character_flag = rmd_told_steppe } }
+				log = "CK2TEST pass steppe waits for its cooldown: [Root.GetBestName] ([Root.GetID])"
+			}
+			else = { log = "CK2TEST fail steppe waits for its cooldown: [Root.GetBestName] ([Root.GetID])" }
 		}
-		else = { log = "CK2TEST fail steppe waits for its cooldown: [Root.GetBestName] ([Root.GetID])" }
+		else = { log = "CK2TEST pass steppe waits for its cooldown: not checked, its cooldown does not bind [Root.GetBestName] ([Root.GetID])" }
 		remove_character_modifier = lodge_call_of_the_steppe_boost
 		clr_character_flag = rmd_told_steppe
 		wealth = -20000
@@ -11394,7 +11402,7 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_askland_ready } OR = { has_global_flag = rmdtest_askland_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } any_child = { is_heir = no is_female = no is_landed = no is_adult = yes prisoner = no NOR = { trait = incapable trait = eunuch is_ascetic_trigger = yes } liege = { character = PREVPREV } } }
 				character_event = { id = rmdtest.350 }
 			}
 		}
@@ -11429,10 +11437,10 @@ character_event = {
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_teuton_ready } OR = { has_global_flag = rmdtest_teuton_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			limit = { NOT = { has_global_flag = rmdtest_baptism_ready } OR = { has_global_flag = rmdtest_baptism_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = yes religion = catholic }
-				character_event = { id = rmdtest.359 }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = yes is_tribal = yes religion_group = pagan_group is_reformed_religion = no primary_title = { OR = { has_law = tribal_organization_0 has_law = tribal_organization_1 } } }
+				character_event = { id = rmdtest.358 }
 			}
 		}
 		if = {
@@ -11462,7 +11470,7 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_loanass_ready } OR = { has_global_flag = rmdtest_loanass_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion_group = muslim }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion_group = muslim }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.369 }
 			}
@@ -11573,7 +11581,7 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_heal_ready } OR = { has_global_flag = rmdtest_heal_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic NOT = { trait = wounded } }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.392 }
 			}
@@ -11693,7 +11701,7 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_steppe_ready } OR = { has_global_flag = rmdtest_steppe_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no is_nomadic = yes }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.408 }
 			}
@@ -12115,22 +12123,22 @@ character_event = {
 	}
 }
 
-# Ask Teutons for Help: made to fit
+# Request Mass Conversion: made to fit
 character_event = {
-	id = rmdtest.359
+	id = rmdtest.358
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for teuton"
-		set_global_flag = northern_crusades_active
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for baptism"
+		if = { limit = { primary_title = { has_law = tribal_organization_0 } } set_character_flag = rmdtest_law_0 } if = { limit = { primary_title = { has_law = tribal_organization_1 } } set_character_flag = rmdtest_law_1 } primary_title = { add_law = tribal_organization_2 }
 		if = {
-			limit = { rmd_teuton_relevant_trigger = yes }
-			set_global_flag = rmdtest_teuton_fits
-			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit teuton"
-			character_event = { id = rmdtest.159 }
+			limit = { rmd_baptism_relevant_trigger = yes }
+			set_global_flag = rmdtest_baptism_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit baptism"
+			character_event = { id = rmdtest.158 }
 		}
-		clr_global_flag = northern_crusades_active
+		primary_title = { add_law = tribal_organization_1 } if = { limit = { has_character_flag = rmdtest_law_0 } primary_title = { add_law = tribal_organization_0 } } clr_character_flag = rmdtest_law_0 clr_character_flag = rmdtest_law_1
 	}
 }
 
@@ -12199,7 +12207,7 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanass"
-		add_character_modifier = { name = assassins_debt duration = -1 } set_variable = { which = assassins_debt value = 50 }
+		add_character_modifier = { name = assassins_debt duration = -1 } set_variable = { which = assassins_debt value = 50 } join_society = the_assassins if = { limit = { NOT = { any_society_member = { is_society_grandmaster = yes } } } set_society_grandmaster = yes }
 		if = {
 			limit = { rmd_loanass_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanass_fits
@@ -12208,6 +12216,7 @@ character_event = {
 		}
 		set_variable = { which = assassins_debt value = 0 }
 		remove_character_modifier = assassins_debt
+		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
 
@@ -12467,7 +12476,7 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for divorce"
-		join_society = the_satanists society_rank_up = 1
+		join_society = the_satanists society_rank_up = 2
 		if = {
 			limit = { rmd_divorce_relevant_trigger = yes }
 			set_global_flag = rmdtest_divorce_fits
@@ -12486,13 +12495,14 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for heal"
-		join_society = the_satanists society_rank_up = 2
+		join_society = the_satanists society_rank_up = 2 add_trait = wounded
 		if = {
 			limit = { rmd_heal_relevant_trigger = yes }
 			set_global_flag = rmdtest_heal_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit heal"
 			character_event = { id = rmdtest.192 }
 		}
+		remove_trait = wounded
 		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
@@ -12866,13 +12876,14 @@ character_event = {
 		set_character_flag = rmdtest_stand_tried
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for stand"
 		religion_scope = { save_event_target_as = rmdtest_faith }
-		religion = slavic_pagan join_society = warrior_lodge_slavic society_rank_up = 1
+		religion = slavic_pagan join_society = warrior_lodge_slavic society_rank_up = 1 random_playable_ruler = { limit = { NOT = { character = ROOT } any_courtier = { religion = slavic_pagan is_ruler = no is_adult = yes is_in_society = no prisoner = no in_command = no is_inaccessible_trigger = no is_married = no NOR = { trait = incapable has_minor_title = title_commander has_job_title = job_marshal } } } random_courtier = { limit = { religion = slavic_pagan is_ruler = no is_adult = yes is_in_society = no prisoner = no in_command = no is_inaccessible_trigger = no is_married = no NOR = { trait = incapable has_minor_title = title_commander has_job_title = job_marshal } } join_society = warrior_lodge_slavic set_character_flag = rmdtest_lodge } }
 		if = {
 			limit = { rmd_stand_relevant_trigger = yes }
 			set_global_flag = rmdtest_stand_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit stand"
 			character_event = { id = rmdtest.211 }
 		}
+		any_society_member = { limit = { has_character_flag = rmdtest_lodge } leave_society = yes clr_character_flag = rmdtest_lodge }
 		if = { limit = { is_in_society = yes } leave_society = yes }
 		religion = event_target:rmdtest_faith
 	}
@@ -12896,6 +12907,364 @@ character_event = {
 		}
 		if = { limit = { is_in_society = yes } leave_society = yes }
 		religion = event_target:rmdtest_faith
+	}
+}
+
+# rmdtest.12, once, in December: with every DLC, each action a ruler can be made to fit (SETUP in the table)
+# was ready for one of them. Without this, a setup that no longer works would only be "not checked".
+character_event = {
+	id = rmdtest.12
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				has_dlc = "Charlemagne"
+				has_dlc = "Holy Fury"
+				has_dlc = "Horse Lords"
+				has_dlc = "Jade Dragon"
+				has_dlc = "Mystics"
+				has_dlc = "Rajas of India"
+				has_dlc = "Reapers"
+				has_dlc = "Sons of Abraham"
+				has_dlc = "The Old Gods"
+				has_dlc = "Way of Life"
+				has_dlc = "Zeus"
+			}
+			if = {
+				limit = { has_global_flag = rmdtest_uzgav_ready }
+				log = "CK2TEST pass uzgav found its ruler"
+			}
+			else = { log = "CK2TEST fail uzgav found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_passov_ready }
+				log = "CK2TEST pass passov found its ruler"
+			}
+			else = { log = "CK2TEST fail passov found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_zun_ready }
+				log = "CK2TEST pass zun found its ruler"
+			}
+			else = { log = "CK2TEST fail zun found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_sadeh_ready }
+				log = "CK2TEST pass sadeh found its ruler"
+			}
+			else = { log = "CK2TEST fail sadeh found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_blood_ready }
+				log = "CK2TEST pass blood found its ruler"
+			}
+			else = { log = "CK2TEST fail blood found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_masssac_ready }
+				log = "CK2TEST pass masssac found its ruler"
+			}
+			else = { log = "CK2TEST fail masssac found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_temple_ready }
+				log = "CK2TEST pass temple found its ruler"
+			}
+			else = { log = "CK2TEST fail temple found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_carous_ready }
+				log = "CK2TEST pass carous found its ruler"
+			}
+			else = { log = "CK2TEST fail carous found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_seduce_ready }
+				log = "CK2TEST pass seduce found its ruler"
+			}
+			else = { log = "CK2TEST fail seduce found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_spy_ready }
+				log = "CK2TEST pass spy found its ruler"
+			}
+			else = { log = "CK2TEST fail spy found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_duel_ready }
+				log = "CK2TEST pass duel found its ruler"
+			}
+			else = { log = "CK2TEST fail duel found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_observ_ready }
+				log = "CK2TEST pass observ found its ruler"
+			}
+			else = { log = "CK2TEST fail observ found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_extort_ready }
+				log = "CK2TEST pass extort found its ruler"
+			}
+			else = { log = "CK2TEST fail extort found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_donate_ready }
+				log = "CK2TEST pass donate found its ruler"
+			}
+			else = { log = "CK2TEST fail donate found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_askland_ready }
+				log = "CK2TEST pass askland found its ruler"
+			}
+			else = { log = "CK2TEST fail askland found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_asktitl_ready }
+				log = "CK2TEST pass asktitl found its ruler"
+			}
+			else = { log = "CK2TEST fail asktitl found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_askseat_ready }
+				log = "CK2TEST pass askseat found its ruler"
+			}
+			else = { log = "CK2TEST fail askseat found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_jews_ready }
+				log = "CK2TEST pass jews found its ruler"
+			}
+			else = { log = "CK2TEST fail jews found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_crown_ready }
+				log = "CK2TEST pass crown found its ruler"
+			}
+			else = { log = "CK2TEST fail crown found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_baptism_ready }
+				log = "CK2TEST pass baptism found its ruler"
+			}
+			else = { log = "CK2TEST fail baptism found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_loanjew_ready }
+				log = "CK2TEST pass loanjew found its ruler"
+			}
+			else = { log = "CK2TEST fail loanjew found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_loanisr_ready }
+				log = "CK2TEST pass loanisr found its ruler"
+			}
+			else = { log = "CK2TEST fail loanisr found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_loanrad_ready }
+				log = "CK2TEST pass loanrad found its ruler"
+			}
+			else = { log = "CK2TEST fail loanrad found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_loanass_ready }
+				log = "CK2TEST pass loanass found its ruler"
+			}
+			else = { log = "CK2TEST fail loanass found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_meddle_ready }
+				log = "CK2TEST pass meddle found its ruler"
+			}
+			else = { log = "CK2TEST fail meddle found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_obfus_ready }
+				log = "CK2TEST pass obfus found its ruler"
+			}
+			else = { log = "CK2TEST fail obfus found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_drill_ready }
+				log = "CK2TEST pass drill found its ruler"
+			}
+			else = { log = "CK2TEST fail drill found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_endear_ready }
+				log = "CK2TEST pass endear found its ruler"
+			}
+			else = { log = "CK2TEST fail endear found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_ccommdr_ready }
+				log = "CK2TEST pass ccommdr found its ruler"
+			}
+			else = { log = "CK2TEST fail ccommdr found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_crelief_ready }
+				log = "CK2TEST pass crelief found its ruler"
+			}
+			else = { log = "CK2TEST fail crelief found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_cforce_ready }
+				log = "CK2TEST pass cforce found its ruler"
+			}
+			else = { log = "CK2TEST fail cforce found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_cguard_ready }
+				log = "CK2TEST pass cguard found its ruler"
+			}
+			else = { log = "CK2TEST fail cguard found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_cregim_ready }
+				log = "CK2TEST pass cregim found its ruler"
+			}
+			else = { log = "CK2TEST fail cregim found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_famil_ready }
+				log = "CK2TEST pass famil found its ruler"
+			}
+			else = { log = "CK2TEST fail famil found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_divorce_ready }
+				log = "CK2TEST pass divorce found its ruler"
+			}
+			else = { log = "CK2TEST fail divorce found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_heal_ready }
+				log = "CK2TEST pass heal found its ruler"
+			}
+			else = { log = "CK2TEST fail heal found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_scry_ready }
+				log = "CK2TEST pass scry found its ruler"
+			}
+			else = { log = "CK2TEST fail scry found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_stars_ready }
+				log = "CK2TEST pass stars found its ruler"
+			}
+			else = { log = "CK2TEST fail stars found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_ingred_ready }
+				log = "CK2TEST pass ingred found its ruler"
+			}
+			else = { log = "CK2TEST fail ingred found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_theorem_ready }
+				log = "CK2TEST pass theorem found its ruler"
+			}
+			else = { log = "CK2TEST fail theorem found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_debate_ready }
+				log = "CK2TEST pass debate found its ruler"
+			}
+			else = { log = "CK2TEST fail debate found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_penance_ready }
+				log = "CK2TEST pass penance found its ruler"
+			}
+			else = { log = "CK2TEST fail penance found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_meditat_ready }
+				log = "CK2TEST pass meditat found its ruler"
+			}
+			else = { log = "CK2TEST fail meditat found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_charity_ready }
+				log = "CK2TEST pass charity found its ruler"
+			}
+			else = { log = "CK2TEST fail charity found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_ascetic_ready }
+				log = "CK2TEST pass ascetic found its ruler"
+			}
+			else = { log = "CK2TEST fail ascetic found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_recruit_ready }
+				log = "CK2TEST pass recruit found its ruler"
+			}
+			else = { log = "CK2TEST fail recruit found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_ceremon_ready }
+				log = "CK2TEST pass ceremon found its ruler"
+			}
+			else = { log = "CK2TEST fail ceremon found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_blend_ready }
+				log = "CK2TEST pass blend found its ruler"
+			}
+			else = { log = "CK2TEST fail blend found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_legend_ready }
+				log = "CK2TEST pass legend found its ruler"
+			}
+			else = { log = "CK2TEST fail legend found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_warsac_ready }
+				log = "CK2TEST pass warsac found its ruler"
+			}
+			else = { log = "CK2TEST fail warsac found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_steppe_ready }
+				log = "CK2TEST pass steppe found its ruler"
+			}
+			else = { log = "CK2TEST fail steppe found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_trance_ready }
+				log = "CK2TEST pass trance found its ruler"
+			}
+			else = { log = "CK2TEST fail trance found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_ukko_ready }
+				log = "CK2TEST pass ukko found its ruler"
+			}
+			else = { log = "CK2TEST fail ukko found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_stand_ready }
+				log = "CK2TEST pass stand found its ruler"
+			}
+			else = { log = "CK2TEST fail stand found its ruler: none was ready all year" }
+			if = {
+				limit = { has_global_flag = rmdtest_fetish_ready }
+				log = "CK2TEST pass fetish found its ruler"
+			}
+			else = { log = "CK2TEST fail fetish found its ruler: none was ready all year" }
+		}
+		else = {
+			log = "CK2TEST pass uzgav found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass passov found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass zun found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass sadeh found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass blood found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass masssac found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass temple found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass carous found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass seduce found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass spy found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass duel found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass observ found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass extort found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass donate found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass askland found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass asktitl found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass askseat found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass jews found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass crown found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass baptism found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass loanjew found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass loanisr found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass loanrad found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass loanass found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass meddle found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass obfus found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass drill found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass endear found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass ccommdr found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass crelief found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass cforce found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass cguard found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass cregim found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass famil found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass divorce found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass heal found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass scry found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass stars found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass ingred found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass theorem found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass debate found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass penance found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass meditat found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass charity found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass ascetic found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass recruit found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass ceremon found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass blend found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass legend found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass warsac found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass steppe found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass trance found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass ukko found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass stand found its ruler: not checked, a DLC is missing"
+			log = "CK2TEST pass fetish found its ruler: not checked, a DLC is missing"
+		}
 	}
 }
 
@@ -13369,10 +13738,10 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_teuton_fits } }
 			rmd_check_teuton_effect = yes
-			log = "CK2TEST pass teuton waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass teuton keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass teuton reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass teuton stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass teuton waits for its cooldown: not checked, needs the Teutonic Order, which is founded later"
+			log = "CK2TEST pass teuton keeps quiet while something is missing: not checked, needs the Teutonic Order, which is founded later"
+			log = "CK2TEST pass teuton reminds when ready: not checked, needs the Teutonic Order, which is founded later"
+			log = "CK2TEST pass teuton stays quiet when off: not checked, needs the Teutonic Order, which is founded later"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_advent_fits } }

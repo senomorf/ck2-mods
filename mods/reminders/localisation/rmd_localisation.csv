@@ -348,11 +348,11 @@ rmd_off_order_desc;This reminder is on. It reads: You can donate to a holy order
 rmd_on_order;Turn On: Donate to a Holy Order;;;;;;;;;;;;;x
 rmd_on_order_desc;This reminder is off. It reads: You can donate to a holy order again, for 300 gold. It can be done once a year.;;;;;;;;;;;;;x
 EVTTITLE_rmd_150;Reminder: Ask Liege for Land;;;;;;;;;;;;;x
-EVTDESC_rmd_150;You can ask your liege to grant land to your child again. It can be asked every two years.;;;;;;;;;;;;;x
+EVTDESC_rmd_150;You can ask your liege to grant land to your grown child again. It can be asked every two years.;;;;;;;;;;;;;x
 rmd_off_askland;Turn Off: Ask Liege for Land;;;;;;;;;;;;;x
-rmd_off_askland_desc;This reminder is on. It reads: You can ask your liege to grant land to your child again. It can be asked every two years.;;;;;;;;;;;;;x
+rmd_off_askland_desc;This reminder is on. It reads: You can ask your liege to grant land to your grown child again. It can be asked every two years.;;;;;;;;;;;;;x
 rmd_on_askland;Turn On: Ask Liege for Land;;;;;;;;;;;;;x
-rmd_on_askland_desc;This reminder is off. It reads: You can ask your liege to grant land to your child again. It can be asked every two years.;;;;;;;;;;;;;x
+rmd_on_askland_desc;This reminder is off. It reads: You can ask your liege to grant land to your grown child again. It can be asked every two years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_151;Reminder: Ask Liege for Title;;;;;;;;;;;;;x
 EVTDESC_rmd_151;You can ask your liege for a title again, with at least 60 prestige. It can be asked every two years.;;;;;;;;;;;;;x
 rmd_off_asktitl;Turn Off: Ask Liege for Title;;;;;;;;;;;;;x
@@ -690,11 +690,11 @@ rmd_off_legend_desc;This reminder is on. It reads: You can call a legendary gath
 rmd_on_legend;Turn On: Legendary Gathering;;;;;;;;;;;;;x
 rmd_on_legend_desc;This reminder is off. It reads: You can call a legendary gathering of your lodge, for 500 society influence. A lodge holds one in a hundred years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_207;Reminder: War Sacrifice;;;;;;;;;;;;;x
-EVTDESC_rmd_207;You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
+EVTDESC_rmd_207;You can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
 rmd_off_warsac;Turn Off: War Sacrifice;;;;;;;;;;;;;x
-rmd_off_warsac_desc;This reminder is on. It reads: You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
+rmd_off_warsac_desc;This reminder is on. It reads: You can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
 rmd_on_warsac;Turn On: War Sacrifice;;;;;;;;;;;;;x
-rmd_on_warsac_desc;This reminder is off. It reads: You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
+rmd_on_warsac_desc;This reminder is off. It reads: You can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.;;;;;;;;;;;;;x
 EVTTITLE_rmd_208;Reminder: Call of the Steppes;;;;;;;;;;;;;x
 EVTDESC_rmd_208;You can send out the call of the steppes, for 150 society influence. A nomad can do it every ten years.;;;;;;;;;;;;;x
 rmd_off_steppe;Turn Off: Call of the Steppes;;;;;;;;;;;;;x

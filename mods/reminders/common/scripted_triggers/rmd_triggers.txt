@@ -38,7 +38,6 @@ rmd_can_host_trigger = {
 # rmd_can_travel_trigger: fit for a long pilgrimage (minor_decisions.txt, catholic_pilgrimage).
 rmd_can_travel_trigger = {
 	NOR = {
-		trait = pregnant
 		trait = blinded
 		trait = has_tuberculosis
 		trait = has_typhoid_fever
@@ -106,8 +105,8 @@ rmd_has_society_virtues_trigger = {
 			}
 			OR = {
 				AND = { NOT = { society_rank >= 2 } calc_true_if = { amount = 1 trait = humble trait = charitable trait = chaste trait = kind trait = temperate trait = patient trait = diligent } }
-				AND = { NOT = { society_rank >= 3 } calc_true_if = { amount = 2 trait = humble trait = charitable trait = chaste trait = kind trait = temperate trait = patient trait = diligent } }
-				calc_true_if = { amount = 3 trait = humble trait = charitable trait = chaste trait = kind trait = temperate trait = patient trait = diligent }
+				AND = { society_rank >= 2 NOT = { society_rank >= 3 } calc_true_if = { amount = 2 trait = humble trait = charitable trait = chaste trait = kind trait = temperate trait = patient trait = diligent } }
+				AND = { society_rank >= 3 calc_true_if = { amount = 3 trait = humble trait = charitable trait = chaste trait = kind trait = temperate trait = patient trait = diligent } }
 			}
 		}
 	}
@@ -122,6 +121,7 @@ rmd_can_deal_with_china_trigger = {
 		has_character_modifier = china_raid_grace_cd
 		has_character_modifier = failed_invasion_of_china
 	}
+	primary_title = { NOT = { has_title_flag = rebel_general_title } }
 	offmap_china = {
 		NOT = { has_policy = china_isolationist }
 		governor = {
@@ -285,6 +285,7 @@ rmd_blot_ready_trigger = {
 rmd_ancest_relevant_trigger = {
 	has_dlc = "The Old Gods"
 	is_adult = yes
+	is_landed = yes
 	OR = {
 		religion = finnish_pagan
 		religion = finnish_pagan_reformed
@@ -410,10 +411,11 @@ rmd_passov_ready_trigger = {
 	wealth = 50
 }
 
-# Hold Diwali Feast: minor_decisions.txt hold_diwali_feast_hindu, _buddhist, _jain
+# Hold Diwali Feast: minor_decisions.txt hold_diwali_feast_hindu, hold_diwali_feast_buddhist, hold_diwali_feast_jain
 rmd_diwali_relevant_trigger = {
 	has_dlc = "Rajas of India"
 	is_adult = yes
+	OR = { is_feudal = yes is_tribal = yes is_nomadic = yes is_republic = yes }
 	OR = {
 		religion = buddhist
 		religion = jain
@@ -428,8 +430,10 @@ rmd_diwali_waiting_trigger = {
 		has_character_modifier = holding_kali_puja_feast
 		has_character_modifier = large_feast_timer
 		has_character_modifier = fabulous_feast
-		liege = { has_character_modifier = holding_diwali_feast }
-		liege = { has_character_modifier = holding_kali_puja_feast }
+		liege = {
+			has_character_modifier = holding_diwali_feast
+			has_character_modifier = holding_kali_puja_feast
+		}
 	}
 }
 rmd_diwali_ready_trigger = {
@@ -443,6 +447,7 @@ rmd_diwali_ready_trigger = {
 rmd_kali_relevant_trigger = {
 	has_dlc = "Rajas of India"
 	is_adult = yes
+	OR = { is_feudal = yes is_tribal = yes is_nomadic = yes is_republic = yes }
 	religion = hindu
 	OR = { has_character_modifier = patron_kali capital_scope = { region = world_india_bengal } }
 	NOT = { has_alternate_start_parameter = { key = religion_names value = random } }
@@ -454,8 +459,10 @@ rmd_kali_waiting_trigger = {
 		has_character_modifier = holding_kali_puja_feast
 		has_character_modifier = large_feast_timer
 		has_character_modifier = fabulous_feast
-		liege = { has_character_modifier = holding_diwali_feast }
-		liege = { has_character_modifier = holding_kali_puja_feast }
+		liege = {
+			has_character_modifier = holding_diwali_feast
+			has_character_modifier = holding_kali_puja_feast
+		}
 	}
 }
 rmd_kali_ready_trigger = {
@@ -469,6 +476,7 @@ rmd_kali_ready_trigger = {
 rmd_zun_relevant_trigger = {
 	has_dlc = "Charlemagne"
 	is_adult = yes
+	OR = { is_feudal = yes is_tribal = yes is_nomadic = yes }
 	OR = { religion = zun_pagan religion = zun_pagan_reformed }
 	NOT = { has_alternate_start_parameter = { key = religion_names value = random } }
 }
@@ -745,7 +753,7 @@ rmd_seduce_waiting_trigger = {
 }
 rmd_seduce_ready_trigger = {
 	prisoner = no
-	NOT = { trait = incapable }
+	NOR = { trait = incapable trait = celibate }
 }
 
 # Spy On: way_of_life_decisions.txt decision_spy_on
@@ -783,8 +791,8 @@ rmd_duel_waiting_trigger = {
 rmd_duel_ready_trigger = {
 	rmd_is_free_trigger = yes
 	war = no
-	has_regent = no
 	is_pregnant = no
+	has_regent = no
 	NOR = {
 		has_character_modifier = bedridden_illness
 		has_character_modifier = severe_illness
@@ -807,7 +815,6 @@ rmd_claimd_ready_trigger = {
 	any_claim = { always = yes }
 	NOT = { has_character_modifier = recent_duel_timer }
 	has_regent = no
-	is_pregnant = no
 	NOR = {
 		has_character_modifier = bedridden_illness
 		has_character_modifier = severe_illness
@@ -906,13 +913,21 @@ rmd_smith_relevant_trigger = {
 	is_landed = yes
 	is_lowborn = no
 	NOT = { government = order_government }
+	NAND = {
+		have_all_armorsmith_artifacts_all_flags_trigger = yes
+		have_all_weaponsmith_artifacts_all_flags_trigger = yes
+		have_duplicate_goldsmith_artifacts_flag_okay_trigger = yes
+		have_duplicate_goldsmith_artifacts_flag_good_trigger = yes
+		have_duplicate_goldsmith_artifacts_flag_expensive_trigger = yes
+		have_duplicate_goldsmith_artifacts_flag_amazing_trigger = yes
+	}
 }
 rmd_smith_waiting_trigger = {
 	has_character_modifier = employ_a_smith_cd
 }
 rmd_smith_ready_trigger = {
 	is_inaccessible_trigger = no
-	NOT = { trait = incapable }
+	is_incapable = no
 }
 
 # Recruit Court Physician: rip_various_decisions.txt employ_court_physician
@@ -970,6 +985,7 @@ rmd_pilgr_ready_trigger = {
 	age = 16
 	scaled_wealth = 0.2
 	rmd_can_travel_trigger = yes
+	NOT = { trait = pregnant }
 	NOT = { has_character_modifier = coronation_request_cooldown }
 }
 
@@ -991,6 +1007,7 @@ rmd_ipilgr_ready_trigger = {
 	age = 16
 	scaled_wealth = 0.2
 	rmd_can_travel_trigger = yes
+	NOT = { trait = pregnant }
 }
 
 # Go on Hajj to Mecca: minor_decisions.txt go_on_hajj
@@ -1057,12 +1074,10 @@ rmd_story_waiting_trigger = {
 }
 rmd_story_ready_trigger = {
 	OR = {
-		AND = {
-			OR = { is_tribal = yes is_nomadic = yes }
-			scaled_wealth = { value = 0.1 min = 1 max = 450 }
-		}
-		scaled_wealth = { value = 1 min = 15 max = 450 }
+		NOR = { is_tribal = yes is_nomadic = yes }
+		scaled_wealth = { value = 0.1 min = 1 max = 450 }
 	}
+	OR = { is_tribal = yes is_nomadic = yes scaled_wealth = { value = 1 min = 15 max = 450 } }
 }
 
 # Shut the Gates: rip_various_decisions.txt shut_the_gates
@@ -1160,6 +1175,32 @@ rmd_askland_waiting_trigger = {
 rmd_askland_ready_trigger = {
 	rmd_is_free_trigger = yes
 	in_revolt = no
+	OR = {
+		AND = {
+			has_ambition = obj_land_for_son
+			any_child = {
+				is_heir = no
+				is_female = no
+				is_landed = no
+				is_adult = yes
+				prisoner = no
+				NOR = { trait = incapable is_ascetic_trigger = yes trait = eunuch }
+				liege = { character = ROOT }
+			}
+		}
+		AND = {
+			has_ambition = obj_land_for_daughter
+			any_child = {
+				is_heir = no
+				is_female = yes
+				is_landed = no
+				is_adult = yes
+				prisoner = no
+				NOR = { trait = incapable is_ascetic_trigger = yes }
+				liege = { character = ROOT }
+			}
+		}
+	}
 	liege = {
 		has_regent = no
 		in_revolt = no
@@ -1182,7 +1223,6 @@ rmd_asktitl_waiting_trigger = {
 }
 rmd_asktitl_ready_trigger = {
 	rmd_is_free_trigger = yes
-	in_revolt = no
 	prestige = 60
 	liege = {
 		has_regent = no
@@ -1315,6 +1355,7 @@ rmd_crown_relevant_trigger = {
 		trait = crowned_by_priest_rd
 		trait = crowned_by_bishop_rd
 		trait = crowned_by_pope_rd
+		government = order_government
 	}
 }
 rmd_crown_waiting_trigger = {
@@ -1328,14 +1369,37 @@ rmd_crown_waiting_trigger = {
 }
 rmd_crown_ready_trigger = {
 	rmd_is_free_trigger = yes
-	age = 16
 	OR = { war = no check_variable = { which = uncrowned_count value = 30 } }
-	NOT = { AND = { real_tier = EMPEROR trait = excommunicated has_law = investiture_law_0 } }
+	OR = { age = 16 is_adult = yes trait = ambitious trait = quick trait = genius trait = willful }
+	OR = {
+		age = 16
+		is_adult = yes
+		has_regent = no
+		any_vassal = { has_minor_title = title_regent opinion = { who = liege value = 0 } }
+		any_courtier = { has_minor_title = title_regent opinion = { who = liege value = 0 } }
+	}
+	OR = {
+		NOT = { real_tier = EMPEROR }
+		lower_real_tier_than = EMPEROR
+		NOT = { trait = excommunicated }
+		NOT = { has_law = investiture_law_0 }
+		has_law = investiture_law_1
+	}
 	OR = {
 		religion_head = {
+			religion = ROOT
 			OR = { has_landed_title = k_papal_state has_landed_title = d_fraticelli }
+			NOT = { block_general_event_trigger = yes }
 		}
-		any_vassal = { is_theocracy = yes religion = ROOT }
+		AND = {
+			OR = { NOT = { tier = EMPEROR } primary_title = { has_law = investiture_law_1 } }
+			any_realm_character = {
+				NOT = { block_general_event_trigger = yes }
+				is_theocracy = yes
+				religion = ROOT
+				any_liege = { character = ROOT }
+			}
+		}
 	}
 }
 
@@ -1359,6 +1423,14 @@ rmd_baptism_ready_trigger = {
 	has_regent = no
 	prestige = 500
 	NOT = { trait = incapable }
+	NOT = { has_character_flag = ai_flag_refuse_conversion }
+	primary_title = {
+		OR = {
+			has_law = tribal_organization_2
+			has_law = tribal_organization_3
+			has_law = tribal_organization_4
+		}
+	}
 }
 
 # Ask Teutons for Help: HFP_holy_order_decisions.txt ask_teutonic_for_help_teutonic
@@ -1383,17 +1455,25 @@ rmd_teuton_waiting_trigger = {
 rmd_teuton_ready_trigger = {
 	independent = yes
 	piety = 200
+	any_demesne_title = {
+		higher_tier_than = DUKE
+		OR = { region = world_europe_north region = custom_eastern_baltic region = custom_russia }
+	}
+	any_independent_ruler = {
+		OR = { has_landed_title = d_teutonic_order has_landed_title = k_teutonic_state }
+		religion = ROOT
+		NOT = { any_war = { using_cb = northern_crusade_war } }
+	}
 }
 
 # Negotiate with an Adventurer: jd_decisions.txt negotiate_with_adventurer
 rmd_advent_relevant_trigger = {
-	is_landed = yes
+	independent = yes
 }
 rmd_advent_waiting_trigger = {
 	has_character_modifier = adventurer_negotiate_cd
 }
 rmd_advent_ready_trigger = {
-	independent = yes
 	higher_tier_than = DUKE
 	any_independent_ruler = {
 		has_character_flag = raiding_adventurer
@@ -1445,9 +1525,20 @@ rmd_branch_ready_trigger = {
 rmd_pillar_relevant_trigger = {
 	has_dlc = "Holy Fury"
 	is_tribal = yes
-	religion_group = pagan_group
 	is_reformed_religion = no
 	higher_tier_than = COUNT
+	OR = {
+		religion = norse_pagan
+		religion = tengri_pagan
+		religion = slavic_pagan
+		religion = baltic_pagan
+		religion = finnish_pagan
+		religion = west_african_pagan
+		religion = aztec
+		religion = bon
+		religion = zun_pagan
+		religion = hellenic_pagan
+	}
 }
 rmd_pillar_waiting_trigger = {
 	has_character_modifier = recently_destroyed_great_pillar_cooldown
@@ -1456,19 +1547,84 @@ rmd_pillar_ready_trigger = {
 	independent = yes
 	wealth = 350
 	piety = 150
+	NOR = {
+		AND = {
+			religion = norse_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_norse }
+		}
+		AND = {
+			religion = tengri_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_tengri }
+		}
+		AND = {
+			religion = slavic_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_slavic }
+		}
+		AND = {
+			religion = baltic_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_baltic }
+		}
+		AND = {
+			religion = finnish_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_finnish }
+		}
+		AND = {
+			religion = west_african_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_west_african }
+		}
+		AND = {
+			religion = aztec
+			any_realm_province = { has_province_flag = flag_great_pillar_aztec }
+		}
+		AND = { religion = bon any_realm_province = { has_province_flag = flag_great_pillar_bon } }
+		AND = {
+			religion = zun_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_zun }
+		}
+		AND = {
+			religion = hellenic_pagan
+			any_realm_province = { has_province_flag = flag_great_pillar_hellenic }
+		}
+	}
+	capital_scope = {
+		religion = ROOT
+		NOR = {
+			has_province_flag = flag_great_pillar_norse
+			has_province_flag = flag_great_pillar_tengri
+			has_province_flag = flag_great_pillar_slavic
+			has_province_flag = flag_great_pillar_baltic
+			has_province_flag = flag_great_pillar_finnish
+			has_province_flag = flag_great_pillar_west_african
+			has_province_flag = flag_great_pillar_aztec
+			has_province_flag = flag_great_pillar_bon
+			has_province_flag = flag_great_pillar_zun
+			has_province_flag = flag_great_pillar_hellenic
+		}
+	}
 }
 
-# See the Realm Prosper: vanilla/common/objectives/00_ambitions.txt obj_see_the_realm_prosper
+# See the Realm Prosper: 00_ambitions.txt obj_see_the_realm_prosper
 rmd_prosper_relevant_trigger = {
 	has_dlc = "Reapers"
 	is_landed = yes
 	higher_tier_than = BARON
 	is_nomadic = no
+	liege = { is_nomadic = no }
 }
 rmd_prosper_waiting_trigger = {
 	has_character_modifier = prosper_ambition_timer
 }
 rmd_prosper_ready_trigger = {
+	any_realm_province = {
+		any_province_holding = {
+			OR = { holding_type = city holding_type = castle holding_type = tribal }
+		}
+		NOR = {
+			has_province_modifier = depopulated_1
+			has_province_modifier = depopulated_2
+			has_province_modifier = depopulated_3
+		}
+	}
 	independent = yes
 	war = no
 	is_adult = yes
@@ -1507,12 +1663,10 @@ rmd_loanjew_relevant_trigger = {
 }
 rmd_loanjew_ready_trigger = {
 	OR = {
-		wealth = 350
-		AND = {
-			wealth = 300
-			any_owned_bloodline = { has_bloodline_flag = jewish_saintly_bloodline }
-		}
+		NOT = { any_owned_bloodline = { has_bloodline_flag = jewish_saintly_bloodline } }
+		wealth = 300
 	}
+	OR = { any_owned_bloodline = { has_bloodline_flag = jewish_saintly_bloodline } wealth = 350 }
 }
 
 # Repay the Banks of Israel: HFP_minor_decisions.txt repay_money_jewish_special
@@ -1538,6 +1692,7 @@ rmd_loanass_relevant_trigger = {
 	NOT = { has_character_flag = block_payback }
 }
 rmd_loanass_ready_trigger = {
+	any_society_member = { is_society_grandmaster = yes society_member_of = the_assassins }
 	OR = {
 		AND = { is_variable_equal = { which = assassins_debt value = 50 } wealth = 50 }
 		AND = { is_variable_equal = { which = assassins_debt value = 250 } wealth = 250 }
@@ -1660,7 +1815,7 @@ rmd_melior_waiting_trigger = {
 }
 rmd_melior_ready_trigger = {
 	prisoner = no
-	NOT = { trait = incapable }
+	is_incapable = no
 	piety = 150
 }
 
@@ -1779,7 +1934,7 @@ rmd_ctribut_ready_trigger = {
 	}
 }
 
-# Request a Boon from China: jd_grace_decisions.txt, boon decisions
+# Request a Boon from China: jd_grace_decisions.txt chinese_grace_doctor, chinese_artifact, chinese_siege_engineers, chinese_strategist, chinese_administrator, chinese_master_engineer, chinese_imperial_marriage, chinese_request_invasion, chinese_grace_peace_deal
 rmd_cboon_relevant_trigger = {
 	has_dlc = "Jade Dragon"
 	is_landed = yes
@@ -1791,7 +1946,7 @@ rmd_cboon_waiting_trigger = {
 }
 rmd_cboon_ready_trigger = {
 	rmd_can_deal_with_china_trigger = yes
-	has_offmap_currency = { offmap = offmap_china value = 250 }
+	has_offmap_currency = { offmap = offmap_china value = 500 }
 }
 
 # Request Trade Contract: jd_grace_decisions.txt chinese_silk_road_favored_status
@@ -1829,12 +1984,12 @@ rmd_cpeace_ready_trigger = {
 	NOT = { has_character_modifier = jd_china_boon_cd }
 	independent = yes
 	in_revolt = no
-	is_tributary = no
+	NOT = { is_tributary = { type = offmap } }
 	has_offmap_currency = { offmap = offmap_china value = 250 }
 	NOT = { offmap_china = { has_policy = china_expansionist } }
 }
 
-# Deal with China after Raiding: jd_grace_decisions.txt china_raid, china_offmap_decisions_enabled_trigger
+# Deal with China after Raiding: jd_grace_decisions.txt chinese_grace_send_gift, chinese_grace_offer_eunuch, chinese_grace_offer_concubine, chinese_grace_offer_commander, chinese_grace_send_relief
 rmd_craid_relevant_trigger = {
 	has_dlc = "Jade Dragon"
 	is_landed = yes
@@ -1864,7 +2019,7 @@ rmd_cforce_waiting_trigger = {
 rmd_cforce_ready_trigger = {
 	rmd_is_free_trigger = yes
 	independent = yes
-	is_tributary = no
+	NOT = { is_tributary = { type = offmap } }
 	OR = {
 		any_neighbor_independent_ruler = { has_landed_title = e_china_west_governor }
 		any_neighbor_independent_ruler = { suzerain = { has_landed_title = e_china_west_governor } }
@@ -1873,7 +2028,13 @@ rmd_cforce_ready_trigger = {
 	}
 	offmap_china = {
 		has_policy = china_isolationist
-		governor = { NOT = { war_with = ROOT } is_within_diplo_range = ROOT }
+		governor = {
+			NOT = { character = ROOT }
+			NOT = { war_with = ROOT }
+			is_within_diplo_range = ROOT
+			NOT = { any_war = { using_cb = force_open_china_cb } }
+		}
+		offmap_ruler = { NOT = { dynasty = ROOT } }
 	}
 }
 
@@ -1887,6 +2048,7 @@ rmd_cguard_relevant_trigger = {
 		any_courtier = {
 			is_landed = no
 			dynasty = ROOT
+			liege = { character = ROOT }
 			OR = {
 				any_spouse = { has_character_flag = chinese_honor_guard }
 				any_consort = { has_character_flag = chinese_honor_guard }
@@ -1922,9 +2084,10 @@ rmd_cregim_waiting_trigger = {
 	OR = {
 		has_character_modifier = jd_chinese_regiment_timer
 		has_earmarked_regiments = chinese_regiment
+		war = no
+		NOT = { any_war = { any_defender = { character = ROOT is_primary_war_defender = yes } } }
 		NOT = {
 			any_war = {
-				any_defender = { character = ROOT is_primary_war_defender = yes }
 				any_attacker = {
 					is_primary_war_attacker = yes
 					NOT = { is_tributary = { type = offmap } }
@@ -1966,6 +2129,16 @@ rmd_rankup_waiting_trigger = {
 	}
 }
 rmd_rankup_ready_trigger = {
+	any_society_member = { is_society_grandmaster = yes same_society_as = ROOT }
+	OR = {
+		NOT = { any_society_member = { count = 4 society_rank >= 4 } }
+		any_society_member = {
+			ai = yes
+			prisoner = no
+			society_rank >= 4
+			NOR = { trait = incapable has_character_flag = call_to_legend_active }
+		}
+	}
 	days_in_society >= 366
 	rmd_has_society_virtues_trigger = yes
 	OR = {
@@ -1994,7 +2167,7 @@ rmd_famil_ready_trigger = {
 rmd_divorce_relevant_trigger = {
 	has_dlc = "Mystics"
 	is_devil_worshiper_trigger = yes
-	society_rank >= 2
+	society_rank >= 3
 	is_married = yes
 }
 rmd_divorce_waiting_trigger = {
@@ -2168,7 +2341,10 @@ rmd_charity_relevant_trigger = {
 }
 rmd_charity_waiting_trigger = {
 	OR = {
-		has_character_modifier = recently_donated_to_charity
+		AND = {
+			has_character_modifier = recently_donated_to_charity
+			NOT = { has_quest = quest_monastic_order_donate_to_charity }
+		}
 		has_character_flag = donate_to_charity_cooldown
 	}
 }
@@ -2193,7 +2369,7 @@ rmd_ascetic_ready_trigger = {
 	has_society_currency_medium_trigger = yes
 }
 
-# Recruit to your Society: mnm_society_decisions.txt assassins_recruit, satanists_recruit
+# Recruit to your Society: mnm_society_decisions.txt assassins_recruit, satanists_recruit, trollcrafters_recruit, cult_of_kali_recruit, cold_ones_recruit, plaguebringers_recruit, vodouns_recruit, bacchants_recruit
 rmd_recruit_relevant_trigger = {
 	has_dlc = "Mystics"
 	is_adult = yes
@@ -2263,9 +2439,19 @@ rmd_legend_relevant_trigger = {
 	society_rank >= 4
 }
 rmd_legend_waiting_trigger = {
-	society = {
-		has_flag = used_legendary_gathering
-		NOT = { had_flag = { flag = used_legendary_gathering years = 100 } }
+	OR = {
+		NOT = {
+			society = {
+				OR = {
+					NOT = { has_flag = used_legendary_gathering }
+					had_flag = { flag = used_legendary_gathering years = 100 }
+				}
+			}
+		}
+		AND = {
+			society_has_active_progress = yes
+			NOT = { society = { had_flag = { flag = used_legendary_gathering years = 100 } } }
+		}
 	}
 }
 rmd_legend_ready_trigger = {
@@ -2284,14 +2470,6 @@ rmd_warsac_waiting_trigger = {
 	OR = {
 		has_character_modifier = lodge_war_sacrifice_cooldown
 		has_character_flag = flag_picking_war_sacrifice
-		NOT = {
-			any_war = {
-				OR = {
-					any_defender = { character = ROOT is_primary_war_defender = yes }
-					any_attacker = { character = ROOT is_primary_war_attacker = yes }
-				}
-			}
-		}
 	}
 }
 rmd_warsac_ready_trigger = {
@@ -2308,9 +2486,12 @@ rmd_steppe_relevant_trigger = {
 	OR = { religion = tengri_pagan religion = tengri_pagan_reformed }
 }
 rmd_steppe_waiting_trigger = {
-	OR = {
-		has_character_modifier = lodge_call_of_the_steppe_boost
-		has_character_flag = flag_using_call_of_the_steppes
+	AND = {
+		is_nomadic = yes
+		OR = {
+			has_character_modifier = lodge_call_of_the_steppe_boost
+			has_character_flag = flag_using_call_of_the_steppes
+		}
 	}
 }
 rmd_steppe_ready_trigger = {
@@ -2351,14 +2532,7 @@ rmd_ukko_relevant_trigger = {
 rmd_ukko_waiting_trigger = {
 	OR = {
 		has_character_modifier = lodge_summon_warriors_cooldown
-		NOT = {
-			any_war = {
-				OR = {
-					any_defender = { character = ROOT is_primary_war_defender = yes }
-					any_attacker = { character = ROOT is_primary_war_attacker = yes }
-				}
-			}
-		}
+		war = no
 	}
 }
 rmd_ukko_ready_trigger = {
@@ -2377,19 +2551,26 @@ rmd_stand_relevant_trigger = {
 rmd_stand_waiting_trigger = {
 	OR = {
 		has_character_modifier = lodge_slavic_stand_together_cooldown
-		NOT = {
-			any_war = {
-				OR = {
-					any_defender = { character = ROOT is_primary_war_defender = yes }
-					any_attacker = { character = ROOT is_primary_war_attacker = yes }
-				}
-			}
-		}
+		war = no
 	}
 }
 rmd_stand_ready_trigger = {
 	is_inaccessible_trigger = no
 	has_society_currency_medium_trigger = yes
+	any_society_member = {
+		is_ruler = no
+		religion = ROOT
+		NOR = {
+			host = { character = ROOT }
+			host = { ai = no }
+			is_heir = ROOT
+			trait = incapable
+			is_inaccessible_trigger = yes
+			in_command = yes
+			has_minor_title = title_commander
+			has_job_title = job_marshal
+		}
+	}
 }
 
 # Create Fetish: hf_warrior_lodge_decisions.txt warrior_lodge_west_african_create_fetish

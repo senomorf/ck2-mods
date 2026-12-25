@@ -70,3 +70,5 @@
 # flags that only a joint test sets, on a ruler whose heir a mod is to overlook:
 # tests/game/_joint/heirless/events/heirless_events.txt (heirless.12, .34 and .41)
 ^Expected defined value of character_flag, got (gln|alc)_test_no_heir$
+# count = N in any_society_member: vanilla/decisions/mnm_society_decisions.txt (request_to_rank_up_within_society, count = 4)
+^count is unexpected in any_society_member$
