@@ -1,3 +1,4 @@
+# Written by tools/gen/joint_fleet_contingent.py: change it there, then run it.
 # Starts the joint test of Allied Contingents and Allied Fleets (events/fleet_contingent_events.txt).
 on_startup = {
 	events = {

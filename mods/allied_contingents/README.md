@@ -103,3 +103,4 @@ With `-debugscripts`, each step writes a line starting `alc:` to `logs/game.log`
 - `common/event_modifiers/alc_modifiers.txt`: men away, men coming home.
 - `common/opinion_modifiers/alc_opinion_modifiers.txt`, `common/on_actions/alc_on_actions.txt`.
 - AI chances also react to the flags `alc_test_option_a` to `_d`, set only by the test hooks `alc_test_pick_*_effect`, which only the in-game tests call (`tests/game/allied_contingents/`).
+- The in-game tests are written by `tools/gen/allied_contingents_tests.py`, and those with Allied Fleets and Gold Loans by `joint_fleet_contingent.py` and `joint_gold_contingent.py` beside it: change them there, then run the script.
