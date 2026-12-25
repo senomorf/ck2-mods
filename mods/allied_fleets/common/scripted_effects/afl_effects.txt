@@ -785,7 +785,8 @@ afl_close_charter_effect = {
 # a hired company, and destroying its title while hired leaves the hirer a fleet without a company,
 # so a hired company is dissolved only after its hirer dismisses it.
 # Event targets: afl_founder, afl_captain, afl_company (the company's title), afl_hirer.
-# Variables (character scope): afl_company_size, the company's galleys, on its founder.
+# Variables (character scope): afl_company_size, the company's galleys, and afl_share, its last
+# month's share of their pay, on its founder.
 # Flags: afl_company on the founder and on the company's title; afl_dissolve on a company's title
 # that dissolves when its hirer dismisses it.
 
@@ -823,7 +824,7 @@ afl_found_company_effect = {
 			base_title = THIS
 			mercenary = yes
 			replace_captain_on_death = yes
-			siphons_income_to_creator = 0.25
+			siphons_income_to_creator = 0	# it pays nothing; afl_company_share_effect does
 			army_template = naval_merc_composition
 			ruler = "CAPTAIN"
 			ruler_female = "CAPTAIN"
@@ -935,8 +936,9 @@ afl_choose_company_effect = {
 
 # afl_company_check_effect: once a month while the founder has a company. If the company is gone,
 # or the founder holds no land, "Ships away" comes off the founder's holdings (and the company
-# dissolves, now or when its hirer dismisses it); else "Ships away" is renewed, and a hired company's
-# hirer is logged (while hired, its base is the hirer's capital).
+# dissolves, now or when its hirer dismisses it); else "Ships away" is renewed, and the founder of a
+# hired company gets its share of the pay; the hirer is logged (while hired, the company's base is
+# the hirer's capital).
 # Constructs: any_mercenary_band (.cwtools/scopes.cwt; box probes), capital_scope with owner (box probe).
 # Scope: the founder.
 afl_company_check_effect = {
@@ -970,6 +972,7 @@ afl_company_check_effect = {
 				limit = { NOT = { afl_company_idle_trigger = yes } }
 				capital_scope = { owner = { save_event_target_as = afl_hirer } }
 				log = "afl: [This.GetName] serves [afl_hirer.GetBestName] ([afl_hirer.GetID])"
+				event_target:afl_founder = { afl_company_share_effect = yes }
 			}
 		}
 		clear_event_target = afl_company
@@ -977,6 +980,25 @@ afl_company_check_effect = {
 		set_character_flag = afl_company_checking
 		character_event = { id = afl.65 days = 30 }
 	}
+}
+
+# afl_company_share_effect: the founder's share of a hired company's pay for a month: a quarter of the
+# 0.9 gold a galley that the hirer pays in upkeep, 11.25 gold for 50 galleys. The hirer pays nothing
+# more for it: the game takes the upkeep and passes none of it on, neither to the captain nor, with
+# siphons_income_to_creator = 0.25, to the founder (UI test found_company, docs/ck2-notes.md).
+# `wealth` takes a number, so the share is paid per 50 galleys, of which every company is a multiple.
+# Scope: the founder.
+afl_company_share_effect = {
+	set_variable = { which = afl_due which = afl_company_size }
+	while = {
+		count = 10
+		limit = { check_variable = { which = afl_due value = 50 } }
+		wealth = 11.25
+		change_variable = { which = afl_due value = -50 }
+	}
+	set_variable = { which = afl_share which = afl_company_size }
+	multiply_variable = { which = afl_share value = 0.225 }
+	log = "afl: share of [This.afl_share.GetValue] paid to [This.GetBestName] ([This.GetID]) for its galley company"
 }
 
 # afl_dissolve_company_effect: the founder dissolves its company (afl_dissolve_company, only while

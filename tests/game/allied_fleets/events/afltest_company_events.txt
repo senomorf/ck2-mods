@@ -82,12 +82,19 @@ character_event = {
 			if = { limit = { NOT = { event_target:afltest_co = { always = yes } } } log = "CK2TEST fail founding makes a galley company with the founder as its creator: no mercenary band with flag afl_company has [afltest_f.GetBestName] ([afltest_f.GetID]) as creator" }
 			if = { limit = { event_target:afltest_co = { holder_scope = { culture = event_target:afltest_f religion = event_target:afltest_f } } } log = "CK2TEST pass the company's captain is of its founder's culture and religion" }
 			if = { limit = { NOT = { event_target:afltest_co = { holder_scope = { culture = event_target:afltest_f religion = event_target:afltest_f } } } } log = "CK2TEST fail the company's captain is of its founder's culture and religion: [afltest_co.GetName]'s captain is not" }
-			# The share of its pay the founder gets, as the game reads it back (.cwtools/triggers.cwt,
-			# mercenary_siphon_factor; siphons_income_to_creator = 0.25). A line, not a check.
-			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.25 NOT = { mercenary_siphon_factor = 0.26 } } } log = "afltest: a new company's siphon factor is 0.25" }
-			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.26 } } log = "afltest: a new company's siphon factor is over 0.25" }
-			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.25 } mercenary_siphon_factor = 0.15 } } log = "afltest: a new company's siphon factor is from 0.15 to 0.25" }
-			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.15 } } } log = "afltest: a new company's siphon factor is under 0.15" }
+			# The founder's share: the mod pays it (afl_company_share_effect, run here as the monthly check
+			# runs it for a hired company), and the game's own share is off (.cwtools/triggers.cwt,
+			# mercenary_siphon_factor).
+			event_target:afltest_f = {
+				export_to_variable = { which = afltest_w value = wealth }
+				afl_company_share_effect = yes
+				export_to_variable = { which = afltest_w2 value = wealth }
+				subtract_variable = { which = afltest_w2 which = afltest_w }
+			}
+			if = { limit = { event_target:afltest_f = { check_variable = { which = afltest_w2 value = 11.2 } NOT = { check_variable = { which = afltest_w2 value = 11.3 } } } } log = "CK2TEST pass a month's hire of 50 galleys pays the founder 11.25" }
+			if = { limit = { NOT = { event_target:afltest_f = { check_variable = { which = afltest_w2 value = 11.2 } NOT = { check_variable = { which = afltest_w2 value = 11.3 } } } } } log = "CK2TEST fail a month's hire of 50 galleys pays the founder 11.25: it paid [afltest_f.afltest_w2.GetValue]" }
+			if = { limit = { event_target:afltest_co = { NOT = { mercenary_siphon_factor = 0.01 } } } log = "CK2TEST pass the game's own share for the founder is off" }
+			if = { limit = { event_target:afltest_co = { mercenary_siphon_factor = 0.01 } } log = "CK2TEST fail the game's own share for the founder is off: the company's siphon factor is 0.01 or more" }
 			if = { limit = { event_target:afltest_co = { afl_company_idle_trigger = yes } } log = "CK2TEST pass a new company is idle" }
 			if = { limit = { NOT = { event_target:afltest_co = { afl_company_idle_trigger = yes } } } log = "CK2TEST fail a new company is idle: its fleet is raised" }
 			if = { limit = { event_target:afltest_co = { capital_scope = { province = event_target:afltest_fport } } } log = "CK2TEST pass a new company's base is its founder's port" }
