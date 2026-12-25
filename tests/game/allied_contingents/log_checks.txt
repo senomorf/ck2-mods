@@ -1,7 +1,8 @@
 # Checks on the campaign run's game.log for allied_contingents (tools/harness.py report; format there).
 count fired alc.20 == count ran alc_offer_effect        # every offer reaches the ally
 count fired alc.22 == count chose alc.20 EVTOPTC_alc_20 # every refusal reaches the sender
-count fired alc.31 == count ran alc_spawn_effect        # every arrival is told
+count fired alc.31 == count ran alc_arrive_effect       # every arrival is told
 count fired alc.42 == count ran alc_settle_effect       # every end is told
 count fired alc.21 >= 10                                # the tests' contingents left
 count line alc: contingent of >= 7                      # and those of cases 1 to 7 came home
+count line alc: the succession lost the men >= 1         # a dead ruler's heir with land of its own gets them back (cases 6 and 7)

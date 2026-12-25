@@ -9,15 +9,16 @@ namespace = alctest
 # tests have taken them all, two rulers at peace go to war for it (common/cb_types/alctest_cb_types.txt).
 # alctest.n8 finds a ruler at peace (S, alctest_sn), who joins the war on H's side. Case 1 runs at the game's own pace;
 # the others call the monthly check (alc_month_effect) themselves, so that each is over within days.
-# Should the war of one end by itself even so, the case starts again, once, with another pair.
+# Should the war of one end by itself even so, the case starts again, once, with another pair; when nobody can
+# join it, the case looks for another war, up to three times.
 # - 1: half the levy under H's command, march, a month's pay, victory.
 # - 2: a quarter under S's own banner, H pays from the third month, no victor.
 # - 3: under a defender's command, and the defender loses.
 # - 4: called home; then men who did not disband at once.
 # - 5: every way to say no, then a contingent whose war ends while it marches.
-# - 6: S leads the war and dies, and the heir takes over; then nothing is left of the men. (The heir
+# - 6: S leads the war and dies, and the heir, who has land already (landed), takes over; then nothing is left of the men. (The heir
 #   of a ruler who only joined a war is not in it any more, docs/ck2-notes.md.)
-# - 7: H dies, its heir takes over; then the two no longer share a war. S sends the heir men again, and goes
+# - 7: H dies, its heir, who has land already, takes over; then the two no longer share a war. S sends the heir men again, and goes
 #   to war with it.
 # - 8: a quarter of the levy under S's own banner, in the field when the year ends, so that the save the run
 #   leaves holds a contingent (save_checks.txt).
@@ -53,8 +54,8 @@ character_event = {
 		character_event = { id = alctest.5 days = 3 }
 		character_event = { id = alctest.6 days = 3 }
 		character_event = { id = alctest.19 days = 3 } # a second pair for case 1, whose war can end by itself first
-		character_event = { id = alctest.89 days = 350 }
-		character_event = { id = alctest.89 days = 351 } # likewise for case 8
+		character_event = { id = alctest.89 days = 346 }
+		character_event = { id = alctest.89 days = 347 } # likewise for case 8
 		character_event = { id = alctest.2 days = 360 }
 	}
 }
@@ -173,6 +174,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_1
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -189,6 +191,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e1 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_1
 			save_event_target_as = alctest_s1
 			wealth = 500
 			join_attacker_wars = event_target:alctest_h1
@@ -211,6 +214,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e1 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_1
 				save_event_target_as = alctest_s1
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h1
@@ -234,6 +238,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e1 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_1
 				save_event_target_as = alctest_s1
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h1
@@ -244,9 +249,24 @@ character_event = {
 			limit = { event_target:alctest_h1 = { any_war = { any_attacker = { character = event_target:alctest_h1 } any_attacker = { character = event_target:alctest_s1 } } } }
 			event_target:alctest_s1 = { character_event = { id = alctest.10 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_1 }
 			log = "alctest: case 1: the war is not joined at once"
 			event_target:alctest_s1 = { character_event = { id = alctest.10 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_1_3 } }
+			log = "alctest: case 1: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_1_2 }
+				set_global_flag = alctest_retry_1_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_1_1 }
+				set_global_flag = alctest_retry_1_2
+			}
+			set_global_flag = alctest_retry_1_1
+			character_event = { id = alctest.19 days = 1 }
 		}
 	}
 }
@@ -337,6 +357,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_2
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -353,6 +374,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e2 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_2
 			save_event_target_as = alctest_s2
 			wealth = 500
 			join_attacker_wars = event_target:alctest_h2
@@ -375,6 +397,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e2 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_2
 				save_event_target_as = alctest_s2
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h2
@@ -398,6 +421,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e2 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_2
 				save_event_target_as = alctest_s2
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h2
@@ -408,9 +432,24 @@ character_event = {
 			limit = { event_target:alctest_h2 = { any_war = { any_attacker = { character = event_target:alctest_h2 } any_attacker = { character = event_target:alctest_s2 } } } }
 			event_target:alctest_s2 = { character_event = { id = alctest.20 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_2 }
 			log = "alctest: case 2: the war is not joined at once"
 			event_target:alctest_s2 = { character_event = { id = alctest.20 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_2_3 } }
+			log = "alctest: case 2: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_2_2 }
+				set_global_flag = alctest_retry_2_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_2_1 }
+				set_global_flag = alctest_retry_2_2
+			}
+			set_global_flag = alctest_retry_2_1
+			character_event = { id = alctest.29 days = 1 }
 		}
 	}
 }
@@ -501,6 +540,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_3
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -517,6 +557,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e3 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_3
 			save_event_target_as = alctest_s3
 			wealth = 500
 			join_defender_wars = event_target:alctest_h3
@@ -539,6 +580,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e3 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_3
 				save_event_target_as = alctest_s3
 				wealth = 500
 				join_defender_wars = event_target:alctest_h3
@@ -562,6 +604,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e3 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_3
 				save_event_target_as = alctest_s3
 				wealth = 500
 				join_defender_wars = event_target:alctest_h3
@@ -572,9 +615,24 @@ character_event = {
 			limit = { event_target:alctest_h3 = { any_war = { any_defender = { character = event_target:alctest_h3 } any_defender = { character = event_target:alctest_s3 } } } }
 			event_target:alctest_s3 = { character_event = { id = alctest.30 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_3 }
 			log = "alctest: case 3: the war is not joined at once"
 			event_target:alctest_s3 = { character_event = { id = alctest.30 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_3_3 } }
+			log = "alctest: case 3: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_3_2 }
+				set_global_flag = alctest_retry_3_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_3_1 }
+				set_global_flag = alctest_retry_3_2
+			}
+			set_global_flag = alctest_retry_3_1
+			character_event = { id = alctest.39 days = 1 }
 		}
 	}
 }
@@ -665,6 +723,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_4
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -681,6 +740,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e4 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_4
 			save_event_target_as = alctest_s4
 			wealth = 500
 			join_attacker_wars = event_target:alctest_h4
@@ -703,6 +763,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e4 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_4
 				save_event_target_as = alctest_s4
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h4
@@ -726,6 +787,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e4 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_4
 				save_event_target_as = alctest_s4
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h4
@@ -736,9 +798,24 @@ character_event = {
 			limit = { event_target:alctest_h4 = { any_war = { any_attacker = { character = event_target:alctest_h4 } any_attacker = { character = event_target:alctest_s4 } } } }
 			event_target:alctest_s4 = { character_event = { id = alctest.40 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_4 }
 			log = "alctest: case 4: the war is not joined at once"
 			event_target:alctest_s4 = { character_event = { id = alctest.40 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_4_3 } }
+			log = "alctest: case 4: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_4_2 }
+				set_global_flag = alctest_retry_4_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_4_1 }
+				set_global_flag = alctest_retry_4_2
+			}
+			set_global_flag = alctest_retry_4_1
+			character_event = { id = alctest.49 days = 1 }
 		}
 	}
 }
@@ -829,6 +906,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_5
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -845,6 +923,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e5 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_5
 			save_event_target_as = alctest_s5
 			wealth = 500
 			join_attacker_wars = event_target:alctest_h5
@@ -867,6 +946,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e5 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_5
 				save_event_target_as = alctest_s5
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h5
@@ -890,6 +970,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e5 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_5
 				save_event_target_as = alctest_s5
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h5
@@ -900,9 +981,24 @@ character_event = {
 			limit = { event_target:alctest_h5 = { any_war = { any_attacker = { character = event_target:alctest_h5 } any_attacker = { character = event_target:alctest_s5 } } } }
 			event_target:alctest_s5 = { character_event = { id = alctest.50 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_5 }
 			log = "alctest: case 5: the war is not joined at once"
 			event_target:alctest_s5 = { character_event = { id = alctest.50 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_5_3 } }
+			log = "alctest: case 5: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_5_2 }
+				set_global_flag = alctest_retry_5_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_5_1 }
+				set_global_flag = alctest_retry_5_2
+			}
+			set_global_flag = alctest_retry_5_1
+			character_event = { id = alctest.59 days = 1 }
 		}
 	}
 }
@@ -922,6 +1018,7 @@ character_event = {
 				is_primary_war_attacker = yes
 				realm_levies = 500
 				NOT = { has_character_flag = ck2test_ruler }
+				any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
 				any_war = {
 					attacker = { character = PREVPREV }
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
@@ -955,6 +1052,7 @@ character_event = {
 					realm_levies = 500
 					alc_levies_home_trigger = yes
 					NOT = { has_character_flag = ck2test_ruler }
+					any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_s6
@@ -993,6 +1091,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_6
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -1009,6 +1108,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e6 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_6
 			save_event_target_as = alctest_h6
 			wealth = 500
 			join_attacker_wars = event_target:alctest_s6
@@ -1031,6 +1131,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e6 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_6
 				save_event_target_as = alctest_h6
 				wealth = 500
 				join_attacker_wars = event_target:alctest_s6
@@ -1054,6 +1155,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e6 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_6
 				save_event_target_as = alctest_h6
 				wealth = 500
 				join_attacker_wars = event_target:alctest_s6
@@ -1064,9 +1166,24 @@ character_event = {
 			limit = { event_target:alctest_h6 = { any_war = { any_attacker = { character = event_target:alctest_h6 } any_attacker = { character = event_target:alctest_s6 } } } }
 			event_target:alctest_s6 = { character_event = { id = alctest.60 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_6 }
 			log = "alctest: case 6: the war is not joined at once"
 			event_target:alctest_s6 = { character_event = { id = alctest.60 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_6_3 } }
+			log = "alctest: case 6: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_6_2 }
+				set_global_flag = alctest_retry_6_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_6_1 }
+				set_global_flag = alctest_retry_6_2
+			}
+			set_global_flag = alctest_retry_6_1
+			character_event = { id = alctest.69 days = 1 }
 		}
 	}
 }
@@ -1086,6 +1203,7 @@ character_event = {
 				is_primary_war_attacker = yes
 				realm_levies = 500
 				NOT = { has_character_flag = ck2test_ruler }
+				any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
 				any_war = {
 					attacker = { character = PREVPREV }
 					defender = { realm_levies = 500 NOT = { has_character_flag = ck2test_ruler } }
@@ -1119,6 +1237,7 @@ character_event = {
 					realm_levies = 500
 					alc_levies_home_trigger = yes
 					NOT = { has_character_flag = ck2test_ruler }
+					any_demesne_title = { can_be_given_away = yes tier = count location = { is_capital = no } }
 				}
 				set_character_flag = ck2test_ruler
 				save_event_target_as = alctest_h7
@@ -1157,6 +1276,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_7
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -1173,6 +1293,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e7 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_7
 			save_event_target_as = alctest_s7
 			wealth = 500
 			join_attacker_wars = event_target:alctest_h7
@@ -1195,6 +1316,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e7 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_7
 				save_event_target_as = alctest_s7
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h7
@@ -1218,6 +1340,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e7 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_7
 				save_event_target_as = alctest_s7
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h7
@@ -1228,9 +1351,24 @@ character_event = {
 			limit = { event_target:alctest_h7 = { any_war = { any_attacker = { character = event_target:alctest_h7 } any_attacker = { character = event_target:alctest_s7 } } } }
 			event_target:alctest_s7 = { character_event = { id = alctest.70 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_7 }
 			log = "alctest: case 7: the war is not joined at once"
 			event_target:alctest_s7 = { character_event = { id = alctest.70 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_7_3 } }
+			log = "alctest: case 7: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_7_2 }
+				set_global_flag = alctest_retry_7_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_7_1 }
+				set_global_flag = alctest_retry_7_2
+			}
+			set_global_flag = alctest_retry_7_1
+			character_event = { id = alctest.79 days = 1 }
 		}
 	}
 }
@@ -1289,6 +1427,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		clr_global_flag = alctest_joiner_8
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -1296,7 +1435,7 @@ character_event = {
 				war = no
 				is_tributary = no
 				is_nomadic = no
-				realm_levies = 1200
+				realm_levies = 100
 				alc_levies_home_trigger = yes
 				NOT = { has_character_flag = ck2test_ruler }
 				is_within_diplo_range = event_target:alctest_h8
@@ -1305,6 +1444,7 @@ character_event = {
 				NOT = { reverse_has_truce = event_target:alctest_e8 }
 			}
 			set_character_flag = ck2test_ruler
+			set_global_flag = alctest_joiner_8
 			save_event_target_as = alctest_s8
 			wealth = 500
 			join_attacker_wars = event_target:alctest_h8
@@ -1318,7 +1458,7 @@ character_event = {
 					war = no
 					is_tributary = no
 					is_nomadic = no
-					realm_levies = 1200
+					realm_levies = 100
 					alc_levies_home_trigger = yes
 					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h8
@@ -1327,6 +1467,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e8 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_8
 				save_event_target_as = alctest_s8
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h8
@@ -1341,7 +1482,7 @@ character_event = {
 					war = no
 					is_tributary = no
 					is_nomadic = no
-					realm_levies = 1200
+					realm_levies = 100
 					alc_levies_home_trigger = yes
 					NOT = { has_character_flag = ck2test_ruler }
 					is_within_diplo_range = event_target:alctest_h8
@@ -1350,6 +1491,7 @@ character_event = {
 					NOT = { reverse_has_truce = event_target:alctest_e8 }
 				}
 				set_character_flag = ck2test_ruler
+				set_global_flag = alctest_joiner_8
 				save_event_target_as = alctest_s8
 				wealth = 500
 				join_attacker_wars = event_target:alctest_h8
@@ -1360,9 +1502,24 @@ character_event = {
 			limit = { event_target:alctest_h8 = { any_war = { any_attacker = { character = event_target:alctest_h8 } any_attacker = { character = event_target:alctest_s8 } } } }
 			event_target:alctest_s8 = { character_event = { id = alctest.80 } }
 		}
-		else = {
+		else_if = {
+			limit = { has_global_flag = alctest_joiner_8 }
 			log = "alctest: case 8: the war is not joined at once"
 			event_target:alctest_s8 = { character_event = { id = alctest.80 days = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_8_3 } }
+			log = "alctest: case 8: nobody can join this war, so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_8_2 }
+				set_global_flag = alctest_retry_8_3
+			}
+			if = {
+				limit = { has_global_flag = alctest_retry_8_1 }
+				set_global_flag = alctest_retry_8_2
+			}
+			set_global_flag = alctest_retry_8_1
+			character_event = { id = alctest.89 days = 1 }
 		}
 	}
 }
@@ -1874,6 +2031,25 @@ character_event = {
 				if = { limit = { alctest_men_away_trigger = yes } log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has its levy cut" }
 				else = { log = "alctest: case 6, the men arrived: [This.GetBestName] ([This.GetID]) has its whole levy" }
 			}
+			event_target:alctest_s6 = {
+				current_heir = { save_event_target_as = alctest_heir_s6 }
+				if = {
+					limit = { event_target:alctest_heir_s6 = { is_landed = no } }
+					random_demesne_title = {
+						limit = {
+							can_be_given_away = yes
+							tier = count
+							location = { is_capital = no }
+						}
+						grant_title = event_target:alctest_heir_s6
+					}
+				}
+			}
+			if = {
+				limit = { event_target:alctest_heir_s6 = { is_landed = yes } }
+				log = "alctest: the heir of [alctest_s6.GetBestName] ([alctest_s6.GetID]) holds land: [alctest_heir_s6.GetBestName] ([alctest_heir_s6.GetID])"
+			}
+			else = { log = "alctest: the heir of [alctest_s6.GetBestName] ([alctest_s6.GetID]) holds no land" }
 			primary_title = { save_event_target_as = alctest_t6 }
 			character_event = { id = alctest.62 days = 1 }
 		}
@@ -2020,6 +2196,25 @@ character_event = {
 			if = { limit = { is_variable_equal = { which = alc_share value = 75 } alctest_men_away_trigger = yes event_target:alctest_h7 = { has_earmarked_regiments = alc_lent } } log = "CK2TEST pass three quarters of the levy can go" }
 			if = { limit = { NAND = { is_variable_equal = { which = alc_share value = 75 } alctest_men_away_trigger = yes event_target:alctest_h7 = { has_earmarked_regiments = alc_lent } } } log = "CK2TEST fail three quarters of the levy can go: [Root.GetBestName] ([Root.GetID])" }
 			event_target:alctest_h7 = {
+				current_heir = { save_event_target_as = alctest_heir_h7 }
+				if = {
+					limit = { event_target:alctest_heir_h7 = { is_landed = no } }
+					random_demesne_title = {
+						limit = {
+							can_be_given_away = yes
+							tier = count
+							location = { is_capital = no }
+						}
+						grant_title = event_target:alctest_heir_h7
+					}
+				}
+			}
+			if = {
+				limit = { event_target:alctest_heir_h7 = { is_landed = yes } }
+				log = "alctest: the heir of [alctest_h7.GetBestName] ([alctest_h7.GetID]) holds land: [alctest_heir_h7.GetBestName] ([alctest_heir_h7.GetID])"
+			}
+			else = { log = "alctest: the heir of [alctest_h7.GetBestName] ([alctest_h7.GetID]) holds no land" }
+			event_target:alctest_h7 = {
 				primary_title = { save_event_target_as = alctest_t7 }
 				character_event = { id = alctest.72 days = 1 }
 			}
@@ -2151,7 +2346,8 @@ character_event = {
 	}
 }
 
-# alctest.80 (days 352 to 354, ROOT = S of case 8): a contingent still out when the year ends.
+# alctest.80 (days 348 to 356, ROOT = S of case 8): a contingent still out when the year ends. The steps of
+# alc_open_effect without its question: so late in the year, few rulers with a large levy are free.
 character_event = {
 	id = alctest.80
 	hide_window = yes
@@ -2161,7 +2357,13 @@ character_event = {
 		save_event_target_as = alc_sender
 		event_target:alctest_h8 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
 		alc_test_pick_a_effect = yes
-		alc_open_effect = yes
+		set_character_flag = alc_sending
+		alc_find_war_effect = yes
+		alc_find_place_effect = yes
+		alc_find_way_effect = yes
+		set_variable = { which = alc_m25 value = 400 }
+		set_variable = { which = alc_share value = 25 }
+		alc_choose_share_effect = yes
 		character_event = { id = alctest.81 days = 2 }
 	}
 }

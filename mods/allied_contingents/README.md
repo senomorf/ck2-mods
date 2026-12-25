@@ -35,7 +35,7 @@ So the men's own lord feeds them at first, an ally who started the war may take 
 5. The men gather for a month and leave your levy. Keep your own levies at home until they have left: if you raise them in that month, the men answer your call and nobody goes. The ally sees them after the march, that month included: one month for a neighbour, up to eight months overland, two to four months by sea. They appear where the ally's army is by then, or at the ally's capital if it has none in the field.
 6. Under your banner, the army is yours to lead like any other. Under the ally's command, the ally leads it.
 7. The men come home when the war ends, when you or the ally leave it, when the two of you go to war with each other, or when you call them. Men who can't disband at once, such as men aboard ships, go home as soon as they can. If nothing is left of them, you are told.
-8. If you die, your heir takes the contingent over if it is in the war. The heir of a ruler who led the war is; the heir of one who had only joined it is not, and then the men go home. If the ally dies, the same holds for the ally's heir.
+8. If you die, your heir takes the contingent over if it is in the war. The heir of a ruler who led the war is; the heir of one who had only joined it is not, and then the men go home. If the ally dies, the same holds for the ally's heir. An heir who already ruled land would lose the men, because the game drops the dead ruler's event army then, so the mod puts them back beside the ally the next day: all of them in their first month of service, two thirds of them later.
 
 **What the ally gives for men it commanded.** Prestige: up to 100, by how large a part of the two armies the men were, and in full from six months of service on. In a war against another faith, as much piety. Gold, from the ally's own treasury: what you paid for the men, plus three months' pay after a victory.
 
@@ -81,7 +81,7 @@ With `-debugscripts`, each step writes a line starting `alc:` to `logs/game.log`
 ## Files
 
 - `decisions/alc_decisions.txt`: `alc_send` (in the ally's diplomacy menu) and `alc_recall`.
-- `events/alc_events.txt`: alc.10 (how many), alc.11 (whose command), alc.20 (the ally's answer), alc.21 and alc.22 (accepted, refused), alc.31 and alc.32 (arrived), alc.35 and alc.36 (a sender's death), alc.37 (an ally's death), alc.40 (the monthly check), alc.41 to alc.43 (the end), alc.44 (men who did not disband at once), alc.50 to alc.52 (a war ended), alc.53 (a war began).
+- `events/alc_events.txt`: alc.10 (how many), alc.11 (whose command), alc.20 (the ally's answer), alc.21 and alc.22 (accepted, refused), alc.31 and alc.32 (arrived), alc.35 and alc.36 (a sender's death), alc.37 and alc.38 (an ally's death), alc.40 (the monthly check), alc.41 to alc.43 (the end), alc.44 (men who did not disband at once), alc.50 to alc.52 (a war ended), alc.53 (a war began).
 - `common/scripted_triggers/alc_triggers.txt`, `common/scripted_effects/alc_effects.txt`: the conditions and steps, shared with the tests. The file headers list every flag and variable.
 - `common/event_modifiers/alc_modifiers.txt`: men away, men coming home.
 - `common/opinion_modifiers/alc_opinion_modifiers.txt`, `common/on_actions/alc_on_actions.txt`.

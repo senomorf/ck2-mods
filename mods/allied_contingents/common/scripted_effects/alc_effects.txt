@@ -33,7 +33,8 @@
 # end; its age times the monthly check), alc_marching (not arrived yet), alc_mustered (the men who left
 # are counted),
 # alc_defending (their side was attacked), alc_offensive (the ally started this war), alc_by_sea,
-# alc_host_pays (the ally agreed to pay the men from the third month). Flag on the ally: alc_hosting (commands a contingent, alc_kind 2).
+# alc_host_pays (the ally agreed to pay the men from the third month), alc_men_due (from the sender's or the
+# ally's death to the next day: the men stood in the field then). Flag on the ally: alc_hosting (commands a contingent, alc_kind 2).
 # alc_own_late, alc_lent_late, on the ruler in whose army they are: men who did not disband yet (alc.44).
 # Earmarks: alc_own (kind 1), alc_lent (kind 2).
 # Constructs: spawn_unit with troops, merge, maintenance_multiplier and disband_on_peace
@@ -634,6 +635,30 @@ alc_spawn_effect = {
 		subtract_variable = { which = alc_rest value = 100 }
 	}
 }
+
+# alc_restore_effect: the men a succession lost are back beside the ally. When a ruler dies and its heir
+# already holds land, the event army is gone the next day (docs/ck2-notes.md). The game does not tell how
+# many there were, so two thirds of the men come back, as at the end (alc_settle_effect), to the nearest
+# hundred, and all of them in their first month. Scope: the sender, after alc_find_host_effect.
+alc_restore_effect = {
+	alc_find_place_effect = yes
+	set_variable = { which = alc_due which = alc_men }
+	if = {
+		limit = { check_variable = { which = alc_months value = 1 } }
+		multiply_variable = { which = alc_men value = 0.67 }
+		change_variable = { which = alc_men value = 50 }
+		set_variable = { which = alc_rest which = alc_men }
+		modulo_variable = { which = alc_rest value = 100 }
+		subtract_variable = { which = alc_men which = alc_rest }
+		if = {
+			limit = { NOT = { check_variable = { which = alc_men value = 100 } } }
+			set_variable = { which = alc_men value = 100 }
+		}
+	}
+	alc_spawn_effect = yes
+	log = "alc: the succession lost the men of [alc_sender.GetBestName] ([alc_sender.GetID]) with [alc_host.GetBestName] ([alc_host.GetID]); [This.alc_men.GetValue] of [This.alc_due.GetValue] are back, kind [This.alc_kind.GetValue]"
+	set_variable = { which = alc_men which = alc_due }
+}
 alc_spawn_thousand_effect = {
 	if = {
 		limit = { is_variable_equal = { which = alc_kind value = 1 } }
@@ -1051,6 +1076,7 @@ alc_forget_effect = {
 	clr_character_flag = alc_host_pays
 	clr_character_flag = alc_month
 	clr_character_flag = alc_mustered
+	clr_character_flag = alc_men_due
 	clear_persistent_event_target = alc_host_ruler
 	clear_persistent_event_target = alc_host_title
 	clear_persistent_event_target = alc_leader
@@ -1098,6 +1124,10 @@ alc_inherit_effect = {
 				limit = { PREV = { has_character_flag = alc_host_pays } }
 				set_character_flag = alc_host_pays
 			}
+			if = {
+				limit = { PREV = { has_earmarked_regiments = alc_own } }
+				set_character_flag = alc_men_due
+			}
 			alc_men_away_effect = yes
 			character_event = { id = alc.36 days = 1 }
 		}
@@ -1139,6 +1169,11 @@ alc_ally_dies_effect = {
 			persistent_event_target:alc_host_ruler = { character = event_target:alc_host }
 		}
 		save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host_heir }
+		if = {
+			limit = { event_target:alc_host = { has_earmarked_regiments = alc_lent } }
+			set_character_flag = alc_men_due
+			character_event = { id = alc.38 days = 1 }
+		}
 		log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) is dead; the men of [This.GetBestName] ([This.GetID]) serve the heir, [alc_host_heir.GetBestName] ([alc_host_heir.GetID])"
 	}
 }
@@ -1158,13 +1193,34 @@ alc_take_over_effect = {
 		character_event = { id = alc.40 days = 31 }
 		log = "alc: [alc_sender.GetBestName] ([alc_sender.GetID]) takes over the men sent to [alc_host.GetBestName] ([alc_host.GetID])"
 		if = {
-			limit = { alc_army_gone_trigger = yes }
-			log = "alc: none of the men sent to [alc_host.GetBestName] ([alc_host.GetID]) are left to [alc_sender.GetBestName] ([alc_sender.GetID])"
+			limit = {
+				has_character_flag = alc_men_due
+				alc_army_gone_trigger = yes
+			}
+			alc_restore_effect = yes
 		}
+		clr_character_flag = alc_men_due
 	}
 	else = {
 		set_variable = { which = alc_result value = 2 }
 		alc_settle_effect = yes
+	}
+}
+
+# alc_new_host_effect: the day after the ally's death. If the succession lost the men it commanded, they
+# are back with its heir, as long as the two fight on one side; otherwise the monthly check ends the
+# contingent. Scope: the sender.
+alc_new_host_effect = {
+	alc_find_host_effect = yes
+	clr_character_flag = alc_men_due
+	if = {
+		limit = {
+			has_character_flag = alc_month
+			NOT = { alc_host_lost_trigger = yes }
+			alc_same_side_trigger = yes
+			alc_army_gone_trigger = yes
+		}
+		alc_restore_effect = yes
 	}
 }
 

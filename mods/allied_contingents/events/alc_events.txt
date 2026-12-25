@@ -276,6 +276,17 @@ character_event = {
 	immediate = { alc_ally_dies_effect = yes }
 }
 
+# alc.38 (sender, the day after the ally's death): the men are there again if the succession lost them.
+character_event = {
+	id = alc.38
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = alc_men_due }
+
+	immediate = { alc_new_host_effect = yes }
+}
+
 # alc.40: the monthly check, from the departure to the end. ROOT = the sender.
 character_event = {
 	id = alc.40
