@@ -14,3 +14,13 @@ debt_war_borrow_effect = {
 	gln_total_effect = yes
 	gln_sign_effect = yes
 }
+
+# debt_war_release_effect: this ruler's case is over, so other tests may take it. Scope: a character.
+debt_war_release_effect = {
+	if = {
+		limit = { is_alive = yes }
+		clr_character_flag = ck2test_ruler
+		gln_test_pick_none_effect = yes
+		alc_test_pick_none_effect = yes
+	}
+}

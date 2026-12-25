@@ -9,7 +9,7 @@ namespace = fleet_loan
 # day 52 and is checked on day 61. The mods' own effects run on the event targets they use in play:
 # gln_lender, gln_borrower, afl_lender, afl_borrower.
 # The ships come from rulers with fewer than 50 galleys, which leaves the few great fleets to Allied
-# Fleets' own tests. ck2test_ruler marks the rulers taken.
+# Fleets' own tests. ck2test_ruler marks the rulers taken, until their case is over (fleet_loan_release_effect).
 # Constructs: tests/game/gold_loans/events/glntest_events.txt, tests/game/allied_fleets/events/.
 
 # The first ruler on_startup reaches starts both cases, once.
@@ -29,6 +29,7 @@ character_event = {
 	immediate = {
 		set_global_flag = fleet_loan_started
 		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events start the cases
+		save_event_target_as = fleet_loan_starter
 		character_event = { id = fleet_loan.10 days = 2 }
 		character_event = { id = fleet_loan.20 days = 3 }
 	}
@@ -196,6 +197,8 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass one ruler lends both: the war won leaves nothing of either contract" }
 		else = { log = "CK2TEST fail one ruler lends both: the war won leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		event_target:gln_lender = { fleet_loan_release_effect = yes }
+		event_target:gln_borrower = { fleet_loan_release_effect = yes }
 	}
 }
 
@@ -355,6 +358,9 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass gold and ships cross: paying in the war ends it and leaves nothing of either contract" }
 		else = { log = "CK2TEST fail gold and ships cross: paying in the war ends it and leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		event_target:gln_lender = { fleet_loan_release_effect = yes }
+		event_target:gln_borrower = { fleet_loan_release_effect = yes }
+		event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }
 		log = "CK2TEST done"
 	}
 }

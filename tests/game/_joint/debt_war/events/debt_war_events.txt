@@ -10,7 +10,8 @@ namespace = debt_war
 #                       home, since the heir of a ruler who only joined a war is not in it (docs/ck2-notes.md).
 #                       Then H's heir wins.
 # The mods' own effects run as in play, on the event targets they use there. The tests call the monthly check
-# (alc_month_effect) themselves, so that the men arrive within days. ck2test_ruler marks the rulers taken.
+# (alc_month_effect) themselves, so that the men arrive within days. ck2test_ruler marks the rulers taken,
+# until their case is over (debt_war_release_effect).
 # Constructs: tests/game/gold_loans/events/glntest_events.txt and
 # tests/game/allied_contingents/events/alctest_events.txt.
 
@@ -50,7 +51,7 @@ character_event = {
 				realm_levies = 800
 			}
 			set_character_flag = ck2test_ruler
-			current_heir = { set_character_flag = ck2test_ruler }
+			current_heir = { set_character_flag = ck2test_ruler save_event_target_as = debt_war_h2 }
 			save_event_target_as = debt_war_h
 		}
 		random_independent_ruler = {
@@ -110,6 +111,7 @@ character_event = {
 			random_independent_ruler = {
 				limit = {
 					debt_war_free = yes
+					NOT = { has_character_flag = debt_war_asked }
 					realm_levies = 800
 					is_nomadic = no
 					alc_levies_home_trigger = yes
@@ -119,7 +121,7 @@ character_event = {
 					NOT = { has_truce = event_target:debt_war_e }
 					NOT = { reverse_has_truce = event_target:debt_war_e }
 				}
-				set_character_flag = ck2test_ruler
+				set_character_flag = debt_war_asked
 				save_event_target_as = debt_war_s
 				join_attacker_wars = event_target:debt_war_h
 				if = {
@@ -131,6 +133,7 @@ character_event = {
 							}
 						}
 					}
+					set_character_flag = ck2test_ruler
 					event_target:debt_war_h = { set_character_flag = debt_war_joined }
 				}
 			}
@@ -178,7 +181,7 @@ character_event = {
 			debt_war_zero_effect = yes
 			debt_war_borrow_effect = yes
 		}
-		current_heir = { set_character_flag = ck2test_ruler }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = debt_war_s2 }
 		event_target:debt_war_h = {
 			save_event_target_as = alc_host
 			alc_test_pick_b_effect = yes # alc.20: welcome, at their own lord's cost
@@ -329,6 +332,21 @@ character_event = {
 		event_target:debt_war_h = {
 			gln_forgive_effect = yes
 		}
+		event_target:debt_war_h = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_e = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_s = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_h2 = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_s2 = {
+			debt_war_release_effect = yes
+		}
 	}
 }
 
@@ -345,7 +363,7 @@ character_event = {
 				realm_levies = 800
 			}
 			set_character_flag = ck2test_ruler
-			current_heir = { set_character_flag = ck2test_ruler }
+			current_heir = { set_character_flag = ck2test_ruler save_event_target_as = debt_war_h2 }
 			save_event_target_as = debt_war_h
 		}
 		random_independent_ruler = {
@@ -405,6 +423,7 @@ character_event = {
 			random_independent_ruler = {
 				limit = {
 					debt_war_free = yes
+					NOT = { has_character_flag = debt_war_asked }
 					realm_levies = 800
 					is_nomadic = no
 					alc_levies_home_trigger = yes
@@ -414,7 +433,7 @@ character_event = {
 					NOT = { has_truce = event_target:debt_war_e }
 					NOT = { reverse_has_truce = event_target:debt_war_e }
 				}
-				set_character_flag = ck2test_ruler
+				set_character_flag = debt_war_asked
 				save_event_target_as = debt_war_s
 				join_attacker_wars = event_target:debt_war_h
 				if = {
@@ -426,6 +445,7 @@ character_event = {
 							}
 						}
 					}
+					set_character_flag = ck2test_ruler
 					event_target:debt_war_h = { set_character_flag = debt_war_joined }
 				}
 			}
@@ -473,7 +493,7 @@ character_event = {
 			debt_war_zero_effect = yes
 			debt_war_borrow_effect = yes
 		}
-		current_heir = { set_character_flag = ck2test_ruler }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = debt_war_s2 }
 		event_target:debt_war_h = {
 			save_event_target_as = alc_host
 			alc_test_pick_b_effect = yes # alc.20: welcome, at their own lord's cost
@@ -713,6 +733,21 @@ character_event = {
 				gln_forgive_effect = yes
 			}
 		}
+		event_target:debt_war_h = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_e = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_s = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_h2 = {
+			debt_war_release_effect = yes
+		}
+		event_target:debt_war_s2 = {
+			debt_war_release_effect = yes
+		}
 	}
 }
 
@@ -723,6 +758,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		debt_war_release_effect = yes
 		log = "CK2TEST done"
 	}
 }

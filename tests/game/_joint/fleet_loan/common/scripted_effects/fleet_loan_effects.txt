@@ -4,3 +4,10 @@ fleet_loan_zero_effect = {
 	multiply_variable = { which = fleet_loan_w value = -1 }
 	wealth = fleet_loan_w
 }
+
+# fleet_loan_release_effect: this ruler's case is over, so other tests may take it. Scope: a character.
+fleet_loan_release_effect = {
+	clr_character_flag = ck2test_ruler
+	clr_character_flag = afl_ai_served
+	gln_test_pick_none_effect = yes
+}
