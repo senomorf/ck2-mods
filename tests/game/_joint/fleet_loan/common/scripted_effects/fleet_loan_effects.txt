@@ -9,5 +9,24 @@ fleet_loan_zero_effect = {
 fleet_loan_release_effect = {
 	clr_character_flag = ck2test_ruler
 	clr_character_flag = afl_ai_served
+	remove_trait = immortal
 	gln_test_pick_none_effect = yes
+}
+
+# fleet_loan_again_effect: gives up a spoiled case: no war, no debt, both rulers free. The charter runs on with
+# the title's new holder. Scope: any; the four rulers saved.
+fleet_loan_again_effect = {
+	log = "fleet_loan: [gln_lender.GetBestName] ([gln_lender.GetID]) or [gln_borrower.GetBestName] ([gln_borrower.GetID]) lost a main title: again with others"
+	any_war = {
+		limit = { attacker = { character = event_target:gln_lender } defender = { character = event_target:gln_borrower } }
+		end_war = invalid
+	}
+	event_target:gln_borrower = {
+		if = {
+			limit = { has_character_flag = gln_in_debt }
+			gln_forgive_effect = yes
+		}
+	}
+	event_target:afl_lender = { fleet_loan_release_effect = yes }
+	event_target:afl_borrower = { fleet_loan_release_effect = yes }
 }
