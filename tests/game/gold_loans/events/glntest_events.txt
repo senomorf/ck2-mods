@@ -1704,7 +1704,9 @@ character_event = {
 }
 
 # The pages the offers above skip, on one pair, whose borrower refuses every offer. Each step opens a page
-# with the option it takes.
+# with the option it takes. If no ruler with counties enough is free, as in campaign run 51771453274, the case tries
+# again ten days later. The pair can't die for its three months: in the same run the lender's numbers were gone
+# halfway [Inference: he had died].
 character_event = {
 	id = glntest.106
 	hide_window = yes
@@ -1712,8 +1714,21 @@ character_event = {
 
 	immediate = {
 		glntest_big_land_pair_effect = yes
-		event_target:gln_borrower = { gln_test_pick_b_effect = yes }
-		event_target:gln_lender = { character_event = { id = glntest.107 } }
+		if = {
+			limit = { event_target:gln_borrower = { is_alive = yes } event_target:gln_lender = { is_alive = yes } }
+			event_target:gln_borrower = {
+				add_trait = immortal
+			}
+			event_target:gln_lender = {
+				add_trait = immortal
+			}
+			event_target:gln_borrower = { gln_test_pick_b_effect = yes }
+			event_target:gln_lender = { character_event = { id = glntest.107 } }
+		}
+		else = {
+			log = "glntest: nobody with four counties is free; another try in ten days"
+			character_event = { id = glntest.106 days = 10 }
+		}
 	}
 }
 
@@ -1733,7 +1748,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.2 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.108 days = 8 }
 	}
 }
@@ -1754,7 +1771,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.2 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.109 days = 8 }
 	}
 }
@@ -1775,7 +1794,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.2 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.110 days = 8 }
 	}
 }
@@ -1796,7 +1817,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.2 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.111 days = 8 }
 	}
 }
@@ -1817,7 +1840,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.3 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.112 days = 8 }
 	}
 }
@@ -1838,7 +1863,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.4 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.113 days = 8 }
 	}
 }
@@ -1859,7 +1886,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.5 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.114 days = 8 }
 	}
 }
@@ -1881,7 +1910,9 @@ character_event = {
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
 		gln_list_counties_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.6 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.115 days = 8 }
 	}
 }
@@ -1903,7 +1934,9 @@ character_event = {
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
 		gln_list_counties_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.6 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.116 days = 8 }
 	}
 }
@@ -1925,7 +1958,9 @@ character_event = {
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
 		gln_list_counties_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.6 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.117 days = 8 }
 	}
 }
@@ -1946,7 +1981,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.1 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.118 days = 8 }
 	}
 }
@@ -1967,7 +2004,9 @@ character_event = {
 		set_variable = { which = gln_d_rate value = 5 }
 		gln_price_effect = yes
 		gln_weigh_terms_effect = yes
+		glntest_note_gold_effect = yes
 		character_event = { id = gln.1 }
+		glntest_compare_gold_effect = yes
 		character_event = { id = glntest.119 days = 8 }
 	}
 }
@@ -1979,8 +2018,14 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } NOT = { has_character_flag = gln_answering } } NOT = { has_character_modifier = gln_lending } } log = "CK2TEST pass an offer the borrower refuses changes nothing" }
+		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } NOT = { has_character_flag = gln_answering } } NOT = { has_character_modifier = gln_lending } event_target:gln_borrower = { NOT = { has_character_flag = glntest_gold_moved } } event_target:gln_lender = { NOT = { has_character_flag = glntest_gold_moved } } } log = "CK2TEST pass an offer the borrower refuses changes nothing" }
 		else = { log = "CK2TEST fail an offer the borrower refuses changes nothing: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		event_target:gln_borrower = {
+			remove_trait = immortal
+		}
+		event_target:gln_lender = {
+			remove_trait = immortal
+		}
 		glntest_over_effect = yes
 	}
 }
@@ -2073,9 +2118,11 @@ character_event = {
 			glntest_zero_effect = yes
 			wealth = 1000
 		}
+		glntest_note_gold_effect = yes
 		event_target:gln_borrower = {
 			gln_start_request_effect = yes
 		}
+		glntest_compare_gold_effect = yes
 		event_target:gln_lender = { character_event = { id = glntest.125 days = 16 } }
 	}
 }
@@ -2087,7 +2134,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } NOT = { has_character_flag = gln_answering } } log = "CK2TEST pass a request the lender refuses changes nothing" }
+		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } NOT = { has_character_flag = gln_answering } event_target:gln_borrower = { NOT = { has_character_flag = glntest_gold_moved } } event_target:gln_lender = { NOT = { has_character_flag = glntest_gold_moved } } } log = "CK2TEST pass a request the lender refuses changes nothing" }
 		else = { log = "CK2TEST fail a request the lender refuses changes nothing: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
 		glntest_over_effect = yes
 	}

@@ -39,6 +39,10 @@ def sign(pledge=0, months=None):
 PICK_COUNTY = "random_demesne_province = { limit = { gln_pledgeable_province = yes } save_event_target_as = gln_county }"
 HELD_BY_LENDER = "event_target:gln_county = { county = { holder_scope = { OR = { character = %s is_liege_or_above = ROOT } } } }"
 NODEBT = "NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } }"
+# around an offer or a request: AI rulers answer it before the next line of the event runs
+NOTE = "glntest_note_gold_effect = yes"
+MOVED = "glntest_compare_gold_effect = yes"
+STILL = "%s = { NOT = { has_character_flag = glntest_gold_moved } } %s = { NOT = { has_character_flag = glntest_gold_moved } }" % (B, L)
 AT_WAR = "any_current_enemy = { character = event_target:gln_borrower }"
 def endwar(how):
     return "any_war = {\n\tlimit = { attacker = { character = event_target:gln_lender } defender = { character = event_target:gln_borrower } }\n\tend_war = %s\n}" % how
@@ -360,28 +364,32 @@ offer(104, 27, "An offer, third option on every page: 200 gold, ten years, 10 a 
 # the remaining pages
 cases.append((28, 106))
 steps = [("a", 2), ("b", 2), ("c", 2), ("d", 2), ("d", 3), ("d", 4), ("d", 5), ("a", 6), ("c", 6), ("d", 6), ("d", 1), ("e", 1)]
-E.append(ev(106, "The pages the offers above skip, on one pair, whose borrower refuses every offer. Each step opens a page\nwith the option it takes.", "glntest_big_land_pair_effect = yes\n"+flag(B, "b")+"\n"+nxt(107, 0, L)))
+LAST = "add_trait = immortal"  # pattern: vanilla/events/rip_eternal_life_events.txt
+E.append(ev(106, "The pages the offers above skip, on one pair, whose borrower refuses every offer. Each step opens a page\nwith the option it takes. If no ruler with counties enough is free, as in campaign run 51771453274, the case tries\nagain ten days later. The pair can't die for its three months: in the same run the lender's numbers were gone\nhalfway [Inference: he had died].", "\n".join([
+ "glntest_big_land_pair_effect = yes",
+ "if = {\n\tlimit = { %s = { is_alive = yes } %s = { is_alive = yes } }\n%s\n}" % (B, L, ind("\n".join([on_b(LAST), on_l(LAST), flag(B, "b"), nxt(107, 0, L)]), 1)),
+ "else = {\n\tlog = \"glntest: nobody with four counties is free; another try in ten days\"\n\t"+nxt(106, 10)+"\n}"])))
 draft = "set_variable = { which = gln_d_lent value = 100 }\nset_variable = { which = gln_d_years value = 5 }\nset_variable = { which = gln_d_rate value = 5 }\ngln_price_effect = yes\ngln_weigh_terms_effect = yes"
 for k, (f, page) in enumerate(steps):
     body = ["event_target:gln_borrower = { save_event_target_as = gln_other }", "glntest_zero_effect = yes\nwealth = %d" % (100 if f == "e" else 5000), "gln_test_pick_%s_effect = yes" % ("d" if f == "e" else f), draft]
     if page == 6: body.append("gln_list_counties_effect = yes")
-    body.append("character_event = { id = gln.%d }" % page)
+    body += [NOTE, "character_event = { id = gln.%d }" % page, MOVED]
     body.append(nxt(108+k, 8))
     E.append(ev(107+k, "gln.%d, option %s. ROOT = the lender." % (page, f), "\n".join(body)))
 last = 107+len(steps)
-E.append(ev(last, "Every offer was refused.", chk("an offer the borrower refuses changes nothing", B+" = { "+NODEBT+" NOT = { has_character_flag = gln_answering } } NOT = { has_character_modifier = gln_lending }")+"\n"+OVER))
+E.append(ev(last, "Every offer was refused.", chk("an offer the borrower refuses changes nothing", B+" = { "+NODEBT+" NOT = { has_character_flag = gln_answering } } NOT = { has_character_modifier = gln_lending } "+STILL)+"\n"+on_b("remove_trait = immortal")+"\n"+on_l("remove_trait = immortal")+"\n"+OVER))
 assert last == 119, last
 
-def ask(i, day, doc, bf, lf, pair, checks):
+def ask(i, day, doc, bf, lf, pair, checks, before="", after=""):
     cases.append((day, i))
-    E.append(ev(i, doc, "\n".join([pair+" = yes", flag(B, bf), flag(L, lf), on_l("glntest_zero_effect = yes\nwealth = 1000"), on_b("gln_start_request_effect = yes"), nxt(i+1, 16, L)])))
+    E.append(ev(i, doc, "\n".join([pair+" = yes", flag(B, bf), flag(L, lf), on_l("glntest_zero_effect = yes\nwealth = 1000"), before, on_b("gln_start_request_effect = yes"), after, nxt(i+1, 16, L)]).replace("\n\n", "\n")))
     E.append(ev(i+1, "Two weeks later. ROOT = the lender.", "\n".join(checks+[OVER])))
 ask(120, 29, "A request, granted.", "a", "a", "glntest_pair_effect", [
  chk("a request the lender grants is signed as asked", signed(40, 40, 24), VAL), on_b("gln_forgive_effect = yes")])
 ask(122, 30, "A request, answered with the lender's own terms: five years, 5 a year, a county.", "a", "b", "glntest_land_pair_effect", [
  chk("a lender can answer a request with its own terms", signed(40, 50, 60, "has_character_flag = gln_county_pledge"), VAL), on_b("gln_forgive_effect = yes")])
 ask(124, 31, "A request, refused.", "a", "c", "glntest_pair_effect", [
- chk("a request the lender refuses changes nothing", B+" = { "+NODEBT+" } NOT = { has_character_flag = gln_answering }")])
+ chk("a request the lender refuses changes nothing", B+" = { "+NODEBT+" } NOT = { has_character_flag = gln_answering } "+STILL)], before=NOTE, after=MOVED)
 ask(126, 32, "A request, refused for good.", "a", "d", "glntest_pair_effect", [
  chk("a lender can stop hearing requests", "has_character_flag = gln_no_requests "+B+" = { "+NODEBT+" }"), "clr_character_flag = gln_no_requests"])
 cases.append((33, 128))
@@ -635,8 +643,8 @@ glntest_big_land_pair_effect = {
 		limit = { glntest_free_ruler = yes num_of_count_titles = 4 }
 		set_character_flag = ck2test_ruler
 		save_event_target_as = gln_borrower
+		glntest_lender_effect = yes
 	}
-	glntest_lender_effect = yes
 	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID]), with three counties to pledge"
 }
 
@@ -726,6 +734,32 @@ glntest_zero_effect = {
 	export_to_variable = { which = glntest_w value = wealth }
 	multiply_variable = { which = glntest_w value = -1 }
 	wealth = glntest_w
+}
+
+# glntest_note_gold_effect and glntest_compare_gold_effect: the gold of lender and borrower before and after an
+# offer or a request; glntest_gold_moved marks one who has more or less than before. Scope: any.
+glntest_note_gold_effect = {
+	event_target:gln_lender = { export_to_variable = { which = glntest_g value = wealth } }
+	event_target:gln_borrower = { export_to_variable = { which = glntest_g value = wealth } }
+}
+glntest_compare_gold_effect = {
+	event_target:gln_lender = { glntest_gold_moved_effect = yes }
+	event_target:gln_borrower = { glntest_gold_moved_effect = yes }
+	log = "glntest: gold moved: [gln_lender.glntest_h.GetValue] to [gln_lender.GetBestName] ([gln_lender.GetID]), [gln_borrower.glntest_h.GetValue] to [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+}
+# Scope: one of the two.
+glntest_gold_moved_effect = {
+	export_to_variable = { which = glntest_h value = wealth }
+	subtract_variable = { which = glntest_h which = glntest_g }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { which = glntest_h value = 0.5 }
+				NOT = { check_variable = { which = glntest_h value = -0.5 } }
+			}
+		}
+		set_character_flag = glntest_gold_moved
+	}
 }
 
 # glntest_draft_effect: 100 gold for five years at 5 a year, no pledge. Scope: the borrower.
