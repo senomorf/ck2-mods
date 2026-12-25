@@ -350,12 +350,13 @@ join it, the case looks for another war, up to three times.
 - 12: a nomad ally receives men, under either command, and no nomad ruler can send any (needs Horse Lords).
 - 13: a doge at peace: the family palace's levy counts, and shrinks with the rest.
 - 14: a doge joins a war and sends men (whether a player could, needs The Republic).
-- 15: a retinue at peace keeps its men when a contingent stands beside it and goes home, and while the levy is cut (every ruler tries whose
-  retinue has grown enough by September; needs Legacy of Rome).
+- 15: a retinue at peace keeps its men when a contingent stands beside it and goes home, and while the levy is
+  cut (every ruler tries whose retinue has grown enough by October; needs Legacy of Rome).
 The checks of a case whose DLC is off pass as "not checked" (docs/dlc-testing.md).
 Every ruler a case takes gets ck2test_ruler, which the tests of all mods share, and no case takes one
 who has it (docs/test-pipeline.md).
-Constructs: end_war (vanilla/events/rip_flavor_events.txt), join_attacker_wars and
+Constructs: end_war (vanilla/events/rip_flavor_events.txt; reverse_demand, the defender's victory:
+reference/emf/EMF/events/emf_debug.txt), join_attacker_wars and
 join_defender_wars (vanilla/events/HF_sainthood_events.txt), death
 (vanilla/events), set_global_flag (tests/game/_template)."""
 t.comment(HEAD)
@@ -824,11 +825,11 @@ def _():
     t.next(51, 1)
 
 
-@event(51, "(day 2): the war ends while the men march.", while_on=5)
+@event(51, "(day 2): the defender wins while the men march (alc.51).", while_on=5)
 def _():
     check("a second offer is taken after a refusal", "has_character_flag = alc_marching")
     t.w("set_character_flag = alc_mustered")
-    end_war(5, "whitepeace")
+    end_war(5, "reverse_demand")
     t.next(52, 1)
 
 
