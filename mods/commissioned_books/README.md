@@ -2,7 +2,7 @@
 
 Pay others to fill your library: have a learned author write a new book for you, or have a book that already exists copied. Issue #75.
 
-**Status:** v0.1, built 2026-12-24 from the design in #75. Lint and CWTools are clean. Nothing here has run in the game yet; the in-game tests in `tests/game/commissioned_books/` are written and wait for a turn on the test machine.
+**Status:** v0.1, built 2026-12-24 from the design in #75. The in-game tests in `tests/game/commissioned_books/` pass without DLC, and its UI tests with every DLC and without ([run 51763281691](https://github.com/senomorf/ck2-mods/actions/runs/51763281691) is the latest year). No player has tried it. Later results: #97.
 
 ## What it does
 

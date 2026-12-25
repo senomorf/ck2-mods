@@ -2,7 +2,7 @@
 
 Tells you when something you can only do now and then becomes possible again: a feast in season, another round of carousing, a new focus, the next book, a favor from China. It watches 113 actions, sends one small notice for each when its time comes, and lets you switch every one on or off. Design and vanilla findings: issue #79.
 
-**Status:** v0.1, built 2026-12-24. In-game tests (`tests/game/reminders/`) try every reminder on a ruler it fits, or on one made to fit it, and play a year with one ruler standing in for a player. Without DLC they pass, for 24 of the 113 reminders. The other 89, nearly all for DLC actions, have been checked for script errors only, until the test machines have the DLC (#91).
+**Status:** v0.1, built 2026-12-24. In-game tests (`tests/game/reminders/`) try every reminder on a ruler it fits, or on one made to fit it, and play a year with one ruler standing in for a player. With every DLC 87 of the 113 reminders found such a ruler and came ([run 51747346317](https://github.com/senomorf/ck2-mods/actions/runs/51747346317)), without DLC 21; the others have been checked for script errors only. No player has tried it. Later results: #97.
 
 ## What it does
 
