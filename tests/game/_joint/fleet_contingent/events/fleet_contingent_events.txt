@@ -9,7 +9,7 @@ namespace = fleet_contingent
 # fleet_contingent.30 to .34: as the first, but S calls its men home while the ships stay. (H = L)
 # The mods' own effects run, on the event targets they use in play: alc_sender, alc_host, afl_lender,
 # afl_borrower. The men arrive by a monthly check run by hand (alc_month_effect), so that each case is over
-# within days; if its war ends by itself even so, it starts again, once, with other rulers.
+# within days; if its war ends by itself even so, it starts again, twice at most, with other rulers.
 # When the other tests have taken every ruler at war, two at peace go to war for the case
 # (common/cb_types/fleet_contingent_cb_types.txt).
 # The ships come from rulers with fewer than 50 galleys, which leaves the few great fleets to Allied
@@ -256,7 +256,7 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { OR = { has_global_flag = fleet_contingent_again_1 event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } } }
+			limit = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } }
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
@@ -270,11 +270,17 @@ character_event = {
 			}
 			character_event = { id = fleet_contingent.13 days = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_again_1_2 } }
 			log = "fleet_contingent: case 1: the war ended by itself, so the case starts again"
+			if = {
+				limit = { has_global_flag = fleet_contingent_again_1 }
+				set_global_flag = fleet_contingent_again_1_2
+			}
 			set_global_flag = fleet_contingent_again_1
 			character_event = { id = fleet_contingent.10 days = 1 }
 		}
+		else = { log = "fleet_contingent: case 1: given up, its war ended by itself three times" }
 	}
 }
 
@@ -565,7 +571,7 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { OR = { has_global_flag = fleet_contingent_again_2 event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } } }
+			limit = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } }
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
@@ -584,11 +590,17 @@ character_event = {
 			character_event = { id = fleet_contingent.23 days = 1 }
 			character_event = { id = fleet_contingent.24 days = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_again_2_2 } }
 			log = "fleet_contingent: case 2: the war ended by itself, so the case starts again"
+			if = {
+				limit = { has_global_flag = fleet_contingent_again_2 }
+				set_global_flag = fleet_contingent_again_2_2
+			}
 			set_global_flag = fleet_contingent_again_2
 			character_event = { id = fleet_contingent.20 days = 1 }
 		}
+		else = { log = "fleet_contingent: case 2: given up, its war ended by itself three times" }
 	}
 }
 
@@ -825,7 +837,7 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { OR = { has_global_flag = fleet_contingent_again_3 event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } } }
+			limit = { event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_h } } } }
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
@@ -836,11 +848,17 @@ character_event = {
 			event_target:fleet_contingent_h = { afl_monthly_check_effect = yes }
 			character_event = { id = fleet_contingent.34 days = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_again_3_2 } }
 			log = "fleet_contingent: case 3: the war ended by itself, so the case starts again"
+			if = {
+				limit = { has_global_flag = fleet_contingent_again_3 }
+				set_global_flag = fleet_contingent_again_3_2
+			}
 			set_global_flag = fleet_contingent_again_3
 			character_event = { id = fleet_contingent.30 days = 1 }
 		}
+		else = { log = "fleet_contingent: case 3: given up, its war ended by itself three times" }
 	}
 }
 
