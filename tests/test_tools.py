@@ -361,6 +361,23 @@ class HarnessTest(unittest.TestCase):
         import harness
         self.assertEqual(harness.declared_checks(tests), {"a"})
 
+    def test_no_two_checks_share_a_name(self) -> None:
+        """A check's name ends at the first ': '. Two checks alike up to there count as one, and when one of
+        them never runs, the report stays green. Values and "not checked" may follow a name. A name logged in
+        two places is let through: some checks have a second chance."""
+        import harness
+        games = ROOT / "tests" / "game"
+        for tests in sorted([*games.glob("[!_]*/"), *games.glob("_joint/*/")]):
+            details: dict[str, set[str]] = {}
+            for f in tests.rglob("*.txt"):
+                for m in re.finditer(r'log\s*=\s*"CK2TEST pass ([^"]*)"', f.read_text(encoding="latin-1")):
+                    name, more = harness.check_name(m.group(1))
+                    if "[" not in more and not more.startswith("not checked"):
+                        details.setdefault(name, set()).add(more)
+            for name, found in details.items():
+                with self.subTest(test=tests.name, check=name):
+                    self.assertLessEqual(len(found - {""}), 1, sorted(found))
+
     def test_reports_of_mods_run_together(self) -> None:
         """In one game with several mods, each report reads its own tests' lines only."""
         for name in ("zz_one", "zz_two"):

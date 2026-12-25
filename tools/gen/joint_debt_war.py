@@ -126,52 +126,52 @@ set_variable = { which = alc_share value = 25 }
 alc_choose_share_effect = yes"""]+checks[1]+[nxt(n+1, days_later)])))
 OVER = "\n".join(on(x, "debt_war_release_effect = yes") for x in (H, E_, S, H2, S2))
 ARRIVE = "set_character_flag = alc_mustered\nset_variable = { which = alc_left value = 30 }\nalc_month_effect = yes"
-JOINED = [chk("%s: a refused debt brings the war", at_war(H)), chk("%s: a third ruler joins it", beside(H))]
+JOINED = [chk("%s, a refused debt brings the war", at_war(H)), chk("%s, a third ruler joins it", beside(H))]
 SENT = "has_character_flag = alc_month\ndebt_war_men_away = yes\npersistent_event_target:alc_host_ruler = { character = %s }\npersistent_event_target:alc_foe = { character = %s }\n" % (H, E_)
 
 A, B = "S lends gold and men", "S owes gold and sends men"
 start(10, A+".")
 contingent(13, "S lends H 100 gold and sends 400 men under H's command. ROOT = S.", lend(S, H), "b",
-    ([c.replace("%s", A) for c in JOINED], [chk(A+": one ally can lend another both", SENT+"is_variable_equal = { which = alc_kind value = 2 }\n"+owes(H, S))]), 2)
+    ([c.replace("%s", A) for c in JOINED], [chk(A+", one ally can lend another both", SENT+"is_variable_equal = { which = alc_kind value = 2 }\n"+owes(H, S))]), 2)
 EV.append(ev(14, "Two days later: the men arrive. ROOT = S.", "\n".join([ARRIVE,
-    chk(A+": the men serve the ruler who owes their lord", "has_character_flag = alc_month\nNOT = { has_character_flag = alc_marching }\n"+H+" = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent }\n"+owes(H, S)),
+    chk(A+", the men serve the ruler who owes their lord", "has_character_flag = alc_month\nNOT = { has_character_flag = alc_marching }\n"+H+" = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent }\n"+owes(H, S)),
     "set_variable = { which = alc_spent value = 40 } # as if S had paid for them some months", nxt(15, 1)])))
 EV.append(ev(15, "A day later: E pays H, which ends the war. ROOT = S.", "\n".join([on(H, "wealth = 500"), on(E_, "debt_war_zero_effect = yes\nwealth = 500\ngln_repay_effect = yes"), nxt(16, 3)])))
 EV.append(ev(16, "Three days later. ROOT = S.", "\n".join([
-    chk(A+": the debt paid ends the war over it", "NOT = { "+at_war(H)+" }\n"+E_+" = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }"),
+    chk(A+", the debt paid ends the war over it", "NOT = { "+at_war(H)+" }\n"+E_+" = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }"),
     'if = {\n\tlimit = { has_character_flag = alc_month }\n\tlog = "debt_war: the war is over, and the men wait for the monthly check"\n}\nelse = { log = "debt_war: the men went home with the war" }',
     nxt(17, 32)])))
 EV.append(ev(17, "A month later, after the contingent's own monthly check at the latest. ROOT = S.", "\n".join([
-    chk(A+": the men go home when the debt is paid", "NOT = { has_character_flag = alc_month }\nNOT = { debt_war_men_away = yes }\nis_variable_equal = { which = alc_result value = 2 }\n"+H+" = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } }", "result [This.alc_result.GetValue], "+NAMES),
-    chk(A+": the ally gives back half of what the men cost", "check_variable = { which = alc_gold value = 20 }\nNOT = { check_variable = { which = alc_gold value = 24 } }", "[This.alc_gold.GetValue] gold, "+NAMES),
-    chk(A+": that is no payment on the loan", owes(H, S), "[debt_war_h.gln_due.GetValue] owed, "+NAMES),
+    chk(A+", the men go home when the debt is paid", "NOT = { has_character_flag = alc_month }\nNOT = { debt_war_men_away = yes }\nis_variable_equal = { which = alc_result value = 2 }\n"+H+" = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } }", "result [This.alc_result.GetValue], "+NAMES),
+    chk(A+", the ally gives back half of what the men cost", "check_variable = { which = alc_gold value = 20 }\nNOT = { check_variable = { which = alc_gold value = 24 } }", "[This.alc_gold.GetValue] gold, "+NAMES),
+    chk(A+", that is no payment on the loan", owes(H, S), "[debt_war_h.gln_due.GetValue] owed, "+NAMES),
     on(H, "gln_forgive_effect = yes"), OVER])))
 
 start(20, B+".")
 contingent(23, "S borrows 100 gold from H and sends 400 men under its own banner. ROOT = S.", lend(H, S), "a",
-    ([c.replace("%s", B) for c in JOINED], [chk(B+": a lender can have two borrowers, one of them its ally", SENT+"is_variable_equal = { which = alc_kind value = 1 }\n"+owes(S, H)+"\n"+owes(E_, H))]), 2)
+    ([c.replace("%s", B) for c in JOINED], [chk(B+", a lender can have two borrowers, one of them its ally", SENT+"is_variable_equal = { which = alc_kind value = 1 }\n"+owes(S, H)+"\n"+owes(E_, H))]), 2)
 EV.append(ev(24, "Two days later: the men arrive, and H has a day to live. ROOT = S.", "\n".join([ARRIVE,
-    chk(B+": the men serve under their own banner", "has_character_flag = alc_month\nhas_earmarked_regiments = alc_own\n"+owes(S, H)),
+    chk(B+", the men serve under their own banner", "has_character_flag = alc_month\nhas_earmarked_regiments = alc_own\n"+owes(S, H)),
     on(H, nxt(25, 1)), nxt(26, 4)])))
 EV.append(ev(25, "H dies. ROOT = H.", "current_heir = { save_event_target_as = debt_war_h2 }\nlog = \"debt_war: [Root.GetBestName] ([Root.GetID]) dies; the heir is [debt_war_h2.GetBestName] ([debt_war_h2.GetID])\"\ndeath = { death_reason = death_natural }"))
 HEIR = "heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), "+NAMES
 EV.append(ev(26, "Three days after H's death. ROOT = S.", "\n".join([
     on("persistent_event_target:gln_creditor", "save_event_target_as = debt_war_h2"),
-    chk(B+": the lender's heir takes over both claims", "NOT = { character = %s }\n" % H2+owes(S, H2)+"\n"+owes(E_, H2), HEIR),
-    chk(B+": the war over the debt goes on under the heir", at_war(H2), HEIR),
+    chk(B+", the lender's heir takes over both claims", "NOT = { character = %s }\n" % H2+owes(S, H2)+"\n"+owes(E_, H2), HEIR),
+    chk(B+", the war over the debt goes on under the heir", at_war(H2), HEIR),
     "alc_month_effect = yes",
-    chk(B+": the men stay with the heir", "has_character_flag = alc_month\nhas_earmarked_regiments = alc_own\npersistent_event_target:alc_host_ruler = { character = %s }" % H2, HEIR),
+    chk(B+", the men stay with the heir", "has_character_flag = alc_month\nhas_earmarked_regiments = alc_own\npersistent_event_target:alc_host_ruler = { character = %s }" % H2, HEIR),
     on(H2, nxt(28, 4)), nxt(27, 1)])))
 EV.append(ev(27, "S dies. ROOT = S.", "current_heir = {\n\tsave_event_target_as = debt_war_s2\n\tset_character_flag = debt_war_heir\n}\nlog = \"debt_war: [Root.GetBestName] ([Root.GetID]) dies; the heir is [debt_war_s2.GetBestName] ([debt_war_s2.GetID])\"\ndeath = { death_reason = death_natural }"))
 HEIR2 = "heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])"
 EV.append(ev(28, "Three days after S's death. ROOT = H's heir, who then wins the war.", "\n".join([
     on("random_playable_ruler", "limit = { has_character_flag = debt_war_heir }\nsave_event_target_as = debt_war_s2"),
-    chk(B+": the heir of borrower and sender owes the debt", owes(S2, "ROOT"), HEIR2),
-    chk(B+": and the men go home", S2+" = {\n\tNOT = { has_character_flag = alc_month }\n\tNOT = { has_character_flag = alc_sending }\n\tNOT = { has_earmarked_regiments = alc_own }\n\tNOT = { debt_war_men_away = yes }\n}", HEIR2),
+    chk(B+", the heir of borrower and sender owes the debt", owes(S2, "ROOT"), HEIR2),
+    chk(B+", and the men go home", S2+" = {\n\tNOT = { has_character_flag = alc_month }\n\tNOT = { has_character_flag = alc_sending }\n\tNOT = { has_earmarked_regiments = alc_own }\n\tNOT = { debt_war_men_away = yes }\n}", HEIR2),
     on("any_war", "limit = {\n\tattacker = { character = ROOT }\n\tdefender = { character = %s }\n}\nend_war = success" % E_), nxt(29, 1)])))
 EV.append(ev(29, "A day later. ROOT = H's heir.", "\n".join([
-    chk(B+": the heir wins the war over the debt", "NOT = { any_current_enemy = { character = %s } }\n" % E_+E_+" = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }", HEIR),
-    chk(B+": which settles nothing else", owes(S2, "ROOT"), HEIR2),
+    chk(B+", the heir wins the war over the debt", "NOT = { any_current_enemy = { character = %s } }\n" % E_+E_+" = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }", HEIR),
+    chk(B+", which settles nothing else", owes(S2, "ROOT"), HEIR2),
     on(S2, "if = {\n\tlimit = { has_character_flag = gln_in_debt }\n\tgln_forgive_effect = yes\n}"), OVER])))
 EV.append(ev(40, "Day 60: both cases have reported. ROOT = the starter.", 'debt_war_release_effect = yes\nlog = "CK2TEST done"'))
 EV[0] = EV[0].replace("\t\tcharacter_event = { id = debt_war.20 days = 5 }\n", "\t\tcharacter_event = { id = debt_war.20 days = 5 }\n\t\tcharacter_event = { id = debt_war.40 days = 60 }\n")
