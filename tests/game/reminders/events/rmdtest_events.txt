@@ -7,7 +7,8 @@ namespace = rmdtest
 #   day 0    rmdtest.1    starts the tests, once
 #   day 1    rmdtest.5    each reminder's own test (rmdtest_actions.txt, generated), on a ruler who could
 #                         take the action now; again in the middle of each month, for the seasons
-#   day 2-5  rmdtest.7    reminders still untried, on rulers made to fit (generated)
+#   day 2-5  rmdtest.7    reminders still untried, on rulers made to fit (generated); the day after each
+#                         monthly rmdtest.5 again, for those that were out of season
 #   day 6    rmdtest.9    what can be tested of the rest; those that fit nobody are reported as not checked
 #   day 6    rmdtest.20   the weekly check, on a vassal who stands in for a player
 #   day 7    rmdtest.4    every notice, sent to one ruler
@@ -44,7 +45,6 @@ character_event = {
 		set_global_flag = rmd_test_started
 		set_character_flag = ck2test_ruler
 		character_event = { id = rmdtest.5 days = 1 }
-		character_event = { id = rmdtest.7 days = 2 }
 		character_event = { id = rmdtest.7 days = 3 }
 		character_event = { id = rmdtest.7 days = 4 }
 		character_event = { id = rmdtest.7 days = 5 }
@@ -82,6 +82,7 @@ character_event = {
 			limit = { independent = yes NOT = { has_character_flag = ck2test_ruler } }
 			character_event = { id = rmdtest.2 }
 		}
+		character_event = { id = rmdtest.7 days = 1 }
 	}
 }
 
@@ -101,6 +102,7 @@ character_event = {
 			character_event = { id = rmdtest.8 }
 		}
 		character_event = { id = rmdtest.3 }
+		set_global_flag = rmdtest_week_over
 	}
 }
 
