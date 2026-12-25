@@ -1,0 +1,38 @@
+# Reminders' on_actions. Several files may add to one on_action:
+# vanilla/common/on_actions/_on_actions.info.
+
+# These start the weekly check (events/rmd_events.txt, rmd.1), which only runs for players.
+# on_startup: every character, each time a game loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		rmd.1
+	}
+}
+
+# A new game's player.
+on_chronicle_start = {
+	events = {
+		rmd.1
+	}
+}
+
+# Succession: ROOT = the player's new character (vanilla/common/on_actions/00_on_actions.txt).
+on_chronicle_owner_change = {
+	events = {
+		rmd.1
+	}
+}
+
+# A safety net: restarts a check that stopped, within a year.
+on_yearly_pulse = {
+	events = {
+		rmd.1
+	}
+}
+
+# ROOT = the character who chose a focus (vanilla's HF.25506 to HF.25509).
+on_focus_selected = {
+	events = {
+		rmd.2
+	}
+}

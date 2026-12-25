@@ -1,0 +1,14 @@
+# Setup for the settings UI test (settings.txt), run by the console's `run`: only checks that King
+# Svend II of Denmark (101515, vanilla/history/characters/danish.txt) is alive and that the feast and
+# summer fair reminders, whose switches the test looks for, fit him. If not, the "is ready" line the
+# steps wait for never comes.
+# Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt).
+log = "uitest: start"
+random_independent_ruler = {
+	limit = {
+		character = 101515
+		rmd_feast_relevant_trigger = yes
+		rmd_fair_relevant_trigger = yes
+	}
+	log = "uitest: [This.GetBestName] ([This.GetID]) is ready"
+}
