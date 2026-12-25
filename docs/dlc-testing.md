@@ -4,7 +4,9 @@ CK2 counts a DLC only when a Steam client that owns it answers the game. Two of 
 runners have such a client, the owner's own Steam, signed in by the owner and kept offline: the one on
 dunkirk and, since 2026-12-25, one of the two on nyx. Each host has a Steam of its own. A campaign run
 that asks for the DLC (input `dlc`) plays with every DLC active on whichever of the two is free. nyx
-is much faster but is switched off at times, and then dunkirk takes every such run.
+is much faster: vanilla's year with every DLC took 78 to 87 seconds there, or almost five minutes with
+other work on the host (run 51724866538), and more than 25 minutes on dunkirk (run 51698217089). But
+nyx is switched off at times, and then dunkirk takes every such run.
 
 Every other run plays with none, on any runner, and so does the live test box. The hosts' side was
 built in senomorf/homelab#3274, this repo's in #88.
