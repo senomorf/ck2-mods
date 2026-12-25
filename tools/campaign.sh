@@ -585,7 +585,7 @@ start() {
   rm -rf "$dest" "$ud/logs"; mkdir -p "$dest"
   write_settings
   (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "${in_net[@]}" ./ck2 -skiplauncher -debugscripts "$@") \
-    > "$dest/stdout.log" 2>&1 &
+    > >(steam_private > "$dest/stdout.log") 2>&1 &
   pid=$!
   watch_dlc &
   watch_ticks &
@@ -593,6 +593,7 @@ start() {
 }
 # stop: end the game, keep its logs and the newest save's date.
 stop() {
+  local f
   n=$((n + 1)); shot end
   kill -0 "$pid" 2>/dev/null || { [ "$result" != ok ] || result=exited; }
   if [ -n "$pid" ]; then
@@ -600,7 +601,8 @@ stop() {
     for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
     kill -9 "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=
   fi
-  cp "$ud"/logs/*.log "$dest/" 2>/dev/null || true
+  # A copy without the lines that name Steam's account (tools/steam-bridge.sh).
+  for f in "$ud"/logs/*.log; do [ ! -f "$f" ] || steam_private < "$f" > "$dest/${f##*/}"; done
   log "result: $result"
 }
 

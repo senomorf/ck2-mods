@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import harness  # noqa: E402
 import steam_check  # noqa: E402
 
 GREETING = b"hello from steam"
@@ -53,6 +54,54 @@ class SteamBridgeTest(unittest.TestCase):
         r = self.bash('steam_start test || echo "failed, $steam: ${in_net[*]}"', str(self.ipc))
         self.assertEqual(r.stdout, "failed, off: setsid unshare -rn\n")
         self.assertIn("test: this runner's Steam is not running", r.stderr)
+
+    def test_private_lines(self) -> None:
+        """No line that names Steam's account gets through the filter, and every other line does."""
+        number = b"7656119" + b"0" * 10  # the form of an account number, and nobody's
+        named = [b"Steam_SetMinidumpSteamID:  Caching Steam ID:  " + number + b" [API loaded no]",
+                 b"\xff bytes that are not UTF-8 \xe9 " + number + b" \xff after it",
+                 b"user [U:1:12345] logged on", b"STEAM_0:1:12345", b"steamid=12345"]
+        kept = [b"Setting breakpad minidump AppID = 203770", b"Video Driver 0 = x11", b"caf\xe9 100 gold, 1066.9.15"]
+        r = subprocess.run(["bash", "-c", ". tools/steam-bridge.sh; steam_private"], cwd=ROOT,
+                           input=b"\n".join(named + kept) + b"\n", capture_output=True, timeout=60)
+        self.assertEqual(r.stdout.splitlines(), [b"(a line about the Steam account, left out)"] * len(named) + kept, r.stderr)
+
+    @unittest.skipUnless(can_bridge(), "needs unshare -rn")
+    def test_reports_keep_no_account(self) -> None:
+        """campaign.sh and smoke.sh with a stand-in game that prints an account number to stdout, stderr
+        and its logs, as Steam's library does: none of their output and reports has it."""
+        number = "7656119" + "0" * 10
+        tmp = self.home.parent
+        tools, game, user, out = tmp / "bin", tmp / "game", tmp / "user", tmp / "out"
+        for d in (tools, game, user, tmp / "cache/vanilla"):
+            d.mkdir(parents=True)
+        for t in ("xdotool", "xwd", "pnmtopng", "pgrep"):  # pgrep: no game runs yet
+            (tools / t).write_text("#!/bin/sh\nexit 1\n")
+        (tools / "xwdtopnm").write_text("#!/bin/sh\nprintf 'P6 1 1 255\\n000'\n")  # a screen of one pixel
+        (tools / "Xvfb").write_text("#!/bin/sh\nexec sleep 600\n")
+        (tmp / "cache/vanilla/start.ck2").write_text("save")
+        (tmp / "cache/vanilla/error.norm").write_text("")
+        names = " ".join(f"'{n}'" for n in harness.DLC_NAMES)
+        (game / "ck2").write_text(
+            "#!/bin/bash\nmkdir -p \"$CK2_USER_DIR/logs\"; cd \"$CK2_USER_DIR/logs\"\n"
+            f"line='Caching Steam ID:  {number}'\necho \"$line\"; echo \"$line\" >&2; echo 'game up'\n"
+            f"for f in system game error; do echo \"$line\" > $f.log; done\n"
+            f"for n in {names}; do echo \"EVENT [1067.1.1]:CK2TEST dlc $n on\" >> game.log; done\n"
+            "echo 'After first history execution' >> game.log\nexec sleep 600\n")
+        for f in (*tools.iterdir(), game / "ck2"):
+            f.chmod(0o755)
+        env = {k: v for k, v in os.environ.items() if k not in ("CK2_STEAM_IPC", "CK2_EXPECT_DLC")}
+        env |= {"HOME": str(self.home), "PATH": f"{tools}:{env['PATH']}", "CK2_GAME_DIR": str(game), "CK2_USER_DIR": str(user),
+                "CAMPAIGN_CACHE": str(tmp / "cache"), "SMOKE_SETTLE": "1", "SMOKE_LABEL_WAIT": "1"}
+        for script, report in (("campaign.sh --dlc", "_dlc"), ("smoke.sh allied_fleets", "_baseline")):
+            with self.subTest(script):
+                r = subprocess.run(f"exec tools/{script}", shell=True, cwd=ROOT, capture_output=True, text=True, timeout=120,
+                                   env=env | {"CAMPAIGN_OUT": str(out), "SMOKE_OUT": str(out)})
+                files = {f.name: f.read_text(encoding="latin-1") for f in (out / report).iterdir()}
+                self.assertIn("game up", files["stdout.log"], r.stdout + r.stderr)
+                self.assertIn("After first history execution", files["game.log"])
+                for name, text in {**files, "the job's log": r.stdout + r.stderr}.items():
+                    self.assertNotIn(number, text, name)
 
     @unittest.skipUnless(can_bridge(), "needs unshare -rn")
     def test_game_signals_its_group(self) -> None:
@@ -156,6 +205,20 @@ class SteamCheckTest(unittest.TestCase):
             ok, line = self.check(lib, visible)
             self.assertFalse(ok)
             self.assertIn(why, line)
+
+    def test_library_output_is_dropped(self) -> None:
+        """What Steam's library prints to stdout and stderr, an account number among it, goes nowhere."""
+        number = "7656119" + "0" * 10
+        code = ("import os, sys; sys.path.insert(0, 'tools'); import steam_check as s\n"
+                "def ask(*_):\n"
+                f"    os.write(1, b'Caching Steam ID: {number}\\n'); os.write(2, b'{number}\\n')\n"
+                "    return {'init': False, 'pipe': True, 'user': False}\n"
+                "s.ask, s.ctypes.CDLL = ask, lambda _: None\n"
+                "sys.exit(s.main(['.']))")
+        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("steam check: the game can't connect to Steam: Steam answers", r.stdout)
+        self.assertNotIn(number, r.stdout + r.stderr)
 
     def test_no_steam_library(self) -> None:
         def missing():

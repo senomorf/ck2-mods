@@ -8,7 +8,8 @@ Usage: steam_check.py GAME_DIR     run by tools/campaign.sh through tools/steam-
 Uses the game's own libsteam_api.so, the way the game does, and only reads: does the account own
 CK2, is CK2 installed in that Steam's library, and which of the DLC in GAME_DIR/dlc does Steam call
 owned and installed. The game counts a DLC only when it is installed (docs/dlc-testing.md). Nothing
-that names the account is read or printed.
+that names the account is read or printed, and what Steam's library prints by itself, the account's
+number among it, goes nowhere (own_output).
 
 Exits 0 when Steam gives at least one DLC, 1 when it gives none, with the likely reason. Whether the
 game then counts each one is the harness's DLC probe's to say.
@@ -128,10 +129,20 @@ def verdict(facts: dict, total: int, visible: bool) -> tuple[bool, str]:
     return False, f"{said}. {why}"
 
 
+def own_output() -> None:
+    """Keep this script's stdout and stderr to itself: the library writes to file descriptors 1 and 2."""
+    sys.stdout.flush()
+    sys.stdout, sys.stderr = os.fdopen(os.dup(1), "w"), os.fdopen(os.dup(2), "w")
+    null = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(null, 1)
+    os.dup2(null, 2)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return 2
+    own_output()
     game = Path(argv[0])
     ids = dlc_ids(game)
     ok, line = verdict(ask(ctypes.CDLL(str(game / "libsteam_api.so")), ids), len(ids), steam_visible())
