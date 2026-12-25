@@ -468,7 +468,13 @@ run_steps() {
           if [ $((SECONDS - t0)) -ge "$secs" ] || ! kill -0 "$pid" 2>/dev/null; then break; fi
           sleep 2
         done
-        if grep -aqsE "$re" "$ud/logs/game.log"; then log "  found after $((SECONDS - t0))s"; else log "  not found in ${secs}s"; fail "timed out at step $n"; return 1; fi
+        if grep -aqsE "$re" "$ud/logs/game.log"; then
+          t0=$((SECONDS - t0)); log "  found after ${t0}s"
+          # A slow host also draws the loaded map slowly, and loses keys meanwhile: after a 90 s load the
+          # console was not open yet 28 s later, and what was typed for it hit the game's own hotkeys (run
+          # 51693285871). Loads usually take 12 to 33 s, so the steps' own waits are for those.
+          if [[ $re == *"Launching SINGLEPLAYER-game"* ]] && [ "$t0" -gt 30 ]; then log "  a slow load: $((t0 - 30))s more"; sleep $((t0 - 30)); fi
+        else log "  not found in ${secs}s"; fail "timed out at step $n"; return 1; fi
         ;;
       dlc)
         # The harness's probe logs each DLC as on or off when a save loads (tools/harness.py).
