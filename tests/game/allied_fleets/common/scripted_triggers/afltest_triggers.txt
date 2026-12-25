@@ -172,6 +172,28 @@ afltest_idle_ruler_trigger = {
 	NOT = { afl_in_contract_trigger = yes }
 }
 
+# afltest_ai_attacker_trigger: who may attack in afltest.91: a duke or higher, the ranks the mod lets
+# ask for ships (afl_ai_borrower_trigger), with the limits below so that the test knows it needs some
+# and has a lender near. Until 2026-12-25 only a king without a shipyard would do. On 1067.1.1 that
+# left five at peace, and with every mod loaded the other mods' tests hold most of them all year:
+# runs 51782062801 and 51806723548 found none in ten tries. Under this rule twenty are at peace that day.
+# Scope: a ruler with afl_base counted; event_target:afltest_alcap, the lender's capital.
+afltest_ai_attacker_trigger = {
+	afltest_idle_ruler_trigger = yes
+	higher_tier_than = COUNT
+	war = no
+	NOT = { controls_religion = yes }
+	NOT = { has_character_flag = afl_ai_watch }
+	# Christian, so lenders of its religion group exist (Venice, Genoa, Pisa): in CI's 1068 the pick
+	# was the Tangut ruler of Xia, who found no lender (2026-11-16)
+	religion_group = christian
+	# within the 800 it may hire from (afl_ai_near_trigger) of a lender with ships to spare
+	capital_scope = { distance = { where = event_target:afltest_alcap distance < 700 } }
+	# fewer ships of its own than any army needs (afl_ai_need_effect never says less than 50), or it
+	# asks for none: the doge of Pisa, with 65, did not (CI, 2026-11-18)
+	NOT = { check_variable = { which = afl_base value = 50 } }
+}
+
 # afltest_war_side_trigger: a ruler afltest.9 may put into a war: grown up, at peace, in no contract,
 # not one of the big fleets (afltest.1), not tried yet. Scope: the ruler.
 afltest_war_side_trigger = {
