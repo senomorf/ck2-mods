@@ -129,6 +129,10 @@ Three runners on two machines serve every pull request and the live test box, so
 
 - **Draft pull request:** GitHub's own runners lint it. The game does not run.
 - **Marked ready:** the game runs start, and start again on every push after that. Push in batches.
+- **One step at a time:** every run of a workflow on one branch shares a group, and a newer one cancels the
+  one before it, even when the newer only skips its jobs. So a push to a draft cancels a run started by
+  hand (51809821813), and a push in the same second as "ready" can leave the pull request without game
+  runs (51807107549, 51807108566; both 2026-12-25). Wait until the push's own runs are listed.
 - **By hand:** `gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
   -f ref=<branch> -f 'inputs[mods]=<folder>'` (or `smoke.yml`) runs the mods named on any branch, for a
   draft that needs the game. With no `mods` it runs all of them together. `-F 'inputs[dlc]=true'` waits
