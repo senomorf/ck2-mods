@@ -200,13 +200,13 @@ slows down. Then it starts the game from the save it ended with and plays one mo
 
 - **Start it** from the `soak` workflow (`gh api -X POST
   repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
-  Nothing starts it by itself: it holds a runner for an hour or more [Inference: from the year times in
-  #40], and vanilla's same years come first on a host that has not played them yet.
+  Nothing starts it by itself: it holds a runner for most of an hour on nyx and far longer on dunkirk, and
+  vanilla's same years come first on a host that has not played them yet.
 - **With DLC:** the input `dlc` (`-F 'inputs[dlc]=true'`) waits for a runner that has them.
 - **Another start date:** the input `from` (`-f 'inputs[from]=1337.1.1'`), or `CAMPAIGN_FROM` for the
   script. Rulers, titles and wars differ from 1066's, and the vanilla side is played and cached per date.
-  1337.1.1 is the last bookmark, and like 1066 it needs no DLC [Inference: only the Charlemagne and Old Gods
-  bookmarks belong to expansions].
+  1337.1.1 is the last bookmark. Start a late date with `dlc` on: the lobby's dice picks any ruler, and without
+  the DLC for his faith or realm Play stays grey, so the run stops there (a Bahri sultan, run 51771304583).
 - **It fails** when the game stops short, when an `error.log` line names a mod, or when the last save
   does not load and play on.
 - **Read by hand:** milliseconds per game day in each year next to vanilla's; how often each event,
@@ -214,7 +214,9 @@ slows down. Then it starts the game from the save it ended with and plays one mo
   and each mod's names in the save after one year and at the end, where a count that only grows is a
   leak.
 
-It has run on a stand-in for the game only, so far.
+First real run: 20 years with every mod and DLC, 2026-12-25 (51771206778): 39 minutes on nyx, no error line that
+names a mod, the last save loaded and played on. A game day took 0.85 to 1.35 times vanilla's in eight of the nine
+years that could be compared, and 1.66 times in 1073.
 
 ## Campaign test
 
