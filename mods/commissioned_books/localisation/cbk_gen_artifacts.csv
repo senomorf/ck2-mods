@@ -1,0 +1,226 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+cbk_war_1;Notes on Warfare;;;;;;;;;;;;;x
+cbk_war_1_desc;A work on raising, leading and feeding armies, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_war_2;On the Conduct of War;;;;;;;;;;;;;x
+cbk_war_2_desc;A work on raising, leading and feeding armies, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_war_3;A Treatise on the Art of War;;;;;;;;;;;;;x
+cbk_war_3_desc;A work on raising, leading and feeding armies, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_war_4;The Whole Art of War;;;;;;;;;;;;;x
+cbk_war_4_desc;A work on raising, leading and feeding armies, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_court_1;Counsels for a Ruler;;;;;;;;;;;;;x
+cbk_court_1_desc;Advice on ruling justly and keeping vassals loyal, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_court_2;On the Duties of a Ruler;;;;;;;;;;;;;x
+cbk_court_2_desc;Advice on ruling justly and keeping vassals loyal, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_court_3;A Mirror for Princes;;;;;;;;;;;;;x
+cbk_court_3_desc;Advice on ruling justly and keeping vassals loyal, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_court_4;The Great Mirror for Princes;;;;;;;;;;;;;x
+cbk_court_4_desc;Advice on ruling justly and keeping vassals loyal, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_realm_1;Notes on Estates and Rents;;;;;;;;;;;;;x
+cbk_realm_1_desc;A work on estates, rents and those who collect them, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_realm_2;On the Keeping of Estates;;;;;;;;;;;;;x
+cbk_realm_2_desc;A work on estates, rents and those who collect them, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_realm_3;A Treatise on Husbandry and Rents;;;;;;;;;;;;;x
+cbk_realm_3_desc;A work on estates, rents and those who collect them, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_realm_4;The Governance of the Realm;;;;;;;;;;;;;x
+cbk_realm_4_desc;A work on estates, rents and those who collect them, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_faith_1;A Book of Prayers;;;;;;;;;;;;;x
+cbk_faith_1_desc;A work of faith and learning, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_faith_2;On the Virtues and the Vices;;;;;;;;;;;;;x
+cbk_faith_2_desc;A work of faith and learning, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_faith_3;A Commentary on [From.OriginalOwner.Religion.GetScriptureName];;;;;;;;;;;;;x
+cbk_faith_3_desc;A work of faith and learning, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_faith_4;The Great Commentary on [From.OriginalOwner.Religion.GetScriptureName];;;;;;;;;;;;;x
+cbk_faith_4_desc;A work of faith and learning, written by [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_house_1;The Descent of the House of [From.OriginalOwner.GetOnlyDynastyName];;;;;;;;;;;;;x
+cbk_house_1_desc;The history of a great family, written at the order of [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_house_2;A Chronicle of the House of [From.OriginalOwner.GetOnlyDynastyName];;;;;;;;;;;;;x
+cbk_house_2_desc;The history of a great family, written at the order of [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_house_3;The Deeds of the House of [From.OriginalOwner.GetOnlyDynastyName];;;;;;;;;;;;;x
+cbk_house_3_desc;The history of a great family, written at the order of [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_house_4;The Great Chronicle of the House of [From.OriginalOwner.GetOnlyDynastyName];;;;;;;;;;;;;x
+cbk_house_4_desc;The history of a great family, written at the order of [From.OriginalOwner.GetBestName].;;;;;;;;;;;;;x
+cbk_copy_war_1;Copy of Notes on Warfare;;;;;;;;;;;;;x
+cbk_copy_war_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_war_2;Copy of On the Conduct of War;;;;;;;;;;;;;x
+cbk_copy_war_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_war_3;Copy of A Treatise on the Art of War;;;;;;;;;;;;;x
+cbk_copy_war_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_war_4;Copy of The Whole Art of War;;;;;;;;;;;;;x
+cbk_copy_war_4_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_1;Copy of Counsels for a Ruler;;;;;;;;;;;;;x
+cbk_copy_court_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_2;Copy of On the Duties of a Ruler;;;;;;;;;;;;;x
+cbk_copy_court_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_3;Copy of A Mirror for Princes;;;;;;;;;;;;;x
+cbk_copy_court_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_4;Copy of The Great Mirror for Princes;;;;;;;;;;;;;x
+cbk_copy_court_4_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_realm_1;Copy of Notes on Estates and Rents;;;;;;;;;;;;;x
+cbk_copy_realm_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_realm_2;Copy of On the Keeping of Estates;;;;;;;;;;;;;x
+cbk_copy_realm_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_realm_3;Copy of A Treatise on Husbandry and Rents;;;;;;;;;;;;;x
+cbk_copy_realm_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_realm_4;Copy of The Governance of the Realm;;;;;;;;;;;;;x
+cbk_copy_realm_4_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_faith_1;Copy of A Book of Prayers;;;;;;;;;;;;;x
+cbk_copy_faith_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_faith_2;Copy of On the Virtues and the Vices;;;;;;;;;;;;;x
+cbk_copy_faith_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_faith_3;Copy of A Commentary on [From.OriginalOwner.Religion.GetScriptureName];;;;;;;;;;;;;x
+cbk_copy_faith_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_faith_4;Copy of The Great Commentary on [From.OriginalOwner.Religion.GetScriptureName];;;;;;;;;;;;;x
+cbk_copy_faith_4_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_how_to_hold_a_sword;Copy of How To Hold a Sword;;;;;;;;;;;;;x
+cbk_copy_how_to_hold_a_sword_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_a_soldiers_life;Copy of A Soldier's Life;;;;;;;;;;;;;x
+cbk_copy_a_soldiers_life_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_a_history_of_armor;Copy of A History of Armor;;;;;;;;;;;;;x
+cbk_copy_a_history_of_armor_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_life_of_root;Copy of The Life of [From.OriginalOwner.GetBestName];;;;;;;;;;;;;x
+cbk_copy_the_life_of_root_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_military_strategy_guide;Copy of Military Strategy, according to [From.OriginalOwner.GetBestName];;;;;;;;;;;;;x
+cbk_copy_military_strategy_guide_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_my_fechtbuch;Copy of The Fechtbuch;;;;;;;;;;;;;x
+cbk_copy_my_fechtbuch_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_codex_dynasty_name;Copy of Codex [From.OriginalOwner.GetOnlyDynastyName];;;;;;;;;;;;;x
+cbk_copy_codex_dynasty_name_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_sword_and_buckler;Copy of The Sword and Buckler Manual;;;;;;;;;;;;;x
+cbk_copy_the_sword_and_buckler_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_lessons_taught_to_me_by_rival_1;Copy of Lessons Inspired By My Enemy;;;;;;;;;;;;;x
+cbk_copy_lessons_taught_to_me_by_rival_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_lessons_taught_to_me_by_rival_2;Copy of Lessons Taught Me By My Enemy;;;;;;;;;;;;;x
+cbk_copy_lessons_taught_to_me_by_rival_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_lessons_taught_to_me_by_rival_3;Copy of Lessons Taught Me By My Enemy, by [From.OriginalOwner.GetTitledFirstName];;;;;;;;;;;;;x
+cbk_copy_lessons_taught_to_me_by_rival_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_wisdom_of_the_heavens;Copy of The Wisdom of the Heavens;;;;;;;;;;;;;x
+cbk_copy_the_wisdom_of_the_heavens_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_ordinary_beasts;Copy of Ordinary Beasts and How to Avoid Them;;;;;;;;;;;;;x
+cbk_copy_ordinary_beasts_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_white_animal;Copy of The White [Root.GetRegionalBigAnimalCap];;;;;;;;;;;;;x
+cbk_copy_the_white_animal_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_bestiary;Copy of The Bestiary;;;;;;;;;;;;;x
+cbk_copy_the_bestiary_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_book_of_shadows;Copy of The Book of Shadows;;;;;;;;;;;;;x
+cbk_copy_the_book_of_shadows_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_on_government_type_warfare;Copy of On [Root.Government.GetName] Warfare;;;;;;;;;;;;;x
+cbk_copy_on_government_type_warfare_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_etiquette_1;Copy of Court Etiquette - Volume 1;;;;;;;;;;;;;x
+cbk_copy_court_etiquette_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_etiquette_2;Copy of Court Etiquette - Volume 2;;;;;;;;;;;;;x
+cbk_copy_court_etiquette_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_court_etiquette_3;Copy of Court Etiquette - Volume 3;;;;;;;;;;;;;x
+cbk_copy_court_etiquette_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_how_to_write_a_letter;Copy of How To Compose a Letter;;;;;;;;;;;;;x
+cbk_copy_how_to_write_a_letter_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_notes_from_a_kitchen;Copy of Notes From A Kitchen;;;;;;;;;;;;;x
+cbk_copy_notes_from_a_kitchen_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_kama_sutra;Copy of Kama Sutra;;;;;;;;;;;;;x
+cbk_copy_kama_sutra_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_roots_beloved_1;Copy of In Honor of My Beloved;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_roots_beloved_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_roots_beloved_2;Copy of To My Beautiful Love;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_roots_beloved_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_roots_beloved_3;Copy of A [From.OriginalOwner.Culture.GetName] Tale;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_roots_beloved_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_how_to_make_allies;Copy of How to Make Allies and Influence Vassals;;;;;;;;;;;;;x
+cbk_copy_how_to_make_allies_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_art_of_love;Copy of The Art of Love;;;;;;;;;;;;;x
+cbk_copy_the_art_of_love_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_hunchback_of_capital;Copy of The Hunchback;;;;;;;;;;;;;x
+cbk_copy_the_hunchback_of_capital_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_illiad;Copy of The [From.OriginalOwner.GetFirstName]iad;;;;;;;;;;;;;x
+cbk_copy_the_illiad_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_odyssey;Copy of The [From.OriginalOwner.GetFirstName]ey;;;;;;;;;;;;;x
+cbk_copy_the_odyssey_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_contracts_of_the_romans;Copy of Contracts of the [From.OriginalOwner.Culture.GetName];;;;;;;;;;;;;x
+cbk_copy_contracts_of_the_romans_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_speculum_regale;Copy of Speculum Regale;;;;;;;;;;;;;x
+cbk_copy_speculum_regale_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_religious_head_culture_courtesy;Copy of Book on Courtesy;;;;;;;;;;;;;x
+cbk_copy_religious_head_culture_courtesy_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_keeping_government_court;Copy of Keeping A Court;;;;;;;;;;;;;x
+cbk_copy_keeping_government_court_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_culinary_diary;Copy of A Culinary Diary, by [From.OriginalOwner.GetFirstName];;;;;;;;;;;;;x
+cbk_copy_culinary_diary_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_yes_I_ate_that;Copy of Yes, I Ate That;;;;;;;;;;;;;x
+cbk_copy_yes_I_ate_that_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_well_dressed_chef;Copy of The Well-Dressed Chef;;;;;;;;;;;;;x
+cbk_copy_the_well_dressed_chef_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_big_book_of_meat;Copy of The Big Book of Meat;;;;;;;;;;;;;x
+cbk_copy_big_book_of_meat_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_a_book_of_vegetables;Copy of A Book of Vegetables;;;;;;;;;;;;;x
+cbk_copy_a_book_of_vegetables_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_fruits_the_book;Copy of Fruits - the Book;;;;;;;;;;;;;x
+cbk_copy_fruits_the_book_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_shoddy_recipes;Copy of Shoddy Recipe Collection, by [From.OriginalOwner.GetTitledFirstName];;;;;;;;;;;;;x
+cbk_copy_shoddy_recipes_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_decent_cookbook;Copy of Decent Cookbook;;;;;;;;;;;;;x
+cbk_copy_decent_cookbook_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_honest_recipes;Copy of Honest Recipes;;;;;;;;;;;;;x
+cbk_copy_honest_recipes_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_gastronomic_tonics;Copy of Gastronomic Tonics;;;;;;;;;;;;;x
+cbk_copy_gastronomic_tonics_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_modest_measures;Copy of Modest Measures;;;;;;;;;;;;;x
+cbk_copy_modest_measures_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_good_cookbook;Copy of Feeding a Realm;;;;;;;;;;;;;x
+cbk_copy_good_cookbook_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_roman;Copy of Apicius;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_roman_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_arabic;Copy of Kitab al-Tabikh;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_arabic_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_chinese_group;Copy of Yinshan Zhengyao;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_chinese_group_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_central_german;Copy of Das Buch von guter Speise;;;;;;;;;;;;;x
+cbk_copy_cookbook_3_central_german_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_on_culture_architecture;Copy of On [From.OriginalOwner.Culture.GetName] Architecture;;;;;;;;;;;;;x
+cbk_copy_on_culture_architecture_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_how_to_build_a_well;Copy of How to Build A Well;;;;;;;;;;;;;x
+cbk_copy_how_to_build_a_well_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_gardens_of_planet;Copy of Gardens of the Moon;;;;;;;;;;;;;x
+cbk_copy_gardens_of_planet_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_treatise_on_fishing;Copy of A Treatise of Fishing with an Angle;;;;;;;;;;;;;x
+cbk_copy_treatise_on_fishing_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_in_honor_of_highgod;Copy of In Honor of [From.OriginalOwner.Religion.GetHighGodName];;;;;;;;;;;;;x
+cbk_copy_in_honor_of_highgod_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_faith_eternal;Copy of Faith Eternal;;;;;;;;;;;;;x
+cbk_copy_faith_eternal_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_what_do_monks_wear;Copy of What Do Monks Wear;;;;;;;;;;;;;x
+cbk_copy_what_do_monks_wear_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_hymns_to_highgod;Copy of Hymns to [From.OriginalOwner.Religion.GetHighGodName];;;;;;;;;;;;;x
+cbk_copy_hymns_to_highgod_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_choice_passages;Copy of Choice Passages, by [From.OriginalOwner.GetTitledFirstName];;;;;;;;;;;;;x
+cbk_copy_choice_passages_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_a_history_of_churches;Copy of A History of Temples;;;;;;;;;;;;;x
+cbk_copy_a_history_of_churches_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_how_to_worship;Copy of How To Worship [From.OriginalOwner.Religion.GetHighGodName];;;;;;;;;;;;;x
+cbk_copy_how_to_worship_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_spirits;Copy of The Spirits Among Us;;;;;;;;;;;;;x
+cbk_copy_the_spirits_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_learning_languages_1;Copy of The [From.OriginalOwner.Culture.GetName] Language, Volume I;;;;;;;;;;;;;x
+cbk_copy_learning_languages_1_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_learning_languages_2;Copy of The [From.OriginalOwner.Culture.GetName] Language, Volume II;;;;;;;;;;;;;x
+cbk_copy_learning_languages_2_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_learning_languages_3;Copy of The [From.OriginalOwner.Culture.GetName] Language, Volume III;;;;;;;;;;;;;x
+cbk_copy_learning_languages_3_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_learning_languages_4;Copy of The [From.OriginalOwner.Culture.GetName] Language, Volume IV;;;;;;;;;;;;;x
+cbk_copy_learning_languages_4_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_republic;Copy of The [Root.Government.GetName] Realm;;;;;;;;;;;;;x
+cbk_copy_the_republic_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_confessions_of_root;Copy of The Confessions of [From.OriginalOwner.GetTitledFirstName];;;;;;;;;;;;;x
+cbk_copy_the_confessions_of_root_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_the_book_of_healing;Copy of Kitab al-Shifa;;;;;;;;;;;;;x
+cbk_copy_the_book_of_healing_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_human_anatomy;Copy of Human Anatomy;;;;;;;;;;;;;x
+cbk_copy_human_anatomy_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_maladies_and_remedies;Copy of Common Maladies and their Remedies;;;;;;;;;;;;;x
+cbk_copy_maladies_and_remedies_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_comforting_poetry;Copy of The Comforting Boulder;;;;;;;;;;;;;x
+cbk_copy_comforting_poetry_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_equine_maxims;Copy of Equine Maxims;;;;;;;;;;;;;x
+cbk_copy_equine_maxims_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_copy_equine_sequins;Copy of Equine Sequins;;;;;;;;;;;;;x
+cbk_copy_equine_sequins_desc;A scribe's copy of a book by [From.OriginalOwner.GetBestName]. It gives half of what the book itself does, and nothing to someone who owns both.;;;;;;;;;;;;;x
+cbk_grade_1_tt;An able author. Chances for the book: quality 1: 50%, quality 2: 40%, quality 3: 10%.;;;;;;;;;;;;;x
+cbk_grade_2_tt;A skilled author. Chances for the book: quality 1: 15%, quality 2: 50%, quality 3: 30%, quality 4: 5%.;;;;;;;;;;;;;x
+cbk_grade_3_tt;A master. Chances for the book: quality 2: 30%, quality 3: 50%, quality 4: 20%.;;;;;;;;;;;;;x

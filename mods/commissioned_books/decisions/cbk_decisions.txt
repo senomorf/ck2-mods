@@ -1,0 +1,117 @@
+# Commissioned Books decisions, for players only (ai = no, as conscript_merchant_ships in
+# vanilla/decisions/unit_decisions.txt): AI rulers don't order books. Patterns: the `decisions` block
+# as mods/character_search, targeted decisions as write-ups in vanilla/decisions/00_decisions.info
+# and vanilla/decisions/mnm_society_decisions.txt.
+
+decisions = {
+
+	# The menu: a new work, a copy from another library, or a copy of one's own book (cbk.1).
+	cbk_commission_book = {
+		potential = {
+			ai = no
+		}
+		allow = {
+			cbk_free_to_order_trigger = yes
+			cbk_can_pay_own_copy_1_trigger = yes
+		}
+		effect = {
+			custom_tooltip = { text = cbk_commission_book_tt }
+			hidden_tooltip = {
+				cbk_end_choice_effect = yes
+				character_event = { id = cbk.1 }
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
+
+targeted_decisions = {
+
+	# An author picked in person, from the character's own menu: straight to the subjects (cbk.2).
+	# ROOT: the author, FROM: the patron.
+	cbk_commission_author = {
+		filter = all
+		ai_target_filter = none
+		from_potential = {
+			ai = no
+		}
+		potential = {
+			NOT = { character = FROM }
+			cbk_any_author_trigger = yes
+			host = {
+				OR = {
+					character = FROM
+					is_within_diplo_range = FROM
+				}
+			}
+		}
+		allow = {
+			cbk_writes_for_from_trigger = yes
+			FROM = {
+				cbk_free_to_order_trigger = yes
+				cbk_can_pay_work_1_trigger = yes
+			}
+		}
+		effect = {
+			custom_tooltip = { text = cbk_commission_author_tt }
+			hidden_tooltip = {
+				save_event_target_as = cbk_author_1
+				FROM = {
+					cbk_forget_authors_effect = yes
+					set_character_flag = cbk_author_chosen
+					character_event = { id = cbk.2 }
+				}
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# A copy from one ruler's library, from that ruler's menu: straight to the books (cbk.6).
+	# ROOT: the books' owner, FROM: the patron.
+	cbk_copy_book = {
+		filter = all
+		ai_target_filter = none
+		from_potential = {
+			ai = no
+		}
+		potential = {
+			is_ruler = yes
+			NOT = { character = FROM }
+			any_artifact = { cbk_wanted_by_from_trigger = yes }
+			is_within_diplo_range = FROM
+		}
+		allow = {
+			cbk_lends_to_from_trigger = yes
+			FROM = {
+				cbk_free_to_order_trigger = yes
+				cbk_can_pay_copy_1_trigger = yes
+			}
+		}
+		effect = {
+			custom_tooltip = { text = cbk_copy_book_tt }
+			hidden_tooltip = {
+				save_event_target_as = cbk_library
+				FROM = {
+					set_character_flag = cbk_one_library
+					character_event = { id = cbk.6 }
+				}
+			}
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}

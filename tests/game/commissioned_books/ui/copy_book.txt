@@ -1,0 +1,54 @@
+# UI test for commissioned_books: order a copy of another ruler's book from that ruler's menu, and get it.
+# It starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"), as King Svend II
+# of Denmark (101515), at peace, with the case copy_book_effects.txt builds.
+launch -startgame -start_save=%SAVE%
+effects copy_book_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                # at 10 s, a freshly started box lost the console key (allied_fleets' tests)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 101515       # play Svend
+key Return
+wait 3
+type hello 122         # open Harold's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190         # his portrait: the diplomacy menu
+movetext 15 Order a Copy of a Book
+wait 3
+shot menu              # its tooltip lists the requirements
+clicktext 5 Order a Copy of a Book
+clicktext 15 Do it!
+until 20 CK2TEST took cbk_copy_book root=122 from=101515
+movetext 15 The Whole Art of War.
+wait 3
+shot books             # cbk.6: the tooltip has the price and Harold's quarter
+clicktext 5 The Whole Art of War.
+until 20 cbk: copy for King Svend II of Denmark \(101515\) of The Whole Art of War owned by King Harold II of England \(122\), number 4
+key grave
+wait 3
+type event cbk.15         # the delivery, months early
+key Return
+wait 3
+key grave
+wait 3
+until 20 cbk: copy delivered to King Svend II of Denmark \(101515\): Copy of The Whole Art of War
+seetext 15 Put it on the shelf.
+shot delivered         # cbk.15
+clicktext 5 Put it on the shelf.
+until 20 CK2TEST chose cbk.15 EVTOPTA_cbk_15 root=101515
+click 65 65            # his own portrait: his character screen, with the treasury button
+wait 4
+move 356 287
+wait 4
+shot character
+click 356 287
+wait 4
+shot treasury          # the copy among his books

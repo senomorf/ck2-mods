@@ -1,0 +1,7 @@
+# Starts the commissioned_books in-game tests on load (tests/game/commissioned_books/events/cbktest_events.txt).
+# on_startup fires for every character when a save loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		cbktest.1
+	}
+}
