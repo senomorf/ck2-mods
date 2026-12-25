@@ -705,6 +705,7 @@ start() {
   n=0 result=ok
   rm -rf "$dest" "$ud/logs"; mkdir -p "$dest"
   write_settings
+  : > "$work/started"
   (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "${in_net[@]}" ./ck2 -skiplauncher -debugscripts "$@") \
     > >(steam_private > "$dest/stdout.log") 2>&1 &
   pid=$!
@@ -712,6 +713,16 @@ start() {
   watch_ticks &
   watch_disk &
   log "started ck2 -skiplauncher -debugscripts $*"
+}
+# sweep_shm FILE: delete the shared memory this user's programs have made since FILE. Every game that uses Steam
+# leaves 130 MB there (MemMappedFileM::Open in its stdout.log). After 31 games in one job the next three died
+# at once with "Bus error" (run 51747346317): [inference] /dev/shm was full.
+sweep_shm() {
+  local f got=()
+  mapfile -d '' got < <(find /dev/shm -maxdepth 1 -type f -user "$(id -u)" -newer "$1" -print0 2>/dev/null)
+  [ "${#got[@]}" -gt 0 ] || return 0
+  log "shared memory: ${#got[@]} file(s) left by the game, $(df -m --output=used,size /dev/shm | awk 'NR==2 {print $1 " of " $2}') MB used; deleted"
+  for f in "${got[@]}"; do rm -f "$f" || true; done
 }
 # stop: end the game, keep its logs and the newest save's date.
 stop() {
@@ -723,6 +734,7 @@ stop() {
     for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
     kill -9 "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=
   fi
+  [ "$steam" != on ] || sweep_shm "$work/started"
   # A copy without the lines that name Steam's account (tools/steam-bridge.sh).
   for f in "$ud"/logs/*.log; do [ ! -f "$f" ] || steam_private < "$f" > "$dest/${f##*/}"; done
   log "result: $result$(disk_note)"
