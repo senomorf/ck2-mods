@@ -19,6 +19,8 @@ One row per action:
 Conditions are written from vanilla/decisions/*.txt (3.3.5.1), the file named in `source`. They
 follow the game's own requirements, with the parts that depend on whom you pick left out, and
 flags that vanilla checks but never sets (epic_tournament, holding_sadah_feast and the like).
+tools/gen/reminders_vanilla.py compares the two: run it after a change here. What differs on purpose
+is listed in reminders_differences.py, with the reason.
 """
 from dataclasses import dataclass, field
 
@@ -75,7 +77,7 @@ def under(flag, days):
 NAMED = "NOT = { has_alternate_start_parameter = { key = religion_names value = random } }"
 RANDOM = "has_alternate_start_parameter = { key = religion_names value = random }"
 LIEGE = "liege = { NOT = { character = ROOT } }"
-HEALTHY = "rmd_can_travel_trigger = yes"
+HEALTHY = "rmd_can_travel_trigger = yes"   # and not pregnant, except for the Hajj
 
 
 def dlc(name):
@@ -145,7 +147,7 @@ add("blot", "fst", "Hold a Great Blot", "minor_decisions.txt hold_blot",
     first=True, timers=["m:held_blot_timer"])
 
 add("ancest", "fst", "Worship the Ancestors", "minor_decisions.txt ancestor_worship",
-    f'{dlc("The Old Gods")} is_adult = yes '
+    f'{dlc("The Old Gods")} is_adult = yes is_landed = yes '
     "OR = { religion = finnish_pagan religion = finnish_pagan_reformed religion = west_african_pagan "
     "religion = west_african_pagan_reformed religion = baltic_pagan religion = baltic_pagan_reformed "
     "religion = slavic_pagan religion = slavic_pagan_reformed religion = tengri_pagan "
@@ -184,26 +186,26 @@ add("passov", "fst", "Celebrate Passover", "minor_decisions.txt celebrate_passov
     first=True, timers=["m:held_passover_timer"])
 
 DIWALI_WAIT = (f"{closed(9, 11)} {mod('holding_diwali_feast', 'holding_kali_puja_feast', 'large_feast_timer', 'fabulous_feast')} "
-               "liege = { has_character_modifier = holding_diwali_feast } "
-               "liege = { has_character_modifier = holding_kali_puja_feast }")
+               "liege = { has_character_modifier = holding_diwali_feast has_character_modifier = holding_kali_puja_feast }")
+DIWALI_RULER = "OR = { is_feudal = yes is_tribal = yes is_nomadic = yes is_republic = yes }"
 DIWALI_READY = "rmd_can_host_trigger = yes num_of_vassals = 1 scaled_wealth = 0.2 prestige = 100"
 
-add("diwali", "fst", "Hold Diwali Feast", "minor_decisions.txt hold_diwali_feast_hindu, _buddhist, _jain",
-    f'{dlc("Rajas of India")} is_adult = yes '
+add("diwali", "fst", "Hold Diwali Feast", "minor_decisions.txt hold_diwali_feast_hindu, hold_diwali_feast_buddhist, hold_diwali_feast_jain",
+    f'{dlc("Rajas of India")} is_adult = yes {DIWALI_RULER} '
     f"OR = {{ religion = buddhist religion = jain AND = {{ religion = hindu NOT = {{ {mod('patron_kali')} }} }} }} {NAMED}",
     DIWALI_WAIT, DIWALI_READY,
     "You can hold a Diwali feast: October to December, with at least 100 prestige. Its price in gold grows with your income.",
     first=True, timers=["m:large_feast_timer"])
 
 add("kali", "fst", "Hold Kali Puja Feast", "minor_decisions.txt hold_diwali_feast_kali_puja",
-    f'{dlc("Rajas of India")} is_adult = yes religion = hindu '
+    f'{dlc("Rajas of India")} is_adult = yes {DIWALI_RULER} religion = hindu '
     f"OR = {{ {mod('patron_kali')} capital_scope = {{ region = world_india_bengal }} }} {NAMED}",
     DIWALI_WAIT, DIWALI_READY,
     "You can hold a Kali Puja feast: October to December, with at least 100 prestige. Its price in gold grows with your income.",
     first=True, timers=["m:large_feast_timer"])
 
 add("zun", "fst", "Hold Festival of the Sun", "minor_decisions.txt hold_zun_feast",
-    f'{dlc("Charlemagne")} is_adult = yes OR = {{ religion = zun_pagan religion = zun_pagan_reformed }} {NAMED}',
+    f'{dlc("Charlemagne")} is_adult = yes OR = {{ is_feudal = yes is_tribal = yes is_nomadic = yes }} OR = {{ religion = zun_pagan religion = zun_pagan_reformed }} {NAMED}',
     f"{closed(3, 8)} {mod('holding_zun_feast', 'holding_diwali_feast', 'holding_kali_puja_feast', 'large_feast_timer', 'fabulous_feast')} "
     "liege = { has_character_modifier = holding_zun_feast }",
     "rmd_can_host_trigger = yes num_of_vassals = 1 scaled_wealth = 0.2 prestige = 100",
@@ -312,7 +314,7 @@ add("carous", "prs", "Carousing", "way_of_life_decisions.txt invite_to_party",
 add("seduce", "prs", "Seduce", "way_of_life_decisions.txt seduce_decision",
     "is_marriage_adult = yes has_focus = focus_seduction",
     "has_any_opinion_modifier = opinion_seducing",
-    "prisoner = no NOT = { trait = incapable }",
+    "prisoner = no NOR = { trait = incapable trait = celibate }",
     "Your last seduction has run its course: you can turn your charm on someone new.")
 
 add("spy", "prs", "Spy On", "way_of_life_decisions.txt decision_spy_on",
@@ -321,13 +323,13 @@ add("spy", "prs", "Spy On", "way_of_life_decisions.txt decision_spy_on",
     "prisoner = no NOT = { trait = incapable }",
     "Your spying has come to an end: you can choose someone new to spy on.")
 
-FIT = (f"has_regent = no is_pregnant = no NOR = {{ {mod('bedridden_illness', 'severe_illness')} trait = incapable }}")
+FIT = (f"has_regent = no NOR = {{ {mod('bedridden_illness', 'severe_illness')} trait = incapable }}")
 
 add("duel", "prs", "Duel", "hf_warrior_lodge_decisions.txt duel_decision",
     f'is_adult = yes OR = {{ AND = {{ {dlc("Way of Life")} has_focus = focus_war }} '
     f'AND = {{ {dlc("Holy Fury")} OR = {{ is_member_of_any_warrior_lodge_trigger = yes any_bloodline = {{ has_bloodline_flag = duelist_bloodline }} }} }} }}',
     mod("recent_duel_timer"),
-    f"rmd_is_free_trigger = yes war = no {FIT}",
+    f"rmd_is_free_trigger = yes war = no is_pregnant = no {FIT}",
     "You have recovered from your last duel and can challenge someone again.",
     timers=["m:recent_duel_timer"])
 
@@ -382,9 +384,11 @@ add("book", "prs", "Compose a Book", "jd_decisions.txt write_a_book",
     first=True, timers=["m:uninspired"])
 
 add("smith", "prs", "Search for a Smith", "mnm_society_decisions.txt employ_a_smith",
-    f'OR = {{ {dlc("Mystics")} {dlc("Jade Dragon")} }} age = 16 is_landed = yes is_lowborn = no NOT = {{ government = order_government }}',
+    f'OR = {{ {dlc("Mystics")} {dlc("Jade Dragon")} }} age = 16 is_landed = yes is_lowborn = no NOT = {{ government = order_government }} '
+    "NAND = { have_all_armorsmith_artifacts_all_flags_trigger = yes have_all_weaponsmith_artifacts_all_flags_trigger = yes "
+    + " ".join(f"have_duplicate_goldsmith_artifacts_flag_{n}_trigger = yes" for n in ("okay", "good", "expensive", "amazing")) + " }",
     mod("employ_a_smith_cd"),
-    "is_inaccessible_trigger = no NOT = { trait = incapable }",
+    "is_inaccessible_trigger = no is_incapable = no",
     "You can send out word for a smith again, to have something forged. It can be done every two years.",
     timers=["m:employ_a_smith_cd"])
 
@@ -408,7 +412,7 @@ add("pilgr", "prs", "Go on a Pilgrimage", "minor_decisions.txt catholic_pilgrima
     f'{dlc("Sons of Abraham")} religion_group = christian NOT = {{ trait = pilgrim }} '
     f'OR = {{ NOT = {{ {dlc("Way of Life")} }} has_focus = focus_theology has_quest = quest_monastic_order_pilgrimage_christian }} {NAMED}',
     "",
-    f"rmd_can_host_trigger = yes in_command = no age = 16 scaled_wealth = 0.2 {HEALTHY} NOT = {{ {mod('coronation_request_cooldown')} }}",
+    f"rmd_can_host_trigger = yes in_command = no age = 16 scaled_wealth = 0.2 {HEALTHY} NOT = {{ trait = pregnant }} NOT = {{ {mod('coronation_request_cooldown')} }}",
     "You can go on a pilgrimage, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.",
     first=True)
 
@@ -416,7 +420,7 @@ add("ipilgr", "prs", "Go on Pilgrimage (India)", "minor_decisions.txt indian_pil
     f'{dlc("Mystics")} has_dharmic_religion_trigger = yes NOT = {{ trait = indian_pilgrim }} '
     f'OR = {{ NOT = {{ {dlc("Way of Life")} }} has_focus = focus_theology has_quest = quest_indian_monastic_order_pilgrimage }} {NAMED}',
     "",
-    f"rmd_can_host_trigger = yes in_command = no age = 16 scaled_wealth = 0.2 {HEALTHY}",
+    f"rmd_can_host_trigger = yes in_command = no age = 16 scaled_wealth = 0.2 {HEALTHY} NOT = {{ trait = pregnant }}",
     "You can go on a pilgrimage to one of India's holy places, in peace and good health. Its price in gold grows with your income. It is done once in a lifetime.",
     first=True)
 
@@ -439,8 +443,8 @@ add("story", "prs", "Tell Campfire Story", "HFP_minor_decisions.txt tell_a_story
     "OR = { religion = west_african_pagan religion = west_african_pagan_reformed culture = maghreb_arabic "
     "culture_group = east_african culture_group = central_african culture_group = west_african }",
     f"{mod(*[f'told_story_nr_{n}' for n in range(1, 7)])} has_character_flag = choosing_a_story_flag",
-    "OR = { AND = { OR = { is_tribal = yes is_nomadic = yes } scaled_wealth = { value = 0.1 min = 1 max = 450 } } "
-    "scaled_wealth = { value = 1 min = 15 max = 450 } }",
+    "OR = { NOR = { is_tribal = yes is_nomadic = yes } scaled_wealth = { value = 0.1 min = 1 max = 450 } } "
+    "OR = { is_tribal = yes is_nomadic = yes scaled_wealth = { value = 1 min = 15 max = 450 } }",
     "You can gather your people around the fire for a story again. It costs some gold, more for a rich ruler, and can be done every five years.",
     first=True, timers=["m:told_story_nr_1"])
 
@@ -483,18 +487,27 @@ add("order", "rlm", "Donate to a Holy Order", "holy_order_decisions.txt donate_m
     "You can donate to a holy order again, for 300 gold. It can be done once a year.",
     timers=["m:donate_to_holy_order_cooldown"])
 
-ASK_OK = ("rmd_is_free_trigger = yes in_revolt = no")
+ASK_OK = "rmd_is_free_trigger = yes in_revolt = no"
+
+
+def grown_child(ambition, daughter):
+    """A son or daughter at court the liege could give land to (ze_ambition_decisions.txt, ask_for_land)."""
+    unfit = "trait = incapable is_ascetic_trigger = yes" + ("" if daughter else " trait = eunuch")
+    return (f"AND = {{ has_ambition = {ambition} any_child = {{ is_heir = no is_female = {'yes' if daughter else 'no'} is_landed = no "
+            f"is_adult = yes prisoner = no NOR = {{ {unfit} }} liege = {{ character = ROOT }} }} }}")
+
 
 add("askland", "rlm", "Ask Liege for Land", "ze_ambition_decisions.txt ask_for_land",
     f"higher_tier_than = BARON {LIEGE} OR = {{ has_ambition = obj_land_for_son has_ambition = obj_land_for_daughter }}",
     "liege = { has_opinion_modifier = { who = ROOT modifier = requested_land } }",
-    f"{ASK_OK} liege = {{ has_regent = no in_revolt = no any_demesne_title = {{ tier = COUNT can_be_given_away = yes NOT = {{ location = {{ is_capital = yes }} }} }} }}",
-    "You can ask your liege to grant land to your child again. It can be asked every two years.")
+    f"{ASK_OK} OR = {{ {grown_child('obj_land_for_son', False)} {grown_child('obj_land_for_daughter', True)} }} "
+    f"liege = {{ has_regent = no in_revolt = no any_demesne_title = {{ tier = COUNT can_be_given_away = yes NOT = {{ location = {{ is_capital = yes }} }} }} }}",
+    "You can ask your liege to grant land to your grown child again. It can be asked every two years.")
 
 add("asktitl", "rlm", "Ask Liege for Title", "realm_decisions.txt demand_liege_title",
     f"is_adult = yes {LIEGE} has_ambition = obj_gain_any_title",
     "liege = { has_opinion_modifier = { who = ROOT modifier = requested_land } }",
-    f"{ASK_OK} prestige = 60 liege = {{ has_regent = no demesne_size = 3 any_demesne_title = {{ tier = COUNT can_be_given_away = yes NOT = {{ location = {{ is_capital = yes }} }} }} }}",
+    f"rmd_is_free_trigger = yes prestige = 60 liege = {{ has_regent = no demesne_size = 3 any_demesne_title = {{ tier = COUNT can_be_given_away = yes NOT = {{ location = {{ is_capital = yes }} }} }} }}",
     "You can ask your liege for a title again, with at least 60 prestige. It can be asked every two years.")
 
 add("askseat", "rlm", "Request Council Position", "ze_ambition_decisions.txt request_council_position",
@@ -539,19 +552,28 @@ add("crown", "rlm", "Organize a Coronation Ceremony", "HF_coronation_decisions.t
     f'{dlc("Holy Fury")} age = 11 is_feudal = yes is_landed = yes higher_real_tier_than = DUKE is_vice_royalty = no '
     "OR = { religion = catholic religion = fraticelli } "
     "NOR = { trait = crowned_by_priest trait = crowned_by_bishop trait = crowned_by_pope trait = crowned_by_myself "
-    "trait = crowned_by_priest_rd trait = crowned_by_bishop_rd trait = crowned_by_pope_rd }",
+    "trait = crowned_by_priest_rd trait = crowned_by_bishop_rd trait = crowned_by_pope_rd government = order_government }",
     f"{mod('coronation_request_cooldown')} has_character_flag = flag_preparing_coronation "
     "has_character_flag = flag_antipope_for_coronation has_character_flag = flag_excommunicated_for_coronation has_character_flag = flag_pepin_for_coronation",
-    "rmd_is_free_trigger = yes age = 16 OR = { war = no check_variable = { which = uncrowned_count value = 30 } } "
-    "NOT = { AND = { real_tier = EMPEROR trait = excommunicated has_law = investiture_law_0 } } "
-    "OR = { religion_head = { OR = { has_landed_title = k_papal_state has_landed_title = d_fraticelli } } any_vassal = { is_theocracy = yes religion = ROOT } }",
+    "rmd_is_free_trigger = yes OR = { war = no check_variable = { which = uncrowned_count value = 30 } } "
+    "OR = { age = 16 is_adult = yes trait = ambitious trait = quick trait = genius trait = willful } "
+    "OR = { age = 16 is_adult = yes has_regent = no any_vassal = { has_minor_title = title_regent opinion = { who = liege value = 0 } } "
+    "any_courtier = { has_minor_title = title_regent opinion = { who = liege value = 0 } } } "
+    "OR = { NOT = { real_tier = EMPEROR } lower_real_tier_than = EMPEROR NOT = { trait = excommunicated } NOT = { has_law = investiture_law_0 } "
+    "has_law = investiture_law_1 } "
+    "OR = { religion_head = { religion = ROOT OR = { has_landed_title = k_papal_state has_landed_title = d_fraticelli } "
+    "NOT = { block_general_event_trigger = yes } } "
+    "AND = { OR = { NOT = { tier = EMPEROR } primary_title = { has_law = investiture_law_1 } } "
+    "any_realm_character = { NOT = { block_general_event_trigger = yes } is_theocracy = yes religion = ROOT any_liege = { character = ROOT } } } }",
     "You are not yet crowned and can look for a priest to crown you. After a refusal you can ask again in five months.",
     first=True, timers=["m:coronation_request_cooldown"])
 
 add("baptism", "rlm", "Request Mass Conversion", "HF_baptism_decisions.txt request_sponsored_baptism",
     f'{dlc("Holy Fury")} is_tribal = yes religion_group = pagan_group NOT = {{ is_reformed_religion = yes }}',
     f"{mod('baptism_request_cooldown')} has_character_flag = flag_converting_baptism",
-    "independent = yes prisoner = no war = no has_regent = no prestige = 500 NOT = { trait = incapable }",
+    "independent = yes prisoner = no war = no has_regent = no prestige = 500 NOT = { trait = incapable } "
+    "NOT = { has_character_flag = ai_flag_refuse_conversion } "
+    "primary_title = { OR = { has_law = tribal_organization_2 has_law = tribal_organization_3 has_law = tribal_organization_4 } }",
     "You can ask another ruler to sponsor your baptism again, with at least 500 prestige, while at peace.",
     timers=["m:baptism_request_cooldown"])
 
@@ -560,14 +582,17 @@ add("teuton", "rlm", "Ask Teutons for Help", "HFP_holy_order_decisions.txt ask_t
     "OR = { religion = catholic religion = cathar religion = fraticelli religion = waldensian religion = lollard } "
     "NOR = { has_global_flag = northern_crusade_failure has_character_flag = northern_crusade_asked_for_help }",
     mod("northern_crusade_targeted_decision_cooldown"),
-    "independent = yes piety = 200",
+    "independent = yes piety = 200 any_demesne_title = { higher_tier_than = DUKE "
+    "OR = { region = world_europe_north region = custom_eastern_baltic region = custom_russia } } "
+    "any_independent_ruler = { OR = { has_landed_title = d_teutonic_order has_landed_title = k_teutonic_state } religion = ROOT "
+    "NOT = { any_war = { using_cb = northern_crusade_war } } }",
     "You can ask the Teutonic Order to turn on a pagan ruler of the north again, for 200 piety.",
     timers=["m:northern_crusade_targeted_decision_cooldown"])
 
 add("advent", "rlm", "Negotiate with an Adventurer", "jd_decisions.txt negotiate_with_adventurer",
-    "is_landed = yes",
+    "independent = yes",
     mod("adventurer_negotiate_cd"),
-    "independent = yes higher_tier_than = DUKE any_independent_ruler = { has_character_flag = raiding_adventurer "
+    "higher_tier_than = DUKE any_independent_ruler = { has_character_flag = raiding_adventurer "
     "OR = { location = { county = { holder_scope = { top_liege = { character = ROOT } } } } "
     "any_unit = { location = { county = { holder_scope = { top_liege = { character = ROOT } } } } } } }",
     "An adventurer is raiding your realm and you can negotiate with them again. It can be done once a year.",
@@ -589,16 +614,24 @@ add("branch", "rlm", "Change Pagan Branch", "HF_religious_decisions.txt change_p
     "Five years have passed since you chose the branch of your faith: you can change it, once in your life.",
     timers=["m:picked_pagan_branch_cooldown"])
 
+PILLARS = {f if f in ("aztec", "bon") else f"{f}_pagan": f for f in (
+    "norse", "tengri", "slavic", "baltic", "finnish", "west_african", "aztec", "bon", "zun", "hellenic")}
+
 add("pillar", "rlm", "Build Great Pillar", "HF_religious_decisions.txt tribal_build_great_pillar",
-    f'{dlc("Holy Fury")} is_tribal = yes religion_group = pagan_group is_reformed_religion = no higher_tier_than = COUNT',
+    f'{dlc("Holy Fury")} is_tribal = yes is_reformed_religion = no higher_tier_than = COUNT '
+    f"OR = {{ {' '.join(f'religion = {r}' for r in PILLARS)} }}",
     mod("recently_destroyed_great_pillar_cooldown"),
-    "independent = yes wealth = 350 piety = 150",
+    "independent = yes wealth = 350 piety = 150 NOR = { " + " ".join(
+        f"AND = {{ religion = {r} any_realm_province = {{ has_province_flag = flag_great_pillar_{f} }} }}" for r, f in PILLARS.items()) + " } "
+    f"capital_scope = {{ religion = ROOT NOR = {{ {' '.join(f'has_province_flag = flag_great_pillar_{f}' for f in PILLARS.values())} }} }}",
     "Thirty years have passed since your great pillar was torn down: you can build a new one in your capital, for 350 gold and 150 piety.",
     timers=["m:recently_destroyed_great_pillar_cooldown"])
 
-add("prosper", "rlm", "See the Realm Prosper", "vanilla/common/objectives/00_ambitions.txt obj_see_the_realm_prosper",
-    f'{dlc("Reapers")} is_landed = yes higher_tier_than = BARON is_nomadic = no',
+add("prosper", "rlm", "See the Realm Prosper", "00_ambitions.txt obj_see_the_realm_prosper",
+    f'{dlc("Reapers")} is_landed = yes higher_tier_than = BARON is_nomadic = no liege = {{ is_nomadic = no }}',
     mod("prosper_ambition_timer"),
+    "any_realm_province = { any_province_holding = { OR = { holding_type = city holding_type = castle holding_type = tribal } } "
+    "NOR = { has_province_modifier = depopulated_1 has_province_modifier = depopulated_2 has_province_modifier = depopulated_3 } } "
     "independent = yes war = no is_adult = yes is_inaccessible_trigger = no NOT = { trait = incapable } NOT = { has_ambition = obj_see_the_realm_prosper }",
     "You can take the ambition to see your realm prosper again, while at peace.",
     timers=["m:prosper_ambition_timer"])
@@ -616,7 +649,8 @@ add("faction", "rlm", "Faction Demands", "vanilla/common/objectives/00_factions.
 add("loanjew", "rlm", "Repay the Jewish Merchants", "minor_decisions.txt repay_money_jews",
     f'{dlc("Sons of Abraham")} {mod("borrowed_from_jews")} NOT = {{ {mod("expelled_jewish")} }}',
     "",
-    "OR = { wealth = 350 AND = { wealth = 300 any_owned_bloodline = { has_bloodline_flag = jewish_saintly_bloodline } } }",
+    "OR = { NOT = { any_owned_bloodline = { has_bloodline_flag = jewish_saintly_bloodline } } wealth = 300 } "
+    "OR = { any_owned_bloodline = { has_bloodline_flag = jewish_saintly_bloodline } wealth = 350 }",
     "You have enough gold to repay the loan you took from the Jewish merchants.",
     first=True)
 
@@ -637,6 +671,7 @@ add("loanrad", "rlm", "Repay the Radhanites", "jd_jewish_decisions.txt repay_mon
 add("loanass", "rlm", "Repay the Assassins", "mnm_society_decisions.txt assassins_pay_debt",
     f'{dlc("Mystics")} {mod("assassins_debt")} NOT = {{ has_character_flag = block_payback }}',
     "",
+    "any_society_member = { is_society_grandmaster = yes society_member_of = the_assassins } "
     "OR = { " + " ".join(f"AND = {{ is_variable_equal = {{ which = assassins_debt value = {n} }} wealth = {n} }}" for n in (50, 250, 500)) + " }",
     "You have enough gold to pay back your debt to the Assassins.",
     first=True)
@@ -680,7 +715,7 @@ add("dissolv", "rlm", "Dissolve Factions", "HF_bloodline_decisions.txt dissolve_
 add("melior", "rlm", "Inspire Meliorism", "HF_religious_decisions.txt stable_attribute_improvement_decision",
     f'{dlc("Holy Fury")} is_adult = yes OR = {{ has_religion_feature = religion_stable has_religion_feature = religion_feature_slavic has_religion_feature = religion_feature_finnish }}',
     mod("stable_attribute_improvement_cooldown"),
-    "prisoner = no NOT = { trait = incapable } piety = 150",
+    "prisoner = no is_incapable = no piety = 150",
     "Your faith lets you inspire someone at court, or yourself, to better their skills, for 150 piety. It can be done every five years.",
     first=True, timers=["m:stable_attribute_improvement_cooldown"])
 
@@ -729,9 +764,9 @@ add("ctribut", "chn", "Become Tributary of China", "jd_grace_decisions.txt chine
     "Thirty years have passed: you can ask to become a tributary of China again.",
     timers=["m:chinese_grace_tributary_timer"])
 
-add("cboon", "chn", "Request a Boon from China", "jd_grace_decisions.txt, boon decisions",
+add("cboon", "chn", "Request a Boon from China", "jd_grace_decisions.txt chinese_grace_doctor, chinese_artifact, chinese_siege_engineers, chinese_strategist, chinese_administrator, chinese_master_engineer, chinese_imperial_marriage, chinese_request_invasion, chinese_grace_peace_deal",
     CHINA, mod("jd_china_boon_cd"),
-    f"{CHINA_OPEN} has_offmap_currency = {{ offmap = offmap_china value = 250 }}",
+    f"{CHINA_OPEN} has_offmap_currency = {{ offmap = offmap_china value = 500 }}",
     "A year has passed since the Emperor's last favor: you can spend grace on another boon.",
     timers=["m:jd_china_boon_cd"])
 
@@ -743,12 +778,12 @@ add("ctrade", "chn", "Request Trade Contract", "jd_grace_decisions.txt chinese_s
 
 add("cpeace", "chn", "Request a Peace Deal", "jd_grace_decisions.txt chinese_grace_peace_deal",
     CHINA, mod("peace_deal_with_china"),
-    f"{CHINA_OPEN} NOT = {{ {mod('jd_china_boon_cd')} }} independent = yes in_revolt = no is_tributary = no "
+    f"{CHINA_OPEN} NOT = {{ {mod('jd_china_boon_cd')} }} independent = yes in_revolt = no NOT = {{ is_tributary = {{ type = offmap }} }} "
     "has_offmap_currency = { offmap = offmap_china value = 250 } NOT = { offmap_china = { has_policy = china_expansionist } }",
     "Your peace deal with China has run out: you can ask for a new one, for 250 grace.",
     timers=["m:peace_deal_with_china"])
 
-add("craid", "chn", "Deal with China after Raiding", "jd_grace_decisions.txt china_raid, china_offmap_decisions_enabled_trigger",
+add("craid", "chn", "Deal with China after Raiding", "jd_grace_decisions.txt chinese_grace_send_gift, chinese_grace_offer_eunuch, chinese_grace_offer_concubine, chinese_grace_offer_commander, chinese_grace_send_relief",
     CHINA, mod("china_raid_active", "china_raid_grace_cd"),
     CHINA_OPEN,
     "China has got over your last raid: you can seek the Emperor's grace, or raid again.",
@@ -756,14 +791,15 @@ add("craid", "chn", "Deal with China after Raiding", "jd_grace_decisions.txt chi
 
 add("cforce", "chn", "Force Open China", "jd_grace_decisions.txt china_force_to_open",
     CHINA, mod("china_force_open_cooldown"),
-    f"rmd_is_free_trigger = yes independent = yes is_tributary = no {NEAR_CHINA} "
-    "offmap_china = { has_policy = china_isolationist governor = { NOT = { war_with = ROOT } is_within_diplo_range = ROOT } }",
+    f"rmd_is_free_trigger = yes independent = yes NOT = {{ is_tributary = {{ type = offmap }} }} {NEAR_CHINA} "
+    "offmap_china = { has_policy = china_isolationist governor = { NOT = { character = ROOT } NOT = { war_with = ROOT } "
+    "is_within_diplo_range = ROOT NOT = { any_war = { using_cb = force_open_china_cb } } } offmap_ruler = { NOT = { dynasty = ROOT } } }",
     "China has shut itself off, and enough time has passed since your last war to force it open: you can try again.",
     timers=["m:china_force_open_cooldown"])
 
 add("cguard", "chn", "Raise Chinese Honor Guard", "jd_decisions.txt raise_chinese_honor_guard",
     f'{dlc("Jade Dragon")} is_landed = yes OR = {{ any_spouse = {{ has_character_flag = chinese_honor_guard }} any_consort = {{ has_character_flag = chinese_honor_guard }} '
-    "any_courtier = { is_landed = no dynasty = ROOT OR = { any_spouse = { has_character_flag = chinese_honor_guard } any_consort = { has_character_flag = chinese_honor_guard } } } }",
+    "any_courtier = { is_landed = no dynasty = ROOT liege = { character = ROOT } OR = { any_spouse = { has_character_flag = chinese_honor_guard } any_consort = { has_character_flag = chinese_honor_guard } } } }",
     f"{mod('jd_chinese_honor_guard_timer')} has_earmarked_regiments = honor_guard NOT = {{ {IN_WAR} }}",
     "prisoner = no",
     "You are at war and can raise the Chinese honor guard.",
@@ -772,8 +808,8 @@ add("cguard", "chn", "Raise Chinese Honor Guard", "jd_decisions.txt raise_chines
 add("cregim", "chn", "Raise Chinese Regiment", "jd_decisions.txt raise_chinese_regiment",
     f'{dlc("Jade Dragon")} is_landed = yes is_tributary = {{ type = offmap }}',
     f"{mod('jd_chinese_regiment_timer')} has_earmarked_regiments = chinese_regiment "
-    "NOT = { any_war = { any_defender = { character = ROOT is_primary_war_defender = yes } "
-    "any_attacker = { is_primary_war_attacker = yes NOT = { is_tributary = { type = offmap } } } } }",
+    "war = no NOT = { any_war = { any_defender = { character = ROOT is_primary_war_defender = yes } } } "
+    "NOT = { any_war = { any_attacker = { is_primary_war_attacker = yes NOT = { is_tributary = { type = offmap } } } } }",
     "offmap_china = { NOR = { has_status = china_unrest has_status = china_plague has_status = china_famine has_status = china_civil_war "
     "has_status = china_mongol_invasion has_status = china_jurchen_invasion } }",
     "You are defending your realm as a tributary of China and can raise a Chinese regiment.",
@@ -791,6 +827,9 @@ add("rankup", "soc", "Request to Rank Up", "mnm_society_decisions.txt request_to
     "NOT = { AND = { society_rank >= 3 OR = { society_member_of = the_assassins is_devil_worshiper_trigger = yes } } }",
     f"has_character_flag = has_sent_request_to_rank_up has_character_flag = rank_up_blocked {mod('lost_rank_up_duel_cooldown')} "
     "NOT = { days_at_current_society_rank >= 1095 }",
+    "any_society_member = { is_society_grandmaster = yes same_society_as = ROOT } "
+    "OR = { NOT = { any_society_member = { count = 4 society_rank >= 4 } } any_society_member = { ai = yes prisoner = no society_rank >= 4 "
+    "NOR = { trait = incapable has_character_flag = call_to_legend_active } } } "
     "days_in_society >= 366 rmd_has_society_virtues_trigger = yes OR = { AND = { NOT = { society_rank >= 2 } society_currency >= 750 } "
     "AND = { society_rank >= 2 NOT = { society_rank >= 3 } society_currency >= 1000 } society_currency >= 2000 }",
     "You have served your society for three years at this rank and earned enough standing: you can ask to be raised to the next one.",
@@ -803,7 +842,7 @@ add("famil", "soc", "Summon Familiar", "mnm_devil_worshipers_decisions.txt devil
     first=True, timers=["m:summon_familiar_cooldown"])
 
 add("divorce", "soc", "Dark Divorce", "mnm_devil_worshipers_decisions.txt devil_worshipers_dark_divorce",
-    f"{DEVIL} society_rank >= 2 is_married = yes", mod("recently_did_dark_divorce"),
+    f"{DEVIL} society_rank >= 3 is_married = yes", mod("recently_did_dark_divorce"),
     f"prisoner = no NOT = {{ trait = incapable }} {MINOR}",
     "You can end a marriage by dark means again, for 150 dark power. It can be done every two years.",
     timers=["m:recently_did_dark_divorce"])
@@ -863,7 +902,7 @@ add("meditat", "soc", "Begin Secluded Meditation", "mnm_society_decisions.txt mo
 
 add("charity", "soc", "Donate to Charity", "mnm_society_decisions.txt monastic_orders_donate_to_charity",
     f'{dlc("Mystics")} is_monastic_member_trigger = yes NOT = {{ society_member_of = monastic_order_stoics }}',
-    f"{mod('recently_donated_to_charity')} has_character_flag = donate_to_charity_cooldown",
+    f"AND = {{ {mod('recently_donated_to_charity')} NOT = {{ has_quest = quest_monastic_order_donate_to_charity }} }} has_character_flag = donate_to_charity_cooldown",
     "wealth = 100",
     "You can donate to charity in the name of your order again, for 100 gold.",
     first=True, timers=["m:recently_donated_to_charity"])
@@ -875,7 +914,7 @@ add("ascetic", "soc", "Invite Holy Ascetic", "mnm_monastic_order_decisions.txt m
     "You can invite a holy ascetic of your order to court, for 300 society influence. It can be done every year.",
     first=True, timers=["m:recently_invited_ascetic"])
 
-add("recruit", "soc", "Recruit to your Society", "mnm_society_decisions.txt assassins_recruit, satanists_recruit",
+add("recruit", "soc", "Recruit to your Society", "mnm_society_decisions.txt assassins_recruit, satanists_recruit, trollcrafters_recruit, cult_of_kali_recruit, cold_ones_recruit, plaguebringers_recruit, vodouns_recruit, bacchants_recruit",
     f'{dlc("Mystics")} is_adult = yes OR = {{ society_member_of = the_assassins is_devil_worshiper_trigger = yes }}',
     mod("recruitment_delay_timer", "recruitment_timer"),
     "rmd_is_free_trigger = yes",
@@ -905,21 +944,22 @@ add("joinlod", "soc", "Join a Warrior Lodge", "vanilla/common/societies/00_socie
 
 add("legend", "soc", "Legendary Gathering", "hf_warrior_lodge_decisions.txt warrior_lodge_legendary_gathering",
     f"{LODGE} {lodge()} society_rank >= 4",
-    "society = { has_flag = used_legendary_gathering NOT = { had_flag = { flag = used_legendary_gathering years = 100 } } }",
+    "NOT = { society = { OR = { NOT = { has_flag = used_legendary_gathering } had_flag = { flag = used_legendary_gathering years = 100 } } } } "
+    "AND = { society_has_active_progress = yes NOT = { society = { had_flag = { flag = used_legendary_gathering years = 100 } } } }",
     f"is_inaccessible_trigger = no {MAJOR}",
     "You can call a legendary gathering of your lodge, for 500 society influence. A lodge holds one in a hundred years.",
     first=True)
 
 add("warsac", "soc", "War Sacrifice", "hf_warrior_lodge_decisions.txt warrior_lodge_war_sacrifice",
     f"{LODGE} {lodge()} society_rank >= 3",
-    f"{mod('lodge_war_sacrifice_cooldown')} has_character_flag = flag_picking_war_sacrifice NOT = {{ {IN_WAR} }}",
+    f"{mod('lodge_war_sacrifice_cooldown')} has_character_flag = flag_picking_war_sacrifice",
     f"rmd_is_free_trigger = yes {MEDIUM}",
-    "You are at war and can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.",
+    "You can make a war sacrifice to your lodge's gods, for 300 society influence. It can be done every ten years.",
     first=True, timers=["m:lodge_war_sacrifice_cooldown"])
 
 add("steppe", "soc", "Call of the Steppes", "hf_warrior_lodge_decisions.txt warrior_lodge_tengri_call_of_the_steppe",
     f"{LODGE} {lodge('tengri')} society_rank >= 2 OR = {{ religion = tengri_pagan religion = tengri_pagan_reformed }}",
-    f"{mod('lodge_call_of_the_steppe_boost')} has_character_flag = flag_using_call_of_the_steppes",
+    f"AND = {{ is_nomadic = yes OR = {{ {mod('lodge_call_of_the_steppe_boost')} has_character_flag = flag_using_call_of_the_steppes }} }}",
     f"is_inaccessible_trigger = no {MINOR}",
     "You can send out the call of the steppes, for 150 society influence. A nomad can do it every ten years.",
     first=True, timers=["m:lodge_call_of_the_steppe_boost"])
@@ -933,15 +973,17 @@ add("trance", "soc", "Enter Battle Trance", "hf_warrior_lodge_decisions.txt warr
 
 add("ukko", "soc", "Summon Warriors of Ukko", "hf_warrior_lodge_decisions.txt warrior_lodge_suomenusko_summon_warriors",
     f"{LODGE} {lodge('finnish')} society_rank >= 3 OR = {{ religion = finnish_pagan religion = finnish_pagan_reformed }}",
-    f"{mod('lodge_summon_warriors_cooldown')} NOT = {{ {IN_WAR} }}",
+    f"{mod('lodge_summon_warriors_cooldown')} war = no",
     f"is_inaccessible_trigger = no {MEDIUM}",
     "You are at war and can summon the warriors of Ukko, for 300 society influence. It can be done once a war.",
     first=True, timers=["m:lodge_summon_warriors_cooldown"])
 
 add("stand", "soc", "Stand Together", "hf_warrior_lodge_decisions.txt warrior_lodge_slavic_stand_together",
     f"{LODGE} {lodge('slavic')} society_rank >= 2 OR = {{ religion = slavic_pagan religion = slavic_pagan_reformed }}",
-    f"{mod('lodge_slavic_stand_together_cooldown')} NOT = {{ {IN_WAR} }}",
-    f"is_inaccessible_trigger = no {MEDIUM}",
+    f"{mod('lodge_slavic_stand_together_cooldown')} war = no",
+    f"is_inaccessible_trigger = no {MEDIUM} any_society_member = {{ is_ruler = no religion = ROOT "
+    "NOR = { host = { character = ROOT } host = { ai = no } is_heir = ROOT trait = incapable is_inaccessible_trigger = yes in_command = yes "
+    "has_minor_title = title_commander has_job_title = job_marshal } }",
     "You are at war and can ask your lodge to stand together with you, for 300 society influence. It can be done once a war.",
     first=True, timers=["m:lodge_slavic_stand_together_cooldown"])
 
@@ -1005,7 +1047,11 @@ def without(*traits):
             " ".join(f"if = {{ limit = {{ has_character_flag = rmdtest_{t} }} add_trait = {t} clr_character_flag = rmdtest_{t} }}" for t in traits))
 
 
+# Someone at another court who can help a lodge member out (warrior_lodge_slavic_stand_together).
+IDLE = ("religion = slavic_pagan is_ruler = no is_adult = yes is_in_society = no prisoner = no in_command = no is_inaccessible_trigger = no is_married = no "
+        "NOR = { trait = incapable has_minor_title = title_commander has_job_title = job_marshal }")
 AT_WAR = "war = yes"   # and leading a side in it: the generator tries those one by one
+
 NEAR_CHINA = "has_dlc = \"Jade Dragon\" is_feudal = yes capital_scope = { OR = { region = world_india region = world_steppe } }"
 STATUSES = ("china_stable", "china_unrest", "china_civil_war", "china_golden_age", "china_famine", "china_plague")
 
@@ -1019,17 +1065,25 @@ SETUP = {
     "extort": ("is_feudal = yes higher_tier_than = BARON", "add_ambition = obj_build_a_war_chest", ""),
     "donate": (f"{VASSAL} liege = {{ NOT = {{ has_character_flag = ck2test_ruler }} }}",
                "liege = { add_ambition = obj_build_a_war_chest }", "liege = { cancel_ambition = yes }"),
-    "askland": (VASSAL, "add_ambition = obj_land_for_son", ""),
+    "askland": (f"{VASSAL} any_child = {{ is_heir = no is_female = no is_landed = no is_adult = yes prisoner = no "
+                "NOR = { trait = incapable trait = eunuch is_ascetic_trigger = yes } liege = { character = PREVPREV } }", "add_ambition = obj_land_for_son", ""),
     "asktitl": (VASSAL, "add_ambition = obj_gain_any_title", ""),
     "askseat": (VASSAL, "add_ambition = obj_become_council_member", ""),
     "jews": ("religion_group = christian is_feudal = yes", modifier("expelled_jewish"), ""),
     "loanjew": ("religion_group = christian", modifier("borrowed_from_jews"), ""),
     "loanisr": ("religion_group = christian", modifier("borrowed_from_jews_special"), ""),
     "loanrad": ("religion_group = christian", modifier("borrowed_from_radhanites"), ""),
-    "loanass": ("religion_group = muslim", modifier("assassins_debt") + " set_variable = { which = assassins_debt value = 50 }",
+    "loanass": (f"{FREE} religion_group = muslim", modifier("assassins_debt") + " set_variable = { which = assassins_debt value = 50 } "
+                + member("the_assassins") + " if = { limit = { NOT = { any_society_member = { is_society_grandmaster = yes } } } "
+                "set_society_grandmaster = yes }",
                 "set_variable = { which = assassins_debt value = 0 }"),
-    "teuton": (f"{INDEPENDENT} religion = catholic", "set_global_flag = northern_crusades_active",
-               "clr_global_flag = northern_crusades_active"),
+    "baptism": (f"{INDEPENDENT} is_tribal = yes religion_group = pagan_group is_reformed_religion = no "
+                "primary_title = { OR = { has_law = tribal_organization_0 has_law = tribal_organization_1 } }",
+                " ".join(f"if = {{ limit = {{ primary_title = {{ has_law = tribal_organization_{n} }} }} set_character_flag = rmdtest_law_{n} }}"
+                         for n in (0, 1)) + " primary_title = { add_law = tribal_organization_2 }",
+                # one step at a time: each law takes back what the one above it gave the council
+                "primary_title = { add_law = tribal_organization_1 } if = { limit = { has_character_flag = rmdtest_law_0 } "
+                "primary_title = { add_law = tribal_organization_0 } } clr_character_flag = rmdtest_law_0 clr_character_flag = rmdtest_law_1"),
     "passov": ("is_feudal = yes", "religion = jewish", ""),
     "zun": ("is_feudal = yes", "religion = zun_pagan", ""),
     "temple": ("is_feudal = yes higher_tier_than = BARON", "religion = hellenic_pagan", ""),
@@ -1066,8 +1120,9 @@ SETUP = {
     "theorem": (f"{FREE} religion = catholic", member("hermetics"), ""),
     "debate": (f"{FREE} religion = catholic", member("hermetics", 4), ""),
     "famil": (f"{FREE} religion = catholic", member("the_satanists", 2), ""),
-    "divorce": (f"{FREE} religion = catholic is_married = yes", member("the_satanists", 2), ""),
-    "heal": (f"{FREE} religion = catholic", member("the_satanists", 3), ""),
+    "divorce": (f"{FREE} religion = catholic is_married = yes", member("the_satanists", 3), ""),
+    "heal": (f"{FREE} religion = catholic NOT = {{ trait = wounded }}", member("the_satanists", 3) + " add_trait = wounded",
+             "remove_trait = wounded"),
     "recruit": (f"{FREE} religion = catholic", member("the_satanists"), ""),
     "penance": (f"{FREE} religion = catholic", member("monastic_order_benedictine", 1, "quest_monastic_order_penance"), ""),
     "charity": (f"{FREE} religion = catholic", member("monastic_order_benedictine"), ""),
@@ -1079,12 +1134,26 @@ SETUP = {
               + member("secret_religious_cult", 1, "quest_secret_religions_societies_blend_in"), ""),
     "legend": (FREE, of_faith("norse_pagan", member("warrior_lodge_norse", 4)), ""),
     "warsac": (FREE, of_faith("norse_pagan", member("warrior_lodge_norse", 3)), ""),
-    "steppe": (FREE, of_faith("tengri_pagan", member("warrior_lodge_tengri", 2)), ""),
+    "steppe": (f"{FREE} is_nomadic = yes", of_faith("tengri_pagan", member("warrior_lodge_tengri", 2)), ""),
     "trance": (FREE, of_faith("zun_pagan", member("warrior_lodge_zun", 2)), ""),
     "ukko": (f"{FREE} {AT_WAR}", of_faith("finnish_pagan", member("warrior_lodge_finnish", 3)), ""),
-    "stand": (f"{FREE} {AT_WAR}", of_faith("slavic_pagan", member("warrior_lodge_slavic", 2)), ""),
+    "stand": (f"{FREE} {AT_WAR}", of_faith("slavic_pagan", member("warrior_lodge_slavic", 2))
+              + f" random_playable_ruler = {{ limit = {{ NOT = {{ character = ROOT }} any_courtier = {{ {IDLE} }} }} "
+              f"random_courtier = {{ limit = {{ {IDLE} }} join_society = warrior_lodge_slavic "
+              "set_character_flag = rmdtest_lodge } }",
+              "any_society_member = { limit = { has_character_flag = rmdtest_lodge } "
+              "leave_society = yes clr_character_flag = rmdtest_lodge }"),
     "fetish": (FREE, of_faith("west_african_pagan", member("warrior_lodge_west_african", 4)), ""),
 }
+
+# Whom a cooldown binds, where vanilla lets others act through it: key -> condition.
+BOUND = {
+    "steppe": "is_nomadic = yes",
+    "charity": "NOT = { has_quest = quest_monastic_order_donate_to_charity }",
+}
+
+# With every DLC each action in SETUP has to find its ruler within the year (rmdtest.12), except these.
+BY_CHANCE = {"dissolv": "needs a vassal in a faction"}
 
 # Actions the in-game tests cannot make anyone ready for, and why; their conditions are checked by reading.
 WONDER = "no effect builds a wonder's upgrade"
@@ -1093,6 +1162,7 @@ UNTESTED = {
     "nerge": "needs the Ilkhanate, the Golden Horde or the Mongol Empire",
     "seclud": WONDER, "scary": WONDER, "drink": WONDER, "hero": WONDER, "fount": WONDER,
     "branch": REFORMED, "melior": REFORMED,
+    "teuton": "needs the Teutonic Order, which is founded later",
     "advent": "needs an adventurer's army in a king's realm",
     "rankup": "needs a year in a society and three years at a rank",
 }
