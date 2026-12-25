@@ -1,0 +1,16 @@
+# Setup for the doge_ships UI test (doge_ships.txt), run by the console's `run` before anyone is
+# played. The ids are characters of the 1066 start: Domenico Contarini, Doge of Venice (7800,
+# vanilla/history/titles/b_contarini.txt), and King Harold II of England (122). Each gets 100 gold,
+# since the count page offers only what the asker can pay on signing. If either is missing, the
+# "ready" line the steps wait for never comes.
+# Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth (afltest_events.txt).
+log = "uitest: start"
+random_independent_ruler = {
+	limit = { character = 122 }
+	wealth = 100
+	random_independent_ruler = {
+		limit = { character = 7800 afl_can_lend_trigger = yes }
+		wealth = 100
+		log = "uitest: ready: [This.GetBestName] ([This.GetID]) may lend ships"
+	}
+}
