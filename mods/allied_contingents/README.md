@@ -2,7 +2,7 @@
 
 Sends a quarter, half or three quarters of your own levy to an ally who fights a war at your side, from one menu. Nobody raises, gathers or marches the men: they leave your levy and stand beside your ally some weeks later, under your banner or under the ally's command.
 
-**Status:** v0.1, built from issue #73. No player has tried it yet. What the test box and the in-game tests showed is marked as such below; every other behaviour claim is unverified until played.
+**Status:** v0.1, built from issue #73. Its in-game and menu tests passed with every DLC ([run 51747346317](https://github.com/senomorf/ck2-mods/actions/runs/51747346317)) and without ([run 51753372463](https://github.com/senomorf/ck2-mods/actions/runs/51753372463)); later results: #97. No player has tried it yet. What the test box and the in-game tests showed is marked as such below; every other behaviour claim is unverified until played.
 
 ## What it does
 
