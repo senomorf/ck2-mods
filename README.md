@@ -21,6 +21,7 @@ Each mod's README, and the issue that proposes it, is the record later work and 
 - **How it works:** a few plain sentences that a player who doesn't know CK2's internals can follow.
 - **Balance:** the choices made and the reasons for them.
 - **Caveats:** limits, known gaps, DLC needed, and the effect on saves and multiplayer.
+- **What must hold:** a table of at most ten promises, taken from the design and the owner's decisions, and for each the check that goes red when it breaks. "Nothing yet" is an honest entry: such a row waits for a check or for a person who plays (#97).
 
 ## Layout
 
@@ -30,8 +31,10 @@ Each mod's README, and the issue that proposes it, is the record later work and 
 | `mods/_template/` | Copied by `tools/new_mod.py` |
 | `tools/` | Scaffold, lint, package, install, error-log filter (Python stdlib) |
 | `tests/` | Tests for the tools |
-| `docs/ck2-notes.md` | Confirmed CK2 facts, with sources |
-| `.claude/` | Agent settings, session-start hook, skills |
+| `tests/game/` | Tests that run inside the game, one folder per mod |
+| `docs/ck2-notes.md` | What we know about CK2, by subject, with sources |
+| `docs/test-pipeline.md` | How a change is tested; also `docs/dlc-testing.md` and `docs/test-box.md` |
+| `CLAUDE.md`, `.claude/` | Rules for agents, by area; settings, session-start hook, skills, the second reader |
 | `vanilla/` | Game files for reference; gitignored, never committed |
 
 ## Start a mod
@@ -60,7 +63,7 @@ Use the `ck2-mod-dev` environment. Its setup script is one line that calls the r
 [ -f ck2-mods/tools/cloud_setup.sh ] && bash ck2-mods/tools/cloud_setup.sh; exit 0
 ```
 
-`tools/cloud_setup.sh` installs DepotDownloader, .NET 10 and the CWTools CLI. New containers run the version on `main`. The session-start hook in `.claude/hooks/` then provides:
+`tools/cloud_setup.sh` installs DepotDownloader, .NET 10, the CWTools CLI, the linters CI uses and an ssh client for the test box. New containers run the version on `main`. The session-start hook in `.claude/hooks/` then provides:
 
 | Path | Source | In git? |
 | --- | --- | --- |
@@ -72,21 +75,16 @@ On your PC, run `git submodule update --init` after cloning so CWTools in VS Cod
 
 ## Game files
 
-Agents read the game's own script files to copy real syntax. They are downloaded once from your Steam account and cached in the Claude project's shared files, never in git:
+Agents read the game's own script files to copy real syntax. They come from the owner's copy of the game (3.3.5.1, the last version) and are kept in the Claude project's shared files, never in git. Every cloud session unpacks them into `vanilla/` by itself.
 
-1. In a `ck2-mod-dev` thread, ask Claude to fetch the game files.
-2. Claude runs `tools/steam_fetch_vanilla.py --qr` and posts a QR code. Scan it in the Steam mobile app (Steam Guard > scan QR). No password is typed anywhere.
-3. [DepotDownloader](https://github.com/SteamRE/DepotDownloader) downloads only `common`, `decisions`, `events`, `history`, `localisation`, `interface`, map text files and top-level text files.
-4. The result is `/mnt/project-files/ck2-vanilla/ck2-game-files.zip` plus a JSON manifest. Every later session unpacks it into `vanilla/` automatically.
+If the shared copy is lost: zip the folders `common`, `decisions`, `events`, `history`, `interface` and `localisation`, and the text files in `map`, from your install (Steam > Crusader Kings II > Manage > Browse local files), and send the zip to Claude. It goes to `/mnt/project-files/ck2-vanilla/ck2-game-files.zip`.
 
-The Steam session token is deleted after the run unless you ask Claude to keep it (`--keep-login`), which allows re-downloads without a new scan. CK2 no longer gets patches, so one download should last.
-
-Fallback without Steam: zip those folders from your install (Steam > Crusader Kings II > Manage > Browse local files) and send the zip to Claude to save at the same path.
+`tools/steam_fetch_vanilla.py` can also download them with a Steam QR login, but not from a cloud session: its network carries none of the connections that Steam's login needs (checked 2026-11-12). The steps for another machine are in `.claude/skills/game-files/SKILL.md`.
 
 ## Multiplayer
 
-Every player needs the same version of the mod, since mods change the game checksum. Install from the same GitHub release (tags `<mod>-v<version>`, or `bundle-v<version>` for all the mods in one zip, built by CI) and compare the checksum in the launcher before hosting.
+Every player needs the same version of the mod, since mods change the game checksum. Install from the same GitHub release (tags `<mod>-v<version>`, or `bundle-v<version>` for all the mods in one zip, built by CI) and compare the version label at the bottom left of the main menu, such as `3.3.5.1 (SOHY)`, before hosting.
 
 ## Contributing
 
-Rebase workflow with protected `main`; see the Git workflow section of `CLAUDE.md` and `docs/repo-settings.md`.
+Rebase workflow with protected `main`; see the Git section of `CLAUDE.md` and `docs/repo-settings.md`.
