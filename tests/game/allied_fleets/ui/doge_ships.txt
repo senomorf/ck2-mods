@@ -73,6 +73,6 @@ clicktext 15 Do it!
 until 20 CK2TEST took afl_hire_ships root=7800 from=122
 clicktext 15 50 galleys, for
 until 20 afl: charter request from .* \(122\) to .* \(7800\), who can spare 73
-until 20 afl: (charter fleet of 50 galleys ready in|refused by)
+until 20 afl: charter fleet of 50 galleys ready in   # his score is 25, and from 20 on an AI ruler never refuses (afl.43)
 wait 3
-shot answer            # the doge signs (afl.44) or refuses (afl.13), as the AI chances fall
+shot answer            # the doge has signed (afl.44)
