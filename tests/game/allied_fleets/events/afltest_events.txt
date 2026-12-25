@@ -43,6 +43,29 @@ character_event = {
 		afltest_take_ruler_effect = yes # its death would stop the chains
 		log = "CK2TEST start allied_fleets"
 		log = "afltest: the tests' chains run on [Root.GetBestName] ([Root.GetID])"
+		# Only about seven rulers' own holdings spare 50 galleys in 1067, and with every mod loaded the
+		# other mods' tests take rulers too: four of them are kept for these tests from the first day.
+		any_independent_ruler = {
+			limit = { is_landed = yes afl_can_lend_trigger = yes }
+			afl_count_base_effect = yes
+		}
+		while = {
+			count = 4
+			limit = { always = yes }
+			random_independent_ruler = {
+				limit = {
+					afltest_free_ruler_trigger = yes
+					is_landed = yes
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 50 }
+					NOT = { has_character_flag = afltest_big_fleet }
+				}
+				preferred_limit = { war = no NOT = { age = 60 } }
+				afltest_take_ruler_effect = yes
+				set_character_flag = afltest_big_fleet
+				log = "afltest: kept for these tests: [This.GetBestName] ([This.GetID]), who can spare [This.afl_base.GetValue]"
+			}
+		}
 		character_event = { id = afltest.2 days = 1 }
 		character_event = { id = afltest.80 days = 2 } # afltest_score_events.txt
 		character_event = { id = afltest.90 days = 3 } # afltest_ai_events.txt
@@ -238,8 +261,8 @@ character_event = {
 # afltest.6: a request whose asker is offered every count up to one, 50 to 500 in turn, with
 # 200 gold; then two offered up to 600, one with 20 to 45 gold, who withdraws on the second
 # page (afl.14), and one with 65 to 90, who withdraws on the third (afl.15). Three rounds, a
-# day apart; then the scenario (afltest.4). It runs afl_ask_war_loan_effect's steps, with
-# afl_base set by the test instead of counted.
+# day apart; then the scenario's wars (afltest.9) and the scenario (afltest.4). It runs
+# afl_ask_war_loan_effect's steps, with afl_base set by the test instead of counted.
 character_event = {
 	id = afltest.6
 	hide_window = yes
@@ -324,7 +347,7 @@ character_event = {
 		}
 		if = {
 			limit = { check_variable = { which = afl_test_synth value = 27 } }
-			character_event = { id = afltest.4 days = 15 }
+			character_event = { id = afltest.9 days = 10 }
 		}
 	}
 }
@@ -342,6 +365,74 @@ character_event = {
 
 	immediate = {
 		log = "afltest: requester [Root.GetBestName] ([Root.GetID]) died before its ten-day check"
+	}
+}
+
+# afltest.9: the scenario needs two rulers at war, each leading its only war and not yet used as an
+# asker. The requests above use up most rulers at war, and with every mod loaded the other tests take
+# more: the joint run 51681027873 found too few and skipped the scenario. So three rulers at peace
+# each attack another, five days before it. The two capitals are far apart, so that no war is won
+# within the scenario, but joined by land, so that the attacker looks for no ships of its own
+# (afl_ai_overseas_trigger). ROOT = the ruler the chains run on.
+# Constructs: unsafe_war as in afltest.91 (afltest_ai_events.txt); can_land_path_to with target and
+# distance, and distance with where (mods/allied_fleets/common/scripted_triggers/afl_ai_triggers.txt).
+character_event = {
+	id = afltest.9
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_variable = { which = afltest_wars value = 0 }
+		while = {
+			count = 12
+			limit = { NOT = { check_variable = { which = afltest_wars value = 3 } } }
+			clear_event_target = afltest_wa
+			clear_event_target = afltest_wd
+			random_independent_ruler = {
+				limit = {
+					afltest_war_side_trigger = yes
+					NOT = { character = ROOT }
+					NOT = { controls_religion = yes } # as afltest_b in afltest.10
+				}
+				set_character_flag = afltest_war_tried
+				save_event_target_as = afltest_wa
+				capital_scope = { save_event_target_as = afltest_wacap }
+			}
+			if = {
+				limit = { event_target:afltest_wa = { always = yes } }
+				random_independent_ruler = {
+					limit = {
+						afltest_war_side_trigger = yes
+						NOT = { character = ROOT }
+						NOT = { is_allied_with = event_target:afltest_wa }
+						capital_scope = {
+							can_land_path_to = { target = event_target:afltest_wacap distance < 1000 }
+							NOT = { distance = { where = event_target:afltest_wacap distance < 300 } }
+						}
+					}
+					set_character_flag = afltest_war_tried
+					save_event_target_as = afltest_wd
+					capital_scope = { save_event_target_as = afltest_wdcap }
+				}
+			}
+			if = {
+				limit = { event_target:afltest_wd = { always = yes } }
+				change_variable = { which = afltest_wars value = 1 }
+				event_target:afltest_wd = { afltest_take_ruler_effect = yes }
+				event_target:afltest_wa = {
+					afltest_take_ruler_effect = yes
+					set_character_flag = afltest_own_war
+					log = "afltest: a war for the scenario: [This.GetBestName] ([This.GetID]) attacks [afltest_wd.GetBestName] ([afltest_wd.GetID])"
+					unsafe_war = {
+						target = event_target:afltest_wd
+						casus_belli = duchy_adventure
+						thirdparty_title = event_target:afltest_wdcap
+						tier = DUKE
+					}
+				}
+			}
+		}
+		character_event = { id = afltest.4 days = 5 }
 	}
 }
 
@@ -394,6 +485,7 @@ character_event = {
 					}
 				}
 			}
+			preferred_limit = { has_character_flag = afltest_own_war } # afltest.9
 			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_b
 			# out of debt first: a borrower 100 gold in debt (the Fatimid caliph, box run 2026-11-15)
@@ -409,6 +501,7 @@ character_event = {
 				NOT = { has_character_flag = afl_test_requester }
 				NOT = { character = event_target:afltest_b }
 			}
+			preferred_limit = { has_character_flag = afltest_own_war }
 			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_b2
 			# out of debt first: a borrower 100 gold in debt (the Fatimid caliph, box run 2026-11-15)
@@ -460,7 +553,12 @@ character_event = {
 					NOT = { event_target:afltest_n = { always = yes } }
 				}
 			}
-			log = "CK2TEST fail scenario setup: missing a ruler at war, one who can spare 50 galleys, one at peace or one without ships"
+			if = { limit = { NOT = { event_target:afltest_b = { always = yes } } } log = "afltest: scenario: no free ruler leads its only war" }
+			if = { limit = { NOT = { event_target:afltest_b2 = { always = yes } } } log = "afltest: scenario: no second free ruler is at war" }
+			if = { limit = { NOT = { event_target:afltest_l = { always = yes } } } log = "afltest: scenario: no free ruler can spare 50 galleys" }
+			if = { limit = { NOT = { event_target:afltest_p = { always = yes } } } log = "afltest: scenario: no free ruler is at peace" }
+			if = { limit = { NOT = { event_target:afltest_n = { always = yes } } } log = "afltest: scenario: no free ruler is without ships" }
+			log = "CK2TEST fail scenario setup: missing a ruler at war, one who can spare 50 galleys, one at peace or one without ships; the lines before say which"
 			log = "CK2TEST done"
 		}
 		if = {

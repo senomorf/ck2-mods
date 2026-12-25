@@ -160,6 +160,19 @@ afltest_free_ruler_trigger = {
 	}
 }
 
+# afltest_war_side_trigger: a ruler afltest.9 may put into a war: grown up, at peace, in no contract,
+# not one of the big fleets (afltest.1), not tried yet. Scope: the ruler.
+afltest_war_side_trigger = {
+	afltest_free_ruler_trigger = yes
+	is_landed = yes
+	war = no
+	age = 16
+	NOT = { afl_in_contract_trigger = yes }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { has_character_flag = afltest_big_fleet }
+	NOT = { has_character_flag = afltest_war_tried }
+}
+
 # afltest_ending_right_trigger: after a contract's end was tried (afltest_ending_check_effect).
 # Scope: the borrower; event_target:afl_lender = the lender.
 afltest_ending_right_trigger = {
