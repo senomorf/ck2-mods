@@ -1266,20 +1266,47 @@ def _():
 }""")
 
 
+def find_for(n, levies="500", to=8):
+    """S of case n is there already (ROOT): two rulers at peace go to war, and event <n><to> follows a day later,
+    where S joins the attacker."""
+    t.w(f"save_event_target_as = alctest_s{n}\nclr_global_flag = alctest_pair_{n}")
+
+    def then(days):
+        return (
+            f"set_global_flag = alctest_pair_{n}\n\t\t"
+            f"event_target:alctest_s{n} = {{ character_event = {{ id = alctest.{n}{to} days = 1 }} }}"
+        )
+
+    def search():
+        near = f"\n\t\tis_within_diplo_range = event_target:alctest_s{n}"
+        war_for(n, f"h{n}", "attacker", levies, then, own=True, near=near, foe=unbound(f"s{n}"))
+
+    search()
+    for _ in range(2):
+        t.nested(NONE_YET.replace("alctest_found", f"alctest_pair_{n}"), search)
+
+
+def with_war(condition, body):
+    """body, if S of case 9 has what it needs; if it could not join the war, or the war ended by itself, S looks for
+    another, four wars at most."""
+    t.nested(f"if = {{\n\tlimit = {{ {condition} }}", body)
+    t.w(AGAIN)
+
+
+# In runs 51785990349 and 51782062801 one of the two rulers of the case could not join its war.
+AGAIN = """else_if = {
+	limit = { NOT = { check_variable = { which = alctest_wars value = 4 } } }
+	log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) is in no war with its ally, and looks for another"
+	character_event = { id = alctest.90 days = 35 }
+}
+else = { log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) has no war left to try" }"""
+
+
 @event(90, "(day 37, ROOT = S of case 9): with its realm's levies gone, S needs a war to join.")
 def _():
-    t.w("""save_event_target_as = alctest_s9
+    t.w("""change_variable = { which = alctest_wars value = 1 }
 export_to_variable = { which = alctest_low value = realm_levies }""")
-    war_for(
-        9,
-        "h9",
-        "attacker",
-        "1000",
-        lambda days: "event_target:alctest_s9 = { character_event = { id = alctest.93 days = 1 } }",
-        own=True,
-        near="\n\t\tis_within_diplo_range = event_target:alctest_s9",
-        foe=unbound("s9"),
-    )
+    find_for(9, levies="1000", to=3)
 
 
 @event(93, "(day 38): S joins it.")
@@ -1297,8 +1324,11 @@ log = "alctest: case 9, [alctest_s9.GetBestName] ([alctest_s9.GetID]) with [alct
     "(day 39): S sends men under its own banner. The steps of alc_open_effect without its\nquestion: it has nobody to count.",
 )
 def _():
-    send_400("h9", "a")
-    t.next(91, 2)
+    def body():
+        send_400("h9", "a")
+        t.next(91, 2)
+
+    with_war(allied(9), body)
 
 
 @event(
@@ -1306,9 +1336,10 @@ def _():
     "(day 41): 2,000 men arrive, S's only army, and 300 of the enemy stand in the same place, so that there is\na fight: in one run of eight neither war of the case saw one in ten months (51763281691).",
 )
 def _():
-    t.w("set_variable = { which = alc_men value = 2000 }")
-    arrive()
-    t.w("""event_target:alctest_e9 = {
+    def body():
+        t.w("set_variable = { which = alc_men value = 2000 }")
+        arrive()
+        t.w("""event_target:alctest_e9 = {
 	spawn_unit = {
 		owner = THIS
 		province = event_target:alc_place
@@ -1322,6 +1353,8 @@ def _():
 log = "alctest: case 9, the men of [This.GetBestName] ([This.GetID]) meet 300 of [alctest_e9.GetBestName] ([alctest_e9.GetID]) in [alc_place.GetName]"
 set_variable = { which = alctest_tries value = 0 }
 character_event = { id = alctest.92 days = 30 }""")
+
+    with_war("has_character_flag = alc_month " + allied(9), body)
 
 
 # S has a part in the war.
@@ -1346,30 +1379,11 @@ def _():
 else_if = {
 	limit = { has_character_flag = alc_month }
 	log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) has no part in the war after [This.alctest_tries.GetValue] months"
-}
-else = { log = "alctest: case 9, its war ended by itself, not checked" }""")
+}""")
+    t.w(AGAIN)
 
 
 # --- Case 11: a ruler with a retinue in the field, at war --------------------------------------------
-
-
-def find_for(n):
-    """S of case n is there already (ROOT): two rulers at peace go to war, and S joins the attacker (joined)."""
-    t.w(f"save_event_target_as = alctest_s{n}\nclr_global_flag = alctest_pair_{n}")
-
-    def then(days):
-        return (
-            f"set_global_flag = alctest_pair_{n}\n\t\t"
-            f"event_target:alctest_s{n} = {{ character_event = {{ id = alctest.{n}8 days = 1 }} }}"
-        )
-
-    def search():
-        near = f"\n\t\tis_within_diplo_range = event_target:alctest_s{n}"
-        war_for(n, f"h{n}", "attacker", "500", then, own=True, near=near, foe=unbound(f"s{n}"))
-
-    search()
-    for _ in range(2):
-        t.nested(NONE_YET.replace("alctest_found", f"alctest_pair_{n}"), search)
 
 
 def joined(n, names, body):

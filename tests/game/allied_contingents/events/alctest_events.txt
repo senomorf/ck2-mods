@@ -2842,8 +2842,10 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		save_event_target_as = alctest_s9
+		change_variable = { which = alctest_wars value = 1 }
 		export_to_variable = { which = alctest_low value = realm_levies }
+		save_event_target_as = alctest_s9
+		clr_global_flag = alctest_pair_9
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -2883,7 +2885,100 @@ character_event = {
 				save_event_target_as = alctest_e9
 				event_target:alctest_h9 = { war = { target = event_target:alctest_e9 casus_belli = alctest_war } }
 				log = "alctest: case 9: [alctest_h9.GetBestName] ([alctest_h9.GetID]) goes to war with [alctest_e9.GetBestName] ([alctest_e9.GetID]) for the test"
+				set_global_flag = alctest_pair_9
 				event_target:alctest_s9 = { character_event = { id = alctest.93 days = 1 } }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_pair_9 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 1000
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_s9
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h9
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 1000
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h9
+						NOT = { is_allied_with = event_target:alctest_h9 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h9 }
+						NOT = { has_truce = event_target:alctest_h9 }
+						NOT = { reverse_has_truce = event_target:alctest_h9 }
+						NOT = { is_allied_with = event_target:alctest_s9 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s9 }
+						NOT = { has_truce = event_target:alctest_s9 }
+						NOT = { reverse_has_truce = event_target:alctest_s9 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e9
+					event_target:alctest_h9 = { war = { target = event_target:alctest_e9 casus_belli = alctest_war } }
+					log = "alctest: case 9: [alctest_h9.GetBestName] ([alctest_h9.GetID]) goes to war with [alctest_e9.GetBestName] ([alctest_e9.GetID]) for the test"
+					set_global_flag = alctest_pair_9
+					event_target:alctest_s9 = { character_event = { id = alctest.93 days = 1 } }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_pair_9 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 1000
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_s9
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h9
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 1000
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h9
+						NOT = { is_allied_with = event_target:alctest_h9 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h9 }
+						NOT = { has_truce = event_target:alctest_h9 }
+						NOT = { reverse_has_truce = event_target:alctest_h9 }
+						NOT = { is_allied_with = event_target:alctest_s9 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s9 }
+						NOT = { has_truce = event_target:alctest_s9 }
+						NOT = { reverse_has_truce = event_target:alctest_s9 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e9
+					event_target:alctest_h9 = { war = { target = event_target:alctest_e9 casus_belli = alctest_war } }
+					log = "alctest: case 9: [alctest_h9.GetBestName] ([alctest_h9.GetID]) goes to war with [alctest_e9.GetBestName] ([alctest_e9.GetID]) for the test"
+					set_global_flag = alctest_pair_9
+					event_target:alctest_s9 = { character_event = { id = alctest.93 days = 1 } }
+				}
 			}
 		}
 	}
@@ -2911,17 +3006,26 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		save_event_target_as = alc_sender
-		event_target:alctest_h9 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
-		alc_test_pick_a_effect = yes
-		set_character_flag = alc_sending
-		alc_find_war_effect = yes
-		alc_find_place_effect = yes
-		alc_find_way_effect = yes
-		set_variable = { which = alc_m25 value = 400 }
-		set_variable = { which = alc_share value = 25 }
-		alc_choose_share_effect = yes
-		character_event = { id = alctest.91 days = 2 }
+		if = {
+			limit = { event_target:alctest_h9 = { any_war = { any_attacker = { character = event_target:alctest_h9 } any_attacker = { character = event_target:alctest_s9 } } } }
+			save_event_target_as = alc_sender
+			event_target:alctest_h9 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+			alc_test_pick_a_effect = yes
+			set_character_flag = alc_sending
+			alc_find_war_effect = yes
+			alc_find_place_effect = yes
+			alc_find_way_effect = yes
+			set_variable = { which = alc_m25 value = 400 }
+			set_variable = { which = alc_share value = 25 }
+			alc_choose_share_effect = yes
+			character_event = { id = alctest.91 days = 2 }
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { which = alctest_wars value = 4 } } }
+			log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) is in no war with its ally, and looks for another"
+			character_event = { id = alctest.90 days = 35 }
+		}
+		else = { log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) has no war left to try" }
 	}
 }
 
@@ -2933,24 +3037,33 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		set_variable = { which = alc_men value = 2000 }
-		set_character_flag = alc_mustered
-		set_variable = { which = alc_left value = 30 }
-		alc_month_effect = yes
-		event_target:alctest_e9 = {
-			spawn_unit = {
-				owner = THIS
-				province = event_target:alc_place
-				home = event_target:alc_place
-				troops = { light_infantry = { 300 300 } }
-				attrition = 1
-				maintenance_multiplier = 0
-				disband_on_peace = yes
+		if = {
+			limit = { has_character_flag = alc_month event_target:alctest_h9 = { any_war = { any_attacker = { character = event_target:alctest_h9 } any_attacker = { character = event_target:alctest_s9 } } } }
+			set_variable = { which = alc_men value = 2000 }
+			set_character_flag = alc_mustered
+			set_variable = { which = alc_left value = 30 }
+			alc_month_effect = yes
+			event_target:alctest_e9 = {
+				spawn_unit = {
+					owner = THIS
+					province = event_target:alc_place
+					home = event_target:alc_place
+					troops = { light_infantry = { 300 300 } }
+					attrition = 1
+					maintenance_multiplier = 0
+					disband_on_peace = yes
+				}
 			}
+			log = "alctest: case 9, the men of [This.GetBestName] ([This.GetID]) meet 300 of [alctest_e9.GetBestName] ([alctest_e9.GetID]) in [alc_place.GetName]"
+			set_variable = { which = alctest_tries value = 0 }
+			character_event = { id = alctest.92 days = 30 }
 		}
-		log = "alctest: case 9, the men of [This.GetBestName] ([This.GetID]) meet 300 of [alctest_e9.GetBestName] ([alctest_e9.GetID]) in [alc_place.GetName]"
-		set_variable = { which = alctest_tries value = 0 }
-		character_event = { id = alctest.92 days = 30 }
+		else_if = {
+			limit = { NOT = { check_variable = { which = alctest_wars value = 4 } } }
+			log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) is in no war with its ally, and looks for another"
+			character_event = { id = alctest.90 days = 35 }
+		}
+		else = { log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) has no war left to try" }
 	}
 }
 
@@ -2980,7 +3093,12 @@ character_event = {
 			limit = { has_character_flag = alc_month }
 			log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) has no part in the war after [This.alctest_tries.GetValue] months"
 		}
-		else = { log = "alctest: case 9, its war ended by itself, not checked" }
+		else_if = {
+			limit = { NOT = { check_variable = { which = alctest_wars value = 4 } } }
+			log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) is in no war with its ally, and looks for another"
+			character_event = { id = alctest.90 days = 35 }
+		}
+		else = { log = "alctest: case 9, [Root.GetBestName] ([Root.GetID]) has no war left to try" }
 	}
 }
 
