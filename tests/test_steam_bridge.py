@@ -1,5 +1,5 @@
 """tools/steam-bridge.sh against a stand-in for the runner's Steam: a socket that answers each
-connection with a greeting. The real one is on the fleet's dunkirk runner only (docs/dlc-testing.md)."""
+connection with a greeting. The real ones are on the fleet's `ck2-dlc` runners only (docs/dlc-testing.md)."""
 import os
 import shutil
 import socket

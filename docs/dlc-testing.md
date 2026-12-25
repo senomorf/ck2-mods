@@ -1,9 +1,13 @@
 # Testing with DLC
 
-CK2 counts a DLC only when a Steam client that owns it answers the game. One of the two `ck2`
-runners, dunkirk, has such a client: the owner's own Steam, signed in by the owner and kept offline.
-A campaign run that asks for the DLC (input `dlc`) plays there with every DLC active. Every
-other run plays with none, on either runner, and so does the live test box. The host's side was built in senomorf/homelab#3274, this repo's in #88.
+CK2 counts a DLC only when a Steam client that owns it answers the game. Two of the three `ck2`
+runners have such a client, the owner's own Steam, signed in by the owner and kept offline: the one on
+dunkirk and, since 2026-12-25, one of the two on nyx. Each host has a Steam of its own. A campaign run
+that asks for the DLC (input `dlc`) plays with every DLC active on whichever of the two is free. nyx
+is much faster but is switched off at times, and then dunkirk takes every such run.
+
+Every other run plays with none, on any runner, and so does the live test box. The hosts' side was
+built in senomorf/homelab#3274, this repo's in #88.
 
 Not used, ever: DLC unlockers or anything else that fakes Steam's answer (CreamAPI and the like),
 login files copied from another machine, or credentials handled by a session or a script. The owner
@@ -52,7 +56,9 @@ a sign-in or a refresh, which the owner starts.
   so a run with a DLC missing can be stopped at once. Watch it on GitHub: the API gives a job's log only
   after the job has ended, and none for a job whose runner stopped (campaign run 51674997576).
 - **Only when asked.** Without the input `dlc` the workflows set `CK2_DLC=off`, and the run stays off
-  Steam on dunkirk too, so an ordinary run plays the same game on either runner.
+  Steam wherever it lands, so an ordinary run plays the same game on every runner.
+- **Longer limit.** A run with `dlc` may take an hour for a game year instead of 25 minutes, and eight
+  hours in all: on dunkirk one year with every DLC took longer than 25 minutes (run 51698217089).
 - **DLC expected.** With Steam, `tools/campaign.sh` sets `CK2_EXPECT_DLC=all` unless it is already
   set (to a comma-separated list of those names), and the report fails when one is off or the probe
   never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.
@@ -61,7 +67,7 @@ a sign-in or a refresh, which the owner starts.
 - **Cache.** Vanilla's save and base versions' saves made with DLC are kept apart from those made
   without (`dlc/` in `CAMPAIGN_CACHE`).
 
-To test DLC, start the campaign workflow by hand with `dlc` on: it waits for the runner that has them
+To test DLC, start the campaign workflow by hand with `dlc` on: it waits for a runner that has them
 (label `ck2-dlc`), and `mods` keeps it short. Any other job lands on whichever runner is free and has no
 DLC, so write in-game tests that hold both with and without DLC: check `has_dlc`, and report "not checked"
 when it is off (`tests/game/carousing_invites` does). A UI test says which DLC it needs with a
@@ -78,7 +84,7 @@ gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
 It loads a save with nothing but the DLC probe and stops when the probe has reported, so it tests no
 mod (`tools/campaign.sh --dlc`). The first count on a host after a change to the campaign's scripts
 also plays a new game to its first day, to have a save to load. It fails when a DLC is missing. Without
-`dlc` it can land on the runner without Steam, where 0 of 16 is right and passes.
+`dlc` it stays off Steam, where 0 of 16 is right and passes.
 
 ## When DLC is missing
 
