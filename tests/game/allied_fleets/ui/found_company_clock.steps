@@ -4,6 +4,8 @@
 # console closed.
 click 828 526          # a message's Ok, or an event's last option; with no window, the map
 wait 1
+click 680 424          # the last option of a small event (war_loan_clock.steps)
+wait 1
 key grave              # the console
 wait 2
 type game_paused false # no change if it runs
