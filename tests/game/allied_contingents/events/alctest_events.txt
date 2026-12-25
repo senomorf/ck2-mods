@@ -29,7 +29,7 @@ namespace = alctest
 #   survivors come back (six rulers try).
 # - 11: a ruler whose retinue is in the field joins a war and sends men (needs Legacy of Rome).
 # - 12: a nomad ally receives men, under either command, and no nomad ruler can send any (needs Horse Lords).
-# - 13: a doge at peace: the family palace's levy counts, and shrinks with the rest.
+# - 13: a doge or patrician at peace: the family palace's levy counts, and shrinks with the rest.
 # - 14: a doge joins a war and sends men (whether a player could, needs The Republic).
 # - 15: a retinue at peace keeps its men when a contingent stands beside it and goes home, and while the levy is
 #   cut (every ruler tries whose retinue has grown enough by October; needs Legacy of Rome).
@@ -103,6 +103,25 @@ character_event = {
 			set_global_flag = alctest_found
 			set_character_flag = ck2test_ruler
 			character_event = { id = alctest.130 }
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_found } }
+			random_playable_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_patrician = yes NOT = { any_army = { location = { is_land = yes } } }
+				}
+				set_global_flag = alctest_found
+				set_character_flag = ck2test_ruler
+				character_event = { id = alctest.130 }
+			}
 		}
 		if = {
 			limit = { NOT = { has_global_flag = alctest_found } }
@@ -1689,7 +1708,7 @@ character_event = {
 	}
 }
 
-# alctest.13 (day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men
+# alctest.13 (day 69): S paid H for a month; then H wins the war. Six months, an ally of 1,000 men
 # and its gold are set by hand (served).
 character_event = {
 	id = alctest.13
@@ -1704,7 +1723,7 @@ character_event = {
 			log = "alctest: [This.alc_months.GetValue] months, [This.alc_spent.GetValue] gold spent"
 			set_variable = { which = alc_months value = 6 }
 			set_variable = { which = alc_spent value = 20 }
-			set_variable = { which = alc_host_men value = 5000 }
+			set_variable = { which = alc_host_men value = 1000 }
 			event_target:alctest_h1 = { wealth = 500 }
 			event_target:alctest_h1 = {
 				any_war = {
@@ -1891,7 +1910,7 @@ character_event = {
 			alc_month_effect = yes
 			set_variable = { which = alc_months value = 6 }
 			set_variable = { which = alc_spent value = 20 }
-			set_variable = { which = alc_host_men value = 5000 }
+			set_variable = { which = alc_host_men value = 1000 }
 			event_target:alctest_h3 = { wealth = 500 }
 			persistent_event_target:alc_foe = { save_event_target_as = alctest_e3 }
 			event_target:alctest_e3 = {
@@ -1975,7 +1994,7 @@ character_event = {
 			if = { limit = { NAND = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h4 } event_target:alctest_h4 = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } event_target:alctest_c4 = { NOT = { has_character_flag = alc_hosting } } } } log = "CK2TEST fail the command follows the title, not the heir who missed it: [Root.GetBestName] ([Root.GetID])" }
 			set_variable = { which = alc_months value = 6 }
 			set_variable = { which = alc_spent value = 20 }
-			set_variable = { which = alc_host_men value = 5000 }
+			set_variable = { which = alc_host_men value = 1000 }
 			event_target:alctest_h4 = { wealth = 500 }
 			export_to_variable = { which = alctest_gold value = wealth }
 			export_to_variable = { which = alctest_fame value = prestige }
@@ -2906,7 +2925,8 @@ character_event = {
 	}
 }
 
-# alctest.91 (day 41): 2,000 men arrive, S's only army.
+# alctest.91 (day 41): 2,000 men arrive, S's only army, and 300 of the enemy stand in the same place, so that there is
+# a fight: in one run of eight neither war of the case saw one in ten months (51763281691).
 character_event = {
 	id = alctest.91
 	hide_window = yes
@@ -2917,6 +2937,18 @@ character_event = {
 		set_character_flag = alc_mustered
 		set_variable = { which = alc_left value = 30 }
 		alc_month_effect = yes
+		event_target:alctest_e9 = {
+			spawn_unit = {
+				owner = THIS
+				province = event_target:alc_place
+				home = event_target:alc_place
+				troops = { light_infantry = { 300 300 } }
+				attrition = 1
+				maintenance_multiplier = 0
+				disband_on_peace = yes
+			}
+		}
+		log = "alctest: case 9, the men of [This.GetBestName] ([This.GetID]) meet 300 of [alctest_e9.GetBestName] ([alctest_e9.GetID]) in [alc_place.GetName]"
 		set_variable = { which = alctest_tries value = 0 }
 		character_event = { id = alctest.92 days = 30 }
 	}
@@ -3007,6 +3039,7 @@ character_event = {
 
 	immediate = {
 		save_event_target_as = alctest_s11
+		clr_global_flag = alctest_pair_11
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -3046,7 +3079,100 @@ character_event = {
 				save_event_target_as = alctest_e11
 				event_target:alctest_h11 = { war = { target = event_target:alctest_e11 casus_belli = alctest_war } }
 				log = "alctest: case 11: [alctest_h11.GetBestName] ([alctest_h11.GetID]) goes to war with [alctest_e11.GetBestName] ([alctest_e11.GetID]) for the test"
+				set_global_flag = alctest_pair_11
 				event_target:alctest_s11 = { character_event = { id = alctest.118 days = 1 } }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_pair_11 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_s11
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h11
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h11
+						NOT = { is_allied_with = event_target:alctest_h11 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h11 }
+						NOT = { has_truce = event_target:alctest_h11 }
+						NOT = { reverse_has_truce = event_target:alctest_h11 }
+						NOT = { is_allied_with = event_target:alctest_s11 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s11 }
+						NOT = { has_truce = event_target:alctest_s11 }
+						NOT = { reverse_has_truce = event_target:alctest_s11 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e11
+					event_target:alctest_h11 = { war = { target = event_target:alctest_e11 casus_belli = alctest_war } }
+					log = "alctest: case 11: [alctest_h11.GetBestName] ([alctest_h11.GetID]) goes to war with [alctest_e11.GetBestName] ([alctest_e11.GetID]) for the test"
+					set_global_flag = alctest_pair_11
+					event_target:alctest_s11 = { character_event = { id = alctest.118 days = 1 } }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_pair_11 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_s11
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h11
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h11
+						NOT = { is_allied_with = event_target:alctest_h11 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h11 }
+						NOT = { has_truce = event_target:alctest_h11 }
+						NOT = { reverse_has_truce = event_target:alctest_h11 }
+						NOT = { is_allied_with = event_target:alctest_s11 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s11 }
+						NOT = { has_truce = event_target:alctest_s11 }
+						NOT = { reverse_has_truce = event_target:alctest_s11 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e11
+					event_target:alctest_h11 = { war = { target = event_target:alctest_e11 casus_belli = alctest_war } }
+					log = "alctest: case 11: [alctest_h11.GetBestName] ([alctest_h11.GetID]) goes to war with [alctest_e11.GetBestName] ([alctest_e11.GetID]) for the test"
+					set_global_flag = alctest_pair_11
+					event_target:alctest_s11 = { character_event = { id = alctest.118 days = 1 } }
+				}
 			}
 		}
 	}
@@ -3061,14 +3187,30 @@ character_event = {
 	immediate = {
 		wealth = 500
 		join_attacker_wars = event_target:alctest_h11
-		export_to_variable = { which = alctest_points value = retinue_points_used }
-		if = { limit = { any_army = { location = { is_land = yes } } alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } log = "CK2TEST pass a ruler whose retinue is in the field can send men" }
-		if = { limit = { NAND = { any_army = { location = { is_land = yes } } alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } } log = "CK2TEST fail a ruler whose retinue is in the field can send men: [Root.GetBestName] ([Root.GetID])" }
-		save_event_target_as = alc_sender
-		event_target:alctest_h11 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
-		alc_test_pick_a_effect = yes
-		alc_open_effect = yes
-		character_event = { id = alctest.111 days = 1 }
+		if = {
+			limit = { event_target:alctest_h11 = { any_war = { any_attacker = { character = event_target:alctest_h11 } any_attacker = { character = event_target:alctest_s11 } } } }
+			export_to_variable = { which = alctest_points value = retinue_points_used }
+			if = { limit = { any_army = { location = { is_land = yes } } alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } log = "CK2TEST pass a ruler whose retinue is in the field can send men" }
+			if = { limit = { NAND = { any_army = { location = { is_land = yes } } alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } } log = "CK2TEST fail a ruler whose retinue is in the field can send men: [Root.GetBestName] ([Root.GetID])" }
+			save_event_target_as = alc_sender
+			event_target:alctest_h11 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+			alc_test_pick_a_effect = yes
+			alc_open_effect = yes
+			character_event = { id = alctest.111 days = 1 }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_11_2 } }
+			log = "alctest: case 11: [alctest_s11.GetBestName] ([alctest_s11.GetID]) can't join the war of [alctest_h11.GetBestName] ([alctest_h11.GetID]), so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_11_1 }
+				set_global_flag = alctest_retry_11_2
+			}
+			set_global_flag = alctest_retry_11_1
+			character_event = { id = alctest.119 days = 1 }
+		}
+		else = {
+			log = "CK2TEST pass a ruler whose retinue is in the field can send men: not checked, its ruler could join no war"
+		}
 	}
 }
 
@@ -3560,7 +3702,7 @@ character_event = {
 	}
 }
 
-# alctest.130 (day 3, ROOT = a doge at peace): what the doge's family palace can raise is among the men the mod
+# alctest.130 (day 3, ROOT = a doge or patrician at peace): what its family palace can raise is among the men the mod
 # counts. Then half the levy leaves, as in case 10 (alctest.100 to 103).
 character_event = {
 	id = alctest.130
@@ -3640,7 +3782,7 @@ character_event = {
 		else = { log = "alctest: case 10, its ruler has raised levies, not checked" }
 		if = {
 			limit = { NOT = { alc_levies_home_trigger = yes } }
-			log = "CK2TEST pass the men sent leave the family palace too: not checked, the doge has raised levies"
+			log = "CK2TEST pass the men sent leave the family palace too: not checked, its ruler has raised levies"
 		}
 	}
 }
@@ -3653,6 +3795,7 @@ character_event = {
 
 	immediate = {
 		save_event_target_as = alctest_s14
+		clr_global_flag = alctest_pair_14
 		random_independent_ruler = {
 			limit = {
 				is_landed = yes
@@ -3692,7 +3835,100 @@ character_event = {
 				save_event_target_as = alctest_e14
 				event_target:alctest_h14 = { war = { target = event_target:alctest_e14 casus_belli = alctest_war } }
 				log = "alctest: case 14: [alctest_h14.GetBestName] ([alctest_h14.GetID]) goes to war with [alctest_e14.GetBestName] ([alctest_e14.GetID]) for the test"
+				set_global_flag = alctest_pair_14
 				event_target:alctest_s14 = { character_event = { id = alctest.148 days = 1 } }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_pair_14 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_s14
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h14
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h14
+						NOT = { is_allied_with = event_target:alctest_h14 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h14 }
+						NOT = { has_truce = event_target:alctest_h14 }
+						NOT = { reverse_has_truce = event_target:alctest_h14 }
+						NOT = { is_allied_with = event_target:alctest_s14 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s14 }
+						NOT = { has_truce = event_target:alctest_s14 }
+						NOT = { reverse_has_truce = event_target:alctest_s14 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e14
+					event_target:alctest_h14 = { war = { target = event_target:alctest_e14 casus_belli = alctest_war } }
+					log = "alctest: case 14: [alctest_h14.GetBestName] ([alctest_h14.GetID]) goes to war with [alctest_e14.GetBestName] ([alctest_e14.GetID]) for the test"
+					set_global_flag = alctest_pair_14
+					event_target:alctest_s14 = { character_event = { id = alctest.148 days = 1 } }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = alctest_pair_14 } }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 500
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+					is_within_diplo_range = event_target:alctest_s14
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_h14
+				wealth = 500
+				random_independent_ruler = {
+					limit = {
+						is_landed = yes
+						ai = yes
+						war = no
+						is_tributary = no
+						is_nomadic = no
+						realm_levies = 500
+						alc_levies_home_trigger = yes
+						NOT = { has_character_flag = ck2test_ruler }
+						is_within_diplo_range = event_target:alctest_h14
+						NOT = { is_allied_with = event_target:alctest_h14 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_h14 }
+						NOT = { has_truce = event_target:alctest_h14 }
+						NOT = { reverse_has_truce = event_target:alctest_h14 }
+						NOT = { is_allied_with = event_target:alctest_s14 }
+						NOT = { has_non_aggression_pact_with = event_target:alctest_s14 }
+						NOT = { has_truce = event_target:alctest_s14 }
+						NOT = { reverse_has_truce = event_target:alctest_s14 }
+					}
+					set_character_flag = ck2test_ruler
+					save_event_target_as = alctest_e14
+					event_target:alctest_h14 = { war = { target = event_target:alctest_e14 casus_belli = alctest_war } }
+					log = "alctest: case 14: [alctest_h14.GetBestName] ([alctest_h14.GetID]) goes to war with [alctest_e14.GetBestName] ([alctest_e14.GetID]) for the test"
+					set_global_flag = alctest_pair_14
+					event_target:alctest_s14 = { character_event = { id = alctest.148 days = 1 } }
+				}
 			}
 		}
 	}
@@ -3708,18 +3944,35 @@ character_event = {
 		wealth = 500
 		join_attacker_wars = event_target:alctest_h14
 		if = {
-			limit = { has_dlc = "The Republic" }
-			if = { limit = { is_merchant_republic = yes alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } log = "CK2TEST pass a doge can send men" }
-			if = { limit = { NAND = { is_merchant_republic = yes alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } } log = "CK2TEST fail a doge can send men: [Root.GetBestName] ([Root.GetID])" }
+			limit = { event_target:alctest_h14 = { any_war = { any_attacker = { character = event_target:alctest_h14 } any_attacker = { character = event_target:alctest_s14 } } } }
+			if = {
+				limit = { has_dlc = "The Republic" }
+				if = { limit = { is_merchant_republic = yes alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } log = "CK2TEST pass a doge can send men" }
+				if = { limit = { NAND = { is_merchant_republic = yes alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes } } log = "CK2TEST fail a doge can send men: [Root.GetBestName] ([Root.GetID])" }
+			}
+			else = {
+				log = "CK2TEST pass a doge can send men: not checked, The Republic is not active"
+			}
+			save_event_target_as = alc_sender
+			event_target:alctest_h14 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+			alc_test_pick_b_effect = yes
+			alc_open_effect = yes
+			character_event = { id = alctest.141 days = 2 }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = alctest_retry_14_2 } }
+			log = "alctest: case 14: [alctest_s14.GetBestName] ([alctest_s14.GetID]) can't join the war of [alctest_h14.GetBestName] ([alctest_h14.GetID]), so the case looks for another"
+			if = {
+				limit = { has_global_flag = alctest_retry_14_1 }
+				set_global_flag = alctest_retry_14_2
+			}
+			set_global_flag = alctest_retry_14_1
+			character_event = { id = alctest.149 days = 1 }
 		}
 		else = {
-			log = "CK2TEST pass a doge can send men: not checked, The Republic is not active"
+			log = "CK2TEST pass a doge can send men: not checked, its ruler could join no war"
+			log = "CK2TEST pass the men of a doge arrive: not checked, its ruler could join no war"
 		}
-		save_event_target_as = alc_sender
-		event_target:alctest_h14 = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
-		alc_test_pick_b_effect = yes
-		alc_open_effect = yes
-		character_event = { id = alctest.141 days = 2 }
 	}
 }
 

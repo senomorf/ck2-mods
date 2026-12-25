@@ -255,11 +255,11 @@ def arrive() -> None:
 
 
 def served(case: int) -> None:
-    """Half a year of service that cost 20 gold, for an ally with 5,000 men and gold: set by hand, so that the
+    """Half a year of service that cost 20 gold, for an ally with 1,000 men and gold: set by hand, so that the
     reward does not hang on how large and rich a ruler H is. An ally pays no more than it has."""
     t.w(f"""set_variable = {{ which = alc_months value = 6 }}
 set_variable = {{ which = alc_spent value = 20 }}
-set_variable = {{ which = alc_host_men value = 5000 }}
+set_variable = {{ which = alc_host_men value = 1000 }}
 {host(case, "wealth = 500")}""")
 
 
@@ -348,7 +348,7 @@ join it, the case looks for another war, up to three times.
   survivors come back (six rulers try).
 - 11: a ruler whose retinue is in the field joins a war and sends men (needs Legacy of Rome).
 - 12: a nomad ally receives men, under either command, and no nomad ruler can send any (needs Horse Lords).
-- 13: a doge at peace: the family palace's levy counts, and shrinks with the rest.
+- 13: a doge or patrician at peace: the family palace's levy counts, and shrinks with the rest.
 - 14: a doge joins a war and sends men (whether a player could, needs The Republic).
 - 15: a retinue at peace keeps its men when a contingent stands beside it and goes home, and while the levy is
   cut (every ruler tries whose retinue has grown enough by October; needs Legacy of Rome).
@@ -379,6 +379,7 @@ DOGE = (
 )
 DOGE_WAR = ("a doge can send men", "the men of a doge arrive")
 IN_FIELD = "any_army = { location = { is_land = yes } }"
+NONE_YET = "if = {\n\tlimit = { NOT = { has_global_flag = alctest_found } }"
 # The men of a ruler's realm but for its own holdings' levies: its retinue and what its vassals owe. No trigger or value
 # gives a retinue's men, but realm_levies counts them (run 51766379038: both grew by ten men a month).
 REST = """save_event_target_as = alc_sender
@@ -422,21 +423,27 @@ def _():
 
 
 def pick_doges() -> None:
-    """Two doges, for cases 13 and 14."""
-    for first, names in ((130, DOGE), (149, DOGE_WAR)):
-        t.w(f"""clr_global_flag = alctest_found
-random_independent_ruler = {{
+    """A doge each for cases 13 and 14. For case 13, at peace, a patrician will do, who has a family palace too: other
+    mods' tests want the three doges for their ships."""
+
+    def pick(scope: str, first: int, kind: str) -> None:
+        t.w(f"""{scope} = {{
 	limit = {{
-{free(500, chr(10) + chr(9) * 2 + "is_merchant_republic = yes")}
+{free(500, chr(10) + chr(9) * 2 + kind)}
 	}}
 	set_global_flag = alctest_found
 	set_character_flag = ck2test_ruler
 	character_event = {{ id = alctest.{first} }}
 }}""")
-        t.nested(
-            "if = {\n\tlimit = { NOT = { has_global_flag = alctest_found } }",
-            lambda: not_checked(names, "no doge is free"),
-        )
+
+    for first, names in ((130, DOGE), (149, DOGE_WAR)):
+        t.w("clr_global_flag = alctest_found")
+        pick("random_independent_ruler", first, "is_merchant_republic = yes")
+        if first == 130:
+            t.nested(
+                NONE_YET, lambda: pick("random_playable_ruler", first, f"is_patrician = yes NOT = {{ {IN_FIELD} }}")
+            )
+        t.nested(NONE_YET, lambda: not_checked(names, "no doge is free"))
 
 
 def pick_retinues() -> None:
@@ -543,7 +550,7 @@ def _():
 
 @event(
     13,
-    "(day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men\nand its gold are set by hand (served).",
+    "(day 69): S paid H for a month; then H wins the war. Six months, an ally of 1,000 men\nand its gold are set by hand (served).",
 )
 def _():
     def body():
@@ -1294,11 +1301,26 @@ def _():
     t.next(91, 2)
 
 
-@event(91, "(day 41): 2,000 men arrive, S's only army.")
+@event(
+    91,
+    "(day 41): 2,000 men arrive, S's only army, and 300 of the enemy stand in the same place, so that there is\na fight: in one run of eight neither war of the case saw one in ten months (51763281691).",
+)
 def _():
     t.w("set_variable = { which = alc_men value = 2000 }")
     arrive()
-    t.w("""set_variable = { which = alctest_tries value = 0 }
+    t.w("""event_target:alctest_e9 = {
+	spawn_unit = {
+		owner = THIS
+		province = event_target:alc_place
+		home = event_target:alc_place
+		troops = { light_infantry = { 300 300 } }
+		attrition = 1
+		maintenance_multiplier = 0
+		disband_on_peace = yes
+	}
+}
+log = "alctest: case 9, the men of [This.GetBestName] ([This.GetID]) meet 300 of [alctest_e9.GetBestName] ([alctest_e9.GetID]) in [alc_place.GetName]"
+set_variable = { which = alctest_tries value = 0 }
 character_event = { id = alctest.92 days = 30 }""")
 
 
@@ -1331,19 +1353,41 @@ else = { log = "alctest: case 9, its war ended by itself, not checked" }""")
 # --- Case 11: a ruler with a retinue in the field, at war --------------------------------------------
 
 
-def find_for(n, lev="500"):
-    """S of case n is there already (ROOT): two rulers at peace go to war, and S joins the attacker."""
-    t.w(f"save_event_target_as = alctest_s{n}")
-    war_for(
-        n,
-        f"h{n}",
-        "attacker",
-        lev,
-        lambda days: f"event_target:alctest_s{n} = {{ character_event = {{ id = alctest.{n}8 days = 1 }} }}",
-        own=True,
-        near=f"\n\t\tis_within_diplo_range = event_target:alctest_s{n}",
-        foe=unbound(f"s{n}"),
-    )
+def find_for(n):
+    """S of case n is there already (ROOT): two rulers at peace go to war, and S joins the attacker (joined)."""
+    t.w(f"save_event_target_as = alctest_s{n}\nclr_global_flag = alctest_pair_{n}")
+
+    def then(days):
+        return (
+            f"set_global_flag = alctest_pair_{n}\n\t\t"
+            f"event_target:alctest_s{n} = {{ character_event = {{ id = alctest.{n}8 days = 1 }} }}"
+        )
+
+    def search():
+        near = f"\n\t\tis_within_diplo_range = event_target:alctest_s{n}"
+        war_for(n, f"h{n}", "attacker", "500", then, own=True, near=near, foe=unbound(f"s{n}"))
+
+    search()
+    for _ in range(2):
+        t.nested(NONE_YET.replace("alctest_found", f"alctest_pair_{n}"), search)
+
+
+def joined(n, names, body):
+    """S joins the war of H; then body. Some can't, for a reason no trigger tells: then event n9 finds another war,
+    twice at most."""
+    t.w(f"wealth = 500\njoin_attacker_wars = event_target:alctest_h{n}")
+    t.nested(f"if = {{\n\tlimit = {{ {allied(n)} }}", body)
+    t.w(f"""else_if = {{
+	limit = {{ NOT = {{ has_global_flag = alctest_retry_{n}_2 }} }}
+	log = "alctest: case {n}: [alctest_s{n}.GetBestName] ([alctest_s{n}.GetID]) can't join the war of [alctest_h{n}.GetBestName] ([alctest_h{n}.GetID]), so the case looks for another"
+	if = {{
+		limit = {{ has_global_flag = alctest_retry_{n}_1 }}
+		set_global_flag = alctest_retry_{n}_2
+	}}
+	set_global_flag = alctest_retry_{n}_1
+	character_event = {{ id = alctest.{n}9 days = 1 }}
+}}""")
+    t.nested("else = {", lambda: not_checked(names, "its ruler could join no war"))
 
 
 def release(n):
@@ -1380,7 +1424,7 @@ any_playable_ruler = {{
 	}}
 }}""")
     t.nested(
-        "if = {\n\tlimit = { NOT = { has_global_flag = alctest_found } }",
+        NONE_YET,
         lambda: not_checked(RETINUE[2:], "no retinue at peace has grown enough"),
     )
 
@@ -1396,14 +1440,16 @@ def _():
 
 @event(118, "(day 4, ROOT = S of case 11): S joins, and sends a quarter under its own banner at once.")
 def _():
-    t.w("wealth = 500\njoin_attacker_wars = event_target:alctest_h11")
-    points("alctest_points")
-    check(
-        RETINUE[1],
-        IN_FIELD + " alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes",
-    )
-    offer(11, "a", "b")
-    t.next(111, 1)
+    def body():
+        points("alctest_points")
+        check(
+            RETINUE[1],
+            IN_FIELD + " alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes",
+        )
+        offer(11, "a", "b")
+        t.next(111, 1)
+
+    joined(11, RETINUE[1:2], body)
 
 
 @event(111, "(day 5): the contingent arrives, and is called home.", while_on=11)
@@ -1516,11 +1562,10 @@ clr_global_flag = alctest_found""")
     def search():
         war_for(12, "h12", "attacker", 500, then, own=True, leader_is=nomad)
 
-    none_yet = "if = {\n\tlimit = { NOT = { has_global_flag = alctest_found } }"
     search()
-    t.nested(none_yet, search)
-    t.nested(none_yet, search)
-    t.nested(none_yet, lambda: not_checked(NOMAD, "no nomad ruler is free"))
+    t.nested(NONE_YET, search)
+    t.nested(NONE_YET, search)
+    t.nested(NONE_YET, lambda: not_checked(NOMAD, "no nomad ruler is free"))
 
 
 @event(128, "(ROOT = H of case 12): finds the ruler who joins it.")
@@ -1609,7 +1654,7 @@ set_variable = {{ which = {var} which = alctest_full }}""")
 
 @event(
     130,
-    "(day 3, ROOT = a doge at peace): what the doge's family palace can raise is among the men the mod\ncounts. Then half the levy leaves, as in case 10 (alctest.100 to 103).",
+    "(day 3, ROOT = a doge or patrician at peace): what its family palace can raise is among the men the mod\ncounts. Then half the levy leaves, as in case 10 (alctest.100 to 103).",
 )
 def _():
     t.w("save_event_target_as = alc_sender\nset_variable = { which = alctest_add value = 0 }")
@@ -1655,7 +1700,7 @@ change_variable = { which = alctest_low value = 100 }"""
     guard("alc_levies_home_trigger = yes", body, RAISED)
     t.nested(
         "if = {\n\tlimit = { NOT = { alc_levies_home_trigger = yes } }",
-        lambda: not_checked(DOGE[1:], "the doge has raised levies"),
+        lambda: not_checked(DOGE[1:], "its ruler has raised levies"),
     )
 
 
@@ -1669,11 +1714,14 @@ def _():
 
 @event(148, "(day 4, ROOT = S of case 14): S joins, and offers half its levy under H's command.")
 def _():
-    t.w("wealth = 500\njoin_attacker_wars = event_target:alctest_h14")
     can = "alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes"
-    needs("The Republic", lambda: check(DOGE_WAR[0], f"is_merchant_republic = yes {can}"), DOGE_WAR[:1])
-    offer(14, "b", "b")
-    t.next(141, 2)
+
+    def body():
+        needs("The Republic", lambda: check(DOGE_WAR[0], f"is_merchant_republic = yes {can}"), DOGE_WAR[:1])
+        offer(14, "b", "b")
+        t.next(141, 2)
+
+    joined(14, DOGE_WAR, body)
 
 
 @event(141, "(day 6): they arrive, and are called home.", while_on=14)
