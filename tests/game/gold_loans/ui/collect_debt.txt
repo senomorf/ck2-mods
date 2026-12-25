@@ -47,3 +47,4 @@ clicktext 5 Collect a Debt
 movetext 5 Collect a Debt
 wait 3
 shot war                # its tooltip: what winning, losing and a white peace bring
+seetext 5 The borrower refused to repay a loan.

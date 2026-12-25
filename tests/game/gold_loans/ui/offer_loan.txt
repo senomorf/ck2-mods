@@ -56,10 +56,10 @@ seetext 15 A deal is a deal.
 shot agreed             # gln.12
 clicktext 5 A deal is a deal.
 wait 3
-move 56 384             # the first modifier on Svend's screen: what he owes, and to whom
+move 56 384             # the first modifier on Svend's screen: to whom he owes gold
 wait 3
 shot debtor
-seetext 5 Owes 125
+seetext 5 Owes Gold to King Harold II of England
 key F7                  # Intrigue: the decisions list
 wait 4
 scrolltext 60 250 200 Go Over Your Loans

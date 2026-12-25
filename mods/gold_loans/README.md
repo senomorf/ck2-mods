@@ -33,7 +33,7 @@ The Wikipedia pages were read as summaries, not checked against their sources.
    - the time: two, five or ten years;
    - the interest: none, or 5% or 10% of the sum for each year. The sum to repay is fixed at once, so paying early costs the same;
    - the pledge: none, one of up to three of the borrower's counties, or the borrower's finest artifact (quality 2 or better).
-2. **The answer.** The other ruler agrees or refuses. A player who is asked can also send back terms of their own. If both agree the gold moves at once, and both rulers show it in their modifiers: the borrower what it owes and to whom, the lender that it has gold lent out. A pledged county is marked too.
+2. **The answer.** The other ruler agrees or refuses. A player who is asked can also send back terms of their own. If both agree the gold moves at once, and both rulers show it in their modifiers: the borrower to whom it owes gold, the lender that it has gold lent out. A pledged county is marked too.
 3. **While it runs** the borrower can repay at any time. The borrower is reminded three months before the day.
 4. **On the day** the borrower:
    - **pays**, and the lender thinks 10 better of it for five years;
