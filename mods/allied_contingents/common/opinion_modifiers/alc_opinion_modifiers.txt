@@ -1,0 +1,9 @@
+# Allied Contingents opinion modifiers, held by the ally about the ruler who sent the men
+# (alc_reward_effect, alc_recall_effect). Pattern: vanilla/common/opinion_modifiers/00_opinion_modifiers.txt.
+
+alc_opinion_sent_men = {
+	opinion = 15
+}
+alc_opinion_called_men_home = {
+	opinion = -15
+}

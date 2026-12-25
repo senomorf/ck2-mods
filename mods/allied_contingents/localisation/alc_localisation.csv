@@ -1,0 +1,99 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
+alc_send;Send a Contingent;;;;;;;;;;;;;x
+alc_send_desc;Send part of the levy of our own lands to [Root.GetTitledName], who fights this war at our side. The men make their own way there, and nobody has to raise or lead them. They serve under our own banner, or under [Root.GetTitledFirstName]'s command.;;;;;;;;;;;;;x
+alc_free_to_send_tt;We have no other contingent out, and no offer waiting for an answer;;;;;;;;;;;;;x
+alc_levies_home_tt;None of the levies of our own lands are raised;;;;;;;;;;;;;x
+alc_send_tt;We choose how many men to send, and under whose command;;;;;;;;;;;;;x
+alc_recall;Call the Contingent Home;;;;;;;;;;;;;x
+alc_recall_desc;Call home the men we sent to our ally. If they serve under the ally's command, we get nothing for their service, and the ally will think less of us.;;;;;;;;;;;;;x
+alc_recall_tt;The men go home, and those who survived are back in our levy within three months;;;;;;;;;;;;;x
+alc_choose_command_tt;Next, we choose who commands them;;;;;;;;;;;;;x
+alc_own_banner_tt;[alc_host.GetTitledName] is told to expect them. The army will be ours: we command it, pay it, and its deeds count as our part in the war.;;;;;;;;;;;;;x
+alc_ally_command_tt;[alc_host.GetTitledName] is asked to take them. The army will be theirs: they command it, and its deeds count as their part in the war. We pay the men, and get prestige and gold for it at peace.;;;;;;;;;;;;;x
+alc_host_pays_tt;The men come. Their own lord pays them for two months, and we pay them after that.;;;;;;;;;;;;;x
+alc_sender_pays_tt;The men come, and their own lord pays them;;;;;;;;;;;;;x
+alc_refuse_tt;The men stay at home;;;;;;;;;;;;;x
+alc_men_away_1;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_1_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_2;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_2_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_3;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_3_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_4;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_4_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_5;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_5_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_6;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_6_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_7;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_7_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_8;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_8_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_9;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_9_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_10;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_10_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_11;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_11_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_12;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_12_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_13;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_13_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_14;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_14_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_15;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_15_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_16;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_16_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_17;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_17_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_away_18;Men Serving an Ally;;;;;;;;;;;;;x
+alc_men_away_18_desc;Part of our levy serves an ally in the field.;;;;;;;;;;;;;x
+alc_men_return;Men Coming Home;;;;;;;;;;;;;x
+alc_men_return_desc;The men we sent to our ally return to their homes, and our levies fill up faster.;;;;;;;;;;;;;x
+alc_opinion_sent_men;Sent Men to My War;;;;;;;;;;;;;x
+alc_opinion_called_men_home;Called Their Men Home;;;;;;;;;;;;;x
+EVTDESC_alc_10;How many men should we send to [alc_host.GetTitledName] for the war against [alc_foe.GetTitledName]? Our own lands can raise [Root.alc_total.GetValue]. They would march to [alc_place.GetName], some [Root.alc_days.GetValue] days away. Whoever goes is missing from our levy until they come back.;;;;;;;;;;;;;x
+EVTDESC_alc_10_sea;How many men should we send to [alc_host.GetTitledName] for the war against [alc_foe.GetTitledName]? Our own lands can raise [Root.alc_total.GetValue]. They would take ship for [alc_place.GetName], some [Root.alc_days.GetValue] days away, and we would hire the ships. Whoever goes is missing from our levy until they come back.;;;;;;;;;;;;;x
+EVTDESC_alc_10_few;Our own lands can raise only [Root.alc_total.GetValue] men now. That is too few to send a contingent to [alc_host.GetTitledName].;;;;;;;;;;;;;x
+EVTOPTA_alc_10;A quarter of the levy: about [Root.alc_m25.GetValue] men;;;;;;;;;;;;;x
+EVTOPTB_alc_10;Half of the levy: about [Root.alc_m50.GetValue] men;;;;;;;;;;;;;x
+EVTOPTC_alc_10;Three quarters of the levy: about [Root.alc_m75.GetValue] men;;;;;;;;;;;;;x
+EVTOPTD_alc_10;On second thought, nobody goes.;;;;;;;;;;;;;x
+EVTDESC_alc_11;Under whose command should the [Root.alc_men.GetValue] men serve [alc_host.GetTitledName]? Either way they cost us about [Root.alc_cost.GetValue] gold a month once they arrive. An ally who commands no other contingent can take them as their own.;;;;;;;;;;;;;x
+EVTDESC_alc_11_sea;Under whose command should the [Root.alc_men.GetValue] men serve [alc_host.GetTitledName]? The ships cost us [Root.alc_fee.GetValue] gold now, and either way the men cost us about [Root.alc_cost.GetValue] gold a month once they arrive. An ally who commands no other contingent can take them as their own.;;;;;;;;;;;;;x
+EVTDESC_alc_11_poor;The ships to carry [Root.alc_men.GetValue] men to [alc_host.GetTitledName] would cost [Root.alc_fee.GetValue] gold, which we do not have.;;;;;;;;;;;;;x
+EVTOPTA_alc_11;They fight under our own banner.;;;;;;;;;;;;;x
+EVTOPTB_alc_11;[alc_host.GetTitledFirstName] shall command them.;;;;;;;;;;;;;x
+EVTOPTC_alc_11;On second thought, nobody goes.;;;;;;;;;;;;;x
+EVTDESC_alc_20_own;[From.GetTitledName] offers to send [From.alc_men.GetValue] men to our side in the war against [alc_foe.GetTitledName]. They would arrive in some [From.alc_days.GetValue] days and fight under their own lord's banner. Their upkeep is about [From.alc_cost.GetValue] gold a month.;;;;;;;;;;;;;x
+EVTDESC_alc_20_lent;[From.GetTitledName] offers us [From.alc_men.GetValue] men for the war against [alc_foe.GetTitledName]. They would arrive in some [From.alc_days.GetValue] days and serve under our command until peace. Their upkeep is about [From.alc_cost.GetValue] gold a month. At peace, custom would have us repay their lord what the men cost, and more after a victory.;;;;;;;;;;;;;x
+EVTOPTA_alc_20;This is our war. We will pay them from the third month on.;;;;;;;;;;;;;x
+EVTOPTB_alc_20;They are welcome, at their own lord's cost.;;;;;;;;;;;;;x
+EVTOPTC_alc_20;We will manage without them.;;;;;;;;;;;;;x
+EVTDESC_alc_21;[alc_host.GetTitledName] accepts, and [Root.alc_men.GetValue] of our men have left for [alc_place.GetName]. They should be there in some [Root.alc_days.GetValue] days. We pay them for as long as they serve. Our own levies must stay at home for another month: whoever is called up here does not leave.;;;;;;;;;;;;;x
+EVTDESC_alc_21_paid;[alc_host.GetTitledName] accepts, and [Root.alc_men.GetValue] of our men have left for [alc_place.GetName]. They should be there in some [Root.alc_days.GetValue] days. We pay them for two months of service, and [alc_host.GetTitledFirstName] pays them after that. Our own levies must stay at home for another month: whoever is called up here does not leave.;;;;;;;;;;;;;x
+EVTOPTA_alc_21;May they come home again.;;;;;;;;;;;;;x
+EVTDESC_alc_22;[alc_host.GetTitledName] thanks us for the offer, but wants none of our men in this war.;;;;;;;;;;;;;x
+EVTOPTA_alc_22;As they wish.;;;;;;;;;;;;;x
+EVTDESC_alc_31_own;Our contingent of [Root.alc_men.GetValue] men has reached [alc_host.GetTitledName] and stands in [alc_place.GetName], under our banner and at our orders. To end its service early, call it home from the decisions rather than disband it, or the men count as lost.;;;;;;;;;;;;;x
+EVTDESC_alc_31_lent;Our contingent of [Root.alc_men.GetValue] men has reached [alc_host.GetTitledName] in [alc_place.GetName], and serves under their command from now on.;;;;;;;;;;;;;x
+EVTOPTA_alc_31;May fortune go with them.;;;;;;;;;;;;;x
+EVTDESC_alc_32;The [From.alc_men.GetValue] men of [From.GetTitledName] have reached us in [alc_place.GetName]. They are under our command until peace.;;;;;;;;;;;;;x
+EVTOPTA_alc_32;They come at the right time.;;;;;;;;;;;;;x
+EVTDESC_alc_42_won_own;The war is won, and the men we sent to [alc_host.GetTitledName] are on their way home. They fought under our banner, so our part in the war is known to all. The survivors will be back in our levy within three months, and the dead will be missing for longer.;;;;;;;;;;;;;x
+EVTDESC_alc_42_won_lent;The war is won, and [alc_host.GetTitledName] sends our men home with honour, after [Root.alc_months.GetValue] months of service. We gain [Root.alc_prize.GetValue] prestige and [Root.alc_gold.GetValue] gold. The survivors will be back in our levy within three months, and the dead will be missing for longer.;;;;;;;;;;;;;x
+EVTDESC_alc_42_drawn_own;For us, the war at the side of [alc_host.GetTitledName] is over without a victory, and the men we sent are on their way home. The survivors will be back in our levy within three months, and the dead will be missing for longer.;;;;;;;;;;;;;x
+EVTDESC_alc_42_drawn_lent;For us, the war at the side of [alc_host.GetTitledName] is over without a victory, and our men come home after [Root.alc_months.GetValue] months of service. We gain [Root.alc_prize.GetValue] prestige and [Root.alc_gold.GetValue] gold. The survivors will be back in our levy within three months, and the dead will be missing for longer.;;;;;;;;;;;;;x
+EVTDESC_alc_42_beaten_own;The war is lost, and what is left of the men we sent to [alc_host.GetTitledName] is on its way home. The survivors will be back in our levy within three months.;;;;;;;;;;;;;x
+EVTDESC_alc_42_beaten_lent;The war is lost, and [alc_host.GetTitledName] sends home what is left of our men after [Root.alc_months.GetValue] months of service. We gain [Root.alc_prize.GetValue] prestige, and no gold. The survivors will be back in our levy within three months.;;;;;;;;;;;;;x
+EVTDESC_alc_42_lost_own;Nothing is left in the field of the men we sent to the war of [alc_host.GetTitledName]. It will take our lands long to make good the loss.;;;;;;;;;;;;;x
+EVTDESC_alc_42_lost_lent;Nothing is left in the field of the men we sent to [alc_host.GetTitledName]. For their [Root.alc_months.GetValue] months of service we gain [Root.alc_prize.GetValue] prestige and [Root.alc_gold.GetValue] gold. It will take our lands long to make good the loss.;;;;;;;;;;;;;x
+EVTDESC_alc_42_recalled;The men we sent to [alc_host.GetTitledName] are on their way home, before the war is over. The survivors will be back in our levy within three months, and the dead will be missing for longer.;;;;;;;;;;;;;x
+EVTDESC_alc_42_turned_back;The men we sent to [alc_host.GetTitledName] turned back on the way, and are home again.;;;;;;;;;;;;;x
+EVTDESC_alc_42_raised;We called our own levies to arms before the men for [alc_host.GetTitledName] had left. They answered our call, and nobody went.;;;;;;;;;;;;;x
+EVTOPTA_alc_42;So be it.;;;;;;;;;;;;;x
+EVTDESC_alc_43;The men of [From.GetTitledName] leave our service and go home, after [From.alc_months.GetValue] months. For them we gave their lord [From.alc_gold.GetValue] gold.;;;;;;;;;;;;;x
+EVTDESC_alc_43_lost;Nothing is left of the men [From.GetTitledName] sent us. For their service we gave their lord [From.alc_gold.GetValue] gold.;;;;;;;;;;;;;x
+EVTDESC_alc_43_recalled;The men of [From.GetTitledName] will not fight for us any longer. Their lord has called them home.;;;;;;;;;;;;;x
+EVTOPTA_alc_43;So be it.;;;;;;;;;;;;;x
