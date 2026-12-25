@@ -692,6 +692,9 @@ character_event = {
 		if = { limit = { has_character_modifier = cbk_new_work_ordered has_character_flag = cbk_inherited is_variable_equal = { which = cbk_subject value = 3 } is_variable_equal = { which = cbk_grade value = 3 } persistent_event_target:cbk_writer = { character = event_target:cbktest_scholar } } log = "CK2TEST pass the heir takes over a new work" }
 		if = { limit = { NAND = { has_character_modifier = cbk_new_work_ordered has_character_flag = cbk_inherited is_variable_equal = { which = cbk_subject value = 3 } is_variable_equal = { which = cbk_grade value = 3 } persistent_event_target:cbk_writer = { character = event_target:cbktest_scholar } } } log = "CK2TEST fail the heir takes over a new work: subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue], [Root.GetBestName] ([Root.GetID])" }
 		character_event = { id = cbk.13 }
+		# The scholar may have died since the order (campaign run 51747346317): the first cbk.13 then leaves
+		# the work to a pupil, who delivers it at the second.
+		if = { limit = { has_character_modifier = cbk_new_work_ordered } character_event = { id = cbk.13 } }
 		character_event = { id = cbktest.53 days = 1 }
 	}
 }

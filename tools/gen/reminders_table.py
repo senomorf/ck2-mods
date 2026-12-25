@@ -1019,7 +1019,7 @@ SETUP = {
     "cguard": ("is_married = yes", "random_spouse = { set_character_flag = chinese_honor_guard }",
                "any_spouse = { clr_character_flag = chinese_honor_guard }"),
     "cregim": (f"{INDEPENDENT} is_tributary = no", "if = { limit = { has_dlc = \"Jade Dragon\" } "
-               "offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } } }",
+               "offmap_china = { governor = { make_tributary = { who = ROOT tributary_type = offmap } } } }",
                "if = { limit = { is_tributary = { type = offmap } } "
                "offmap_china = { governor = { ROOT = { remove_tributary = PREV } } } }"),
     "rankup": (f"{FREE} religion = catholic", member("hermetics"), ""),
