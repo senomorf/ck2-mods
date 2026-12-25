@@ -32,5 +32,6 @@ seetext 10 Acceptance Score:   # its tooltip: the lender's score and reasons
 shot acceptance
 clicktext 5 Do it!
 until 20 CK2TEST took afl_ask_war_loan root=101515 from=122
+until 5 afl: score shown is the score computed: -?[0-9]   # the answer shown is the one the AI gives (#119)
 seetext 15 we will manage without.   # afl.10's last option, whatever counts Svend can spare
 shot answer            # Harold's choice of count (afl.10) opens on the same day, while the game stays paused; Svend's own ports may hold under 50, and then it offers none

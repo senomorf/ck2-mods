@@ -45,6 +45,9 @@ targeted_decisions = {
 					limit = { NOT = { is_variable_equal = { which = afl_shown value = 0 } } }
 					log = "afl: score shown differs from the score computed by [This.afl_shown.GetValue]"
 				}
+				else = {
+					log = "afl: score shown is the score computed: [This.afl_score.GetValue]"
+				}
 				save_event_target_as = afl_lender
 				FROM = {
 					afl_ask_war_loan_effect = yes # common/scripted_effects/afl_effects.txt
@@ -107,6 +110,9 @@ targeted_decisions = {
 				if = {
 					limit = { NOT = { is_variable_equal = { which = afl_shown value = 0 } } }
 					log = "afl: score shown differs from the score computed by [This.afl_shown.GetValue]"
+				}
+				else = {
+					log = "afl: score shown is the score computed: [This.afl_score.GetValue]"
 				}
 				save_event_target_as = afl_lender
 				FROM = {
