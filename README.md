@@ -21,7 +21,7 @@ Each mod's README, and the issue that proposes it, is the record later work and 
 - **How it works:** a few plain sentences that a player who doesn't know CK2's internals can follow.
 - **Balance:** the choices made and the reasons for them.
 - **Caveats:** limits, known gaps, DLC needed, and the effect on saves and multiplayer.
-- **What must hold:** a table of at most ten promises, taken from the design and the owner's decisions, and for each the check that goes red when it breaks. "Nothing yet" is an honest entry: such a row waits for a check or for a person who plays (#97).
+- **What must hold:** a table of at most ten promises, taken from the design and the owner's decisions, for each the check that goes red when it breaks, and what that check would not notice. "Nothing yet" is an honest entry: such a row waits for a check or for a person who plays (#97).
 
 ## Layout
 

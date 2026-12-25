@@ -19,6 +19,7 @@ They are played by the campaign job: every mod in one game, for a year from a 10
 
 - **See each new check fail once**: put a fault in the mod on a draft, run it by hand, link the red run, take the fault out. Put several faults in one run, since a run takes 20 to 80 minutes.
 - **`pass` and `fail` cover every case.** Use `NAND`, or `if` and `else`: `NOT` with several conditions means "none of them", so a half-failed check would log nothing.
+- **Ask the game, not the mod.** A check that calls the mod's own trigger, or adds up the mod's own numbers, stays green when these are wrong. Read the gold, the prestige, the levy or vanilla's own decision, and check at a time when a wrong result would differ from nothing at all.
 - **One name per check, values after `: `**, and print the ruler's name and id. A failure has to be traceable without playing it again.
 - **A ruler belongs to one test.** Set the character flag `ck2test_ruler` on whoever you take, take only rulers without it, and clear it when done. Free rulers are scarce: take a vassal where any ruler will do, and start your own war if you find none.
 - **Put back what you change** in a ruler's faith, land or wars.

@@ -23,7 +23,7 @@ paths:
 
 ## The mod's README
 
-It covers what, why, how, balance and caveats (`README.md`, "Documenting a mod"), plus one table, **What must hold**: at most ten promises taken from the design and the owner's decisions, and for each the check that goes red when it breaks. "Nothing yet" is an honest entry, and those rows go to #97's play-test list or become checks. Keep it true in the pull request that changes a rule or a check.
+It covers what, why, how, balance and caveats (`README.md`, "Documenting a mod"), plus one table, **What must hold**: at most ten promises taken from the design and the owner's decisions, for each the check that goes red when it breaks, and what that check would not notice. Read the test before you name it: its title can promise more than it looks at. "Nothing yet" is an honest entry, and those rows become checks or go to #97's play-test list. Keep it true in the pull request that changes a rule or a check.
 
 ## Checking
 
