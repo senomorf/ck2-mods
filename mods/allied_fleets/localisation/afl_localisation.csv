@@ -8,6 +8,7 @@ afl_send_request_tt;[afl_lender.GetTitledName] will consider our request;;;;;;;;
 afl_lend_tt;Our galleys sail to [afl_borrower.GetTitledName] at once;;;;;;;;;;;;;x
 afl_fleet_raised_tt;Our own fleet is at sea, so this turns the request down. Disband it first, then answer;;;;;;;;;;;;;x
 afl_lender_fleet_raised_tt;[afl_lender.GetTitledName] has raised a fleet since, so the offer lapses;;;;;;;;;;;;;x
+afl_too_late_tt;One of the two rulers has died or has another contract by now, so nothing comes of this;;;;;;;;;;;;;x
 afl_founder_fleet_raised_tt;Our own fleet is at sea, so no company is founded. Disband it first, then choose;;;;;;;;;;;;;x
 afl_recall_ships;Recall Our Ships;;;;;;;;;;;;;x
 afl_recall_ships_desc;Call home the ships we have lent. They will leave our ally within the month.;;;;;;;;;;;;;x

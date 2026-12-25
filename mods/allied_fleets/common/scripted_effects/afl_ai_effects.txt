@@ -229,10 +229,9 @@ afl_ai_count_down_effect = {
 # lender's event reads the ROOT of the event that sent it as FROM, the ruler asking (box probe 20).
 afl_ai_ask_charter_effect = {
 	save_event_target_as = afl_borrower
-	set_character_flag = afl_request_pending
+	afl_mark_request_effect = yes
 	set_character_flag = afl_charter
 	event_target:afl_lender = {
-		set_character_flag = afl_request_incoming
 		afl_count_base_effect = yes
 		event_target:afl_borrower = { set_variable = { which = afl_base which = PREV } }
 	}
@@ -253,9 +252,8 @@ afl_ai_ask_charter_effect = {
 # afl_send_request_effect, afl.11). Scope and ROOT: the ruler asking.
 afl_ai_ask_war_loan_effect = {
 	save_event_target_as = afl_borrower
-	set_character_flag = afl_request_pending
+	afl_mark_request_effect = yes
 	event_target:afl_lender = {
-		set_character_flag = afl_request_incoming
 		afl_count_base_effect = yes
 		event_target:afl_borrower = { set_variable = { which = afl_base which = PREV } }
 	}

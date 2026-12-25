@@ -1,5 +1,9 @@
-# Probe (issue #123): the ruler who asked dies while the player's letter is open.
-# What is left on the other one? Not a finished test.
+# UI test (#123): the ruler who asked for ships dies while the player's letter is open. King Salamon of
+# Hungary asks the player, King Svend II of Denmark, for a charter, as in ai_asks_player, and dies
+# before the answer. Signing must change nothing: no gold, no fleet, and Svend is free for the next
+# request. Before the fix, 30 gold came from the dead king, and the game logged asserts on a fleet for
+# an "Invalid character" (run 51782388595). An open letter stops the clock in single player, so the
+# death comes from the effects file. In multiplayer the clock may run on: not tried.
 launch -startgame -start_save=%SAVE%
 effects letter_asker_dies_effects.txt
 until 300 Launching SINGLEPLAYER-game
@@ -25,37 +29,26 @@ seetext 5 Sign the charter.
 focus
 key grave
 wait 3
-type run ck2test_effects.txt
+type run ck2test_effects.txt   # the second run: the death
 key Return
 wait 3
 until 10 uitest: Salamon, who asked, dies
 key grave
 wait 5
-shot died
-focus
-key grave
+movetext 5 Sign the charter.
 wait 3
-type run ck2test_effects.txt
-key Return
+shot too_late          # its tooltip says that nothing comes of it
+clicktext 5 Sign the charter.
+until 20 afl: too late: 
 wait 3
-until 10 uitest: report done
-type game_paused false
-key Return
-wait 2
-key grave
-wait 15
-shot later
-clicktext 15 Sign the charter.
-wait 5
 shot signed
 focus
 key grave
 wait 3
-type run ck2test_effects.txt
+type run ck2test_effects.txt   # the third run: what is left
 key Return
 wait 3
-wait 3
-shot report
+until 10 uitest: the player is free, unpaid and lends nothing
 key grave
 wait 3
 shot end

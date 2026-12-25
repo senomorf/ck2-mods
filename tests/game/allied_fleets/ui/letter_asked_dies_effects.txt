@@ -1,6 +1,6 @@
-# Setup for the probe letter_asked_dies (issue #123), run by the console's `run`: as
-# ai_asks_player_effects.txt, which explains it; the second run kills one of the two rulers while the
-# letter is open, and every later run logs what marks are left.
+# Setup for the UI test letter_asked_dies (#123), run by the console's `run`. The first run is
+# ai_asks_player_effects.txt's, which explains it; the second kills one of the two rulers while the
+# letter is open; the third logs what the answer left.
 # death = { death_reason = ... }: tests/game/allied_fleets/events/afltest_events.txt.
 if = {
 	limit = { NOT = { has_global_flag = uit_ai_asks_started } }
@@ -65,29 +65,17 @@ else_if = {
 	if = { limit = { character = 101515 } death = { death_reason = death_accident_drowning } }
 	else = { log = "uitest: the console's scope is not Svend" }
 }
+else_if = {
+	limit = {
+		any_playable_ruler = {
+			character = 476
+			NOT = { afl_in_contract_trigger = yes }
+			NOT = { has_character_flag = afl_charter }
+			NOT = { has_earmarked_regiments = afl_charter }
+		}
+	}
+	log = "uitest: Salamon is free and borrows nothing"
+}
 else = {
-	log = "uitest: scope now [This.GetBestName] ([This.GetID])"
-	random_playable_ruler = {
-		limit = { character = 101515 }
-		log = "uitest: Svend is alive"
-	}
-	any_playable_ruler = {
-		limit = { has_character_flag = afl_request_pending }
-		log = "uitest: marked as asking: [This.GetBestName] ([This.GetID])"
-	}
-	if = { limit = { has_character_flag = afl_request_incoming } log = "uitest: the player is marked as asked" }
-	if = { limit = { has_character_flag = afl_lending } log = "uitest: the player is marked as lending" }
-	if = { limit = { afl_in_contract_trigger = yes } log = "uitest: the player may not lend, ask or found" }
-	else = { log = "uitest: the player is free" }
-	random_playable_ruler = {
-		limit = { character = 476 }
-		if = { limit = { has_character_flag = afl_request_pending } log = "uitest: Salamon is marked as asking" }
-		if = { limit = { afl_in_contract_trigger = yes } log = "uitest: Salamon may not ask again" }
-		else = { log = "uitest: Salamon is free" }
-	}
-	k_hungary = { holder_scope = {
-		log = "uitest: Hungary's king is [This.GetBestName] ([This.GetID])"
-		if = { limit = { has_earmarked_regiments = afl_charter } log = "uitest: Hungary's king has the galleys" }
-	} }
-	log = "uitest: report done"
+	log = "uitest: something is left on Salamon"
 }
