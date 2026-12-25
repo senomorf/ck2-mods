@@ -17,7 +17,10 @@
 #   gln_claim_passed (flag)                         its lender died a day ago; the claim may move once more
 # Scratch: gln_x (a sum, also shown in event texts), gln_out (the same, negative), gln_sin, gln_spare.
 # Event targets: gln_borrower, gln_lender, gln_county, gln_treasure (gln_targets_effect), gln_heir; from a
-# death to the next day gln_own_title, the dead ruler's main title, and gln_first_heir.
+# death to the next day gln_own_title, the dead ruler's main title, gln_dead_ruler, gln_other_side (a party to
+# the contract who lives) and gln_first_heir.
+# Flags of a death (gln_name_heir_effect): gln_heir_named on the dead ruler, gln_stands_in on a courtier.
+# gln_test_no_heir, set only by tests/game/_joint/heirless/, hides a ruler's heir.
 # Constructs: wealth and piety with a variable (vanilla/events/HFP_crusade_events.txt,
 # small_contribution_cost); save_persistent_event_target and clear_persistent_event_target
 # (vanilla/events/HF_antagonize_events.txt, vanilla/ChangeLog.txt); add_province_modifier and
@@ -27,7 +30,7 @@
 # usurp_title_plus_barony_if_unlanded with type = claim, for the county and the baronies under it
 # (vanilla/common/cb_types/00_cb_types.txt, dejure_county_claim); county of a province
 # (vanilla/events/adventurers_negotiation.txt); current_heir on death (vanilla/events/mnm_assassins_events.txt,
-# MNM.6012).
+# MNM.6012); random_courtier with is_landed (.cwtools/scopes.cwt, vanilla/events/HFP_crusade_events.txt).
 
 # gln_targets_effect: names the two rulers, and the county or the artifact pledged, for everything that
 # follows, texts included. Scope: the borrower.
@@ -314,7 +317,7 @@ gln_forgive_effect = {
 	letter_event = { id = gln.37 }
 }
 
-# gln_lapse_effect: the debt ends unpaid: the borrower lost its land, or one side died without an heir. A
+# gln_lapse_effect: the debt ends unpaid: the borrower lost its land, or one side died and nobody took over. A
 # living lender is told (gln.44). Scope: the borrower; both targets saved.
 gln_lapse_effect = {
 	log = "gln: lapsed: the debt of [gln_borrower.GetBestName] ([gln_borrower.GetID]) to [gln_lender.GetBestName] ([gln_lender.GetID])"
@@ -403,21 +406,55 @@ gln_lender_mark_effect = {
 	}
 }
 
-# gln_borrower_died_effect: a borrower dies (gln.40). Its heir takes the debt over, with the pledge and the
-# time left (gln.42); an heir with a loan of its own can't, so the dead ruler's treasury pays (gln.34). The
-# debt lapses if there is no heir, or if the heir is the lender. The next day it moves on if the title went to
-# somebody else (gln_debt_follows_title_effect). Scope: the dying borrower.
-gln_borrower_died_effect = {
-	gln_targets_effect = yes
+# gln_name_heir_effect: a ruler dies: gln_heir takes its contracts over until the next day, when they go to
+# whoever got its main title, gln_own_title. That is the heir the game names. Some rulers have none, such as a
+# pope before his successor is chosen; a courtier of the other party who holds no land then keeps the papers for
+# that day (gln_stands_in). Not one of the dead ruler's own: the game removes many of those within the day
+# (docs/ck2-notes/court-and-money.md). The flag gln_heir_named tells whether there is anybody.
+# Scope: the dying ruler; gln_other_side saved.
+gln_name_heir_effect = {
+	save_event_target_as = gln_dead_ruler
 	primary_title = { save_event_target_as = gln_own_title }
+	clr_character_flag = gln_heir_named
 	if = {
 		limit = {
-			current_heir = {
-				is_alive = yes
-				NOT = { character = event_target:gln_lender }
-			}
+			current_heir = { is_alive = yes }
+			NOT = { has_character_flag = gln_test_no_heir }
 		}
 		current_heir = { save_event_target_as = gln_heir }
+		set_character_flag = gln_heir_named
+	}
+	else = {
+		event_target:gln_other_side = {
+			random_courtier = {
+				limit = {
+					is_landed = no
+					NOT = { has_character_flag = gln_in_debt }
+					NOT = { has_character_modifier = gln_lending }
+					NOT = { has_character_flag = gln_stands_in }
+				}
+				save_event_target_as = gln_heir
+				set_character_flag = gln_stands_in
+				event_target:gln_dead_ruler = { set_character_flag = gln_heir_named }
+				log = "gln: [gln_dead_ruler.GetBestName] ([gln_dead_ruler.GetID]) died without an heir; [gln_heir.GetBestName] ([gln_heir.GetID]) at the court of [gln_other_side.GetBestName] ([gln_other_side.GetID]) keeps the contract for a day"
+			}
+		}
+	}
+}
+
+# gln_borrower_died_effect: a borrower dies (gln.40). Its heir takes the debt over, with the pledge and the
+# time left (gln.42); an heir with a loan of its own can't, so the dead ruler's treasury pays (gln.34). The
+# debt lapses if there is nobody to take it over (gln_name_heir_effect), or if the heir is the lender. The next
+# day it moves on if the title went to somebody else (gln_debt_follows_title_effect). Scope: the dying borrower.
+gln_borrower_died_effect = {
+	gln_targets_effect = yes
+	event_target:gln_lender = { save_event_target_as = gln_other_side }
+	gln_name_heir_effect = yes
+	if = {
+		limit = {
+			has_character_flag = gln_heir_named
+			event_target:gln_heir = { NOT = { character = event_target:gln_lender } }
+		}
 		if = {
 			limit = { event_target:gln_heir = { has_character_flag = gln_in_debt } }
 			gln_repay_effect = yes
@@ -475,7 +512,8 @@ gln_pass_debt_effect = {
 # the one who rules the next day: a monastery's title went to another monk (docs/ck2-notes.md), and a debt
 # left with a landless heir would lapse within a month. The debt therefore goes with the dead ruler's main
 # title, and its holder is told (gln.42). It stays with the first heir if nobody holds the title, or if the
-# holder is the lender or has a loan of its own. Scope: the heir; gln_own_title saved.
+# holder is the lender or has a loan of its own; a courtier who only stood in for an heir owes nothing, so
+# the debt lapses then. Scope: the heir; gln_own_title and gln_dead_ruler saved.
 gln_debt_follows_title_effect = {
 	gln_targets_effect = yes
 	if = {
@@ -509,19 +547,44 @@ gln_debt_follows_title_effect = {
 		}
 		clear_delayed_event = { id = gln.20 }
 	}
+	else_if = {
+		limit = {
+			has_character_flag = gln_stands_in
+			is_landed = no
+		}
+		save_event_target_as = gln_first_heir
+		event_target:gln_lender = {
+			remove_opinion = { who = event_target:gln_first_heir modifier = gln_opinion_unpaid_debt }
+		}
+		# The artifact went to whoever got the dead ruler's goods, where gln_close_effect doesn't look.
+		if = {
+			limit = { has_character_flag = gln_treasure_pledge }
+			event_target:gln_treasure = { clr_artifact_flag = gln_pledged }
+		}
+		event_target:gln_dead_ruler = { save_event_target_as = gln_borrower }
+		gln_lapse_effect = yes
+	}
 	else = { character_event = { id = gln.42 } }
+	clr_character_flag = gln_stands_in
 }
 
 # gln_lender_died_effect: a lender dies (gln.41). Its heir takes over what every borrower owed it
-# (gln.43); a borrower who is that heir, or a lender without one, owes nothing more. A borrower whose debt
-# was due is asked again, since its letter to the dead lender may never be answered. The next day the claims
-# move on if the title went to somebody else (gln_claims_follow_title_effect). Scope: the dying lender.
+# (gln.43). A borrower who is that heir owes nothing more, nor does anybody if there is nobody to take over
+# (gln_name_heir_effect). A borrower whose debt was due is asked again, since its letter to the dead lender may
+# never be answered. The next day the claims move on if the title went to somebody else
+# (gln_claims_follow_title_effect). Scope: the dying lender.
 gln_lender_died_effect = {
 	save_event_target_as = gln_lender
-	primary_title = { save_event_target_as = gln_own_title }
+	any_playable_ruler = {
+		limit = {
+			gln_owes_root = yes
+			any_courtier = { is_landed = no }
+		}
+		save_event_target_as = gln_other_side
+	}
+	gln_name_heir_effect = yes
 	if = {
-		limit = { current_heir = { is_alive = yes } }
-		current_heir = { save_event_target_as = gln_heir }
+		limit = { has_character_flag = gln_heir_named }
 		any_playable_ruler = {
 			limit = {
 				gln_owes_root = yes
@@ -560,8 +623,9 @@ gln_lender_died_effect = {
 
 # gln_claims_follow_title_effect: the day after a lender's death. What others owed the dead ruler goes with
 # its main title, as a debt does (gln_debt_follows_title_effect); what they owed the first heir before stays
-# (gln_claim_passed marks the claims just passed on). A borrower who got the title itself owes nothing more.
-# Whoever has the claims is told (gln.43). Scope: the heir; gln_own_title saved.
+# (gln_claim_passed marks the claims just passed on). A borrower who got the title itself owes nothing more,
+# and claims left with a courtier who only stood in for an heir lapse. Whoever has the claims is told (gln.43).
+# Scope: the heir; gln_own_title saved.
 gln_claims_follow_title_effect = {
 	save_event_target_as = gln_first_heir
 	if = {
@@ -621,6 +685,22 @@ gln_claims_follow_title_effect = {
 	}
 	if = {
 		limit = {
+			has_character_flag = gln_stands_in
+			is_landed = no
+		}
+		save_event_target_as = gln_lender
+		any_playable_ruler = {
+			limit = {
+				has_character_flag = gln_claim_passed
+				has_character_flag = gln_in_debt
+				persistent_event_target:gln_creditor = { character = event_target:gln_first_heir }
+			}
+			save_event_target_as = gln_borrower
+			gln_lapse_effect = yes
+		}
+	}
+	else_if = {
+		limit = {
 			any_playable_ruler = {
 				has_character_flag = gln_claim_passed
 				has_character_flag = gln_in_debt
@@ -636,6 +716,7 @@ gln_claims_follow_title_effect = {
 		}
 		character_event = { id = gln.43 }
 	}
+	clr_character_flag = gln_stands_in
 }
 
 # Test hooks. The answers' AI chances leave one option when its ruler holds gln_test_option_a (first

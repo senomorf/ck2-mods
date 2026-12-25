@@ -46,7 +46,7 @@ The Wikipedia pages were read as summaries, not checked against their sources.
    - **White peace:** the debt stands. **Lose:** it is struck out.
    - If the borrower pays during the war, the war ends.
    - A liege can't go to war with its own vassal, so a debt refused to a liege gives lawful cause to imprison the vassal or revoke one title.
-6. **Deaths.** The borrower's heir takes over the debt, with the time left and the pledge. If the heir already has a loan of its own, the dead ruler's treasury pays instead. The lender's heir takes over the claim. Both go with the dead ruler's main title, a day after the death: a monastery's next abbot need not be the heir the game named, and a debt left with an heir who got no land would lapse within a month. The debt ends if there is no heir, if the borrower loses its land, or if lender and borrower become one.
+6. **Deaths.** The borrower's heir takes over the debt, with the time left and the pledge. If the heir already has a loan of its own, the dead ruler's treasury pays instead. The lender's heir takes over the claim. Both go with the dead ruler's main title, a day after the death: a monastery's next abbot need not be the heir the game named, and a debt left with an heir who got no land would lapse within a month. Some rulers die without an heir the game can name, such as a pope before the next one is chosen. Someone at the other party's court then keeps the papers for that day. The debt ends if there is nobody to keep them, if nobody gets the title, if the borrower loses its land, or if lender and borrower become one. It also ends if a ruler without an heir is followed by one who already has a loan.
 
 **Who can.** Counts and higher with land, not in prison, not at war with each other, in diplomatic range. Not mercenary captains or holy orders. A borrower has one of these loans at a time; a lender can have many. Loans between players and AI rulers, and between two players, are covered; AI rulers don't lend to each other.
 
@@ -123,7 +123,7 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | Giving up the pledge settles the debt | `a county given up settles the debt`, `an artifact given up belongs to the lender and settles the debt` | |
 | War needs a refusal first (#80) | `no war can be declared before the borrower refuses`, `a war can be declared once the borrower refuses` | |
 | A won war takes the pledge, or else the debt and a quarter; a lost one strikes the debt out | `a war won takes the pledged county`, `a war won without a pledge brings the debt and a quarter`, `a war lost strikes the debt out` | a pledged artifact |
-| Debt and claim go with the main title | `a debt follows the title, not the heir who missed it`, `a claim follows the title, not the heir who missed it` | |
+| Debt and claim go with the main title, also when the dead ruler had no heir | `a debt follows the title, not the heir who missed it`, `a claim follows the title, not the heir who missed it`, `without an heir, a debt goes to whoever gets the title`, `without an heir, a claim goes to whoever gets the title` | a pledged artifact when nobody gets the title |
 | A borrower can't pledge its capital, and never loses its last county | Nothing yet | `gln_can_pledge_county` asks for two counties, and no test tries a ruler with one |
 | AI rulers don't lend to each other | Nothing yet | the decisions ask for a player |
 
