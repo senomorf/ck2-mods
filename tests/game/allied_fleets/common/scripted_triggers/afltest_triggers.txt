@@ -215,3 +215,19 @@ afltest_no_company_trigger = {
 	NOT = { has_character_flag = afl_company }
 	NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } }
 }
+
+# afltest_unanswered_trigger: may be marked for the lapse test (afltest.120). Scope: a ruler.
+afltest_unanswered_trigger = {
+	afltest_free_ruler_trigger = yes
+	NOT = { afl_in_contract_trigger = yes }
+	NOT = { has_character_flag = afltest_unanswered }
+}
+
+# afltest_each_mark_left_trigger: for each of the four marks a ruler of the lapse test still has it.
+# Scope: any.
+afltest_each_mark_left_trigger = {
+	any_playable_ruler = { has_character_flag = afltest_unanswered has_character_flag = afl_request_pending }
+	any_playable_ruler = { has_character_flag = afltest_unanswered has_character_flag = afl_request_incoming }
+	any_playable_ruler = { has_character_flag = afltest_unanswered has_character_flag = afl_offer_out }
+	any_playable_ruler = { has_character_flag = afltest_unanswered has_character_flag = afl_offer_in }
+}

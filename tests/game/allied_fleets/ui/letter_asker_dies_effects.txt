@@ -75,7 +75,7 @@ else = {
 	if = {
 		limit = {
 			character = 101515
-			is_variable_equal = { which = uit_paid value = 0 }
+			NOT = { check_variable = { which = uit_paid value = 20 } } # the sum on signing is 30; the month's own income may come in between
 			NOT = { afl_in_contract_trigger = yes }
 			NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } }
 		}

@@ -1,57 +1,58 @@
 namespace = afltest
 
 # In-game tests for allied_fleets' requests and offers that nobody answers (#123): a ruler can die
-# while a player's letter is open, and the other must not stay marked for life. Four rulers are
-# marked as the mod marks them, a request's two and an offer's two, and no letter is sent. They must
+# while a player's letter is open, and the other must not stay marked for life. Rulers are marked as
+# the mod marks them, with the marks of a request and of an offer, and no letter is sent. They must
 # be held on day 175 and free on day 185, since the marks lapse after 180 days
-# (afl_awaits_answer_trigger). What happens to an answer given too late is in ui/letter_asker_dies
-# and ui/letter_asked_dies. Started by afltest.1; ROOT is the ruler the tests' chains run on.
+# (afl_awaits_answer_trigger); then the one asked says yes after all. An answer to a dead ruler is in
+# ui/letter_asker_dies and ui/letter_asked_dies. Started by afltest.1; ROOT is the ruler the tests'
+# chains run on.
 # Constructs: random_playable_ruler and any_playable_ruler (this mod's ui/ tests), independent = no
-# (vanilla/common/scripted_triggers/00_scripted_triggers.txt).
+# (vanilla/common/scripted_triggers/00_scripted_triggers.txt), any_character with limit
+# (vanilla/events/HFP_crusade_events.txt).
 
-# afltest.120: pick four vassals, who are plentiful, and mark them.
+# afltest.120: one ruler asked, ROOT if it is free, since a request counts toward the cap on AI
+# contracts; for each other mark three vassals, who are plentiful, since some may die.
 character_event = {
 	id = afltest.120
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		clear_event_target = afl_lender
+		random_playable_ruler = {
+			limit = { afltest_unanswered_trigger = yes }
+			preferred_limit = { character = ROOT }
+			afltest_take_ruler_effect = yes
+			set_character_flag = afltest_unanswered
+			set_character_flag = afl_request_pending
+			log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) asked"
+		}
 		while = {
-			count = 4
+			count = 3
 			limit = { always = yes }
 			random_playable_ruler = {
-				limit = {
-					independent = no
-					afltest_free_ruler_trigger = yes
-					NOT = { afl_in_contract_trigger = yes }
-					NOT = { has_character_flag = afltest_unanswered }
-				}
+				limit = { independent = no afltest_unanswered_trigger = yes }
 				preferred_limit = { war = no NOT = { age = 40 } }
 				afltest_take_ruler_effect = yes
 				set_character_flag = afltest_unanswered
-				if = {
-					limit = { NOT = { has_global_flag = afltest_lapse_1 } }
-					set_global_flag = afltest_lapse_1
-					save_event_target_as = afl_lender
-					log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) was asked"
-				}
-				else_if = {
-					limit = { NOT = { has_global_flag = afltest_lapse_2 } }
-					set_global_flag = afltest_lapse_2
-					afl_mark_request_effect = yes
-					log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) asked"
-				}
-				else_if = {
-					limit = { NOT = { has_global_flag = afltest_lapse_3 } }
-					set_global_flag = afltest_lapse_3
-					set_character_flag = afl_offer_out
-					log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) made an offer"
-				}
-				else = {
-					set_character_flag = afl_offer_in
-					log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) got an offer"
-				}
+				set_character_flag = afl_request_incoming
+				log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) was asked"
+			}
+			random_playable_ruler = {
+				limit = { independent = no afltest_unanswered_trigger = yes }
+				preferred_limit = { war = no NOT = { age = 40 } }
+				afltest_take_ruler_effect = yes
+				set_character_flag = afltest_unanswered
+				set_character_flag = afl_offer_out
+				log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) made an offer"
+			}
+			random_playable_ruler = {
+				limit = { independent = no afltest_unanswered_trigger = yes }
+				preferred_limit = { war = no NOT = { age = 40 } }
+				afltest_take_ruler_effect = yes
+				set_character_flag = afltest_unanswered
+				set_character_flag = afl_offer_in
+				log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) got an offer"
 			}
 		}
 		character_event = { id = afltest.121 days = 175 }
@@ -67,8 +68,8 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { NOT = { any_playable_ruler = { has_character_flag = afltest_unanswered } } }
-			log = "CK2TEST fail an unanswered request or offer holds a ruler for 175 days: no ruler left to look at"
+			limit = { NOT = { afltest_each_mark_left_trigger = yes } }
+			log = "CK2TEST fail an unanswered request or offer holds a ruler for 175 days: one of the four marks has no ruler left"
 		}
 		else_if = {
 			limit = { any_playable_ruler = { has_character_flag = afltest_unanswered NOT = { afl_in_contract_trigger = yes } } }
@@ -83,7 +84,8 @@ character_event = {
 	}
 }
 
-# afltest.122: day 185. All are free again; then the marks come off, for save_checks.txt.
+# afltest.122: day 185. All are free again. One who was asked signs a charter with the one who asked,
+# and must get no contract. Then the marks come off, for save_checks.txt.
 character_event = {
 	id = afltest.122
 	hide_window = yes
@@ -95,23 +97,58 @@ character_event = {
 			log = "afltest: unanswered: [This.GetBestName] ([This.GetID]) looked at on day 185"
 		}
 		if = {
-			limit = { NOT = { any_playable_ruler = { has_character_flag = afltest_unanswered } } }
-			log = "CK2TEST fail a request or offer nobody answers lapses within 185 days: no ruler left to look at"
-		}
-		else_if = {
-			limit = { any_playable_ruler = { has_character_flag = afltest_unanswered afl_in_contract_trigger = yes } }
-			any_playable_ruler = {
-				limit = { has_character_flag = afltest_unanswered afl_in_contract_trigger = yes }
-				log = "CK2TEST fail a request or offer nobody answers lapses within 185 days: [This.GetBestName] ([This.GetID]) is still held"
-			}
+			limit = { NOT = { afltest_each_mark_left_trigger = yes } }
+			log = "CK2TEST fail a request or offer nobody answers lapses within 185 days: one of the four marks has no ruler left"
+			log = "CK2TEST fail a yes after 185 days changes nothing: one of the four marks has no ruler left"
 		}
 		else = {
-			log = "CK2TEST pass a request or offer nobody answers lapses within 185 days"
+			if = {
+				limit = { any_playable_ruler = { has_character_flag = afltest_unanswered afl_in_contract_trigger = yes } }
+				any_playable_ruler = {
+					limit = { has_character_flag = afltest_unanswered afl_in_contract_trigger = yes }
+					log = "CK2TEST fail a request or offer nobody answers lapses within 185 days: [This.GetBestName] ([This.GetID]) is still held"
+				}
+			}
+			else = {
+				log = "CK2TEST pass a request or offer nobody answers lapses within 185 days"
+			}
+			clear_event_target = afl_borrower
+			clear_event_target = afl_lender
+			clear_event_target = afl_port
+			random_playable_ruler = {
+				limit = { has_character_flag = afltest_unanswered has_character_flag = afl_request_incoming }
+				save_event_target_as = afl_lender
+			}
+			random_playable_ruler = {
+				limit = { has_character_flag = afltest_unanswered has_character_flag = afl_request_pending }
+				save_event_target_as = afl_borrower
+				set_variable = { which = afl_ask value = 50 }
+				afl_set_charter_terms_effect = yes
+			}
+			event_target:afl_lender = { afl_answer_charter_effect = yes }
+			if = { limit = { event_target:afl_borrower = { NOT = { afl_has_contract_trigger = yes } } event_target:afl_lender = { NOT = { afl_has_contract_trigger = yes } } } log = "CK2TEST pass a yes after 185 days changes nothing" }
+			if = { limit = { NAND = { event_target:afl_borrower = { NOT = { afl_has_contract_trigger = yes } } event_target:afl_lender = { NOT = { afl_has_contract_trigger = yes } } } } log = "CK2TEST fail a yes after 185 days changes nothing: [afl_borrower.GetBestName] ([afl_borrower.GetID]) or [afl_lender.GetBestName] ([afl_lender.GetID]) has a contract" }
 		}
-		any_playable_ruler = {
+		# landless ones too
+		any_character = {
 			limit = { has_character_flag = afltest_unanswered }
 			afl_clear_marks_effect = yes
 			clr_character_flag = afltest_unanswered
 		}
+	}
+}
+
+# afltest.123 (on_death): a marked ruler who dies takes no mark into the save.
+character_event = {
+	id = afltest.123
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = afltest_unanswered }
+
+	immediate = {
+		log = "afltest: unanswered: [Root.GetBestName] ([Root.GetID]) died"
+		afl_clear_marks_effect = yes
+		clr_character_flag = afltest_unanswered
 	}
 }

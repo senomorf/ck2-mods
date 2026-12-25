@@ -62,13 +62,23 @@ afl_request_waits_trigger = {
 	NOT = { had_character_flag = { flag = afl_request_pending days = 180 } }
 }
 
-# afl_too_late_trigger: nothing can come of a request or an offer any more, whatever the answer:
-# one of the two rulers has died, or has a contract of its own by now.
+# afl_too_late_trigger: nothing can come of a request or an offer any more, whatever the answer: one
+# of the two rulers has died, its mark has lapsed (it may have asked elsewhere since, which writes
+# over the terms), or it has a contract by now (a title it inherited may bring one,
+# afl_find_lender_effect). Construct: NAND, vanilla/common/scripted_triggers/00_scripted_triggers.txt.
 # Scope: any; event_target:afl_borrower and event_target:afl_lender.
 afl_too_late_trigger = {
-	OR = {
-		event_target:afl_borrower = { OR = { is_alive = no afl_has_contract_trigger = yes } }
-		event_target:afl_lender = { OR = { is_alive = no afl_has_contract_trigger = yes } }
+	NAND = {
+		event_target:afl_borrower = {
+			is_alive = yes
+			afl_awaits_answer_trigger = yes
+			NOT = { afl_has_contract_trigger = yes }
+		}
+		event_target:afl_lender = {
+			is_alive = yes
+			afl_awaits_answer_trigger = yes
+			NOT = { afl_has_contract_trigger = yes }
+		}
 	}
 }
 
