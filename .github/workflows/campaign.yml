@@ -69,6 +69,8 @@ jobs:
        !startsWith(github.head_ref, 'renovate/'))
     runs-on: ${{ fromJSON(inputs.dlc && '["self-hosted", "linux", "ck2", "ck2-dlc"]' || '["self-hosted", "linux", "ck2"]') }}
     timeout-minutes: 180
+    env:
+      CK2_DLC: ${{ inputs.dlc && 'on' || 'off' }}   # off: no Steam, on whichever runner this lands
     steps:
       - uses: actions/checkout@v7
         with:

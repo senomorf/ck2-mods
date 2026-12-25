@@ -2,8 +2,8 @@
 
 CK2 counts a DLC only when a Steam client that owns it answers the game. One of the two `ck2`
 runners, dunkirk, has such a client: the owner's own Steam, signed in by the owner and kept offline.
-A campaign run there plays with every DLC active. A run on the other runner, or on the live test
-box, plays with none. The host's side was built in senomorf/homelab#3274, this repo's in #88.
+A campaign run that asks for the DLC (input `dlc`) plays there with every DLC active. Every
+other run plays with none, on either runner, and so does the live test box. The host's side was built in senomorf/homelab#3274, this repo's in #88.
 
 Not used, ever: DLC unlockers or anything else that fakes Steam's answer (CreamAPI and the like),
 login files copied from another machine, or credentials handled by a session or a script. The owner
@@ -51,6 +51,8 @@ a sign-in or a refresh, which the owner starts.
 - **Early line.** That line also goes to the job log a few seconds after the game has loaded the save,
   so a run with a DLC missing can be stopped at once. Watch it on GitHub: the API gives a job's log only
   after the job has ended, and none for a job whose runner stopped (campaign run 51674997576).
+- **Only when asked.** Without the input `dlc` the workflows set `CK2_DLC=off`, and the run stays off
+  Steam on dunkirk too, so an ordinary run plays the same game on either runner.
 - **DLC expected.** With Steam, `tools/campaign.sh` sets `CK2_EXPECT_DLC=all` unless it is already
   set (to a comma-separated list of those names), and the report fails when one is off or the probe
   never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.
@@ -60,8 +62,8 @@ a sign-in or a refresh, which the owner starts.
   without (`dlc/` in `CAMPAIGN_CACHE`).
 
 To test DLC, start the campaign workflow by hand with `dlc` on: it waits for the runner that has them
-(label `ck2-dlc`), and `mods` keeps it short. Any other job lands on whichever runner is free, so
-write in-game tests that hold both with and without DLC: check `has_dlc`, and report "not checked"
+(label `ck2-dlc`), and `mods` keeps it short. Any other job lands on whichever runner is free and has no
+DLC, so write in-game tests that hold both with and without DLC: check `has_dlc`, and report "not checked"
 when it is off (`tests/game/carousing_invites` does). A UI test says which DLC it needs with a
 `dlc NAME` step (`docs/test-pipeline.md`, UI tests).
 

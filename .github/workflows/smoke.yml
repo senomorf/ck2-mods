@@ -119,6 +119,8 @@ jobs:
        !startsWith(github.head_ref, 'renovate/'))
     runs-on: [self-hosted, linux, ck2]
     timeout-minutes: 30
+    env:
+      CK2_DLC: 'off'   # a boot to the main menu needs no DLC (docs/dlc-testing.md)
     steps:
       - uses: actions/checkout@v7
         with:

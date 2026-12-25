@@ -35,7 +35,7 @@ class SteamBridgeTest(unittest.TestCase):
         self.ipc.mkdir()
 
     def bash(self, script: str, ipc: str | None) -> subprocess.CompletedProcess:
-        env = {k: v for k, v in os.environ.items() if k != "CK2_STEAM_IPC"}
+        env = {k: v for k, v in os.environ.items() if k not in ("CK2_STEAM_IPC", "CK2_DLC")}
         env["HOME"] = str(self.home)
         if ipc is not None:
             env["CK2_STEAM_IPC"] = ipc
@@ -54,6 +54,11 @@ class SteamBridgeTest(unittest.TestCase):
         r = self.bash('steam_start test || echo "failed, $steam: ${in_net[*]}"', str(self.ipc))
         self.assertEqual(r.stdout, "failed, off: setsid unshare -rn\n")
         self.assertIn("test: this runner's Steam is not running", r.stderr)
+
+    def test_kept_off(self) -> None:
+        """CK2_DLC=off keeps a run off a runner's Steam, so nothing is asked of it, not even that it runs."""
+        r = self.bash('CK2_DLC=off steam_start test; echo "$steam: ${in_net[*]}"', str(self.ipc))
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "off: setsid unshare -rn\n", ""))
 
     def test_private_lines(self) -> None:
         """No line that names Steam's account gets through the filter, and every other line does."""
@@ -90,7 +95,7 @@ class SteamBridgeTest(unittest.TestCase):
             "echo 'After first history execution' >> game.log\nexec sleep 600\n")
         for f in (*tools.iterdir(), game / "ck2"):
             f.chmod(0o755)
-        env = {k: v for k, v in os.environ.items() if k not in ("CK2_STEAM_IPC", "CK2_EXPECT_DLC")}
+        env = {k: v for k, v in os.environ.items() if k not in ("CK2_STEAM_IPC", "CK2_DLC", "CK2_EXPECT_DLC")}
         env |= {"HOME": str(self.home), "PATH": f"{tools}:{env['PATH']}", "CK2_GAME_DIR": str(game), "CK2_USER_DIR": str(user),
                 "CAMPAIGN_CACHE": str(tmp / "cache"), "SMOKE_SETTLE": "1", "SMOKE_LABEL_WAIT": "1"}
         for script, report in (("campaign.sh --dlc", "_dlc"), ("smoke.sh allied_fleets", "_baseline")):
@@ -112,7 +117,7 @@ class SteamBridgeTest(unittest.TestCase):
                   f"(exec \"${{in_net[@]}}\" bash -c '{game}') > \"$HOME/out\" &\npid=$!\n"
                   "until grep -q up \"$HOME/out\"; do sleep 0.1; done\n"
                   "kill $pid; wait $pid || echo \"game ended with $?\"; sleep 0.5; echo 'the script lives'")
-        env = {k: v for k, v in os.environ.items() if k != "CK2_STEAM_IPC"} | {"HOME": str(self.home)}
+        env = {k: v for k, v in os.environ.items() if k not in ("CK2_STEAM_IPC", "CK2_DLC")} | {"HOME": str(self.home)}
         # In a session of its own, so that without the fix only this script is hit, not the tests.
         r = subprocess.run(["bash", "-c", script], cwd=ROOT, env=env, capture_output=True, text=True,
                            timeout=60, start_new_session=True)
