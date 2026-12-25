@@ -1,0 +1,7 @@
+# Starts the reminders in-game tests on load (tests/game/reminders/events/rmdtest_events.txt).
+# on_startup fires for every character when a save loads (.cwtools/on_actions.cwt).
+on_startup = {
+	events = {
+		rmdtest.1
+	}
+}
