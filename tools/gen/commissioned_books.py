@@ -198,14 +198,16 @@ def paid(pay: str, to: str, setup: str) -> str:
     return out
 
 
-def share_of_income(share: float) -> tuple[str, str]:
+def share_of_income(share: float, moved: float = 0) -> tuple[str, str]:
     """Script and condition: what was paid is this share of the income the game itself gives (read once,
-    held between the price's limits), to within half a coin: a transfer moves whole tenths of a coin."""
+    held between the price's limits). The part of it that goes to someone else, `moved`, is a share of
+    the income in whole coins, rounded down (docs/ck2-notes/court-and-money.md), so the sum may fall short
+    by up to that share of a coin."""
     fx = (f"\tset_variable = {{ which = global_cbktest_price which = global_cbktest_income }}\n"
           f"\tmultiply_variable = {{ which = global_cbktest_price value = {num(share)} }}\n"
           "\tsubtract_variable = { which = global_cbktest_price which = global_cbktest_paid }\n")
-    return fx, ("check_variable = { which = global_cbktest_price value = -0.5 } "
-                "NOT = { check_variable = { which = global_cbktest_price value = 0.5 } }")
+    return fx, ("check_variable = { which = global_cbktest_price value = -0.05 } "
+                f"NOT = {{ check_variable = {{ which = global_cbktest_price value = {num(moved + 0.05)} }} }}")
 
 
 def near(limit: int = 1) -> str:
@@ -250,7 +252,7 @@ cbktest_prices_effect = {
         total = MATERIALS + fee
         fx.append(paid("cbk_pay_work_effect", "event_target:cbk_author", (author if g == 1 else "") + f"\tset_variable = {{ which = cbk_grade value = {g} }}\n"))
         extra, close = ratio(total, fee)
-        priced, right = share_of_income(total)
+        priced, right = share_of_income(total, fee)
         fx.append(priced + extra + check(f"a work by an author of grade {g} costs {num(total)} of a year's income, {num(fee)} of it the author's",
                                 f"{right} {close}", off))
     fx.append(paid("cbk_pay_extra_effect", "event_target:cbk_author", ""))
@@ -262,7 +264,7 @@ cbktest_prices_effect = {
         fx.append(paid("cbk_pay_copy_effect", "event_target:cbk_owner",
                        f"\tevent_target:cbktest_dummy = {{ save_event_target_as = cbk_owner {give} }}\n"))
         extra, close = ratio(share, share * OWNER_SHARE)
-        priced, right = share_of_income(share)
+        priced, right = share_of_income(share, share * OWNER_SHARE)
         fx.append(priced + extra + check(f"a copy of a book of quality {q} costs {num(share)} of a year's income, a quarter of it the owner's",
                                 f"{right} {close}", off))
         fx.append(f"\tset_variable = {{ which = global_cbktest_full which = global_cbktest_paid }}\n\tevent_target:cbktest_dummy = {{ {lose} }}\n")
