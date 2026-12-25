@@ -3400,7 +3400,12 @@ character_event = {
 		alc_men_away_effect = yes
 		alc_spawn_effect = yes
 		character_event = { id = alctest.151 days = 1 }
-		character_event = { id = alctest.152 days = 42 }
+		character_event = { id = alctest.153 days = 10 }
+		character_event = { id = alctest.153 days = 20 }
+		character_event = { id = alctest.153 days = 31 }
+		character_event = { id = alctest.153 days = 42 }
+		character_event = { id = alctest.153 days = 54 }
+		character_event = { id = alctest.152 days = 66 }
 	}
 }
 
@@ -3416,9 +3421,28 @@ character_event = {
 	}
 }
 
-# alctest.152 (day 315): the retinue is all there, with the levy still cut. Forty days on, since the game counts a
-# realm's levies anew once a month (docs/ck2-notes/war-and-levies.md). It has as many men as before, but for 15; event 159
-# took only retinues that had gained 40.
+# alctest.153 (five times until then): the same count, in the log only. The levy stays cut, as by the monthly check.
+character_event = {
+	id = alctest.153
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		save_event_target_as = alc_sender
+		alc_count_levy_effect = yes
+		export_to_variable = { which = alctest_rest1 value = realm_levies }
+		subtract_variable = { which = alctest_rest1 which = alc_total }
+		export_to_variable = { which = alctest_points1 value = retinue_points_used }
+		log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]"
+		alc_men_away_effect = yes
+	}
+}
+
+# alctest.152 (day 339): the retinue is all there, with the levy still cut, and nobody of the contingent is left in it.
+# Sixty-five days on, since a change shows in the realm's levies up to two months later
+# (docs/ck2-notes/war-and-levies.md): in run 51781975927 the count was some 180 men too high after 41, for both rulers,
+# which hid any loss. 15 men may be missing (event 159 took only retinues that had gained 40), and it may have gained half of the 200: 1,000 points of
+# retinue gain ten men a month.
 character_event = {
 	id = alctest.152
 	hide_window = yes
@@ -3432,10 +3456,12 @@ character_event = {
 			export_to_variable = { which = alctest_rest1 value = realm_levies }
 			subtract_variable = { which = alctest_rest1 which = alc_total }
 			export_to_variable = { which = alctest_points1 value = retinue_points_used }
+			log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]"
 			set_variable = { which = alctest_low which = alctest_rest }
 			subtract_variable = { which = alctest_low value = 15 }
-			log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]"
-			if = { limit = { check_variable = { which = alctest_rest1 which = alctest_low } check_variable = { which = alctest_points1 which = alctest_points } } log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes" }
+			set_variable = { which = alctest_high which = alctest_rest }
+			change_variable = { which = alctest_high value = 100 }
+			if = { limit = { check_variable = { which = alctest_rest1 which = alctest_low } check_variable = { which = alctest_high which = alctest_rest1 } check_variable = { which = alctest_points1 which = alctest_points } } log = "CK2TEST pass a retinue keeps its men while a contingent comes and goes" }
 			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a retinue keeps its men while a contingent comes and goes" }
 		}
 		else = { log = "alctest: case 15, its ruler has raised levies, not checked" }

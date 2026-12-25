@@ -68,7 +68,7 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | Rule | Check that goes red | What it misses |
 | --- | --- | --- |
 | The men come out of the sender's own levy: no more arrive than it lost | `no more men go than the levy lost`, `the levy misses about the men who went` | the first allows 50 too many, the second is content with one ruler of six |
-| Vassals' levies stay where they are, and a retinue keeps its men | `a vassal's levy is not cut for the men its lord sent`, `a retinue keeps its men while a contingent comes and goes` | each is content with one ruler of several; the second needs Legacy of Rome and allows 15 men fewer |
+| Vassals' levies stay where they are, and a retinue keeps its men | `a vassal's levy is not cut for the men its lord sent`, `a retinue keeps its men while a contingent comes and goes` | each is content with one ruler of several; the second needs Legacy of Rome and allows 15 men fewer and 100 more |
 | Nobody leaves while the sender's levies are raised | `nobody leaves once the sender has raised its levies` | |
 | Under the sender's own banner the men count as its part in the war | `men under our own banner earn a part in the war` | |
 | Only men the ally commanded bring a reward; a defeat or a recall brings no gold | `no reward for men under their own banner`, `a defeat brings no gold`, `men called home bring no reward` | the first two read the mod's own figures, not the ruler's purse |

@@ -1507,7 +1507,9 @@ alc_men_away_effect = yes
 alc_spawn_effect = yes"""
     )
     t.next(151, 1)
-    t.next(152, 42)
+    for days in (10, 20, 31, 42, 54):
+        t.next(153, days)
+    t.next(152, 66)
 
 
 @event(151, "(day 274): the contingent goes home.")
@@ -1517,22 +1519,35 @@ def _():
     )
 
 
+def reading():
+    t.w(REST.format(var="alctest_rest1"))
+    points("alctest_points1")
+    t.w(
+        'log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]"'
+    )
+
+
+@event(153, "(five times until then): the same count, in the log only. The levy stays cut, as by the monthly check.")
+def _():
+    reading()
+    t.w("alc_men_away_effect = yes")
+
+
 @event(
     152,
-    "(day 315): the retinue is all there, with the levy still cut. Forty days on, since the game counts a\nrealm's levies anew once a month (docs/ck2-notes/war-and-levies.md). It has as many men as before, but for 15; event 159\ntook only retinues that had gained 40.",
+    "(day 339): the retinue is all there, with the levy still cut, and nobody of the contingent is left in it.\nSixty-five days on, since a change shows in the realm's levies up to two months later\n(docs/ck2-notes/war-and-levies.md): in run 51781975927 the count was some 180 men too high after 41, for both rulers,\nwhich hid any loss. 15 men may be missing (event 159 took only retinues that had gained 40), and it may have gained half of the 200: 1,000 points of\nretinue gain ten men a month.",
 )
 def _():
     def body():
-        t.w(REST.format(var="alctest_rest1"))
-        points("alctest_points1")
-        t.w(
-            """set_variable = { which = alctest_low which = alctest_rest }
+        reading()
+        t.w("""set_variable = { which = alctest_low which = alctest_rest }
 subtract_variable = { which = alctest_low value = 15 }
-log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]\""""
-        )
+set_variable = { which = alctest_high which = alctest_rest }
+change_variable = { which = alctest_high value = 100 }""")
         check_any(
             RETINUE[2],
             "check_variable = { which = alctest_rest1 which = alctest_low } "
+            "check_variable = { which = alctest_high which = alctest_rest1 } "
             "check_variable = { which = alctest_points1 which = alctest_points }",
         )
 
