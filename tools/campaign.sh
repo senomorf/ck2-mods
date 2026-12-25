@@ -117,6 +117,7 @@
 #      CK2_STEAM_IPC               set by a runner with an offline Steam: the game connects to it and
 #                                  counts its DLC (tools/steam-bridge.sh); the run refuses to start
 #                                  when that Steam is missing. Empty: the game runs without Steam
+#      CK2_DLC=off                 play without that Steam, even where there is one
 #      CK2_EXPECT_DLC              the DLC the harness's report requires (docs/dlc-testing.md);
 #                                  default `all` with Steam, none without
 #      CAMPAIGN_OUT                reports (default campaign-reports/ in the repo)
