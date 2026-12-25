@@ -12204,7 +12204,7 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for cregim"
-		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } } }
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { governor = { make_tributary = { who = ROOT tributary_type = offmap } } } }
 		if = {
 			limit = { rmd_cregim_relevant_trigger = yes }
 			set_global_flag = rmdtest_cregim_fits
