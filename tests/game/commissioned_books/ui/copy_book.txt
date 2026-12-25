@@ -44,7 +44,9 @@ seetext 15 Put it on the shelf.
 shot delivered         # cbk.15
 clicktext 5 Put it on the shelf.
 until 20 CK2TEST chose cbk.15 EVTOPTA_cbk_15 root=101515
-click 65 65            # his own portrait: his character screen, with the treasury button
+click 65 65            # his own portrait: closes Harold's character screen, which is still open
+wait 3
+click 65 65            # and opens his own, with the treasury button
 wait 4
 move 356 287
 wait 4
