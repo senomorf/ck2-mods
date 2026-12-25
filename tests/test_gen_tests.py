@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # script in tools/gen/ -> how many files it writes
-SCRIPTS = {"gold_loans_tests": 4, "joint_debt_war": 6, "joint_fleet_loan": 6}
+SCRIPTS = {"allied_contingents_tests": 3, "gold_loans_tests": 4, "joint_debt_war": 6, "joint_fleet_contingent": 7,
+           "joint_fleet_loan": 6, "joint_gold_contingent": 7}
 
 
 class GeneratedTestsTest(unittest.TestCase):

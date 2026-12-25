@@ -350,7 +350,8 @@ join it, the case looks for another war, up to three times.
 - 12: a nomad ally receives men, under either command, and no nomad ruler can send any (needs Horse Lords).
 - 13: a doge at peace: the family palace's levy counts, and shrinks with the rest.
 - 14: a doge joins a war and sends men (whether a player could, needs The Republic).
-- 15: a retinue at peace keeps its men, whatever happens to the contingent and the levy (two rulers try; needs Legacy of Rome).
+- 15: a retinue at peace keeps its men when a contingent stands beside it and goes home, and while the levy is cut (every ruler tries whose
+  retinue has grown enough by September; needs Legacy of Rome).
 The checks of a case whose DLC is off pass as "not checked" (docs/dlc-testing.md).
 Every ruler a case takes gets ck2test_ruler, which the tests of all mods share, and no case takes one
 who has it (docs/test-pipeline.md).
@@ -363,8 +364,7 @@ t.comment(HEAD)
 RETINUE = (
     "a retinue in the field is no raised levy",
     "a ruler whose retinue is in the field can send men",
-    "a retinue keeps its men when the contingent beside it goes home",
-    "a retinue keeps its men while the levy is cut",
+    "a retinue keeps its men while a contingent comes and goes",
 )
 NOMAD = (
     "no nomad ruler can send men",
@@ -378,6 +378,16 @@ DOGE = (
 )
 DOGE_WAR = ("a doge can send men", "the men of a doge arrive")
 IN_FIELD = "any_army = { location = { is_land = yes } }"
+# The men of a ruler's realm but for its own holdings' levies: its retinue and what its vassals owe. No trigger or value
+# gives a retinue's men, but realm_levies counts them (run 51766379038: both grew by ten men a month).
+REST = """save_event_target_as = alc_sender
+alc_count_levy_effect = yes
+export_to_variable = {{ which = {var} value = realm_levies }}
+subtract_variable = {{ which = {var} which = alc_total }}"""
+
+
+def lines(tabs: int, text: str) -> str:
+    return "\n".join("\t" * (tabs - 1) + line for line in text.split("\n"))
 
 
 # --- The start -----------------------------------------------------------------------------------
@@ -429,38 +439,35 @@ random_independent_ruler = {{
 
 
 def pick_retinues() -> None:
-    """Rulers at peace who have men in the field: a retinue. One for case 11, two for case 15."""
+    """The rulers who have a retinue in the field: one at peace for case 11; for case 15 event 159 comes back late in
+    the year, since the retinues the AI has in January 1067 are a man or twenty strong."""
     t.w(f"""set_global_flag = alctest_no_retinue
-any_independent_ruler = {{
-	limit = {{
-		is_landed = yes
-		ai = yes
-		war = no
-		is_nomadic = no
-		{IN_FIELD}
-		NOT = {{ has_earmarked_regiments = alc_own }}
-		NOT = {{ has_earmarked_regiments = alc_lent }}
-	}}
-	save_event_target_as = alctest_counted
-	alctest_count_army_effect = yes
+any_playable_ruler = {{
+	limit = {{ is_landed = yes is_nomadic = no }}
+{lines(2, REST.format(var="alctest_rest0"))}
+	set_character_flag = alctest_rest_known
+	export_to_variable = {{ which = alctest_points value = retinue_points_used }}
 	if = {{
-		limit = {{ alc_levies_home_trigger = yes check_variable = {{ which = alctest_army value = 10 }} }}
-		clr_global_flag = alctest_no_retinue
-		log = "alctest: retinue of [This.GetBestName] ([This.GetID]): about [This.alctest_army.GetValue] men in the field at peace, no levy raised"
+		limit = {{ war = no {IN_FIELD} check_variable = {{ which = alctest_points value = 1 }} }}
+		if = {{
+			limit = {{ alc_levies_home_trigger = yes }}
+			clr_global_flag = alctest_no_retinue
+			log = "alctest: [This.GetBestName] ([This.GetID]) at peace has a retinue of [This.alctest_points.GetValue] points in the field, and no levy raised"
+		}}
+		else = {{ log = "alctest: [This.GetBestName] ([This.GetID]) at peace has a retinue of [This.alctest_points.GetValue] points, and the game says its levies are raised" }}
 	}}
-	else = {{ log = "alctest: [This.GetBestName] ([This.GetID]) has about [This.alctest_army.GetValue] men in the field at peace, and the game says its levies are raised" }}
 }}""")
     check(RETINUE[0], "NOT = { has_global_flag = alctest_no_retinue }")
-    for first, levies in ((119, 1200), (150, 500), (150, 500)):
-        t.w(f"""random_independent_ruler = {{
+    t.w(f"""random_independent_ruler = {{
 	limit = {{
-{free(levies)}
+{free(1200)}
 		{IN_FIELD}
-		check_variable = {{ which = alctest_army value = 100 }}
+		check_variable = {{ which = alctest_points value = 1 }}
 	}}
 	set_character_flag = ck2test_ruler
-	character_event = {{ id = alctest.{first} }}
-}}""")
+	character_event = {{ id = alctest.119 }}
+}}
+character_event = {{ id = alctest.159 days = 270 }}""")
 
 
 @event(3, "(day 3, called day 1 below): the cases that end within days, and case 1.")
@@ -1344,20 +1351,41 @@ def release(n):
     t.w("\n".join(f"event_target:alctest_{x}{n} = {{ clr_character_flag = ck2test_ruler }}" for x in "she"))
 
 
-def counted(var):
-    t.w(
-        f"save_event_target_as = alctest_counted\nalctest_count_army_effect = yes\nset_variable = {{ which = {var} which = alctest_army }}"
+@event(
+    159,
+    "(day 273): the rulers at peace whose retinue has grown by 40 men or more since January, for case 15.\nTheir vassals' levies, which the difference holds too, are small.",
+)
+def _():
+    t.w(f"""clr_global_flag = alctest_found
+any_playable_ruler = {{
+	limit = {{
+{free(200)}
+		has_character_flag = alctest_rest_known
+		{IN_FIELD}
+	}}
+{lines(2, REST.format(var="alctest_rest"))}
+	set_variable = {{ which = alctest_gain which = alctest_rest }}
+	subtract_variable = {{ which = alctest_gain which = alctest_rest0 }}
+	export_to_variable = {{ which = alctest_points value = retinue_points_used }}
+	if = {{
+		limit = {{
+			check_variable = {{ which = alctest_points value = 1 }}
+			check_variable = {{ which = alctest_gain value = 40 }}
+			NOT = {{ check_variable = {{ which = alctest_rest value = 500 }} }}
+		}}
+		set_global_flag = alctest_found
+		set_character_flag = ck2test_ruler
+		character_event = {{ id = alctest.150 }}
+	}}
+}}""")
+    t.nested(
+        "if = {\n\tlimit = { NOT = { has_global_flag = alctest_found } }",
+        lambda: not_checked(RETINUE[2:], "no retinue at peace has grown enough"),
     )
 
 
-def kept(name, before, after, when):
-    """No tenth of the retinue is gone. Levies in the field would hide a loss, so those are not counted."""
-    t.w(
-        f"""set_variable = {{ which = alctest_low which = {before} }}
-multiply_variable = {{ which = alctest_low value = 0.9 }}
-log = "alctest: the retinue of [This.GetBestName] ([This.GetID]) had about [This.{before}.GetValue] men, {when} [This.{after}.GetValue]\""""
-    )
-    check_any(name, f"check_variable = {{ which = {after} which = alctest_low }}")
+def points(var):
+    t.w(f"export_to_variable = {{ which = {var} value = retinue_points_used }}")
 
 
 @event(119, "(day 3, ROOT = S of case 11, at peace, its retinue in the field): finds a war for S to join.")
@@ -1368,7 +1396,7 @@ def _():
 @event(118, "(day 4, ROOT = S of case 11): S joins, and sends a quarter under its own banner at once.")
 def _():
     t.w("wealth = 500\njoin_attacker_wars = event_target:alctest_h11")
-    counted("alctest_army0")
+    points("alctest_points")
     check(
         RETINUE[1],
         IN_FIELD + " alc_may_send_trigger = yes alc_free_to_send_trigger = yes alc_levies_home_trigger = yes",
@@ -1380,81 +1408,78 @@ def _():
 @event(111, "(day 5): the contingent arrives, and is called home.", while_on=11)
 def _():
     arrive()
-    counted("alctest_army1")
-    t.w(
-        """log = "alctest: case 11, about [This.alctest_army0.GetValue] men in the field before, [This.alctest_army1.GetValue] with the contingent of [This.alc_men.GetValue]"
-alc_recall_effect = yes"""
-    )
+    t.w("alc_recall_effect = yes")
     t.next(112, 1)
 
 
 @event(
-    112,
-    "(day 6): in the log only, since an AI ruler at war raises its levies within days. Case 15 checks\nthe men at peace.",
+    112, "(day 6): for the log only. An AI ruler at war raises its levies within days, so case 15 counts men, at peace."
 )
 def _():
-    counted("alctest_army2")
+    points("alctest_points1")
     t.w(
-        """log = "alctest: case 11, about [This.alctest_army2.GetValue] men in the field once the contingent is home"
-if = { limit = { has_raised_levies = THIS } log = "alctest: case 11, [This.GetBestName] ([This.GetID]) has raised its levies by now" }"""
+        'log = "alctest: case 11, retinue points [This.alctest_points.GetValue] before, [This.alctest_points1.GetValue] once the contingent is home"'
     )
     release(11)
 
 
-# --- Case 15: the same at peace ----------------------------------------------------------------------
+# --- Case 15: the same at peace, and its men ---------------------------------------------------------
 
 
 @event(
     150,
-    "(day 3, ROOT = a ruler at peace whose retinue is in the field): 400 men muster where the retinue\nstands, so the game makes one army of them (merge), and the levy is cut.",
+    "(day 273, ROOT = a ruler at peace with a retinue): 200 men muster where the retinue stands, so the\ngame makes one army of them (merge), and the levy is cut.",
 )
 def _():
-    counted("alctest_army0")
-    t.w("""save_event_target_as = alc_sender
+    t.w(
+        """log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest.GetValue] men, [This.alctest_gain.GetValue] more than in January; own levy [This.alc_total.GetValue]"
+save_event_target_as = alc_sender
 save_event_target_as = alc_host
 random_army = { limit = { location = { is_land = yes } } location = { save_event_target_as = alc_place } }
 set_variable = { which = alc_kind value = 1 }
-set_variable = { which = alc_men value = 400 }
+set_variable = { which = alc_men value = 200 }
 alc_count_levy_effect = yes
 set_variable = { which = alc_levy which = alc_total }
 set_variable = { which = alc_most which = alc_max }
 alc_first_step_effect = yes
 alc_men_away_effect = yes
-alc_spawn_effect = yes""")
-    counted("alctest_army1")
+alc_spawn_effect = yes"""
+    )
     t.next(151, 1)
-    t.next(153, 65)
+    t.next(152, 42)
 
 
-@event(151, "(day 4): the contingent goes home.")
+@event(151, "(day 274): the contingent goes home.")
 def _():
     t.w(
-        'if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 15, the contingent stands beside the retinue" }\nalc_dismiss_own_effect = yes'
+        'if = { limit = { has_earmarked_regiments = alc_own } log = "alctest: case 15, [This.GetBestName] ([This.GetID]): the contingent stands beside the retinue" }\nalc_dismiss_own_effect = yes'
     )
-    t.next(152, 1)
 
 
-@event(152, "(day 5): the retinue is all there.")
+@event(
+    152,
+    "(day 315): the retinue is all there, with the levy still cut. Forty days on, since the game counts a\nrealm's levies anew once a month (docs/ck2-notes/war-and-levies.md). It has as many men as before, but for 15; event 159\ntook only retinues that had gained 40.",
+)
 def _():
     def body():
-        counted("alctest_army2")
-        t.w('log = "alctest: case 15, about [This.alctest_army1.GetValue] men with the contingent"')
-        kept(RETINUE[2], "alctest_army0", "alctest_army2", "and without the contingent")
+        t.w(REST.format(var="alctest_rest1"))
+        points("alctest_points1")
+        t.w(
+            """set_variable = { which = alctest_low which = alctest_rest }
+subtract_variable = { which = alctest_low value = 15 }
+log = "alctest: case 15, [This.GetBestName] ([This.GetID]): retinue and vassals [This.alctest_rest1.GetValue] men, before [This.alctest_rest.GetValue]; own levy [This.alc_total.GetValue]; retinue points [This.alctest_points1.GetValue], before [This.alctest_points.GetValue]\""""
+        )
+        check_any(
+            RETINUE[2],
+            "check_variable = { which = alctest_rest1 which = alctest_low } "
+            "check_variable = { which = alctest_points1 which = alctest_points }",
+        )
 
     guard(
-        "alc_levies_home_trigger = yes NOT = { has_earmarked_regiments = alc_own }",
+        "war = no alc_levies_home_trigger = yes alctest_men_away_trigger = yes NOT = { has_earmarked_regiments = alc_own }",
         body,
         "case 15, its ruler has raised levies",
     )
-
-
-@event(153, "(day 68): and still, after two months with the levy cut.")
-def _():
-    def body():
-        counted("alctest_army2")
-        kept(RETINUE[3], "alctest_army0", "alctest_army2", "and after two months of a smaller levy")
-
-    guard("alc_levies_home_trigger = yes", body, "case 15, its ruler has raised levies")
     t.w("alc_men_home_effect = yes\nclr_character_flag = ck2test_ruler")
 
 
@@ -1471,9 +1496,7 @@ def _():
 	export_to_variable = { which = alctest_w0 value = population }
 	export_to_variable = { which = alctest_w1 value = unused_manpower }
 	export_to_variable = { which = alctest_gone value = population_and_manpower }
-	save_event_target_as = alctest_counted
-	alctest_count_army_effect = yes
-	log = "alctest: nomad [This.GetBestName] ([This.GetID]): realm_levies [This.alctest_low.GetValue], max [This.alctest_high.GetValue], population [This.alctest_w0.GetValue], unused manpower [This.alctest_w1.GetValue], both [This.alctest_gone.GetValue], about [This.alctest_army.GetValue] men in the field"
+	log = "alctest: nomad [This.GetBestName] ([This.GetID]): realm_levies [This.alctest_low.GetValue], max [This.alctest_high.GetValue], population [This.alctest_w0.GetValue], unused manpower [This.alctest_w1.GetValue], both [This.alctest_gone.GetValue]"
 }
 clr_global_flag = alctest_found""")
     nomad = """		is_landed = yes
@@ -1671,41 +1694,10 @@ def _():
 
 # --- The files -----------------------------------------------------------------------------------
 
-# alctest_count_army_effect's ladder: (men a step, steps).
-LADDER = ((10, 20), (50, 16), (200, 10), (500, 14))
-KINDS = ("light_infantry", "heavy_infantry", "pikemen", "archers", "light_cavalry", "knights")
-
-
-def count_army() -> str:
-    lines = []
-    for kind in KINDS:
-        men = 0
-        for step, times in LADDER:
-            for _ in range(times):
-                men += step
-                lines.append(
-                    f"\t\tif = {{ limit = {{ {kind} = {men} }} event_target:alctest_counted = {{ "
-                    f"change_variable = {{ which = alctest_army value = {step} }} }} }}\n"
-                )
-    return f"""# Effects for the tests of allied_contingents.
-
-# alctest_count_army_effect: alctest_army is about how many men the ruler has in the field: no script can read
-# the number, so each kind is held against a ladder of steps (10 men each up to 200, 50 to 1,000, 200 to 3,000, 500 to 10,000).
-# light_infantry and the like in the scope of an army: vanilla/ChangeLog.txt ("should now work in the unit scope").
-# Scope: the ruler, saved as event_target:alctest_counted.
-alctest_count_army_effect = {{
-	set_variable = {{ which = alctest_army value = 0 }}
-	any_army = {{
-{"".join(lines)}	}}
-}}
-"""
-
-
 FILES = {
     "events/alctest_events.txt": t.text(),
     "common/cb_types/alctest_cb_types.txt": WAR_CB
     % {"what": "The war of a test case that found none to use (events/alctest_events.txt).", "cb": "alctest_war"},
-    "common/scripted_effects/alctest_effects.txt": count_army(),
     "common/scripted_triggers/alctest_triggers.txt": f"""# Triggers for the tests of allied_contingents.
 
 # alctest_men_away_trigger: the ruler's levy is smaller for the men it sent, by any step
