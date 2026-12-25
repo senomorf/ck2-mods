@@ -825,7 +825,10 @@ alc_month_effect = {
 		alc_settle_effect = yes
 	}
 	else_if = {
-		limit = { alc_army_gone_trigger = yes }
+		limit = {
+			alc_army_gone_trigger = yes
+			NOT = { has_character_flag = alc_men_due } # the ally died yesterday; alc.38 brings them back today
+		}
 		set_variable = { which = alc_result value = 4 }
 		alc_settle_effect = yes
 	}
