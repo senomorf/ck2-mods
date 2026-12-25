@@ -1548,7 +1548,7 @@ def _():
 
 @event(
     152,
-    "(day 339): the retinue is all there, with the levy still cut, and nobody of the contingent is left in it.\nSixty-five days on, since a change shows in the realm's levies up to two months later\n(docs/ck2-notes/war-and-levies.md): in run 51781975927 the count was some 180 men too high after 41, for both rulers,\nwhich hid any loss. 15 men may be missing (event 159 took only retinues that had gained 40), and it may have gained half of the 200: 1,000 points of\nretinue gain ten men a month.",
+    "(day 339): the retinue is all there, with the levy still cut, and nobody of the contingent is left in it.\nMore than two months on, since a change shows in the realm's levies that late\n(docs/ck2-notes/war-and-levies.md): in run 51814851929 they held the contingent's men 29, 40 and 52 days after these\nhad left, and no longer after 64. 15 men may be missing (event 159 took only retinues that had gained 40), and it may\nhave gained half of the 200: 1,000 points of retinue gain ten men a month.",
 )
 def _():
     def body():
