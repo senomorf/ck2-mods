@@ -1,9 +1,9 @@
 # Setup for the notice UI test (notice.txt), run by the console's `run` once King Svend II of
 # Denmark (101515, vanilla/history/characters/danish.txt) is the player, whose scope such a run has
-# (docs/ck2-notes.md): gold and prestige for a Grand Tournament, then the weekly check (rmd.1). With
-# every DLC he was also ready for a court physician and a runestone, and the last notice covered the
-# tournament's (run 51747346317); once it was the notice about composing a book (run 51763787120). So those
-# three reminders are off.
+# (docs/ck2-notes.md): gold and prestige for a Grand Tournament, then the weekly check (rmd.1). The
+# game shows the text of the newest notice only, and with every DLC others came after the
+# tournament's (court physician and runestone in run 51747346317, a book in run 51763787120), so all
+# reminders but this one are off.
 # Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth, prestige and
 # character_event (vanilla/decisions/realm_decisions.txt, hold_a_epic_tournament).
 log = "uitest: start for [This.GetBestName] ([This.GetID])"
@@ -11,9 +11,12 @@ if = {
 	limit = { character = 101515 war = no }
 	wealth = 500
 	prestige = 1000
-	set_dynasty_flag = rmd_off_physic
-	set_dynasty_flag = rmd_off_rune
-	set_dynasty_flag = rmd_off_book
+	rmd_fst_off_effect = yes
+	rmd_prs_off_effect = yes
+	rmd_rlm_off_effect = yes
+	rmd_chn_off_effect = yes
+	rmd_soc_off_effect = yes
+	clr_dynasty_flag = rmd_off_tourn
 	log = "uitest: [This.GetBestName] ([This.GetID]) is ready, at peace"
 	character_event = { id = rmd.1 }
 }
