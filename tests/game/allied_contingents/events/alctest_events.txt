@@ -1720,8 +1720,8 @@ character_event = {
 	}
 }
 
-# alctest.13 (day 69): S paid H for a month; then H wins the war. Six months and an ally of 5,000 men
-# are set by hand, so that the reward does not hang on how large a ruler H is.
+# alctest.13 (day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men
+# and its gold are set by hand, so that the reward does not hang on how large and rich a ruler H is.
 character_event = {
 	id = alctest.13
 	hide_window = yes
@@ -1735,6 +1735,7 @@ character_event = {
 			log = "alctest: [This.alc_months.GetValue] months, [This.alc_spent.GetValue] gold spent"
 			set_variable = { which = alc_months value = 6 }
 			set_variable = { which = alc_host_men value = 5000 }
+			event_target:alctest_h1 = { wealth = 500 }
 			event_target:alctest_h1 = {
 				any_war = {
 					limit = {
