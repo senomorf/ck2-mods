@@ -29,6 +29,7 @@ character_event = {
 	immediate = {
 		set_global_flag = fleet_loan_started
 		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events start the cases
+		add_trait = immortal # nor illness (vanilla/events/rip_eternal_life_events.txt)
 		save_event_target_as = fleet_loan_starter
 		character_event = { id = fleet_loan.10 days = 2 }
 		character_event = { id = fleet_loan.20 days = 3 }

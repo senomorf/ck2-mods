@@ -32,6 +32,7 @@ character_event = {
 	immediate = {
 		set_global_flag = debt_war_started
 		set_character_flag = ck2test_ruler # no other test may end this ruler, whose events start the cases
+		add_trait = immortal # nor illness (vanilla/events/rip_eternal_life_events.txt)
 		character_event = { id = debt_war.10 days = 4 }
 		character_event = { id = debt_war.20 days = 5 }
 		character_event = { id = debt_war.40 days = 60 }
