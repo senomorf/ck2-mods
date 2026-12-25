@@ -62,26 +62,12 @@ def _():
 
 @t.event(
     19,
-    "ROOT = L, who leads the war of case 1. S, at peace, has what the case needs, and joins the war. When nobody\n"
-    "in L's diplomatic range can (a war in Yugra), the case starts again with other rulers, twice at most.",
+    "ROOT = L, who leads the war of case 1. S, at peace, has what the case needs, and joins the war.",
 )
 def _():
     t.w(f"{t.target('l')} = {{ save_event_target_as = {N}_h }}")
     t.join("s", t.MEN + "\n\t\twealth = 100")
-    t.w(f"""if = {{
-	limit = {{
-		NOT = {{ has_global_flag = {N}_no_sender_2 }}
-		NOT = {{ {t.at('s', t.side('s', 'l'))} }}
-	}}
-	log = "{N}: case 1: nobody in reach of [{N}_l.GetBestName] ([{N}_l.GetID]) can send men, so the case starts again"
-	if = {{
-		limit = {{ has_global_flag = {N}_no_sender }}
-		set_global_flag = {N}_no_sender_2
-	}}
-	set_global_flag = {N}_no_sender
-	character_event = {{ id = {N}.10 days = 1 }}
-}}""")
-    t.nested("else = {", lambda: t.begin(1))
+    t.begin(1)
 
 
 @t.event(11, "ROOT = S. Half its levy, under H's command, and 100 gold.")
@@ -243,10 +229,7 @@ random_independent_ruler = {{
 def _():
     t.w(f"{t.target('l')} = {{ save_event_target_as = {N}_s }}")
     t.join("h", "\t\trealm_levies = 500")
-    t.w(
-        f"""log = "{N}: case 2: [{N}_s.GetBestName] ([{N}_s.GetID]) sends men to [{N}_h.GetBestName] ([{N}_h.GetID]) in its own war on [{N}_e.GetBestName] ([{N}_e.GetID])"
-{t.at('s', f'character_event = {{ id = {N}.21 }}')}"""
-    )
+    t.begin(2, "h")
 
 
 @t.event(

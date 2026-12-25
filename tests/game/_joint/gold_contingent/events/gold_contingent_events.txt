@@ -122,8 +122,7 @@ character_event = {
 	}
 }
 
-# ROOT = L, who leads the war of case 1. S, at peace, has what the case needs, and joins the war. When nobody
-# in L's diplomatic range can (a war in Yugra), the case starts again with other rulers, twice at most.
+# ROOT = L, who leads the war of case 1. S, at peace, has what the case needs, and joins the war.
 character_event = {
 	id = gold_contingent.19
 	hide_window = yes
@@ -193,21 +192,22 @@ character_event = {
 		}
 		if = {
 			limit = {
-				NOT = { has_global_flag = gold_contingent_no_sender_2 }
-				NOT = { event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_l } } } }
+				event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_l } } }
 			}
-			log = "gold_contingent: case 1: nobody in reach of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) can send men, so the case starts again"
-			if = {
-				limit = { has_global_flag = gold_contingent_no_sender }
-				set_global_flag = gold_contingent_no_sender_2
-			}
-			set_global_flag = gold_contingent_no_sender
-			character_event = { id = gold_contingent.10 days = 1 }
-		}
-		else = {
 			log = "gold_contingent: case 1: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) sends men to [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) in the war of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) on [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID])"
 			event_target:gold_contingent_s = { character_event = { id = gold_contingent.11 } }
 		}
+		else_if = {
+			limit = { NOT = { has_global_flag = gold_contingent_nobody_1_2 } }
+			log = "gold_contingent: case 1: nobody else in reach of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) can take part, so the case starts again"
+			if = {
+				limit = { has_global_flag = gold_contingent_nobody_1 }
+				set_global_flag = gold_contingent_nobody_1_2
+			}
+			set_global_flag = gold_contingent_nobody_1
+			character_event = { id = gold_contingent.10 days = 1 }
+		}
+		else = { log = "gold_contingent: case 1: given up, nobody in reach three times" }
 	}
 }
 
@@ -505,8 +505,24 @@ character_event = {
 				join_attacker_wars = event_target:gold_contingent_l
 			}
 		}
-		log = "gold_contingent: case 2: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) sends men to [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) in its own war on [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID])"
-		event_target:gold_contingent_s = { character_event = { id = gold_contingent.21 } }
+		if = {
+			limit = {
+				event_target:gold_contingent_h = { any_war = { any_attacker = { character = event_target:gold_contingent_h } any_attacker = { character = event_target:gold_contingent_l } } }
+			}
+			log = "gold_contingent: case 2: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) sends men to [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) in the war of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) on [gold_contingent_e.GetBestName] ([gold_contingent_e.GetID])"
+			event_target:gold_contingent_s = { character_event = { id = gold_contingent.21 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = gold_contingent_nobody_2_2 } }
+			log = "gold_contingent: case 2: nobody else in reach of [gold_contingent_l.GetBestName] ([gold_contingent_l.GetID]) can take part, so the case starts again"
+			if = {
+				limit = { has_global_flag = gold_contingent_nobody_2 }
+				set_global_flag = gold_contingent_nobody_2_2
+			}
+			set_global_flag = gold_contingent_nobody_2
+			character_event = { id = gold_contingent.20 days = 1 }
+		}
+		else = { log = "gold_contingent: case 2: given up, nobody in reach three times" }
 	}
 }
 

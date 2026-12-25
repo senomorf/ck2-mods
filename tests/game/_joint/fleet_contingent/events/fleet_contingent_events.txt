@@ -198,8 +198,24 @@ character_event = {
 				join_attacker_wars = event_target:fleet_contingent_l
 			}
 		}
-		log = "fleet_contingent: case 1: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
-		event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.11 } }
+		if = {
+			limit = {
+				event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } }
+			}
+			log = "fleet_contingent: case 1: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
+			event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.11 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_nobody_1_2 } }
+			log = "fleet_contingent: case 1: nobody else in reach of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) can take part, so the case starts again"
+			if = {
+				limit = { has_global_flag = fleet_contingent_nobody_1 }
+				set_global_flag = fleet_contingent_nobody_1_2
+			}
+			set_global_flag = fleet_contingent_nobody_1
+			character_event = { id = fleet_contingent.10 days = 1 }
+		}
+		else = { log = "fleet_contingent: case 1: given up, nobody in reach three times" }
 	}
 }
 
@@ -490,8 +506,25 @@ character_event = {
 				join_attacker_wars = event_target:fleet_contingent_l
 			}
 		}
-		log = "fleet_contingent: case 2: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
-		event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.21 } }
+		if = {
+			limit = {
+				event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } }
+				event_target:fleet_contingent_h = { any_war = { any_attacker = { character = event_target:fleet_contingent_h } any_attacker = { character = event_target:fleet_contingent_l } } }
+			}
+			log = "fleet_contingent: case 2: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
+			event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.21 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_nobody_2_2 } }
+			log = "fleet_contingent: case 2: nobody else in reach of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) can take part, so the case starts again"
+			if = {
+				limit = { has_global_flag = fleet_contingent_nobody_2 }
+				set_global_flag = fleet_contingent_nobody_2_2
+			}
+			set_global_flag = fleet_contingent_nobody_2
+			character_event = { id = fleet_contingent.20 days = 1 }
+		}
+		else = { log = "fleet_contingent: case 2: given up, nobody in reach three times" }
 	}
 }
 
@@ -736,8 +769,24 @@ character_event = {
 				join_attacker_wars = event_target:fleet_contingent_l
 			}
 		}
-		log = "fleet_contingent: case 3: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
-		event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.31 } }
+		if = {
+			limit = {
+				event_target:fleet_contingent_s = { any_war = { any_attacker = { character = event_target:fleet_contingent_s } any_attacker = { character = event_target:fleet_contingent_l } } }
+			}
+			log = "fleet_contingent: case 3: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) sends men to [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID]) in the war of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) on [fleet_contingent_e.GetBestName] ([fleet_contingent_e.GetID])"
+			event_target:fleet_contingent_s = { character_event = { id = fleet_contingent.31 } }
+		}
+		else_if = {
+			limit = { NOT = { has_global_flag = fleet_contingent_nobody_3_2 } }
+			log = "fleet_contingent: case 3: nobody else in reach of [fleet_contingent_l.GetBestName] ([fleet_contingent_l.GetID]) can take part, so the case starts again"
+			if = {
+				limit = { has_global_flag = fleet_contingent_nobody_3 }
+				set_global_flag = fleet_contingent_nobody_3_2
+			}
+			set_global_flag = fleet_contingent_nobody_3
+			character_event = { id = fleet_contingent.30 days = 1 }
+		}
+		else = { log = "fleet_contingent: case 3: given up, nobody in reach three times" }
 	}
 }
 

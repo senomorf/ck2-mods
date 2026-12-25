@@ -144,7 +144,7 @@ def _():
 def _():
     t.join("s", t.MEN)
     t.join("h", SHIPS)
-    t.begin(2)
+    t.begin(2, "s", "h")
 
 
 @t.event(21, "ROOT = S. A quarter of its levy, under its own banner, and H's 50 galleys.")

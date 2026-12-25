@@ -293,13 +293,29 @@ if = {{
                 f"if = {{\n\tlimit = {{ NOT = {{ {self.at(who, self.side(who, 'l'))} }} }}", lambda: self.w(pick)
             )
 
-    def begin(self, case: int) -> None:
-        """Every ruler is there: event <case>1 follows, in the scope of S."""
+    def begin(self, case: int, *joined: str) -> None:
+        """Event <case>1 follows, in the scope of S, once the rulers who had to join (S, unless named) fight on L's
+        side. When nobody in L's diplomatic range could (a war in Yugra), the case starts again with other rulers,
+        twice at most; after that its checks report nothing, and the harness says so."""
         n = self.name
-        self.w(
-            f"""log = "{n}: case {case}: [{n}_s.GetBestName] ([{n}_s.GetID]) sends men to [{n}_h.GetBestName] ([{n}_h.GetID]) in the war of [{n}_l.GetBestName] ([{n}_l.GetID]) on [{n}_e.GetBestName] ([{n}_e.GetID])"
-{self.target('s')} = {{ character_event = {{ id = {n}.{case}1 }} }}"""
-        )
+        self.w(f"""if = {{
+	limit = {{
+		{(chr(10) + chr(9) * 2).join(self.at(who, self.side(who, 'l')) for who in joined or ('s',))}
+	}}
+	log = "{n}: case {case}: [{n}_s.GetBestName] ([{n}_s.GetID]) sends men to [{n}_h.GetBestName] ([{n}_h.GetID]) in the war of [{n}_l.GetBestName] ([{n}_l.GetID]) on [{n}_e.GetBestName] ([{n}_e.GetID])"
+	{self.target('s')} = {{ character_event = {{ id = {n}.{case}1 }} }}
+}}
+else_if = {{
+	limit = {{ NOT = {{ has_global_flag = {n}_nobody_{case}_2 }} }}
+	log = "{n}: case {case}: nobody else in reach of [{n}_l.GetBestName] ([{n}_l.GetID]) can take part, so the case starts again"
+	if = {{
+		limit = {{ has_global_flag = {n}_nobody_{case} }}
+		set_global_flag = {n}_nobody_{case}_2
+	}}
+	set_global_flag = {n}_nobody_{case}
+	character_event = {{ id = {n}.{case}0 days = 1 }}
+}}
+else = {{ log = "{n}: case {case}: given up, nobody in reach three times" }}""")
 
     def send(self, answer: str) -> None:
         """S offers H men as the decision does. answer: a, a quarter of the levy under S's banner; b, half of it
