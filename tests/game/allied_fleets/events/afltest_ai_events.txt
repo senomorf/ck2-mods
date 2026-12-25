@@ -130,6 +130,19 @@ character_event = {
 		if = { limit = { NOT = { e_byzantium = { holder_scope = { afl_ai_near_trigger = yes } } } } log = "CK2TEST fail Constantinople is near enough to hire from for Hungary" }
 		if = { limit = { event_target:afltest_ai_india = { NOT = { afl_ai_near_trigger = yes } } } log = "CK2TEST pass India is too far to hire from for Hungary" }
 		if = { limit = { NOT = { event_target:afltest_ai_india = { NOT = { afl_ai_near_trigger = yes } } } } log = "CK2TEST fail India is too far to hire from for Hungary: [afltest_ai_india.GetBestName] ([afltest_ai_india.GetID]) is near, or none was found" }
+		# and just inside and just outside the limit, so that no other number passes
+		random_playable_ruler = {
+			limit = { is_landed = yes capital_scope = { distance = { where = event_target:afl_home distance < 790 } NOT = { distance = { where = event_target:afl_home distance < 700 } } } }
+			save_event_target_as = afltest_ai_inside
+		}
+		random_playable_ruler = {
+			limit = { is_landed = yes capital_scope = { distance = { where = event_target:afl_home distance < 900 } NOT = { distance = { where = event_target:afl_home distance < 810 } } } }
+			save_event_target_as = afltest_ai_outside
+		}
+		if = { limit = { event_target:afltest_ai_inside = { afl_ai_near_trigger = yes } } log = "CK2TEST pass a lender 700 to 790 away is near enough to hire from" }
+		if = { limit = { NOT = { event_target:afltest_ai_inside = { afl_ai_near_trigger = yes } } } log = "CK2TEST fail a lender 700 to 790 away is near enough to hire from: [afltest_ai_inside.GetBestName] ([afltest_ai_inside.GetID]) is not, or none was found" }
+		if = { limit = { event_target:afltest_ai_outside = { NOT = { afl_ai_near_trigger = yes } } } log = "CK2TEST pass a lender 810 to 900 away is too far to hire from" }
+		if = { limit = { NOT = { event_target:afltest_ai_outside = { NOT = { afl_ai_near_trigger = yes } } } } log = "CK2TEST fail a lender 810 to 900 away is too far to hire from: [afltest_ai_outside.GetBestName] ([afltest_ai_outside.GetID]) is near, or none was found" }
 		# the pairs the README gives: Salerno (336) to Gotland (301) is about 600 and Valencia (171) to
 		# Sanaa (860) about 1350, so the limit keeps the first and stops the second
 		if = { limit = { 301 = { distance = { where = 336 distance < 700 } NOT = { distance = { where = 336 distance < 500 } } } } log = "CK2TEST pass Gotland is 500 to 700 from Salerno" }
