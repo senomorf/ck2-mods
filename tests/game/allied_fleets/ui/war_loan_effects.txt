@@ -1,0 +1,31 @@
+# Setup and checks for the war_loan UI test (war_loan.txt), run by the console's `run`. First run (in
+# observe mode): King Svend II of Denmark (101515) becomes the ally of King Harald IV of Norway
+# (102531), who attacks England, and thinks so well of him that he lends (score 20 or more); Harald
+# gets 300 gold. Every later run says what the loan has left on the two.
+if = {
+	limit = { NOT = { has_global_flag = uit_war_loan_started } }
+	set_global_flag = uit_war_loan_started
+	log = "uitest: start"
+	random_independent_ruler = {
+		limit = { character = 102531 war = yes }
+		save_event_target_as = uit_requester
+		wealth = 300
+		random_independent_ruler = {
+			limit = { character = 101515 }
+			add_alliance = { who = event_target:uit_requester years = 10 }
+			opinion = { modifier = opinion_friend who = event_target:uit_requester years = 10 }
+			log = "uitest: ready"
+		}
+	}
+}
+else = {
+	# Run by the player, the file's scope is Harald (docs/ck2-notes.md).
+	if = { limit = { NOT = { character = 102531 } } log = "uitest: the console's scope is not Harald" }
+	if = { limit = { character = 102531 has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } log = "uitest: the borrower has the lent fleet: yes" }
+	if = { limit = { character = 102531 NAND = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } } log = "uitest: the borrower has the lent fleet: no" }
+	random_playable_ruler = {
+		limit = { character = 101515 }
+		if = { limit = { has_character_flag = afl_lending any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } log = "uitest: the lender's holdings have Ships away: yes" }
+		if = { limit = { NAND = { has_character_flag = afl_lending any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } log = "uitest: the lender's holdings have Ships away: no" }
+	}
+}

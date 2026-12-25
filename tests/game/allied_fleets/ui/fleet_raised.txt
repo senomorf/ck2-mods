@@ -1,0 +1,92 @@
+# UI test (v0.2.2, #60): a ruler with a fleet at sea can neither lend nor found a galley company, and
+# can again once the fleet is home. King Svend II of Denmark raises his own ships from the Military
+# screen (F6, the ships tab, Raise Personal Fleet), as a player would, so this also shows that a
+# script sees a fleet raised that way; he sends them home and raises them again. After each click the
+# effects file, run again, logs what the mod's own conditions say. Then Found a Galley Company, in his
+# decisions list, and Hire Ships, which King Harold II of England opens in Svend's diplomacy menu, are
+# greyed: their tooltips show the requirement (screenshots). Harold comes last: his menu stays open
+# when the player becomes someone else, and covered the ships tab in the joint run 51681027873. It
+# starts from vanilla's first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui allied_fleets fleet_raised
+launch -startgame -start_save=%SAVE%
+effects fleet_raised_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (twice, 2026-11-15)
+focus
+key grave              # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+until 5 uitest: 1: Svend has a fleet raised: no
+until 5 uitest: 1: Svend may lend: yes
+type play 101515       # play Svend
+key Return
+wait 3
+key grave
+wait 4
+key F6                 # Military
+wait 4
+click 430 160          # the ships tab
+wait 3
+shot ships
+move 355 212           # its Raise button for his own ships
+seetext 10 Raise Personal Fleet
+shot raise
+click 355 212
+wait 4
+shot raised
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+until 10 uitest: 2: Svend has a fleet raised: yes
+until 5 uitest: 2: Svend may lend: no
+until 5 uitest: 2: Svend may found a company: no
+key grave
+wait 3
+move 391 212           # the Dismiss button for his own ships
+seetext 10 Dismiss Personal Fleet
+click 391 212
+wait 4
+shot home
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+until 10 uitest: 3: Svend has a fleet raised: no
+until 5 uitest: 3: Svend may lend: yes
+until 5 uitest: 3: Svend may found a company: yes
+key grave
+wait 3
+click 355 212          # raise them again
+wait 4
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+until 10 uitest: 4: Svend has a fleet raised: yes
+until 5 uitest: 4: Svend may lend: no
+key grave
+wait 3
+key F7                 # Intrigue: the decisions list
+wait 4
+scrolltext 60 250 200 Found a Galley Company   # below the fold when the other mods add decisions
+movetext 5 @470 Found a Galley Company   # its button, at the row's right end; its tooltip
+wait 3
+shot decisions
+key grave
+wait 3
+type play 122          # play Harold
+key Return
+wait 3
+type hello 101515      # open Svend's character screen
+key Return
+wait 3
+key grave
+wait 5
+rclick 150 190         # Svend's portrait: the diplomacy menu
+movetext 15 Hire Ships      # greyed; its tooltip lists the requirements
+wait 3
+shot greyed

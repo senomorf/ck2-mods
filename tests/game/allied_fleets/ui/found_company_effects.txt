@@ -1,14 +1,52 @@
-# Setup for the found_company UI test (found_company.txt), run by the console's `run`. The ids are
-# characters of the 1066 start: King Svend II of Denmark (101515), whose own ports spare about 58
-# galleys (hire_ships.txt), founds the company; King Harold II of England (122) gets 100 gold to
-# hire it. If either is missing, the "ready" line the steps wait for never comes.
-# Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth (afltest_events.txt).
-log = "uitest: start"
-random_independent_ruler = {
-	limit = { character = 122 }
-	wealth = 100
+# Setup and pay log for the found_company UI test (found_company.txt), run by the console's `run`. The
+# ids are characters of the 1066 start: King Svend II of Denmark (101515), whose own ports spare about
+# 58 galleys (hire_ships.txt), founds the company; King Harold II of England (122) gets 300 gold to
+# hire it and to pay it for six weeks. If either is missing, the "ready" line the steps wait for never
+# comes. Every later run, with Harold played, logs the gold and monthly income of the two and of the
+# company's captain, and says when the company has been hired for 45 days.
+# Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth (afltest_events.txt),
+# export_to_variable with wealth and monthly_income (vanilla/events/HFP_crusade_events.txt),
+# any_mercenary_band and band_creator (common/scripted_effects/afl_effects.txt).
+if = {
+	limit = { NOT = { has_global_flag = uit_company_started } }
+	set_global_flag = uit_company_started
+	log = "uitest: start"
 	random_independent_ruler = {
-		limit = { character = 101515 afl_can_found_trigger = yes }
-		log = "uitest: ready: [This.GetBestName] ([This.GetID]) may found a company; Harold has 100 gold more"
+		limit = { character = 122 }
+		wealth = 300
+		random_independent_ruler = {
+			limit = { character = 101515 afl_can_found_trigger = yes }
+			log = "uitest: ready: [This.GetBestName] ([This.GetID]) may found a company; Harold has 300 gold more"
+		}
+	}
+}
+else = {
+	# Run by the player, the file's scope is Harold (docs/ck2-notes.md).
+	if = { limit = { NOT = { character = 122 } } log = "uitest: the console's scope is not Harold" }
+	export_to_variable = { which = uit_w value = wealth }
+	export_to_variable = { which = uit_i value = monthly_income }
+	log = "uitest: pay: hirer [This.GetID] gold [This.uit_w.GetValue] income [This.uit_i.GetValue]"
+	random_playable_ruler = {
+		limit = { character = 101515 }
+		export_to_variable = { which = uit_w value = wealth }
+		export_to_variable = { which = uit_i value = monthly_income }
+		log = "uitest: pay: founder [This.GetID] gold [This.uit_w.GetValue] income [This.uit_i.GetValue]"
+	}
+	any_mercenary_band = {
+		limit = { afl_company_trigger = yes band_creator = { character = 101515 } }
+		if = { limit = { has_raised_standing_troops = yes } log = "uitest: pay: the company is hired" }
+		holder_scope = {
+			export_to_variable = { which = uit_w value = wealth }
+			export_to_variable = { which = uit_i value = monthly_income }
+			log = "uitest: pay: captain [This.GetID] gold [This.uit_w.GetValue] income [This.uit_i.GetValue]"
+		}
+	}
+	if = {
+		limit = { NOT = { has_character_flag = uit_hired } }
+		set_character_flag = uit_hired
+	}
+	if = {
+		limit = { had_character_flag = { flag = uit_hired days = 45 } }
+		log = "uitest: pay: 45 days"
 	}
 }

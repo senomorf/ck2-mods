@@ -7,12 +7,12 @@ absent afl_request_pending                          # every request was answered
 absent afl_request_incoming                         # and every lender is free of it
 absent afl_ai_asked                                 # v0.2: no player in observe mode, so no AI request marks one asked
 count character/*/dmn/navy/sub_unit[earmark=afl_war_loan] >= 1   # afltest.13's late loans reach the save
-every character/*/dmn/navy/sub_unit[earmark=afl_war_loan]/troops/ga == 50   # each lent fleet is the 50 galleys asked for
+count character/*/dmn/navy/sub_unit[earmark=afl_war_loan]/troops[ga=50.000] >= 1   # with the 50 galleys asked for; another loan's fleet that waits to go home may be larger
 count character/*/dmn/navy/sub_unit[earmark=afl_war_loan]/maintenance_multiplier == 0  # spawned at the usual wages: a multiplier of 1 writes no line (docs/ck2-notes.md)
 absent afl_offer_out                                # every charter offer was answered
 absent afl_offer_in
 count character/*/dmn/navy/sub_unit[earmark=afl_charter] >= 1   # afltest.38's late charter reaches the save
-every character/*/dmn/navy/sub_unit[earmark=afl_charter]/troops/ga == 50   # each chartered fleet is the 50 galleys asked for
+count character/*/dmn/navy/sub_unit[earmark=afl_charter]/troops[ga=50.000] >= 1   # with the 50 galleys asked for; an AI ruler's own charter may be larger
 count character/*/dmn/navy/sub_unit[earmark=afl_charter]/maintenance_multiplier == 0  # at the usual wages
 count title/*[mercenary=yes]/flags/afl_company >= 1   # afltest.69's late galley company reaches the save
 count title/*[mercenary=yes]/mercenary_type[galleys=50.000] >= 1   # with the 50 galleys chosen

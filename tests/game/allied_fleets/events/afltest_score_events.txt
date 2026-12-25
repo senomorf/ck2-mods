@@ -20,15 +20,18 @@ character_event = {
 	immediate = {
 		random_independent_ruler = {
 			limit = {
+				afltest_free_ruler_trigger = yes
 				is_landed = yes
 				wealth = 0
 				war = no
 				NOT = { has_pledged_crusade_participation = yes }
-				any_independent_ruler = { afltest_score_blank_lender_trigger = yes }
+				any_independent_ruler = { afltest_free_ruler_trigger = yes afltest_score_blank_lender_trigger = yes }
 			}
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afltest_sb
 			random_independent_ruler = {
-				limit = { afltest_score_blank_lender_trigger = yes }
+				limit = { afltest_free_ruler_trigger = yes afltest_score_blank_lender_trigger = yes }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afltest_sl
 			}
 		}

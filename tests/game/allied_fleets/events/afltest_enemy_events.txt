@@ -18,10 +18,12 @@ character_event = {
 		clear_event_target = afl_lender
 		clear_event_target = afl_port
 		random_independent_ruler = {
-			limit = { afltest_enemy_borrower_trigger = yes any_independent_ruler = { afltest_enemy_lender_trigger = yes } }
+			limit = { afltest_free_ruler_trigger = yes afltest_enemy_borrower_trigger = yes any_independent_ruler = { afltest_free_ruler_trigger = yes afltest_enemy_lender_trigger = yes } }
+			afltest_take_ruler_effect = yes
 			save_event_target_as = afl_borrower
 			random_independent_ruler = {
-				limit = { afltest_enemy_lender_trigger = yes }
+				limit = { afltest_free_ruler_trigger = yes afltest_enemy_lender_trigger = yes }
+				afltest_take_ruler_effect = yes
 				save_event_target_as = afl_lender
 				save_event_target_as = afltest_el
 				capital_scope = { save_event_target_as = afltest_elcap }

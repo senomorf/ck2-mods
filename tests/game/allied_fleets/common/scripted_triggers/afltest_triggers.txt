@@ -147,3 +147,71 @@ afltest_ai_need_right_trigger = {
 		}
 	}
 }
+
+# afltest_free_ruler_trigger: no other mod's test has taken this ruler. Every mod's tests set the flag
+# ck2test_ruler on the rulers they take and leave flagged ones alone (docs/test-pipeline.md): in a
+# game with all mods these tests once drowned a ruler that Rival Corsairs' tests were still watching
+# (CI run 51647984195). These tests take most rulers with ships several times a year, so their own
+# (afltest_ruler) stay free to them. Scope: a ruler.
+afltest_free_ruler_trigger = {
+	OR = {
+		NOT = { has_character_flag = ck2test_ruler }
+		has_character_flag = afltest_ruler
+	}
+}
+
+# afltest_idle_ruler_trigger: a ruler the AI tests may take in the year's second half: one the spring's
+# requests used will do (afl_test_requester, which stays on it for save_checks.txt), if it waits for no
+# check, has no contract and runs no test's chain. With every mod loaded few others were left: the
+# joint run 51692278671 found none in ten tries. Scope: the ruler.
+afltest_idle_ruler_trigger = {
+	afltest_free_ruler_trigger = yes
+	is_landed = yes
+	NOT = { has_character_flag = afl_test_awaiting_check }
+	NOT = { has_character_flag = afltest_chain }
+	NOT = { afl_in_contract_trigger = yes }
+}
+
+# afltest_war_side_trigger: a ruler afltest.9 may put into a war: grown up, at peace, in no contract,
+# not one of the big fleets (afltest.1), not tried yet. Scope: the ruler.
+afltest_war_side_trigger = {
+	afltest_free_ruler_trigger = yes
+	is_landed = yes
+	war = no
+	age = 16
+	NOT = { afl_in_contract_trigger = yes }
+	NOT = { has_character_flag = afl_test_requester }
+	NOT = { has_character_flag = afltest_big_fleet }
+	NOT = { has_character_flag = afltest_war_tried }
+}
+
+# afltest_ending_right_trigger: after a contract's end was tried (afltest_ending_check_effect).
+# Scope: the borrower; event_target:afl_lender = the lender.
+afltest_ending_right_trigger = {
+	OR = {
+		AND = {
+			NOT = { has_character_flag = afl_ending }
+			NOT = { has_character_flag = afl_borrowing }
+			event_target:afl_lender = { NOT = { has_character_flag = afl_lending } }
+		}
+		AND = {
+			has_character_flag = afl_ending
+			has_character_flag = afl_borrowing
+			event_target:afl_lender = {
+				has_character_flag = afl_lending
+				OR = {
+					NOT = { any_demesne_title = { afl_has_ships_trigger = yes } }
+					any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } }
+				}
+			}
+		}
+	}
+}
+
+# afltest_no_company_trigger: ROOT's galley company is gone, with its flag and Ships away. Scope: ROOT,
+# the founder.
+afltest_no_company_trigger = {
+	NOT = { any_mercenary_band = { afl_company_trigger = yes band_creator = { character = ROOT } } }
+	NOT = { has_character_flag = afl_company }
+	NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } }
+}
