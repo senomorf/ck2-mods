@@ -284,6 +284,11 @@ def end_war(case: int, how: str, side="attacker") -> None:
 }}""")
 
 
+def let_go(case: int, who="she") -> None:
+    """The case is over, and other tests may take its rulers."""
+    t.w("\n".join(f"{target(f'{x}{case}')} = {{ clr_character_flag = ck2test_ruler }}" for x in who))
+
+
 def send_400(ally: str, option: str) -> None:
     """S sends `ally` 400 men by the steps of alc_open_effect, without its question; a: under its own banner, b:
     under the ally's command."""
@@ -594,6 +599,7 @@ def _():
         "the ally is grateful for men it commanded",
         host(1, "has_opinion_modifier = { who = event_target:alctest_s1 modifier = alc_opinion_sent_men }"),
     )
+    let_go(1)
 
 
 # --- Case 2 ------------------------------------------------------------------------------------------
@@ -675,6 +681,7 @@ def _():
         "is_variable_equal = { which = alc_prize value = 0 } is_variable_equal = { which = alc_gold value = 0 }",
     )
     check("the sender's contingent is disbanded at peace", "NOT = { has_earmarked_regiments = alc_own }")
+    let_go(2)
 
 
 # --- Case 3 ------------------------------------------------------------------------------------------
@@ -715,6 +722,7 @@ def _():
         "a defeat brings no gold",
         "is_variable_equal = { which = alc_gold value = 0 } check_variable = { which = alc_prize value = 1 }",
     )
+    let_go(3)
 
 
 # --- Case 4 ------------------------------------------------------------------------------------------
@@ -809,6 +817,7 @@ def _():
         "men who did not disband are sent home later",
         "NOT = { has_earmarked_regiments = alc_own } NOT = { has_character_flag = alc_own_late } alc_free_to_send_trigger = yes",
     )
+    let_go(4)
 
 
 # --- Case 5 ------------------------------------------------------------------------------------------
@@ -854,6 +863,7 @@ def _():
         "men who turn back are in the levy again",
         "has_character_modifier = alc_men_return NOT = { alctest_men_away_trigger = yes }",
     )
+    let_go(5)
 
 
 # --- Case 6 ------------------------------------------------------------------------------------------
@@ -963,6 +973,8 @@ def _():
         "a contingent with nobody left is lost",
         result(4) + " NOT = { has_character_flag = alc_month } NOT = { has_character_modifier = alc_men_return }",
     )
+    let_go(6, "he")
+    t.w("clr_character_flag = ck2test_ruler")
 
 
 # --- Case 7 ------------------------------------------------------------------------------------------
@@ -1083,6 +1095,8 @@ def _():
         result(5)
         + " NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } NOT = { has_earmarked_regiments = alc_own }",
     )
+    let_go(7, "se")
+    t.w("event_target:alctest_h7b = { clr_character_flag = ck2test_ruler }")
 
 
 # --- Case 8 ------------------------------------------------------------------------------------------
@@ -1241,6 +1255,7 @@ multiply_variable = { which = alctest_low value = 0.5 }""")
         )
 
     guard("alc_levies_home_trigger = yes", body, RAISED)
+    t.w("clr_character_flag = ck2test_ruler")
 
 
 # --- Case 9 ------------------------------------------------------------------------------------------
@@ -1374,11 +1389,16 @@ PART = "any_war = { any_attacker = { character = ROOT } war_participation = { wh
 @event(92, "(every 30 days, ROOT = S of case 9): has S a part in the war by now?")
 def _():
     t.w("change_variable = { which = alctest_tries value = 1 }")
-    t.w(
-        "if = {\n\tlimit = { "
-        + PART
-        + ' }\n\texport_to_variable = { which = alctest_low value = realm_levies }\n\tlog = "alctest: case 9, S had [This.alctest_low.GetValue] men, event armies counted, and has a part in the war after [This.alctest_tries.GetValue] months"\n\tif = { limit = { has_raised_levies = THIS } log = "alctest: case 9, it has raised levies of its own too" }\n\tlog = "CK2TEST pass men under our own banner earn a part in the war"\n}'
-    )
+
+    def body():
+        t.w("""export_to_variable = { which = alctest_low value = realm_levies }
+log = "alctest: case 9, S had [This.alctest_low.GetValue] men, event armies counted, and has a part in the war after [This.alctest_tries.GetValue] months"
+if = { limit = { has_raised_levies = THIS } log = "alctest: case 9, it has raised levies of its own too" }
+log = "CK2TEST pass men under our own banner earn a part in the war\"""")
+        end_war(9, "whitepeace")
+        let_go(9, "he")  # S has no levies left
+
+    t.nested(f"if = {{\n\tlimit = {{ {PART} }}", body)
     t.w("""else_if = {
 	limit = {
 		has_character_flag = alc_month
@@ -1413,7 +1433,7 @@ def joined(n, names, body):
 def release(n):
     """The case is over: its war ends, and other tests may take its rulers."""
     end_war(n, "whitepeace")
-    t.w("\n".join(f"event_target:alctest_{x}{n} = {{ clr_character_flag = ck2test_ruler }}" for x in "she"))
+    let_go(n)
 
 
 @event(
