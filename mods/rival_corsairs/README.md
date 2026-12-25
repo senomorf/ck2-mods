@@ -68,7 +68,7 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | The end of a raid lifts its penalty | `ending the raid lifts its modifiers` | |
 | The penalty is 5% of coastal tax for one year (owner's figure) | Nothing yet | neither the 5% nor the year is checked |
 | No reason for war comes of it (owner, 2026-12-24) | Nothing yet | |
-| An idle ally may still leave after four years, as in vanilla (owner, 2026-12-24) | Nothing yet | no test war has lasted four years (ZE.9000) |
+| An idle ally may still leave after four years, as in vanilla (owner, 2026-12-24) | Nothing yet | no test war has lasted four years (ZE.9000). The letter was seen once, in 20 years of play: the war leader let it pass ([run 51771206778](https://github.com/senomorf/ck2-mods/actions/runs/51771206778)) |
 
 ## Caveats
 
