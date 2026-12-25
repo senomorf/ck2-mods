@@ -20,6 +20,9 @@ types the Steam login.
 3. The game asks Steam which DLC are installed, so CK2 is also installed in that Steam's library.
    Owning them isn't enough: before that install the game counted 0 of 16, though Steam said every
    DLC was owned (homelab#3274, 2026-12-05). Jobs still run the game from `/game`.
+4. The game runs in a session of its own (`setsid`). A game that uses Steam passes the signal that ends
+   it (SIGTERM) on to its whole process group. That used to hold the script and the runner's own
+   processes, so the first DLC runs lost their runner when a game ended (homelab#3274, 2026-12-25).
 
 **The login stays out of jobs.** A job gets the socket and one library file. Steam's own files,
 the saved login among them, are in a volume that no job mounts (homelab#3274).
@@ -42,9 +45,7 @@ a sign-in or a refresh, which the owner starts.
   so a run with a DLC missing can be stopped at once. Watch it on GitHub: the API gives a job's log only
   after the job has ended, and none for a job whose runner stopped (campaign run 51674997576).
 - **Only when asked.** Without the input `dlc` the workflows set `CK2_DLC=off`, and the run stays off
-  Steam on dunkirk too. The first two runs that used Steam (51674997576, 51682388760) lost their runner
-  in the middle, while a run without it played there to its end. The cause is not known yet
-  (homelab#3274).
+  Steam on dunkirk too, so an ordinary run plays the same game on either runner.
 - **DLC expected.** With Steam, `tools/campaign.sh` sets `CK2_EXPECT_DLC=all` unless it is already
   set (to a comma-separated list of those names), and the report fails when one is off or the probe
   never reported. Without Steam nothing is expected, and `DLC active: 0 of 16` passes.

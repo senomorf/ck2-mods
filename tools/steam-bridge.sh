@@ -14,20 +14,23 @@
 # the port to the job's socket.
 #
 # CK2_DLC=off keeps a run off Steam on that runner too. The workflows set it unless a run asks for the DLC
-# (input dlc): both runs that used this bridge by 2026-12-25 lost their runner in the middle, while a run
-# without it played on (docs/dlc-testing.md).
+# (input dlc), so an ordinary run plays the same game on either runner (docs/dlc-testing.md).
 #
 #   steam_start NAME    set $steam to on or off, and $in_net to the command that runs the game in its
 #                       own network namespace, with Steam's port when on. Returns 1, with a
 #                       message that starts with NAME, when the runner should have Steam and it
 #                       can't be used; the game can then still run without it.
+#                       setsid, since a game that uses Steam passes the SIGTERM that ends it on to
+#                       its whole process group: without a session of its own, that was the script
+#                       and the runner itself (senomorf/homelab#3274, 2026-12-25). It keeps the
+#                       process id, as long as $in_net is not started as a group's leader.
 #   steam-bridge.sh inside SOCKET COMMAND...    what $in_net runs in there: not for use by hand
 
 steam_port=57343
 
 steam_start() {
   local ipc=${CK2_STEAM_IPC:-} t sock=$HOME/.steam/ck2-bridge.sock
-  steam=off in_net=(unshare -rn)
+  steam=off in_net=(setsid unshare -rn)
   [ -n "$ipc" ] && [ "${CK2_DLC:-on}" != off ] || return 0
   if [ ! -S "$ipc/steam.sock" ] || [ ! -f "$ipc/steamclient.so" ]; then
     echo "$1: this runner's Steam is not running: no steam.sock or steamclient.so in $ipc" >&2
@@ -43,7 +46,7 @@ steam_start() {
   for _ in $(seq 50); do [ ! -S "$sock" ] || break; sleep 0.1; done
   [ -S "$sock" ] || { echo "$1: the bridge to this runner's Steam did not start" >&2; return 1; }
   # shellcheck disable=SC2034 # read by the scripts that source this
-  steam=on in_net=(unshare -rn bash "$(dirname "${BASH_SOURCE[0]}")/steam-bridge.sh" inside "$sock")
+  steam=on in_net=(setsid unshare -rn bash "$(dirname "${BASH_SOURCE[0]}")/steam-bridge.sh" inside "$sock")
 }
 
 # steam_inside SOCKET COMMAND...: bring up this namespace's loopback, put Steam's port on it, then
