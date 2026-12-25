@@ -179,6 +179,11 @@ tests were still watching (campaign run 51647984195). So a test that takes a rul
 flag `ck2test_ruler` on it, and only takes rulers without that flag. A test that changes a ruler's faith,
 land or wars puts it back, and logs the ruler's name, so a failure elsewhere can be traced to it.
 
+Free rulers are scarce: with eight mods and six joint tests in one game, several tests found no
+independent ruler at war or with ships left (campaign run 51692278671). So a test clears the flag when it
+is done with a ruler, takes a vassal where any ruler will do, and starts a war of its own when it needs
+one and finds none.
+
 **Joint tests** cover what two or more mods do to each other on purpose, such as a loan and a ship
 charter between the same two rulers (the list is in #97). Each is a folder `tests/game/_joint/<case>/`,
 laid out like a mod's tests (`events/`, `common/`, `log_checks.txt`, `save_checks.txt`), plus a `mods.txt`
