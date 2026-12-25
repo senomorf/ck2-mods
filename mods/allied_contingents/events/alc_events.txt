@@ -262,6 +262,20 @@ character_event = {
 	immediate = { alc_take_over_effect = yes }
 }
 
+# alc.37: an ally who commands a contingent died. ROOT = the dying ally.
+character_event = {
+	id = alc.37
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_character_flag = alc_hosting
+		current_heir = { is_alive = yes }
+	}
+
+	immediate = { alc_ally_dies_effect = yes }
+}
+
 # alc.40: the monthly check, from the departure to the end. ROOT = the sender.
 character_event = {
 	id = alc.40

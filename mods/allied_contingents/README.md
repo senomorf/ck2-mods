@@ -81,7 +81,7 @@ With `-debugscripts`, each step writes a line starting `alc:` to `logs/game.log`
 ## Files
 
 - `decisions/alc_decisions.txt`: `alc_send` (in the ally's diplomacy menu) and `alc_recall`.
-- `events/alc_events.txt`: alc.10 (how many), alc.11 (whose command), alc.20 (the ally's answer), alc.21 and alc.22 (accepted, refused), alc.31 and alc.32 (arrived), alc.35 and alc.36 (a sender's death), alc.40 (the monthly check), alc.41 to alc.43 (the end), alc.44 (men who did not disband at once), alc.50 to alc.52 (a war ended), alc.53 (a war began).
+- `events/alc_events.txt`: alc.10 (how many), alc.11 (whose command), alc.20 (the ally's answer), alc.21 and alc.22 (accepted, refused), alc.31 and alc.32 (arrived), alc.35 and alc.36 (a sender's death), alc.37 (an ally's death), alc.40 (the monthly check), alc.41 to alc.43 (the end), alc.44 (men who did not disband at once), alc.50 to alc.52 (a war ended), alc.53 (a war began).
 - `common/scripted_triggers/alc_triggers.txt`, `common/scripted_effects/alc_effects.txt`: the conditions and steps, shared with the tests. The file headers list every flag and variable.
 - `common/event_modifiers/alc_modifiers.txt`: men away, men coming home.
 - `common/opinion_modifiers/alc_opinion_modifiers.txt`, `common/on_actions/alc_on_actions.txt`.
