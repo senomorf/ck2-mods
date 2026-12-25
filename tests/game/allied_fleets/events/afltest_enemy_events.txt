@@ -83,15 +83,35 @@ character_event = {
 	}
 }
 
-# afltest.118: ROOT = the borrower, after the monthly check.
+# afltest.118: ROOT = the borrower, three days after the monthly check. The charter is over, unless the
+# borrower has men aboard: then the fleet can't disband, and the mod marks the contract as ending
+# (afl_ending) and tries again every five days (afl.25), so the test looks again as often, for six
+# months. A charter that nobody has marked by the first look fails at once: it may still end for
+# another reason, such as unpaid wages. In run 51762631855 it was over 17 days after the first look.
 character_event = {
 	id = afltest.118
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { NOT = { has_character_flag = afl_borrowing } NOT = { has_character_flag = afl_charter } NOT = { has_earmarked_regiments = afl_charter } event_target:afltest_el = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } log = "CK2TEST pass a charter ends when its borrower and lender go to war" }
-		if = { limit = { NAND = { NOT = { has_character_flag = afl_borrowing } NOT = { has_character_flag = afl_charter } NOT = { has_earmarked_regiments = afl_charter } event_target:afltest_el = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } } } } log = "CK2TEST fail a charter ends when its borrower and lender go to war: a flag, the fleet or Ships away is still there on [Root.GetBestName] ([Root.GetID]) or [afltest_el.GetBestName] ([afltest_el.GetID])" }
+		change_variable = { which = afltest_looks value = 1 }
+		if = {
+			limit = {
+				NOT = { has_character_flag = afl_borrowing }
+				NOT = { has_character_flag = afl_charter }
+				NOT = { has_earmarked_regiments = afl_charter }
+				event_target:afltest_el = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } }
+			}
+			log = "CK2TEST pass a charter ends when its borrower and lender go to war"
+		}
+		else_if = {
+			limit = { has_earmarked_regiments = afl_charter has_character_flag = afl_ending NOT = { check_variable = { which = afltest_looks value = 37 } } }
+			log = "afltest: charter between enemies: [Root.GetBestName] ([Root.GetID]) still has the fleet, look [Root.afltest_looks.GetValue]"
+			character_event = { id = afltest.118 days = 5 }
+		}
+		else = {
+			log = "CK2TEST fail a charter ends when its borrower and lender go to war: a flag, the fleet or Ships away is still there on [Root.GetBestName] ([Root.GetID]) or [afltest_el.GetBestName] ([afltest_el.GetID]), look [Root.afltest_looks.GetValue]"
+		}
 	}
 }
 
