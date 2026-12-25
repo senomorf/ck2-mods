@@ -17,7 +17,8 @@ namespace = alctest
 # - 5: every way to say no, then a contingent whose war ends while it marches.
 # - 6: S leads the war and dies, and the heir takes over; then nothing is left of the men. (The heir
 #   of a ruler who only joined a war is not in it any more, docs/ck2-notes.md.)
-# - 7: H dies, its heir takes over; then the two no longer share a war.
+# - 7: H dies, its heir takes over; then the two no longer share a war. S sends the heir men again, and goes
+#   to war with it.
 # - 8: a quarter of the levy under S's own banner, in the field when the year ends, so that the save the run
 #   leaves holds a contingent (save_checks.txt).
 # - 9: 2,000 men under S's own banner, the only army of S (two rulers try), whose realm has lost all its levies before:
@@ -2043,8 +2044,8 @@ character_event = {
 	}
 }
 
-# alctest.73 (day 7, ROOT = S of case 7): the heir commands the men. Then the contract is put on H's
-# enemy, who is on the other side of the war, so the monthly check ends it.
+# alctest.73 (day 7, ROOT = S of case 7): the heir commands the men. Then the contract is put on a
+# ruler at peace, so the monthly check finds no war in common.
 character_event = {
 	id = alctest.73
 	hide_window = yes
@@ -2057,9 +2058,23 @@ character_event = {
 			alc_month_effect = yes
 			if = { limit = { has_character_flag = alc_month event_target:alctest_h7b = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } } log = "CK2TEST pass the ally's heir takes the contingent over" }
 			if = { limit = { NAND = { has_character_flag = alc_month event_target:alctest_h7b = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } } } log = "CK2TEST fail the ally's heir takes the contingent over: [Root.GetBestName] ([Root.GetID])" }
-			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alctest_e7 }
+			random_independent_ruler = {
+				limit = {
+					is_landed = yes
+					ai = yes
+					war = no
+					is_tributary = no
+					is_nomadic = no
+					realm_levies = 1
+					alc_levies_home_trigger = yes
+					NOT = { has_character_flag = ck2test_ruler }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = alctest_n7
+			}
+			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alctest_n7 }
 			alc_month_effect = yes
-			# The contract was moved to H's enemy, so the mod sent no men of H's heir home.
+			# The contract was moved to another ruler, so the mod sent no men of H's heir home.
 			event_target:alctest_h7b = {
 				disband_event_forces = alc_lent
 				clr_character_flag = alc_hosting
@@ -2074,7 +2089,7 @@ character_event = {
 	}
 }
 
-# alctest.74 (day 8).
+# alctest.74 (day 8). Then S sends 400 men to the heir, under its own banner.
 character_event = {
 	id = alctest.74
 	hide_window = yes
@@ -2083,6 +2098,54 @@ character_event = {
 	immediate = {
 		if = { limit = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } } log = "CK2TEST pass no war in common ends the contingent" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } } } log = "CK2TEST fail no war in common ends the contingent: [Root.GetBestName] ([Root.GetID])" }
+		save_event_target_as = alc_sender
+		event_target:alctest_h7b = { save_event_target_as = alc_host alc_test_pick_b_effect = yes }
+		alc_test_pick_a_effect = yes
+		set_character_flag = alc_sending
+		alc_find_war_effect = yes
+		alc_find_place_effect = yes
+		alc_find_way_effect = yes
+		set_variable = { which = alc_m25 value = 400 }
+		set_variable = { which = alc_share value = 25 }
+		alc_choose_share_effect = yes
+		character_event = { id = alctest.75 days = 2 }
+	}
+}
+
+# alctest.75 (day 10): they arrive, and S goes to war with the heir.
+character_event = {
+	id = alctest.75
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		set_character_flag = alc_mustered
+		set_variable = { which = alc_left value = 30 }
+		alc_month_effect = yes
+		if = {
+			limit = { has_earmarked_regiments = alc_own }
+			log = "alctest: case 7, the men are there when their lord goes to war with [alctest_h7b.GetBestName] ([alctest_h7b.GetID])"
+		}
+		war = { target = event_target:alctest_h7b casus_belli = alctest_war }
+		character_event = { id = alctest.76 days = 1 }
+	}
+}
+
+# alctest.76 (day 11).
+character_event = {
+	id = alctest.76
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { NOT = { any_current_enemy = { character = event_target:alctest_h7b } } }
+			log = "alctest: case 7, the game allowed no war between [alctest_s7.GetBestName] ([alctest_s7.GetID]) and [alctest_h7b.GetBestName] ([alctest_h7b.GetID]), who fight side by side; the contract is put on their enemy"
+			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alctest_e7 }
+			alc_month_effect = yes
+		}
+		if = { limit = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass no men serve a ruler their lord is at war with" }
+		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } NOT = { has_earmarked_regiments = alc_own } } } log = "CK2TEST fail no men serve a ruler their lord is at war with: [Root.GetBestName] ([Root.GetID])" }
 	}
 }
 
