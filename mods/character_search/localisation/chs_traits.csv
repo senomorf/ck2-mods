@@ -33,6 +33,14 @@ chs_s1_add_strong;Search 1: Add Strong;;;;;;;;;;;;;x
 chs_s1_add_strong_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s1_del_strong;Search 1: Remove Strong;;;;;;;;;;;;;x
 chs_s1_del_strong_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_shrewd;Search 1: Add Shrewd;;;;;;;;;;;;;x
+chs_s1_add_shrewd_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_shrewd;Search 1: Remove Shrewd;;;;;;;;;;;;;x
+chs_s1_del_shrewd_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s1_add_robust;Search 1: Add Brawny;;;;;;;;;;;;;x
+chs_s1_add_robust_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s1_del_robust;Search 1: Remove Brawny;;;;;;;;;;;;;x
+chs_s1_del_robust_desc;Chosen. Saved search 1 will stop looking for this trait.;;;;;;;;;;;;;x
 chs_s1_add_diplomacy;Search 1: Add Diplomacy education;;;;;;;;;;;;;x
 chs_s1_add_diplomacy_desc;Saved search 1 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s1_del_diplomacy;Search 1: Remove Diplomacy education;;;;;;;;;;;;;x
@@ -213,6 +221,14 @@ chs_s2_add_strong;Search 2: Add Strong;;;;;;;;;;;;;x
 chs_s2_add_strong_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s2_del_strong;Search 2: Remove Strong;;;;;;;;;;;;;x
 chs_s2_del_strong_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_shrewd;Search 2: Add Shrewd;;;;;;;;;;;;;x
+chs_s2_add_shrewd_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_shrewd;Search 2: Remove Shrewd;;;;;;;;;;;;;x
+chs_s2_del_shrewd_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s2_add_robust;Search 2: Add Brawny;;;;;;;;;;;;;x
+chs_s2_add_robust_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s2_del_robust;Search 2: Remove Brawny;;;;;;;;;;;;;x
+chs_s2_del_robust_desc;Chosen. Saved search 2 will stop looking for this trait.;;;;;;;;;;;;;x
 chs_s2_add_diplomacy;Search 2: Add Diplomacy education;;;;;;;;;;;;;x
 chs_s2_add_diplomacy_desc;Saved search 2 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s2_del_diplomacy;Search 2: Remove Diplomacy education;;;;;;;;;;;;;x
@@ -393,6 +409,14 @@ chs_s3_add_strong;Search 3: Add Strong;;;;;;;;;;;;;x
 chs_s3_add_strong_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s3_del_strong;Search 3: Remove Strong;;;;;;;;;;;;;x
 chs_s3_del_strong_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_shrewd;Search 3: Add Shrewd;;;;;;;;;;;;;x
+chs_s3_add_shrewd_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_shrewd;Search 3: Remove Shrewd;;;;;;;;;;;;;x
+chs_s3_del_shrewd_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
+chs_s3_add_robust;Search 3: Add Brawny;;;;;;;;;;;;;x
+chs_s3_add_robust_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
+chs_s3_del_robust;Search 3: Remove Brawny;;;;;;;;;;;;;x
+chs_s3_del_robust_desc;Chosen. Saved search 3 will stop looking for this trait.;;;;;;;;;;;;;x
 chs_s3_add_diplomacy;Search 3: Add Diplomacy education;;;;;;;;;;;;;x
 chs_s3_add_diplomacy_desc;Saved search 3 will also find characters with this trait.;;;;;;;;;;;;;x
 chs_s3_del_diplomacy;Search 3: Remove Diplomacy education;;;;;;;;;;;;;x

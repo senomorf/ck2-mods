@@ -17,9 +17,12 @@ MARKS = range(1, 9)
 
 # Trait keys from vanilla/common/traits/, with the names the game shows
 # (vanilla/localisation/*.csv); defensive_leader shows as "Defender", experimenter as
-# "Direct Leader", fair as "Attractive", unyielding_leader as "Unyielding", schemer as
+# "Direct Leader", fair as "Attractive", robust as "Brawny", unyielding_leader as "Unyielding", schemer as
 # "Master Schemer".
 INHERITED = [("genius", "Genius"), ("quick", "Quick"), ("fair", "Attractive"), ("strong", "Strong")]
+# Their like, picked up in life: no birth or inherit_chance in vanilla/common/traits/02_traits.txt, so the
+# ready spouse search leaves them out.
+ACQUIRED = [("shrewd", "Shrewd"), ("robust", "Brawny")]
 EDUCATION = [  # the top two tiers of each education
     ("diplomacy", "Diplomacy education", ["charismatic_negotiator", "grey_eminence"]),
     ("martial", "Martial education", ["skilled_tactician", "brilliant_strategist"]),
@@ -57,7 +60,7 @@ LIFESTYLE = [("administrator", "Administrator"), ("architect", "Architect"),
 
 # A choice is (flag suffix, shown name, trait keys): some cover several traits.
 CATEGORIES = [
-    ("inherited", "Inherited traits", [(k, n, [k]) for k, n in INHERITED]),
+    ("inherited", "Mind and body", [(k, n, [k]) for k, n in INHERITED + ACQUIRED]),
     ("education", "Education", EDUCATION),
     ("leadership", "Leadership", [(k, n, [k]) for k, n in LEADERSHIP] + MORE_LEADERSHIP),
     ("virtues", "Virtues", [(k, n, [k]) for k, n in VIRTUES]),

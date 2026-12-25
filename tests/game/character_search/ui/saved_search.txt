@@ -36,6 +36,8 @@ clicktext 5 @470 Search 1: Add Genius
 until 20 CK2TEST took chs_s1_add_genius root=101515
 scrolltext 240 250 200 Search 1: Remove Genius
 shot chosen
+scrolltext 240 250 200 Search 1: Add Brawny
+shot brawny
 scrolltext 240 250 200 Finish Choosing Traits
 clicktext 5 @470 Finish Choosing Traits
 until 20 CK2TEST took chs_done_picking root=101515
