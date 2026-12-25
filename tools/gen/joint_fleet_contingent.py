@@ -111,7 +111,7 @@ def _():
     def body():
         t.arrive()
         t.check(
-            "one ally sends both: the men arrive beside the ships",
+            "one ally sends both, the men arrive beside the ships",
             t.at("s", f"{t.sent} {LENDS}") + " " + t.at("h", f"has_earmarked_regiments = alc_lent {BORROWS}"),
         )
         t.end_war()
@@ -123,13 +123,13 @@ def _():
 @t.event(13, "A day later.")
 def _():
     t.check(
-        "one ally sends both: peace sends the men home",
+        "one ally sends both, peace sends the men home",
         t.at("s", f"{result(2)} {t.home} has_character_modifier = alc_men_return") + " " + t.at("h", HOSTS_NOT),
     )
     t.next(14, 30)  # by then the loan's monthly check (afl.20) has run
 
 
-ships_home(1, "s", "h", "one ally sends both: the ships are home too", 15)
+ships_home(1, "s", "h", "one ally sends both, the ships are home too", 15)
 
 
 # --- Case 2 --------------------------------------------------------------------------------------
@@ -163,13 +163,13 @@ def _():
     def body():
         t.arrive()
         t.check(
-            "men and ships cross: the sender has both its own men and the ships",
+            "men and ships cross, the sender has both its own men and the ships",
             f"has_earmarked_regiments = alc_own {t.sent} {BORROWS} {t.at('h', LENDS)}",
         )
         t.w(f"""{t.at('h', 'set_character_flag = afl_recalling')}
 afl_monthly_check_effect = yes""")
         t.check(
-            "men and ships cross: ships called home leave the men",
+            "men and ships cross, ships called home leave the men",
             "OR = { has_character_flag = afl_ending NOT = { has_character_flag = afl_borrowing } } "
             f"has_earmarked_regiments = alc_own {t.sent}",
         )
@@ -183,12 +183,12 @@ afl_monthly_check_effect = yes""")
 @t.event(23, "A day later.")
 def _():
     t.check(
-        "men and ships cross: peace sends the men home",
+        "men and ships cross, peace sends the men home",
         f"{result(2)} {t.home} NOT = {{ has_earmarked_regiments = alc_own }}",
     )
 
 
-ships_home(2, "h", "s", "men and ships cross: the ships are home too", 5)
+ships_home(2, "h", "s", "men and ships cross, the ships are home too", 5)
 
 
 # --- Case 3 --------------------------------------------------------------------------------------

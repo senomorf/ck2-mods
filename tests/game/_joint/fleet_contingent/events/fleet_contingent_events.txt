@@ -260,8 +260,8 @@ character_event = {
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
-			if = { limit = { event_target:fleet_contingent_s = { has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_lending fleet_contingent_ships_away = yes } event_target:fleet_contingent_h = { has_earmarked_regiments = alc_lent has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } } log = "CK2TEST pass one ally sends both: the men arrive beside the ships" }
-			else = { log = "CK2TEST fail one ally sends both: the men arrive beside the ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			if = { limit = { event_target:fleet_contingent_s = { has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_lending fleet_contingent_ships_away = yes } event_target:fleet_contingent_h = { has_earmarked_regiments = alc_lent has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan } } log = "CK2TEST pass one ally sends both, the men arrive beside the ships" }
+			else = { log = "CK2TEST fail one ally sends both, the men arrive beside the ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 			event_target:fleet_contingent_l = {
 				any_war = {
 					limit = { attacker = { character = event_target:fleet_contingent_l } }
@@ -291,8 +291,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { event_target:fleet_contingent_s = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } has_character_modifier = alc_men_return } event_target:fleet_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } log = "CK2TEST pass one ally sends both: peace sends the men home" }
-		else = { log = "CK2TEST fail one ally sends both: peace sends the men home: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		if = { limit = { event_target:fleet_contingent_s = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } has_character_modifier = alc_men_return } event_target:fleet_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } log = "CK2TEST pass one ally sends both, peace sends the men home" }
+		else = { log = "CK2TEST fail one ally sends both, peace sends the men home: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 		character_event = { id = fleet_contingent.14 days = 30 }
 	}
 }
@@ -312,9 +312,9 @@ character_event = {
 		}
 		else_if = {
 			limit = { event_target:fleet_contingent_h = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_war_loan } } event_target:fleet_contingent_s = { NOT = { has_character_flag = afl_lending } NOT = { fleet_contingent_ships_away = yes } } }
-			log = "CK2TEST pass one ally sends both: the ships are home too"
+			log = "CK2TEST pass one ally sends both, the ships are home too"
 		}
-		else = { log = "CK2TEST fail one ally sends both: the ships are home too: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		else = { log = "CK2TEST fail one ally sends both, the ships are home too: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 	}
 }
 
@@ -575,12 +575,12 @@ character_event = {
 			set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
-			if = { limit = { has_earmarked_regiments = alc_own has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan event_target:fleet_contingent_h = { has_character_flag = afl_lending fleet_contingent_ships_away = yes } } log = "CK2TEST pass men and ships cross: the sender has both its own men and the ships" }
-			else = { log = "CK2TEST fail men and ships cross: the sender has both its own men and the ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			if = { limit = { has_earmarked_regiments = alc_own has_character_flag = alc_month fleet_contingent_men_away = yes has_character_flag = afl_borrowing has_earmarked_regiments = afl_war_loan event_target:fleet_contingent_h = { has_character_flag = afl_lending fleet_contingent_ships_away = yes } } log = "CK2TEST pass men and ships cross, the sender has both its own men and the ships" }
+			else = { log = "CK2TEST fail men and ships cross, the sender has both its own men and the ships: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 			event_target:fleet_contingent_h = { set_character_flag = afl_recalling }
 			afl_monthly_check_effect = yes
-			if = { limit = { OR = { has_character_flag = afl_ending NOT = { has_character_flag = afl_borrowing } } has_earmarked_regiments = alc_own has_character_flag = alc_month fleet_contingent_men_away = yes } log = "CK2TEST pass men and ships cross: ships called home leave the men" }
-			else = { log = "CK2TEST fail men and ships cross: ships called home leave the men: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+			if = { limit = { OR = { has_character_flag = afl_ending NOT = { has_character_flag = afl_borrowing } } has_earmarked_regiments = alc_own has_character_flag = alc_month fleet_contingent_men_away = yes } log = "CK2TEST pass men and ships cross, ships called home leave the men" }
+			else = { log = "CK2TEST fail men and ships cross, ships called home leave the men: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 			event_target:fleet_contingent_l = {
 				any_war = {
 					limit = { attacker = { character = event_target:fleet_contingent_l } }
@@ -611,8 +611,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass men and ships cross: peace sends the men home" }
-		else = { log = "CK2TEST fail men and ships cross: peace sends the men home: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		if = { limit = { is_variable_equal = { which = alc_result value = 2 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { fleet_contingent_men_away = yes } NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass men and ships cross, peace sends the men home" }
+		else = { log = "CK2TEST fail men and ships cross, peace sends the men home: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 	}
 }
 
@@ -631,9 +631,9 @@ character_event = {
 		}
 		else_if = {
 			limit = { event_target:fleet_contingent_s = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_war_loan } } event_target:fleet_contingent_h = { NOT = { has_character_flag = afl_lending } NOT = { fleet_contingent_ships_away = yes } } }
-			log = "CK2TEST pass men and ships cross: the ships are home too"
+			log = "CK2TEST pass men and ships cross, the ships are home too"
 		}
-		else = { log = "CK2TEST fail men and ships cross: the ships are home too: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
+		else = { log = "CK2TEST fail men and ships cross, the ships are home too: [fleet_contingent_s.GetBestName] ([fleet_contingent_s.GetID]) and [fleet_contingent_h.GetBestName] ([fleet_contingent_h.GetID])" }
 	}
 }
 
