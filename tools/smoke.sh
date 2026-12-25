@@ -134,12 +134,12 @@ norm() { sed -E 's/\r$//; s/^(\[[^]]*\])+[[:space:]]*:?[[:space:]]*//; s/[[:spac
 # boot NAME [game args...]: boots once; sets $status and $secs, leaves the logs in $out/NAME.
 boot() {
   local name=$1; shift
-  local dest="$out/$name" start=$SECONDS booted='' i
+  local dest="$out/$name" start=$SECONDS booted='' i f
   rm -rf "$dest" "$ud/logs"; mkdir -p "$dest"
   grep -qs has_set_language "$ud/settings.txt" \
     || printf 'gui=\n{\n\tlanguage=l_english\n\thas_set_language=yes\n}\n' > "$ud/settings.txt"
   (cd "$game" && LD_LIBRARY_PATH="$game${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "${in_net[@]}" ./ck2 -skiplauncher -debugscripts "$@") \
-    > "$dest/stdout.log" 2>&1 &
+    > >(steam_private > "$dest/stdout.log") 2>&1 &
   pid=$! status=timeout
   while :; do
     sleep 2
@@ -161,7 +161,8 @@ boot() {
     for i in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
     kill -9 "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; pid=
   fi
-  cp "$ud"/logs/*.log "$dest/" 2>/dev/null || true
+  # A copy without the lines that name Steam's account (tools/steam-bridge.sh).
+  for f in "$ud"/logs/*.log; do [ ! -f "$f" ] || steam_private < "$f" > "$dest/${f##*/}"; done
 }
 
 boot _baseline

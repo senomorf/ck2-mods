@@ -27,6 +27,13 @@ types the Steam login.
 **The login stays out of jobs.** A job gets the socket and one library file. Steam's own files,
 the saved login among them, are in a volume that no job mounts (homelab#3274).
 
+**So does the account's number.** Logs and reports are public, and Steam's library prints the number of
+the signed-in account when a game loads it. Lines that name a Steam account are left out of the game's
+output and logs on their way into a report (`steam_private` in `tools/steam-bridge.sh`), and
+`tools/steam_check.py` drops everything the library prints. Never print a game's own `stdout` or Steam's
+logs in a job past that filter. Run 51694547820 did show the number, on 2026-12-25, for five minutes;
+its log and reports are deleted.
+
 **The owner's own play.** Steam has no network during runs, so its servers can't see it. A run
 should therefore neither show the account online nor cause a "playing on another computer" warning
 on the owner's PC. [Unverified] until the owner has played during a run. Steam goes online only for

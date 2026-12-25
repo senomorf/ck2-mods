@@ -21,9 +21,17 @@
 #                       its whole process group: without a session of its own, that was the script
 #                       and the runner itself (senomorf/homelab#3274, 2026-12-25). It keeps the
 #                       process id, as long as $in_net is not started as a group's leader.
+#   steam_private       a filter that leaves out the lines that name Steam's account. Logs and reports
+#                       are public, and Steam's library prints the account's number to the game's
+#                       stdout, so that and the game's own logs go through here into a report
 #   steam-bridge.sh inside SOCKET COMMAND...    what $in_net runs in there: not for use by hand
 
 steam_port=57343
+
+# A 17-digit account number, its two short forms, or any mention of a Steam id. LC_ALL=C: the logs are not
+# all valid UTF-8, and sed's `.` stops at a byte that is not. -u: a line at a time, as the game writes.
+steam_account='s/^.*(7656119[0-9]{10}|\[U:[0-9]+:[0-9]+|STEAM_[0-9]+:[0-9]+:|steam[ _]?id).*$/(a line about the Steam account, left out)/I'
+steam_private() { LC_ALL=C sed -uE "$steam_account"; }
 
 steam_start() {
   local ipc=${CK2_STEAM_IPC:-} t sock=$HOME/.steam/ck2-bridge.sock
