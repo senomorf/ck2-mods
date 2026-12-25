@@ -1,7 +1,7 @@
 #CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
 # The modifiers
-gln_debtor;Owes [Root.gln_due.GetValue]¤ to [Root.gln_creditor.GetTitledName];;;;;;;;;;;;;x
-gln_debtor_desc;A loan of gold is owed. Repay it with the decision Repay Your Loan.;;;;;;;;;;;;;x
+gln_debtor;Owes Gold to [Root.gln_creditor.GetTitledName];;;;;;;;;;;;;x
+gln_debtor_desc;The decision Repay Your Loan shows the sum and pays it back.;;;;;;;;;;;;;x
 gln_lending;Gold Lent Out;;;;;;;;;;;;;x
 gln_lending_desc;At least one ruler owes gold here. The decision Go Over Your Loans lists them.;;;;;;;;;;;;;x
 gln_defaulter;Broke a Promise to Repay;;;;;;;;;;;;;x
@@ -42,6 +42,7 @@ gln_hear_requests_desc;You told your steward to turn away rulers who write for a
 gln_hear_requests_tt;Rulers short of gold may write to you for a loan again, at most once a year.;;;;;;;;;;;;;x
 # The reason for war
 CB_NAME_GLN_DEBT_COLLECTION;Collect a Debt;;;;;;;;;;;;;x
+gln_debt_collection_desc;The borrower refused to repay a loan.;;;;;;;;;;;;;x
 WAR_NAME_GLN_DEBT_COLLECTION;$ORDER$$FIRST_ADJ$-$SECOND_ADJ$ War over a Debt;;;;;;;;;;;;;x
 gln_tt_war_won_pledge;The lender takes what was pledged, and the debt is settled.\n;;;;;;;;;;;;;x
 gln_tt_war_won_gold;The borrower pays the whole debt and a quarter more, even if that leaves the treasury empty.\n;;;;;;;;;;;;;x

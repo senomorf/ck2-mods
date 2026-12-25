@@ -1,7 +1,7 @@
 # Gold Loans modifiers. Format as vanilla/common/event_modifiers/00_event_modifiers.txt (icons 6 and 24
-# are its good and bad money icons; borrowed_from_jews names its sum in its title, as gln_debtor does).
+# are its good and bad money icons; the game shows no variable in a modifier's title, docs/ck2-notes.md).
 
-# On the borrower while the loan runs; its title says what is owed, and to whom. No effect of its own.
+# On the borrower while the loan runs; its title says to whom gold is owed. No effect of its own.
 gln_debtor = {
 	icon = 24
 }
