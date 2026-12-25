@@ -192,6 +192,7 @@ NOT = {{ has_global_flag = {n}_started }}""",
         )
         def _():
             self.w(f"""set_global_flag = {n}_started
+add_trait = immortal # it runs the cases (pattern: vanilla/events/rip_eternal_life_events.txt)
 set_character_flag = ck2test_ruler # no other test may end this ruler, whose events run the cases""")
             for number, days in (*cases, (2, done)):
                 self.next(number, days)
