@@ -6,7 +6,7 @@ namespace = gln
 # Options run their effects in hidden_tooltip, with a custom_tooltip saying what happens, as
 # allied_fleets and rival_corsairs do (vanilla/events/HFP_crusade_events.txt).
 # An event window shows at most four options (docs/ck2-notes.md), so the terms take a page each.
-# portrait: the other ruler, where the event may come from its own ruler's hidden event (gln.20, gln.45) or
+# portrait: the other ruler, where the event may come from its own ruler's hidden event (gln.20, gln.45, gln.50) or
 # page, which would show that ruler alone. As HF.10514 (vanilla/events/HF_warrior_lodge_mission_events.txt)
 # does in a letter.
 #
