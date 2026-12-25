@@ -528,7 +528,6 @@ character_event = {
 		if = {
 			limit = { NOT = { has_character_flag = cbktest_book_written } }
 			log = "cbktest: not checked: a book a ruler wrote is in the menu of books to copy; no friendly ruler in range is without books"
-			cbktest_free_ruler_effect = yes
 			character_event = { id = cbktest.90 days = 10 }
 		}
 	}
@@ -581,18 +580,19 @@ character_event = {
 			cbktest_free_ruler_effect = yes
 		}
 		clr_character_flag = cbktest_book_written
-		cbktest_free_ruler_effect = yes
 		character_event = { id = cbktest.90 days = 10 }
 	}
 }
 
-# cbktest.90: by now every other story is over.
+# cbktest.90: by now every other story is over. ROOT: the first patron, who is free only now: another test took
+# one freed ten days earlier, and he did not live to say that the tests are done (run 51829039123).
 character_event = {
 	id = cbktest.90
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
+		cbktest_free_ruler_effect = yes
 		log = "CK2TEST done"
 	}
 }
