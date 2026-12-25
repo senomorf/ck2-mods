@@ -1,7 +1,9 @@
 # Setup for the offer_loan UI test: Harold has gold for every sum, and Svend is in debt and likes him.
 # The ids are characters of the 1066 start: King Harold II of England (122) and King Svend II of
-# Denmark (101515). Syntax: request_ships_effects.txt (tests/game/allied_fleets/ui/) and the mod's own
-# effects (mods/gold_loans/common/scripted_effects/).
+# Denmark (101515). Syntax: request_ships_effects.txt (tests/game/allied_fleets/ui/), the mod's own
+# effects (mods/gold_loans/common/scripted_effects/) and remove_character_modifier
+# (vanilla/events/HF_coronation_events.txt). With Holy Fury Svend can start with a coronation's modifier,
+# which then stands where the test looks for the debt's (run 51763787120).
 log = "uitest: start"
 random_independent_ruler = {
 	limit = { character = 122 }
@@ -15,6 +17,7 @@ event_target:uit_harold = { clear_wealth = yes wealth = 2500 }
 event_target:uit_svend = {
 	clear_wealth = yes
 	wealth = -10
+	remove_character_modifier = extravagant_coronation
 	opinion = { who = event_target:uit_harold modifier = gln_opinion_forgave_debt years = 1 }
 	log = "uitest: ready"
 }
