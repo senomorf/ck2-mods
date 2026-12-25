@@ -50,7 +50,8 @@ character_event = {
 
 	immediate = {
 		set_character_flag = afl_test_requester
-		event_target:afl_lender = { set_character_flag = afl_test_requester set_character_flag = afl_request_incoming }
+		set_character_flag = afltest_enemy_pair # no other test takes the two until afltest.118 is done
+		event_target:afl_lender = { set_character_flag = afl_test_requester set_character_flag = afltest_enemy_pair set_character_flag = afl_request_incoming }
 		set_character_flag = afl_request_pending
 		set_character_flag = afl_charter
 		set_variable = { which = afl_ask value = 50 }
@@ -104,6 +105,8 @@ character_event = {
 				event_target:afltest_el = { NOT = { has_character_flag = afl_lending } NOT = { any_demesne_title = { OR = { has_holding_modifier = afl_ships_away_10 has_holding_modifier = afl_ships_away_1 } } } }
 			}
 			log = "CK2TEST pass a charter ends when its borrower and lender go to war"
+			clr_character_flag = afltest_enemy_pair
+			event_target:afltest_el = { clr_character_flag = afltest_enemy_pair }
 		}
 		else_if = {
 			limit = { has_earmarked_regiments = afl_charter has_character_flag = afl_ending NOT = { check_variable = { which = afltest_looks value = 37 } } }
@@ -112,6 +115,8 @@ character_event = {
 		}
 		else = {
 			log = "CK2TEST fail a charter ends when its borrower and lender go to war: a flag, the fleet or Ships away is still there on [Root.GetBestName] ([Root.GetID]) or [afltest_el.GetBestName] ([afltest_el.GetID]), look [Root.afltest_looks.GetValue]"
+			clr_character_flag = afltest_enemy_pair
+			event_target:afltest_el = { clr_character_flag = afltest_enemy_pair }
 		}
 	}
 }
