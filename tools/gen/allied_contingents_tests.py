@@ -515,7 +515,9 @@ open_case(2, {}, {})
 open_case(3, {"side": "defender"}, {"side": "defender"})
 open_case(4, {}, {})
 open_case(5, {}, {})
-open_case(6, {"sender_leads": True, "near": SPARE, "dies": True}, {"sender_leads": True})
+# A nomad has no levy to raise, and can't send men in play (a Khagan led the war found in run 51844791921).
+NO_NOMAD = "\n\t\tis_nomadic = no"
+open_case(6, {"sender_leads": True, "near": SPARE + NO_NOMAD, "dies": True}, {"sender_leads": True})
 open_case(7, {"near": SPARE, "dies": True}, {})
 open_case(8, {"own": True}, {"levies": 100})
 
