@@ -439,11 +439,12 @@ click, and `clicktext` and `movetext` also when their first look misses. Elsewhe
 it draws, and on a busy runner it can stand still for seconds. Stopped on purpose (runs 51836548680 and
 51842890943, #133), it took a click that came with the move at the pointer's old place, so a menu closed and
 nothing was done; and a click on the map and an F6 in one screen left the province on top of the Military
-window. So `click`, `rclick`, `clicktext` and `hold` wait until the game has drawn two new screens, at most
-6 s, before they click, and they and `key` again after it. `steps.log` says when 6 s were not enough. With
-it the same stalls lost no click (run 51846453076). Until 2026-12-25 that wait compared whole `xwd` dumps,
-which differ even for one picture, and so never waited; now it compares the pixels, and the campaign stops
-at the start if two looks at the empty screen differ.
+window. So `click`, `rclick`, `clicktext`, `clickuntil` and `hold` wait until the screen has changed twice
+before they click, and they and `key` again after it; `clicktext` first waits until its button lights up
+under the pointer. Each wait takes 6 s at most. When one runs out, `steps.log` says so: the game was slow,
+or the screen stood still (the lobby's do), or the text is no button. Until 2026-12-25 the wait compared
+whole `xwd` dumps, which differ even for one picture, and so never waited; now it compares the pixels, and
+the campaign stops at the start if two looks at the empty screen differ.
 
 **Or half a command.** In run 51687711269 the console took more than 3 s to open, so the first letters
 of `run ck2test_effects.txt` went to the map, where the space started the clock, and the console

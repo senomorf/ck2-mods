@@ -18,7 +18,7 @@ A steps file plays a character from the 1066 start and clicks what a player woul
 
 - **Click words, not places** (`clicktext`, `scrolltext`). Other mods, DLC and gold move the entries, and a fixed click once hit Declare War. Fixed places are for the game's own frame.
 - **Give the whole label,** as one line of the screen shows it. A short word also shows elsewhere.
-- **Wait for the game, not for the clock.** On a busy machine a click or half a command gets lost. The clicks and `key` wait by themselves until the game has drawn; `type` and `move` don't, so put a `wait` after them.
+- **Wait for the game, not for the clock.** On a busy machine a click or half a command gets lost. The click steps and `key` wait by themselves until the game has drawn; `type`, `move` and `movetext` don't, so put a `wait` after them.
 - **Move the pointer off** (`move 1110 481`) before you look for text: a tooltip covers it.
 - **Say which DLC the menu needs** (`dlc NAME`), so that a run without it reports "not run" instead of failing.
 - **Pick characters by id** from `vanilla/history/characters/`, alive on 1066.9.15, at peace if the decision asks for it.
