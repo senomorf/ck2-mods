@@ -102,10 +102,17 @@ character_event = {
 				save_event_target_as = cbktest_p1
 			}
 		}
+		# The patron of copies holds land and has a lender for certain: in one joint game it was the captain of a
+		# mercenary company, to whom nobody could lend (run 51812582457). The two picks after it find the lenders.
 		random_independent_ruler = {
 			limit = {
 				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
-				higher_tier_than = COUNT
+				higher_tier_than = COUNT is_landed = yes
+				any_independent_ruler = {
+					count = 2
+					is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+					higher_tier_than = COUNT NOT = { character = PREV } NOT = { is_rival = PREV } is_within_diplo_range = PREV opinion = { who = PREV value = 0 }
+				}
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p2
