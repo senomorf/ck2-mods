@@ -19,7 +19,8 @@ namespace = cinvtest
 # (vanilla/events/wol_carousing_events.txt), set_focus (vanilla/events/jd_chinese_diplomacy_events.txt),
 # export_to_variable with prestige, move_character, is_alive, age, random_vassal (vanilla/events).
 
-# cinvtest.1: the first ruler on_startup reaches picks the host, once. A check that never reports
+# cinvtest.1: the first ruler on_startup reaches picks the host, once. ck2test_ruler marks the rulers
+# a test uses, so that no other mod's test takes them (docs/test-pipeline.md). A check that never reports
 # fails the run, so if no king is found, cinvtest.2's checks show it.
 character_event = {
 	id = cinvtest.1
@@ -43,12 +44,14 @@ character_event = {
 				NOT = { has_character_modifier = organizing_party }
 				NOT = { has_character_flag = inviting_guests_to_party_timer }
 				NOT = { has_character_flag = party_host }
+				NOT = { has_character_flag = ck2test_ruler }
 				any_realm_character = {
 					count = 60
 					is_adult = yes
 					war = no
 				}
 			}
+			set_character_flag = ck2test_ruler
 			save_event_target_as = cinvtest_host
 		}
 		event_target:cinvtest_host = { character_event = { id = cinvtest.2 } }
@@ -59,6 +62,7 @@ character_event = {
 				higher_tier_than = DUKE
 				war = no
 				NOT = { character = event_target:cinvtest_host }
+				NOT = { has_character_flag = ck2test_ruler }
 				any_vassal = {
 					higher_tier_than = BARON
 					is_adult = yes
@@ -67,8 +71,10 @@ character_event = {
 					cinv_host_allow_trigger = yes
 					NOT = { has_character_modifier = organizing_party }
 					NOT = { has_character_flag = inviting_guests_to_party_timer }
+					NOT = { has_character_flag = ck2test_ruler }
 				}
 			}
+			set_character_flag = ck2test_ruler
 			random_vassal = {
 				limit = {
 					higher_tier_than = BARON
@@ -78,7 +84,9 @@ character_event = {
 					cinv_host_allow_trigger = yes
 					NOT = { has_character_modifier = organizing_party }
 					NOT = { has_character_flag = inviting_guests_to_party_timer }
+					NOT = { has_character_flag = ck2test_ruler }
 				}
+				set_character_flag = ck2test_ruler
 				character_event = { id = cinvtest.6 }
 			}
 		}
