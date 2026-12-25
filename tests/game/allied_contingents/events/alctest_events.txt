@@ -12,9 +12,9 @@ namespace = alctest
 # Should the war of one end by itself even so, the case starts again, once, with another pair; when nobody can
 # join it, the case looks for another war, up to three times.
 # - 1: half the levy under H's command, march, a month's pay, victory.
-# - 2: a quarter under S's own banner, H pays from the third month, no victor.
+# - 2: a quarter under S's own banner, handed to a courtier and back to who holds the title (alc_take_over_effect), H pays from the third month, no victor.
 # - 3: under a defender's command, and the defender loses.
-# - 4: called home; then men who did not disband at once.
+# - 4: the command goes back to who holds the ally's title (alc_new_host_effect); called home; then men who did not disband at once.
 # - 5: every way to say no, then a contingent whose war ends while it marches.
 # - 6: S leads the war and dies, and the heir, who has land already (landed), takes over; then nothing is left of the men. (The heir
 #   of a ruler who only joined a war is not in it any more, docs/ck2-notes.md.)
@@ -1663,6 +1663,23 @@ character_event = {
 			if = { limit = { NAND = { has_earmarked_regiments = alc_own } } log = "CK2TEST fail the men arrive under their own banner: [Root.GetBestName] ([Root.GetID])" }
 			if = { limit = { event_target:alctest_h2 = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } log = "CK2TEST pass the ally hosts nothing when the sender commands" }
 			if = { limit = { NAND = { event_target:alctest_h2 = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } } log = "CK2TEST fail the ally hosts nothing when the sender commands: [Root.GetBestName] ([Root.GetID])" }
+			# The contract goes to a courtier, as to an heir who never gets the title: it comes back to who holds it.
+			primary_title = { save_event_target_as = alc_own_title }
+			current_heir = { save_event_target_as = alc_heir save_event_target_as = alctest_c2 }
+			random_courtier = {
+				limit = { is_landed = no }
+				save_event_target_as = alc_heir
+				save_event_target_as = alctest_c2
+			}
+			alc_find_host_effect = yes
+			alc_hand_over_effect = yes
+			alc_men_home_effect = yes
+			alc_forget_effect = yes
+			if = { limit = { NOT = { has_character_flag = alc_sending } event_target:alctest_c2 = { has_character_flag = alc_sending is_variable_equal = { which = alc_kind value = 1 } } } log = "CK2TEST pass a contingent can pass to another ruler's name" }
+			if = { limit = { NAND = { NOT = { has_character_flag = alc_sending } event_target:alctest_c2 = { has_character_flag = alc_sending is_variable_equal = { which = alc_kind value = 1 } } } } log = "CK2TEST fail a contingent can pass to another ruler's name: [Root.GetBestName] ([Root.GetID])" }
+			event_target:alctest_c2 = { alc_take_over_effect = yes }
+			if = { limit = { has_character_flag = alc_month has_character_flag = alc_host_pays has_earmarked_regiments = alc_own is_variable_equal = { which = alc_kind value = 1 } alctest_men_away_trigger = yes persistent_event_target:alc_host_ruler = { character = event_target:alctest_h2 } event_target:alctest_c2 = { NOT = { has_character_flag = alc_sending } NOT = { has_character_flag = alc_men_due } } } log = "CK2TEST pass a contingent follows the title, not the heir who missed it" }
+			if = { limit = { NAND = { has_character_flag = alc_month has_character_flag = alc_host_pays has_earmarked_regiments = alc_own is_variable_equal = { which = alc_kind value = 1 } alctest_men_away_trigger = yes persistent_event_target:alc_host_ruler = { character = event_target:alctest_h2 } event_target:alctest_c2 = { NOT = { has_character_flag = alc_sending } NOT = { has_character_flag = alc_men_due } } } } log = "CK2TEST fail a contingent follows the title, not the heir who missed it: [Root.GetBestName] ([Root.GetID])" }
 			character_event = { id = alctest.22 days = 1 }
 		}
 		else = {
@@ -1824,6 +1841,23 @@ character_event = {
 			alc_month_effect = yes
 			if = { limit = { event_target:alctest_h4 = { has_earmarked_regiments = alc_lent } } log = "CK2TEST pass the men are there before they are called home" }
 			if = { limit = { NAND = { event_target:alctest_h4 = { has_earmarked_regiments = alc_lent } } } log = "CK2TEST fail the men are there before they are called home: [Root.GetBestName] ([Root.GetID])" }
+			# As if H were the ruler who got the title at an ally's death, and a courtier the heir who missed it.
+			event_target:alctest_h4 = {
+				clr_character_flag = alc_hosting
+				primary_title = { save_event_target_as = alc_host_title }
+				current_heir = { save_event_target_as = alc_host_heir save_event_target_as = alctest_c4 }
+				random_courtier = {
+					limit = { is_landed = no }
+					save_event_target_as = alc_host_heir
+					save_event_target_as = alctest_c4
+				}
+			}
+			event_target:alctest_c4 = { set_character_flag = alc_hosting }
+			save_persistent_event_target = { name = alc_host_title scope = event_target:alc_host_title }
+			save_persistent_event_target = { name = alc_host_ruler scope = event_target:alctest_c4 }
+			alc_new_host_effect = yes
+			if = { limit = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h4 } event_target:alctest_h4 = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } event_target:alctest_c4 = { NOT = { has_character_flag = alc_hosting } } } log = "CK2TEST pass the command follows the title, not the heir who missed it" }
+			if = { limit = { NAND = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h4 } event_target:alctest_h4 = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } event_target:alctest_c4 = { NOT = { has_character_flag = alc_hosting } } } } log = "CK2TEST fail the command follows the title, not the heir who missed it: [Root.GetBestName] ([Root.GetID])" }
 			alc_recall_effect = yes
 			character_event = { id = alctest.42 days = 1 }
 		}

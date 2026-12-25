@@ -6,3 +6,4 @@ count fired alc.42 == count ran alc_settle_effect       # every end is told
 count fired alc.21 >= 10                                # the tests' contingents left
 count line alc: contingent of >= 7                      # and those of cases 1 to 7 came home
 count line alc: the succession lost the men >= 1         # a dead ruler's heir with land of its own gets them back (cases 6 and 7)
+count line alc: the title went to >= 2                   # cases 2 and 4: the contract, and the command, follow the main title
