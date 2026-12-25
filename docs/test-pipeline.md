@@ -435,12 +435,15 @@ the pointer can cover it, so `rclick` and `clicktext` move the pointer off the w
 click, and `clicktext` and `movetext` also when their first look misses. Elsewhere, do it with `move
 1110 481` (the frame above the minimap).
 
-**A slow machine can lose a click.** On a busy runner the game can stand still for a second or more, and
-a pointer that has already left takes the click with it: in run 51677576449 "Do it!" was found and
-clicked, the decision was not taken and every window closed, as a click on the map does. The cause is
-inferred from the times in `steps.log`. So `rclick` and `clicktext` wait until the game has drawn two new
-screens, at most 6 s each time, before they click and again before the pointer leaves. `click` and `hold`
-do not wait: give them a `wait` after.
+**A slow machine can lose a click.** The game takes in the pointer, the clicks and the keys once per screen
+it draws, and on a busy runner it can stand still for seconds. Stopped on purpose (runs 51836548680 and
+51842890943, #133), it took a click that came with the move at the pointer's old place, so a menu closed and
+nothing was done; and a click on the map and an F6 in one screen left the province on top of the Military
+window. So `click`, `rclick`, `clicktext` and `hold` wait until the game has drawn two new screens, at most
+6 s, before they click, and they and `key` again after it. `steps.log` says when 6 s were not enough. With
+it the same stalls lost no click (run 51846453076). Until 2026-12-25 that wait compared whole `xwd` dumps,
+which differ even for one picture, and so never waited; now it compares the pixels, and the campaign stops
+at the start if two looks at the empty screen differ.
 
 **Or half a command.** In run 51687711269 the console took more than 3 s to open, so the first letters
 of `run ck2test_effects.txt` went to the map, where the space started the clock, and the console
