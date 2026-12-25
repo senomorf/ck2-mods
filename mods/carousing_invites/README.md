@@ -2,7 +2,7 @@
 
 One decision invites every eligible guest to your carouse. Needs the Way of Life DLC. Design and vanilla findings: issue #71.
 
-**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played by a person. The tests in `tests/game/carousing_invites/` run it in the game without DLC: its effects on AI rulers for a year, and the summary window as the Byzantine emperor.
+**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played by a person. The tests in `tests/game/carousing_invites/` play it in the game for a year with AI hosts, with every DLC and without: the invitations, the usual letter and its answer, the party with exactly the guests who accepted, its end, and the guests set free. The summary window was checked as the Byzantine emperor. A test that clicks the decision itself is written and has not passed yet.
 
 ## What it does
 
@@ -34,10 +34,11 @@ History plays little part: the mod changes how invitations are sent, not what a 
 
 ## Caveats
 
-- **Needs Way of Life**, which gives the Carousing focus. The test box runs without active DLC, so the decision and the party can only be confirmed in the owner's game.
+- **Needs Way of Life**, which gives the Carousing focus.
+- **Not in wartime.** As in the base game, a host at war can't invite. The decision still shows in the list, but can't be taken until the war is over; the Byzantine emperor of the 1066 start is at war on the first day.
 - **Who counts as invitable** copies the game's `invite_to_party` decision, courtiers included. That decision says `only_playable = yes`, which concerns the host, not the guest: vanilla's `order_to_take_vows` (`vanilla/decisions/dynasty_decisions.txt`) says the same and only takes targets with `is_ruler = no`, and the invitation letter WoL.4000 has its own odds for a courtier of the host (`liege` the host, `is_ruler = no`).
 - **The summary doesn't name everyone.** A large realm has more guests than a tooltip can show: the campaign test's king invited 182. The rest appear only as counts; the game still shows the Carousing opinion on each guest who accepted.
-- [Unverified] A party with hundreds of guests may slow the game, or crowd the party's random events.
+- **Very large parties are untested.** Parties of 53 and 68 guests did not slow the month they lasted in the tests. [Unverified] One with hundreds of guests may, or may crowd the party's random events.
 - If you close the game before closing the summary, its list of names is lost; the answers themselves have already taken effect.
 - Two players hosting in the same realm on the same day could see each other's guests in their summaries' name lists. The answers are right either way.
 - A later version may invite groups (court, vassals, council, friends) instead of everyone.
