@@ -370,7 +370,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { event_target:gln_county = { county = { holder_scope = { character = ROOT } } } } log = "CK2TEST pass a county given up belongs to the lender" }
+		if = { limit = { event_target:gln_county = { county = { holder_scope = { OR = { character = ROOT is_liege_or_above = ROOT } } } } } log = "CK2TEST pass a county given up belongs to the lender" }
 		else = { log = "CK2TEST fail a county given up belongs to the lender: [gln_county.GetName] of [gln_borrower.GetBestName], lent by [gln_lender.GetBestName]" }
 		if = { limit = { event_target:gln_county = { county = { NOT = { any_de_jure_vassal_title = { has_holder = yes holder_scope = { OR = { character = event_target:gln_borrower is_liege_or_above = event_target:gln_borrower } } } } } } } log = "CK2TEST pass the baronies come with the county" }
 		else = { log = "CK2TEST fail the baronies come with the county: [gln_county.GetName] of [gln_borrower.GetBestName]" }
@@ -446,8 +446,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		# An AI lender may have granted it to a vassal of its own by now [Inference: it did in campaign run
-		# 51727879477, where only this check failed]; the log names who holds it.
+		# An AI lender may have granted it to a vassal of its own by now, here and in the other checks that a
+		# county went to the lender [Inference: it did in runs 51727879477 and 51735952841].
 		event_target:gln_county = { county = { holder_scope = { save_event_target_as = glntest_holder } } }
 		if = { limit = { event_target:glntest_holder = { OR = { character = ROOT is_liege_or_above = ROOT } } } log = "CK2TEST pass a war won takes the pledged county from the vassal" }
 		else = { log = "CK2TEST fail a war won takes the pledged county from the vassal: [gln_county.GetName] of [gln_borrower.GetBestName], given to [glntest_vassal.GetBestName], is held by [glntest_holder.GetBestName] ([glntest_holder.GetID])" }
@@ -647,7 +647,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } event_target:gln_county = { county = { holder_scope = { character = ROOT } } } } log = "CK2TEST pass on the day a borrower can give up the pledge" }
+		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } event_target:gln_county = { county = { holder_scope = { OR = { character = ROOT is_liege_or_above = ROOT } } } } } log = "CK2TEST pass on the day a borrower can give up the pledge" }
 		else = { log = "CK2TEST fail on the day a borrower can give up the pledge: [gln_county.GetName] of [gln_borrower.GetBestName]" }
 		glntest_over_effect = yes
 	}
@@ -1045,7 +1045,7 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { event_target:gln_county = { county = { holder_scope = { character = ROOT } } } } log = "CK2TEST pass a war won takes the pledged county" }
+		if = { limit = { event_target:gln_county = { county = { holder_scope = { OR = { character = ROOT is_liege_or_above = ROOT } } } } } log = "CK2TEST pass a war won takes the pledged county" }
 		else = { log = "CK2TEST fail a war won takes the pledged county: [gln_county.GetName] of [gln_borrower.GetBestName]" }
 		glntest_over_effect = yes
 	}
