@@ -13,6 +13,17 @@ fleet_loan_release_effect = {
 	gln_test_pick_none_effect = yes
 }
 
+# fleet_loan_over_effect: a case is over. After the second one the starter is free too, and the test is done.
+# Scope: any; fleet_loan_starter saved.
+fleet_loan_over_effect = {
+	if = {
+		limit = { has_global_flag = fleet_loan_one_over }
+		event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }
+		log = "CK2TEST done"
+	}
+	else = { set_global_flag = fleet_loan_one_over }
+}
+
 # fleet_loan_again_effect: gives up a spoiled case: no war, no debt, both rulers free. The charter runs on with
 # the title's new holder. Scope: any; the four rulers saved.
 fleet_loan_again_effect = {
@@ -26,6 +37,7 @@ fleet_loan_again_effect = {
 			limit = { has_character_flag = gln_in_debt }
 			gln_forgive_effect = yes
 		}
+		remove_character_modifier = gln_defaulter
 	}
 	event_target:afl_lender = { fleet_loan_release_effect = yes }
 	event_target:afl_borrower = { fleet_loan_release_effect = yes }

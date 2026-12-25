@@ -49,42 +49,57 @@ character_event = {
 			limit = { fleet_loan_free = yes afl_can_lend_trigger = yes }
 			afl_count_base_effect = yes
 		}
-		random_independent_ruler = {
-			limit = {
-				fleet_loan_free = yes
-				afl_can_lend_trigger = yes
-				check_variable = { which = afl_base value = 6 }
-				NOT = { check_variable = { which = afl_base value = 50 } }
+		clr_character_flag = fleet_loan_found
+		while = {
+			count = 5
+			limit = { NOT = { has_character_flag = fleet_loan_found } }
+			random_independent_ruler = {
+				limit = {
+					fleet_loan_free = yes
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+				}
+				save_event_target_as = afl_lender
+				random_independent_ruler = {
+					limit = {
+						NOT = { character = event_target:afl_lender }
+						fleet_loan_free = yes
+						afl_can_charter_trigger = yes
+						is_within_diplo_range = event_target:afl_lender
+						NOT = { is_allied_with = event_target:afl_lender }
+						NOT = { has_non_aggression_pact_with = event_target:afl_lender }
+						NOT = { has_truce = event_target:afl_lender }
+						NOT = { reverse_has_truce = event_target:afl_lender }
+					}
+					save_event_target_as = afl_borrower
+					event_target:afl_lender = {
+						set_character_flag = ck2test_ruler
+						add_trait = immortal
+						primary_title = { save_event_target_as = fleet_loan_lender_title }
+					}
+					event_target:afl_borrower = {
+						set_character_flag = ck2test_ruler
+						add_trait = immortal
+						primary_title = { save_event_target_as = fleet_loan_borrower_title }
+					}
+					ROOT = {
+						set_character_flag = fleet_loan_found
+					}
+					event_target:afl_lender = {
+						save_event_target_as = gln_lender
+					}
+					event_target:afl_borrower = {
+						save_event_target_as = gln_borrower
+					}
+					event_target:gln_lender = {
+						character_event = { id = fleet_loan.11 }
+					}
+				}
 			}
-			set_character_flag = ck2test_ruler
-			add_trait = immortal
-			primary_title = { save_event_target_as = fleet_loan_lender_title }
-			save_event_target_as = afl_lender
 		}
-		random_independent_ruler = {
-			limit = {
-				fleet_loan_free = yes
-				afl_can_charter_trigger = yes
-				is_within_diplo_range = event_target:afl_lender
-				NOT = { is_allied_with = event_target:afl_lender }
-				NOT = { has_non_aggression_pact_with = event_target:afl_lender }
-				NOT = { has_truce = event_target:afl_lender }
-				NOT = { reverse_has_truce = event_target:afl_lender }
-			}
-			set_character_flag = ck2test_ruler
-			add_trait = immortal
-			primary_title = { save_event_target_as = fleet_loan_borrower_title }
-			save_event_target_as = afl_borrower
-		}
-		event_target:afl_lender = {
-			save_event_target_as = gln_lender
-		}
-		event_target:afl_borrower = {
-			save_event_target_as = gln_borrower
-		}
-		event_target:gln_lender = {
-			character_event = { id = fleet_loan.11 }
-		}
+		if = { limit = { has_character_flag = fleet_loan_found } log = "CK2TEST pass one ruler lends both, once the rulers are found" }
+		else = { log = "CK2TEST fail one ruler lends both, once the rulers are found: five tries; the last lender was [afl_lender.GetBestName] ([afl_lender.GetID])" }
 	}
 }
 
@@ -227,6 +242,7 @@ character_event = {
 		else = { log = "CK2TEST fail one ruler lends both, the war won leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 		event_target:gln_lender = { fleet_loan_release_effect = yes }
 		event_target:gln_borrower = { fleet_loan_release_effect = yes }
+		fleet_loan_over_effect = yes
 	}
 }
 
@@ -241,42 +257,57 @@ character_event = {
 			limit = { fleet_loan_free = yes afl_can_lend_trigger = yes }
 			afl_count_base_effect = yes
 		}
-		random_independent_ruler = {
-			limit = {
-				fleet_loan_free = yes
-				afl_can_lend_trigger = yes
-				check_variable = { which = afl_base value = 6 }
-				NOT = { check_variable = { which = afl_base value = 50 } }
+		clr_character_flag = fleet_loan_found
+		while = {
+			count = 5
+			limit = { NOT = { has_character_flag = fleet_loan_found } }
+			random_independent_ruler = {
+				limit = {
+					fleet_loan_free = yes
+					afl_can_lend_trigger = yes
+					check_variable = { which = afl_base value = 6 }
+					NOT = { check_variable = { which = afl_base value = 50 } }
+				}
+				save_event_target_as = afl_lender
+				random_independent_ruler = {
+					limit = {
+						NOT = { character = event_target:afl_lender }
+						fleet_loan_free = yes
+						afl_can_charter_trigger = yes
+						is_within_diplo_range = event_target:afl_lender
+						NOT = { is_allied_with = event_target:afl_lender }
+						NOT = { has_non_aggression_pact_with = event_target:afl_lender }
+						NOT = { has_truce = event_target:afl_lender }
+						NOT = { reverse_has_truce = event_target:afl_lender }
+					}
+					save_event_target_as = afl_borrower
+					event_target:afl_lender = {
+						set_character_flag = ck2test_ruler
+						add_trait = immortal
+						primary_title = { save_event_target_as = fleet_loan_lender_title }
+					}
+					event_target:afl_borrower = {
+						set_character_flag = ck2test_ruler
+						add_trait = immortal
+						primary_title = { save_event_target_as = fleet_loan_borrower_title }
+					}
+					ROOT = {
+						set_character_flag = fleet_loan_found
+					}
+					event_target:afl_borrower = {
+						save_event_target_as = gln_lender
+					}
+					event_target:afl_lender = {
+						save_event_target_as = gln_borrower
+					}
+					event_target:gln_lender = {
+						character_event = { id = fleet_loan.21 }
+					}
+				}
 			}
-			set_character_flag = ck2test_ruler
-			add_trait = immortal
-			primary_title = { save_event_target_as = fleet_loan_lender_title }
-			save_event_target_as = afl_lender
 		}
-		random_independent_ruler = {
-			limit = {
-				fleet_loan_free = yes
-				afl_can_charter_trigger = yes
-				is_within_diplo_range = event_target:afl_lender
-				NOT = { is_allied_with = event_target:afl_lender }
-				NOT = { has_non_aggression_pact_with = event_target:afl_lender }
-				NOT = { has_truce = event_target:afl_lender }
-				NOT = { reverse_has_truce = event_target:afl_lender }
-			}
-			set_character_flag = ck2test_ruler
-			add_trait = immortal
-			primary_title = { save_event_target_as = fleet_loan_borrower_title }
-			save_event_target_as = afl_borrower
-		}
-		event_target:afl_borrower = {
-			save_event_target_as = gln_lender
-		}
-		event_target:afl_lender = {
-			save_event_target_as = gln_borrower
-		}
-		event_target:gln_lender = {
-			character_event = { id = fleet_loan.21 }
-		}
+		if = { limit = { has_character_flag = fleet_loan_found } log = "CK2TEST pass gold and ships cross, once the rulers are found" }
+		else = { log = "CK2TEST fail gold and ships cross, once the rulers are found: five tries; the last lender was [afl_lender.GetBestName] ([afl_lender.GetID])" }
 	}
 }
 
@@ -413,7 +444,6 @@ character_event = {
 		else = { log = "CK2TEST fail gold and ships cross, paying in the war ends it and leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 		event_target:gln_lender = { fleet_loan_release_effect = yes }
 		event_target:gln_borrower = { fleet_loan_release_effect = yes }
-		event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }
-		log = "CK2TEST done"
+		fleet_loan_over_effect = yes
 	}
 }
