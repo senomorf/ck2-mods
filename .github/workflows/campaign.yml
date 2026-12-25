@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - mods/**
+      - '!mods/*/README.md'
       - tools/campaign.sh
       - tools/campaign/**
       - tools/harness.py
@@ -24,6 +25,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - mods/**
+      - '!mods/*/README.md'
       - tools/campaign.sh
       - tools/campaign/**
       - tools/harness.py
@@ -101,8 +103,8 @@ jobs:
         if: ${{ inputs.dlc_only }}
         run: CAMPAIGN_CACHE=$PWD/.campaign-cache tools/campaign.sh --dlc
       # What the two steps below play. Every mod on a manual run, when the campaign test itself changed,
-      # or when git cannot say what changed; otherwise the mods whose files or in-game tests changed, and
-      # nothing when none did.
+      # or when git cannot say what changed; otherwise the mods whose files (a README aside, which the game
+      # never reads) or in-game tests changed, and nothing when none did.
       - name: Choose the mods
         id: choose
         if: ${{ !inputs.dlc_only }}
@@ -116,7 +118,7 @@ jobs:
              git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then base=$BASE_SHA; fi
           if [ -n "$MODS" ]; then
             read -ra mods <<<"$MODS"
-          elif [ -n "$base" ] && changed=$(git diff --name-only "$base" HEAD) &&
+          elif [ -n "$base" ] && changed=$(git diff --name-only "$base" HEAD -- . ':(exclude,glob)mods/*/README.md') &&
              ! grep -qE '^(tools/campaign(\.sh|/)|tools/((harness|gametext)\.py|steam-bridge\.sh)$|\.github/workflows/campaign\.yml$)' <<<"$changed"; then
             for d in mods/*/; do
               d=${d%/}; d=${d#mods/}
