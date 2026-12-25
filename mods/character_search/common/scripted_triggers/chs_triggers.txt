@@ -141,6 +141,8 @@ chs_slot1_traits_trigger = {
 		has_character_flag = chs_s1_quick
 		has_character_flag = chs_s1_fair
 		has_character_flag = chs_s1_strong
+		has_character_flag = chs_s1_shrewd
+		has_character_flag = chs_s1_robust
 		has_character_flag = chs_s1_diplomacy
 		has_character_flag = chs_s1_martial
 		has_character_flag = chs_s1_stewardship
@@ -202,6 +204,8 @@ chs_slot1_match_trigger = {
 		AND = { ROOT = { has_character_flag = chs_s1_quick } trait = quick }
 		AND = { ROOT = { has_character_flag = chs_s1_fair } trait = fair }
 		AND = { ROOT = { has_character_flag = chs_s1_strong } trait = strong }
+		AND = { ROOT = { has_character_flag = chs_s1_shrewd } trait = shrewd }
+		AND = { ROOT = { has_character_flag = chs_s1_robust } trait = robust }
 		AND = { ROOT = { has_character_flag = chs_s1_diplomacy } OR = { trait = charismatic_negotiator trait = grey_eminence } }
 		AND = { ROOT = { has_character_flag = chs_s1_martial } OR = { trait = skilled_tactician trait = brilliant_strategist } }
 		AND = { ROOT = { has_character_flag = chs_s1_stewardship } OR = { trait = fortune_builder trait = midas_touched } }
@@ -260,6 +264,8 @@ chs_slot2_traits_trigger = {
 		has_character_flag = chs_s2_quick
 		has_character_flag = chs_s2_fair
 		has_character_flag = chs_s2_strong
+		has_character_flag = chs_s2_shrewd
+		has_character_flag = chs_s2_robust
 		has_character_flag = chs_s2_diplomacy
 		has_character_flag = chs_s2_martial
 		has_character_flag = chs_s2_stewardship
@@ -321,6 +327,8 @@ chs_slot2_match_trigger = {
 		AND = { ROOT = { has_character_flag = chs_s2_quick } trait = quick }
 		AND = { ROOT = { has_character_flag = chs_s2_fair } trait = fair }
 		AND = { ROOT = { has_character_flag = chs_s2_strong } trait = strong }
+		AND = { ROOT = { has_character_flag = chs_s2_shrewd } trait = shrewd }
+		AND = { ROOT = { has_character_flag = chs_s2_robust } trait = robust }
 		AND = { ROOT = { has_character_flag = chs_s2_diplomacy } OR = { trait = charismatic_negotiator trait = grey_eminence } }
 		AND = { ROOT = { has_character_flag = chs_s2_martial } OR = { trait = skilled_tactician trait = brilliant_strategist } }
 		AND = { ROOT = { has_character_flag = chs_s2_stewardship } OR = { trait = fortune_builder trait = midas_touched } }
@@ -379,6 +387,8 @@ chs_slot3_traits_trigger = {
 		has_character_flag = chs_s3_quick
 		has_character_flag = chs_s3_fair
 		has_character_flag = chs_s3_strong
+		has_character_flag = chs_s3_shrewd
+		has_character_flag = chs_s3_robust
 		has_character_flag = chs_s3_diplomacy
 		has_character_flag = chs_s3_martial
 		has_character_flag = chs_s3_stewardship
@@ -440,6 +450,8 @@ chs_slot3_match_trigger = {
 		AND = { ROOT = { has_character_flag = chs_s3_quick } trait = quick }
 		AND = { ROOT = { has_character_flag = chs_s3_fair } trait = fair }
 		AND = { ROOT = { has_character_flag = chs_s3_strong } trait = strong }
+		AND = { ROOT = { has_character_flag = chs_s3_shrewd } trait = shrewd }
+		AND = { ROOT = { has_character_flag = chs_s3_robust } trait = robust }
 		AND = { ROOT = { has_character_flag = chs_s3_diplomacy } OR = { trait = charismatic_negotiator trait = grey_eminence } }
 		AND = { ROOT = { has_character_flag = chs_s3_martial } OR = { trait = skilled_tactician trait = brilliant_strategist } }
 		AND = { ROOT = { has_character_flag = chs_s3_stewardship } OR = { trait = fortune_builder trait = midas_touched } }

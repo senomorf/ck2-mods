@@ -198,6 +198,90 @@ decisions = {
 		}
 	}
 
+	chs_s1_add_shrewd = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			NOT = { has_character_flag = chs_s1_shrewd }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s1_shrewd
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s1_del_shrewd = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			has_character_flag = chs_s1_shrewd
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s1_shrewd
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s1_add_robust = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			NOT = { has_character_flag = chs_s1_robust }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s1_robust
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s1_del_robust = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_1
+			has_character_flag = chs_s1_robust
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s1_robust
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
 	chs_s1_add_diplomacy = {
 		potential = {
 			ai = no
@@ -2088,6 +2172,90 @@ decisions = {
 		}
 	}
 
+	chs_s2_add_shrewd = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			NOT = { has_character_flag = chs_s2_shrewd }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s2_shrewd
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s2_del_shrewd = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			has_character_flag = chs_s2_shrewd
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s2_shrewd
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s2_add_robust = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			NOT = { has_character_flag = chs_s2_robust }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s2_robust
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s2_del_robust = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_2
+			has_character_flag = chs_s2_robust
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s2_robust
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
 	chs_s2_add_diplomacy = {
 		potential = {
 			ai = no
@@ -3969,6 +4137,90 @@ decisions = {
 		}
 		effect = {
 			clr_character_flag = chs_s3_strong
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_add_shrewd = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			NOT = { has_character_flag = chs_s3_shrewd }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s3_shrewd
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_del_shrewd = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			has_character_flag = chs_s3_shrewd
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s3_shrewd
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_add_robust = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			NOT = { has_character_flag = chs_s3_robust }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_character_flag = chs_s3_robust
+		}
+		revoke_allowed = {
+			always = no
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	chs_s3_del_robust = {
+		potential = {
+			ai = no
+			has_character_flag = chs_picking
+			has_character_flag = chs_edit_3
+			has_character_flag = chs_s3_robust
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_character_flag = chs_s3_robust
 		}
 		revoke_allowed = {
 			always = no
