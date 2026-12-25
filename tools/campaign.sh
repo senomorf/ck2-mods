@@ -85,7 +85,8 @@
 #   scrolltext SECONDS X Y TEXT
 #                           wait up to SECONDS until the screen shows TEXT, for a list longer than its
 #                           box: when it is not in sight, the mouse wheel over X,Y takes the list to its
-#                           top, then down a little between looks; fails the run
+#                           top, then down a little between looks, past SECONDS too as long as the list
+#                           still moves; fails the run
 #   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space). After `key grave` it
 #                           waits until the console has opened or closed on the screen (console_key)
 #   type TEXT               type TEXT
@@ -554,7 +555,7 @@ console_key() {
   done
 }
 run_steps() {
-  local line cmd rest x y tx ty secs re t0 wid keys c0 file tries here rx ry rw rh h0 h1 h2 tc cc thc
+  local line cmd rest x y tx ty secs re t0 wid keys c0 file tries still here rx ry rw rh h0 h1 h2 tc cc thc
   here=$(dirname "$1")
   unpaused=
   while IFS= read -r line || [ -n "$line" ]; do
@@ -588,12 +589,21 @@ run_steps() {
         esac
         ;;
       scrolltext)
-        read -r secs x y re <<< "$rest"; t0=$SECONDS tries=0
+        # Past SECONDS it goes on while the list still moves: on a busy host the looks were slow and wheel
+        # clicks were lost, so 200 s ended six rows above the text (run 51814182190).
+        read -r secs x y re <<< "$rest"; t0=$SECONDS tries=0 still=0 h0=''
         until find_text 0 "$re"; do
-          if [ $((SECONDS - t0)) -ge "$secs" ] || ! kill -0 "$pid" 2>/dev/null; then fail "text not found at step $n"; return 1; fi
+          h1=$(region $((x - 60)) $((y - 40)) 120 80) || h1=''
+          if [ "$h1" = "$h0" ]; then still=$((still + 1)); else still=0; fi
+          h0=$h1
+          if { [ $((SECONDS - t0)) -ge "$secs" ] && [ "$still" -ge 3 ]; } || [ "$tries" -ge 100 ] || ! kill -0 "$pid" 2>/dev/null; then
+            log "  the list was moved $tries times and stood still for the last $still"
+            fail "text not found at step $n"; return 1
+          fi
           tries=$((tries + 1)) keys=(--repeat "$WHEEL" --delay 100 5)
           [ "$tries" -gt 1 ] || keys=(--repeat 100 --delay 20 4)   # first to the top, wherever the list stood
-          xdotool mousemove "$x" "$y" sleep 0.5 click "${keys[@]}" mousemove "${PARK[@]}" sleep 1
+          xdotool mousemove "$x" "$y" sleep 0.5; drawn 2 6   # as in press: before that the wheel is lost
+          xdotool click "${keys[@]}" sleep 0.5; drawn 2 6; xdotool mousemove "${PARK[@]}" sleep 1
         done
         ;;
       key)

@@ -453,7 +453,7 @@ answered "Unknown command". So `key grave` waits until the console shows or is g
 | `clicktext SECONDS +X+Y TEXT` | clicks X right and Y down of TEXT's middle (`+0-24` is 24 above it) |
 | `clicktext SECONDS @X TEXT` | clicks level with TEXT, X from the screen's left edge: a button at the end of TEXT's row |
 | `movetext SECONDS [+X+Y or @X] TEXT` | moves the pointer there, for a tooltip |
-| `scrolltext SECONDS X Y TEXT` | for a list longer than its box: if TEXT is not in sight, the mouse wheel over X,Y takes the list to its top, then down until TEXT shows |
+| `scrolltext SECONDS X Y TEXT` | for a list longer than its box: if TEXT is not in sight, the mouse wheel over X,Y takes the list to its top, then down until TEXT shows; past SECONDS it goes on while the list still moves |
 
 TEXT is one line exactly as the screen shows it, upper and lower case included. Text the game breaks
 over two lines, or cuts short, is not found: use the part that stays on one line. Give a whole label
