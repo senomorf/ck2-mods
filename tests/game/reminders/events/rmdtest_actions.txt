@@ -11271,7 +11271,8 @@ character_event = {
 }
 
 # rmdtest.7, four times in the first days: an action no ruler could take is tried on a ruler made to fit it
-# (SETUP in the table), one ruler for each, a vassal if it may be one, until one of them could take it. Each
+# (SETUP in the table), one ruler for each, a vassal if it may be one, until one of them could take it; and
+# once a month those that fit but were out of season (rmdtest_week_over is set in rmdtest.9). Each
 # is put back at once and marked by no flag: a Christian count left heathen among Christians would draw wars
 # into a game that other mods' tests share, and the independent rulers are few.
 character_event = {
@@ -11281,405 +11282,474 @@ character_event = {
 
 	immediate = {
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_passov_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_uzgav_ready } OR = { has_global_flag = rmdtest_uzgav_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_feudal = yes }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_feudal = yes }
+				preferred_limit = { independent = no }
+				character_event = { id = rmdtest.308 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_passov_ready } OR = { has_global_flag = rmdtest_passov_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			random_playable_ruler = {
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_feudal = yes }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.311 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_zun_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_zun_ready } OR = { has_global_flag = rmdtest_zun_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_feudal = yes }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_feudal = yes }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.314 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_blood_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_sadeh_ready } OR = { has_global_flag = rmdtest_sadeh_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = yes is_feudal = yes }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_feudal = yes }
+				preferred_limit = { independent = no }
+				character_event = { id = rmdtest.316 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_blood_ready } OR = { has_global_flag = rmdtest_blood_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			random_playable_ruler = {
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = yes is_feudal = yes higher_tier_than = COUNT NOT = { trait = bloodthirsty_gods_1 } }
 				character_event = { id = rmdtest.322 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_masssac_ready } }
-			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = yes is_feudal = yes }
+			limit = { NOT = { has_global_flag = rmdtest_masssac_ready } OR = { has_global_flag = rmdtest_masssac_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			clr_global_flag = rmdtest_masssac_today
+			any_playable_ruler = {
+				limit = { NOT = { has_character_flag = rmdtest_masssac_tried } age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = yes is_feudal = yes higher_tier_than = COUNT war = yes NOR = { trait = cynical trait = bloodthirsty_gods_2 } }
 				character_event = { id = rmdtest.323 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_temple_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_temple_ready } OR = { has_global_flag = rmdtest_temple_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_feudal = yes higher_tier_than = BARON }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_feudal = yes higher_tier_than = BARON }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.324 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_carous_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_carous_ready } OR = { has_global_flag = rmdtest_carous_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.326 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_seduce_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_seduce_ready } OR = { has_global_flag = rmdtest_seduce_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.327 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_spy_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_spy_ready } OR = { has_global_flag = rmdtest_spy_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.328 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_duel_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_duel_ready } OR = { has_global_flag = rmdtest_duel_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.329 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_observ_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_observ_ready } OR = { has_global_flag = rmdtest_observ_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } NOR = { trait = scholar trait = mystic } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no NOR = { trait = scholar trait = mystic } }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.339 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_extort_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_extort_ready } OR = { has_global_flag = rmdtest_extort_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_feudal = yes higher_tier_than = BARON }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_feudal = yes higher_tier_than = BARON }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.347 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_donate_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_donate_ready } OR = { has_global_flag = rmdtest_donate_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } liege = { NOT = { has_character_flag = ck2test_ruler } } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } liege = { NOT = { has_character_flag = ck2test_ruler } } }
 				character_event = { id = rmdtest.348 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_askland_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_askland_ready } OR = { has_global_flag = rmdtest_askland_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
 				character_event = { id = rmdtest.350 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_asktitl_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_asktitl_ready } OR = { has_global_flag = rmdtest_asktitl_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
 				character_event = { id = rmdtest.351 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_askseat_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_askseat_ready } OR = { has_global_flag = rmdtest_askseat_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no } }
 				character_event = { id = rmdtest.352 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_jews_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_jews_ready } OR = { has_global_flag = rmdtest_jews_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } religion_group = christian is_feudal = yes }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion_group = christian is_feudal = yes }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.354 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_teuton_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_crown_ready } OR = { has_global_flag = rmdtest_crown_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = yes religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion = catholic is_feudal = yes higher_tier_than = DUKE }
+				preferred_limit = { independent = no }
+				character_event = { id = rmdtest.357 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_teuton_ready } OR = { has_global_flag = rmdtest_teuton_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			random_playable_ruler = {
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = yes religion = catholic }
 				character_event = { id = rmdtest.359 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_loanjew_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_loanjew_ready } OR = { has_global_flag = rmdtest_loanjew_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } religion_group = christian }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion_group = christian }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.366 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_loanisr_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_loanisr_ready } OR = { has_global_flag = rmdtest_loanisr_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } religion_group = christian }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion_group = christian }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.367 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_loanrad_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_loanrad_ready } OR = { has_global_flag = rmdtest_loanrad_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } religion_group = christian }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion_group = christian }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.368 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_loanass_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_loanass_ready } OR = { has_global_flag = rmdtest_loanass_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } religion_group = muslim }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no religion_group = muslim }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.369 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_meddle_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_meddle_ready } OR = { has_global_flag = rmdtest_meddle_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.370 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_obfus_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_obfus_ready } OR = { has_global_flag = rmdtest_obfus_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no intrigue = 8 }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.371 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_drill_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_drill_ready } OR = { has_global_flag = rmdtest_drill_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } higher_tier_than = BARON }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no higher_tier_than = BARON }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.372 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_endear_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_endear_ready } OR = { has_global_flag = rmdtest_endear_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } higher_tier_than = BARON }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no higher_tier_than = BARON }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.373 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_dissolv_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_dissolv_ready } OR = { has_global_flag = rmdtest_dissolv_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } higher_tier_than = BARON }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no higher_tier_than = BARON }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.374 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_cguard_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_ccommdr_ready } OR = { has_global_flag = rmdtest_ccommdr_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_married = yes }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no has_dlc = "Jade Dragon" is_feudal = yes capital_scope = { OR = { region = world_india region = world_steppe } } }
 				preferred_limit = { independent = no }
+				character_event = { id = rmdtest.379 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_crelief_ready } OR = { has_global_flag = rmdtest_crelief_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			random_playable_ruler = {
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no has_dlc = "Jade Dragon" is_feudal = yes capital_scope = { OR = { region = world_india region = world_steppe } } }
+				preferred_limit = { independent = no }
+				character_event = { id = rmdtest.380 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_cforce_ready } OR = { has_global_flag = rmdtest_cforce_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			random_playable_ruler = {
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no independent = yes is_tributary = no has_dlc = "Jade Dragon" is_feudal = yes capital_scope = { OR = { region = world_india region = world_steppe } } any_realm_province = { port = yes region = world_india } }
+				character_event = { id = rmdtest.386 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = rmdtest_cguard_ready } OR = { has_global_flag = rmdtest_cguard_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			clr_global_flag = rmdtest_cguard_today
+			any_playable_ruler = {
+				limit = { NOT = { has_character_flag = rmdtest_cguard_tried } age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_married = yes war = yes }
 				character_event = { id = rmdtest.387 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_cregim_ready } }
-			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = yes is_tributary = no }
+			limit = { NOT = { has_global_flag = rmdtest_cregim_ready } OR = { has_global_flag = rmdtest_cregim_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			clr_global_flag = rmdtest_cregim_today
+			any_playable_ruler = {
+				limit = { NOT = { has_character_flag = rmdtest_cregim_tried } age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } independent = yes is_tributary = no war = yes }
 				character_event = { id = rmdtest.388 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_rankup_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_rankup_ready } OR = { has_global_flag = rmdtest_rankup_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.389 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_famil_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_famil_ready } OR = { has_global_flag = rmdtest_famil_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.390 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_divorce_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_divorce_ready } OR = { has_global_flag = rmdtest_divorce_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic is_married = yes }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic is_married = yes }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.391 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_heal_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_heal_ready } OR = { has_global_flag = rmdtest_heal_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.392 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_scry_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_scry_ready } OR = { has_global_flag = rmdtest_scry_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.393 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_stars_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_stars_ready } OR = { has_global_flag = rmdtest_stars_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.394 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_ingred_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_ingred_ready } OR = { has_global_flag = rmdtest_ingred_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic any_courtier = { is_adult = yes prisoner = no } }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.395 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_theorem_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_theorem_ready } OR = { has_global_flag = rmdtest_theorem_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.396 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_debate_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_debate_ready } OR = { has_global_flag = rmdtest_debate_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.397 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_penance_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_penance_ready } OR = { has_global_flag = rmdtest_penance_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.398 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_meditat_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_meditat_ready } OR = { has_global_flag = rmdtest_meditat_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = hindu }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = hindu }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.399 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_charity_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_charity_ready } OR = { has_global_flag = rmdtest_charity_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.400 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_ascetic_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_ascetic_ready } OR = { has_global_flag = rmdtest_ascetic_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.401 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_recruit_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_recruit_ready } OR = { has_global_flag = rmdtest_recruit_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = catholic }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = catholic }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.402 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_ceremon_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_ceremon_ready } OR = { has_global_flag = rmdtest_ceremon_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = sunni }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = sunni }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.403 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_blend_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_blend_ready } OR = { has_global_flag = rmdtest_blend_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no religion = sunni }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no religion = sunni }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.404 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_legend_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_legend_ready } OR = { has_global_flag = rmdtest_legend_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.406 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_warsac_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_warsac_ready } OR = { has_global_flag = rmdtest_warsac_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.407 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_steppe_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_steppe_ready } OR = { has_global_flag = rmdtest_steppe_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.408 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_trance_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_trance_ready } OR = { has_global_flag = rmdtest_trance_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.409 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_ukko_ready } }
-			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
-				preferred_limit = { independent = no }
+			limit = { NOT = { has_global_flag = rmdtest_ukko_ready } OR = { has_global_flag = rmdtest_ukko_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			clr_global_flag = rmdtest_ukko_today
+			any_playable_ruler = {
+				limit = { NOT = { has_character_flag = rmdtest_ukko_tried } age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no war = yes }
 				character_event = { id = rmdtest.410 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_stand_ready } }
-			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
-				preferred_limit = { independent = no }
+			limit = { NOT = { has_global_flag = rmdtest_stand_ready } OR = { has_global_flag = rmdtest_stand_fits NOT = { has_global_flag = rmdtest_week_over } } }
+			clr_global_flag = rmdtest_stand_today
+			any_playable_ruler = {
+				limit = { NOT = { has_character_flag = rmdtest_stand_tried } age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no war = yes }
 				character_event = { id = rmdtest.411 }
 			}
 		}
 		if = {
-			limit = { NOT = { has_global_flag = rmdtest_fetish_ready } }
+			limit = { NOT = { has_global_flag = rmdtest_fetish_ready } OR = { has_global_flag = rmdtest_fetish_fits NOT = { has_global_flag = rmdtest_week_over } } }
 			random_playable_ruler = {
-				limit = { age = 18 war = no is_ill = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } is_in_society = no }
+				limit = { age = 18 is_ill = no mercenary = no holy_order = no rmd_is_free_trigger = yes NOT = { has_character_flag = ck2test_ruler } war = no is_in_society = no }
 				preferred_limit = { independent = no }
 				character_event = { id = rmdtest.412 }
 			}
 		}
+	}
+}
+
+# Hold Uzgavenes Festival: made to fit
+character_event = {
+	id = rmdtest.308
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for uzgav"
+		religion_scope = { save_event_target_as = rmdtest_faith }
+		religion = baltic_pagan
+		if = {
+			limit = { rmd_uzgav_relevant_trigger = yes }
+			set_global_flag = rmdtest_uzgav_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit uzgav"
+			character_event = { id = rmdtest.108 }
+		}
+		religion = event_target:rmdtest_faith
 	}
 }
 
@@ -11723,6 +11793,26 @@ character_event = {
 	}
 }
 
+# Hold Jashn-e Sadeh Festival: made to fit
+character_event = {
+	id = rmdtest.316
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for sadeh"
+		religion_scope = { save_event_target_as = rmdtest_faith }
+		religion = zoroastrian
+		if = {
+			limit = { rmd_sadeh_relevant_trigger = yes }
+			set_global_flag = rmdtest_sadeh_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit sadeh"
+			character_event = { id = rmdtest.116 }
+		}
+		religion = event_target:rmdtest_faith
+	}
+}
+
 # Organize Blood Games: made to fit
 character_event = {
 	id = rmdtest.322
@@ -11732,13 +11822,14 @@ character_event = {
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for blood"
 		religion_scope = { save_event_target_as = rmdtest_faith }
-		religion = aztec
+		religion = aztec add_trait = bloodthirsty_gods_1
 		if = {
 			limit = { rmd_blood_relevant_trigger = yes }
 			set_global_flag = rmdtest_blood_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit blood"
 			character_event = { id = rmdtest.122 }
 		}
+		remove_trait = bloodthirsty_gods_1
 		religion = event_target:rmdtest_faith
 	}
 }
@@ -11749,16 +11840,29 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
+	trigger = {
+		NOT = { has_global_flag = rmdtest_masssac_today }
+		any_war = {
+			OR = {
+				any_defender = { character = ROOT is_primary_war_defender = yes }
+				any_attacker = { character = ROOT is_primary_war_attacker = yes }
+			}
+		}
+	}
+
 	immediate = {
+		set_global_flag = rmdtest_masssac_today
+		set_character_flag = rmdtest_masssac_tried
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for masssac"
 		religion_scope = { save_event_target_as = rmdtest_faith }
-		religion = aztec
+		religion = aztec add_trait = bloodthirsty_gods_2
 		if = {
 			limit = { rmd_masssac_relevant_trigger = yes }
 			set_global_flag = rmdtest_masssac_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit masssac"
 			character_event = { id = rmdtest.123 }
 		}
+		remove_trait = bloodthirsty_gods_2
 		religion = event_target:rmdtest_faith
 	}
 }
@@ -11992,6 +12096,25 @@ character_event = {
 	}
 }
 
+# Organize a Coronation Ceremony: made to fit
+character_event = {
+	id = rmdtest.357
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for crown"
+		if = { limit = { trait = crowned_by_priest } set_character_flag = rmdtest_crowned_by_priest remove_trait = crowned_by_priest } if = { limit = { trait = crowned_by_bishop } set_character_flag = rmdtest_crowned_by_bishop remove_trait = crowned_by_bishop } if = { limit = { trait = crowned_by_pope } set_character_flag = rmdtest_crowned_by_pope remove_trait = crowned_by_pope } if = { limit = { trait = crowned_by_myself } set_character_flag = rmdtest_crowned_by_myself remove_trait = crowned_by_myself }
+		if = {
+			limit = { rmd_crown_relevant_trigger = yes }
+			set_global_flag = rmdtest_crown_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit crown"
+			character_event = { id = rmdtest.157 }
+		}
+		if = { limit = { has_character_flag = rmdtest_crowned_by_priest } add_trait = crowned_by_priest clr_character_flag = rmdtest_crowned_by_priest } if = { limit = { has_character_flag = rmdtest_crowned_by_bishop } add_trait = crowned_by_bishop clr_character_flag = rmdtest_crowned_by_bishop } if = { limit = { has_character_flag = rmdtest_crowned_by_pope } add_trait = crowned_by_pope clr_character_flag = rmdtest_crowned_by_pope } if = { limit = { has_character_flag = rmdtest_crowned_by_myself } add_trait = crowned_by_myself clr_character_flag = rmdtest_crowned_by_myself }
+	}
+}
+
 # Ask Teutons for Help: made to fit
 character_event = {
 	id = rmdtest.359
@@ -12076,13 +12199,14 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for loanass"
-		add_character_modifier = { name = assassins_debt duration = -1 }
+		add_character_modifier = { name = assassins_debt duration = -1 } set_variable = { which = assassins_debt value = 50 }
 		if = {
 			limit = { rmd_loanass_relevant_trigger = yes }
 			set_global_flag = rmdtest_loanass_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit loanass"
 			character_event = { id = rmdtest.169 }
 		}
+		set_variable = { which = assassins_debt value = 0 }
 		remove_character_modifier = assassins_debt
 	}
 }
@@ -12113,13 +12237,14 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for obfus"
-		create_bloodline = { type = pure_murder_bloodline_03 }
+		create_bloodline = { type = pure_murder_bloodline_03 } add_character_modifier = { name = known_murderer duration = -1 }
 		if = {
 			limit = { rmd_obfus_relevant_trigger = yes }
 			set_global_flag = rmdtest_obfus_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit obfus"
 			character_event = { id = rmdtest.171 }
 		}
+		remove_character_modifier = known_murderer
 	}
 }
 
@@ -12177,13 +12302,82 @@ character_event = {
 	}
 }
 
+# Send a Commander to China: made to fit
+character_event = {
+	id = rmdtest.379
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ccommdr"
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { set_offmap_flag = no_status_news if = { limit = { has_status = china_stable } set_offmap_flag = rmdtest_was_china_stable } if = { limit = { has_status = china_unrest } set_offmap_flag = rmdtest_was_china_unrest } if = { limit = { has_status = china_civil_war } set_offmap_flag = rmdtest_was_china_civil_war } if = { limit = { has_status = china_golden_age } set_offmap_flag = rmdtest_was_china_golden_age } if = { limit = { has_status = china_famine } set_offmap_flag = rmdtest_was_china_famine } if = { limit = { has_status = china_plague } set_offmap_flag = rmdtest_was_china_plague } set_status = china_unrest } }
+		if = {
+			limit = { rmd_ccommdr_relevant_trigger = yes }
+			set_global_flag = rmdtest_ccommdr_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ccommdr"
+			character_event = { id = rmdtest.179 }
+		}
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { if = { limit = { has_offmap_flag = rmdtest_was_china_stable } set_status = china_stable clr_offmap_flag = rmdtest_was_china_stable } if = { limit = { has_offmap_flag = rmdtest_was_china_unrest } set_status = china_unrest clr_offmap_flag = rmdtest_was_china_unrest } if = { limit = { has_offmap_flag = rmdtest_was_china_civil_war } set_status = china_civil_war clr_offmap_flag = rmdtest_was_china_civil_war } if = { limit = { has_offmap_flag = rmdtest_was_china_golden_age } set_status = china_golden_age clr_offmap_flag = rmdtest_was_china_golden_age } if = { limit = { has_offmap_flag = rmdtest_was_china_famine } set_status = china_famine clr_offmap_flag = rmdtest_was_china_famine } if = { limit = { has_offmap_flag = rmdtest_was_china_plague } set_status = china_plague clr_offmap_flag = rmdtest_was_china_plague } clr_offmap_flag = no_status_news } }
+	}
+}
+
+# Launch a Relief Expedition: made to fit
+character_event = {
+	id = rmdtest.380
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for crelief"
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { set_offmap_flag = no_status_news if = { limit = { has_status = china_stable } set_offmap_flag = rmdtest_was_china_stable } if = { limit = { has_status = china_unrest } set_offmap_flag = rmdtest_was_china_unrest } if = { limit = { has_status = china_civil_war } set_offmap_flag = rmdtest_was_china_civil_war } if = { limit = { has_status = china_golden_age } set_offmap_flag = rmdtest_was_china_golden_age } if = { limit = { has_status = china_famine } set_offmap_flag = rmdtest_was_china_famine } if = { limit = { has_status = china_plague } set_offmap_flag = rmdtest_was_china_plague } set_status = china_famine } }
+		if = {
+			limit = { rmd_crelief_relevant_trigger = yes }
+			set_global_flag = rmdtest_crelief_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit crelief"
+			character_event = { id = rmdtest.180 }
+		}
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { if = { limit = { has_offmap_flag = rmdtest_was_china_stable } set_status = china_stable clr_offmap_flag = rmdtest_was_china_stable } if = { limit = { has_offmap_flag = rmdtest_was_china_unrest } set_status = china_unrest clr_offmap_flag = rmdtest_was_china_unrest } if = { limit = { has_offmap_flag = rmdtest_was_china_civil_war } set_status = china_civil_war clr_offmap_flag = rmdtest_was_china_civil_war } if = { limit = { has_offmap_flag = rmdtest_was_china_golden_age } set_status = china_golden_age clr_offmap_flag = rmdtest_was_china_golden_age } if = { limit = { has_offmap_flag = rmdtest_was_china_famine } set_status = china_famine clr_offmap_flag = rmdtest_was_china_famine } if = { limit = { has_offmap_flag = rmdtest_was_china_plague } set_status = china_plague clr_offmap_flag = rmdtest_was_china_plague } clr_offmap_flag = no_status_news } }
+	}
+}
+
+# Force Open China: made to fit
+character_event = {
+	id = rmdtest.386
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for cforce"
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { set_offmap_flag = no_policy_news if = { limit = { has_policy = china_open } set_offmap_flag = rmdtest_was_china_open } if = { limit = { has_policy = china_isolationist } set_offmap_flag = rmdtest_was_china_isolationist } if = { limit = { has_policy = china_expansionist } set_offmap_flag = rmdtest_was_china_expansionist } set_policy = china_isolationist } }
+		if = {
+			limit = { rmd_cforce_relevant_trigger = yes }
+			set_global_flag = rmdtest_cforce_fits
+			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit cforce"
+			character_event = { id = rmdtest.186 }
+		}
+		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { if = { limit = { has_offmap_flag = rmdtest_was_china_open } set_policy = china_open clr_offmap_flag = rmdtest_was_china_open } if = { limit = { has_offmap_flag = rmdtest_was_china_isolationist } set_policy = china_isolationist clr_offmap_flag = rmdtest_was_china_isolationist } if = { limit = { has_offmap_flag = rmdtest_was_china_expansionist } set_policy = china_expansionist clr_offmap_flag = rmdtest_was_china_expansionist } clr_offmap_flag = no_policy_news } }
+	}
+}
+
 # Raise Chinese Honor Guard: made to fit
 character_event = {
 	id = rmdtest.387
 	hide_window = yes
 	is_triggered_only = yes
 
+	trigger = {
+		NOT = { has_global_flag = rmdtest_cguard_today }
+		any_war = {
+			OR = {
+				any_defender = { character = ROOT is_primary_war_defender = yes }
+				any_attacker = { character = ROOT is_primary_war_attacker = yes }
+			}
+		}
+	}
+
 	immediate = {
+		set_global_flag = rmdtest_cguard_today
+		set_character_flag = rmdtest_cguard_tried
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for cguard"
 		random_spouse = { set_character_flag = chinese_honor_guard }
 		if = {
@@ -12202,7 +12396,19 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
+	trigger = {
+		NOT = { has_global_flag = rmdtest_cregim_today }
+		any_war = {
+			OR = {
+				any_defender = { character = ROOT is_primary_war_defender = yes }
+				any_attacker = { character = ROOT is_primary_war_attacker = yes }
+			}
+		}
+	}
+
 	immediate = {
+		set_global_flag = rmdtest_cregim_today
+		set_character_flag = rmdtest_cregim_tried
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for cregim"
 		if = { limit = { has_dlc = "Jade Dragon" } offmap_china = { governor = { make_tributary = { who = ROOT tributary_type = offmap } } } }
 		if = {
@@ -12337,13 +12543,14 @@ character_event = {
 
 	immediate = {
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ingred"
-		join_society = hermetics
+		join_society = hermetics random_courtier = { limit = { is_adult = yes prisoner = no } give_minor_title = title_hermetics_apprentice }
 		if = {
 			limit = { rmd_ingred_relevant_trigger = yes }
 			set_global_flag = rmdtest_ingred_fits
 			log = "rmdtest: [Root.GetBestName] ([Root.GetID]) made to fit ingred"
 			character_event = { id = rmdtest.195 }
 		}
+		any_courtier = { limit = { has_minor_title = title_hermetics_apprentice } remove_title = title_hermetics_apprentice }
 		if = { limit = { is_in_society = yes } leave_society = yes }
 	}
 }
@@ -12611,7 +12818,19 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
+	trigger = {
+		NOT = { has_global_flag = rmdtest_ukko_today }
+		any_war = {
+			OR = {
+				any_defender = { character = ROOT is_primary_war_defender = yes }
+				any_attacker = { character = ROOT is_primary_war_attacker = yes }
+			}
+		}
+	}
+
 	immediate = {
+		set_global_flag = rmdtest_ukko_today
+		set_character_flag = rmdtest_ukko_tried
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for ukko"
 		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = finnish_pagan join_society = warrior_lodge_finnish society_rank_up = 2
@@ -12632,7 +12851,19 @@ character_event = {
 	hide_window = yes
 	is_triggered_only = yes
 
+	trigger = {
+		NOT = { has_global_flag = rmdtest_stand_today }
+		any_war = {
+			OR = {
+				any_defender = { character = ROOT is_primary_war_defender = yes }
+				any_attacker = { character = ROOT is_primary_war_attacker = yes }
+			}
+		}
+	}
+
 	immediate = {
+		set_global_flag = rmdtest_stand_today
+		set_character_flag = rmdtest_stand_tried
 		log = "rmdtest: [Root.GetBestName] ([Root.GetID]) taken for stand"
 		religion_scope = { save_event_target_as = rmdtest_faith }
 		religion = slavic_pagan join_society = warrior_lodge_slavic society_rank_up = 1
@@ -12711,10 +12942,10 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_nerge_fits } }
 			rmd_check_nerge_effect = yes
-			log = "CK2TEST pass nerge waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass nerge keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass nerge reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass nerge stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass nerge waits for its cooldown: not checked, needs the Ilkhanate, the Golden Horde or the Mongol Empire"
+			log = "CK2TEST pass nerge keeps quiet while something is missing: not checked, needs the Ilkhanate, the Golden Horde or the Mongol Empire"
+			log = "CK2TEST pass nerge reminds when ready: not checked, needs the Ilkhanate, the Golden Horde or the Mongol Empire"
+			log = "CK2TEST pass nerge stays quiet when off: not checked, needs the Ilkhanate, the Golden Horde or the Mongol Empire"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_blot_fits } }
@@ -12923,42 +13154,42 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_seclud_fits } }
 			rmd_check_seclud_effect = yes
-			log = "CK2TEST pass seclud waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass seclud keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass seclud reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass seclud stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass seclud waits for its cooldown: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass seclud keeps quiet while something is missing: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass seclud reminds when ready: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass seclud stays quiet when off: not checked, no effect builds a wonder's upgrade"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_scary_fits } }
 			rmd_check_scary_effect = yes
-			log = "CK2TEST pass scary waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass scary keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass scary reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass scary stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass scary waits for its cooldown: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass scary keeps quiet while something is missing: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass scary reminds when ready: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass scary stays quiet when off: not checked, no effect builds a wonder's upgrade"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_drink_fits } }
 			rmd_check_drink_effect = yes
-			log = "CK2TEST pass drink waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass drink keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass drink reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass drink stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass drink waits for its cooldown: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass drink keeps quiet while something is missing: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass drink reminds when ready: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass drink stays quiet when off: not checked, no effect builds a wonder's upgrade"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_hero_fits } }
 			rmd_check_hero_effect = yes
-			log = "CK2TEST pass hero waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass hero keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass hero reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass hero stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass hero waits for its cooldown: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass hero keeps quiet while something is missing: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass hero reminds when ready: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass hero stays quiet when off: not checked, no effect builds a wonder's upgrade"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_fount_fits } }
 			rmd_check_fount_effect = yes
-			log = "CK2TEST pass fount waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass fount keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass fount reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass fount stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass fount waits for its cooldown: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass fount keeps quiet while something is missing: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass fount reminds when ready: not checked, no effect builds a wonder's upgrade"
+			log = "CK2TEST pass fount stays quiet when off: not checked, no effect builds a wonder's upgrade"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_book_fits } }
@@ -13146,10 +13377,10 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_advent_fits } }
 			rmd_check_advent_effect = yes
-			log = "CK2TEST pass advent waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass advent keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass advent reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass advent stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass advent waits for its cooldown: not checked, needs an adventurer's army in a king's realm"
+			log = "CK2TEST pass advent keeps quiet while something is missing: not checked, needs an adventurer's army in a king's realm"
+			log = "CK2TEST pass advent reminds when ready: not checked, needs an adventurer's army in a king's realm"
+			log = "CK2TEST pass advent stays quiet when off: not checked, needs an adventurer's army in a king's realm"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_adopt_fits } }
@@ -13162,10 +13393,10 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_branch_fits } }
 			rmd_check_branch_effect = yes
-			log = "CK2TEST pass branch waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass branch keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass branch reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass branch stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass branch waits for its cooldown: not checked, needs a reformed pagan faith, which no effect makes"
+			log = "CK2TEST pass branch keeps quiet while something is missing: not checked, needs a reformed pagan faith, which no effect makes"
+			log = "CK2TEST pass branch reminds when ready: not checked, needs a reformed pagan faith, which no effect makes"
+			log = "CK2TEST pass branch stays quiet when off: not checked, needs a reformed pagan faith, which no effect makes"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_pillar_fits } }
@@ -13262,10 +13493,10 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_melior_fits } }
 			rmd_check_melior_effect = yes
-			log = "CK2TEST pass melior waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass melior keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass melior reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass melior stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass melior waits for its cooldown: not checked, needs a reformed pagan faith, which no effect makes"
+			log = "CK2TEST pass melior keeps quiet while something is missing: not checked, needs a reformed pagan faith, which no effect makes"
+			log = "CK2TEST pass melior reminds when ready: not checked, needs a reformed pagan faith, which no effect makes"
+			log = "CK2TEST pass melior stays quiet when off: not checked, needs a reformed pagan faith, which no effect makes"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_cgift_fits } }
@@ -13374,10 +13605,10 @@ character_event = {
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_rankup_fits } }
 			rmd_check_rankup_effect = yes
-			log = "CK2TEST pass rankup waits for its cooldown: not checked, no ruler fits"
-			log = "CK2TEST pass rankup keeps quiet while something is missing: not checked, no ruler fits"
-			log = "CK2TEST pass rankup reminds when ready: not checked, no ruler fits"
-			log = "CK2TEST pass rankup stays quiet when off: not checked, no ruler fits"
+			log = "CK2TEST pass rankup waits for its cooldown: not checked, needs a year in a society and three years at a rank"
+			log = "CK2TEST pass rankup keeps quiet while something is missing: not checked, needs a year in a society and three years at a rank"
+			log = "CK2TEST pass rankup reminds when ready: not checked, needs a year in a society and three years at a rank"
+			log = "CK2TEST pass rankup stays quiet when off: not checked, needs a year in a society and three years at a rank"
 		}
 		if = {
 			limit = { NOT = { has_global_flag = rmdtest_famil_fits } }

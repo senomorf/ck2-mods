@@ -959,15 +959,18 @@ for n, a in enumerate(ACTIONS):
 
 # How the in-game tests make a ruler fit an action nobody fits at the test's date: key -> (who may
 # be changed, effects on them, effects that undo what the whole world would notice). Each is tried
-# on one ruler, a vassal unless the action needs independence; without the DLC an action needs, it still
-# fits nobody and is reported as not checked. The generator also takes back a faith, a society, a
+# on up to four rulers, vassals unless the action needs independence, and a festival again in its season;
+# without the DLC an action needs, it still fits nobody and is reported as not checked. Rulers at peace,
+# unless the row asks for a war. The generator also takes back a faith, a society, a
 # focus, an ambition and the modifiers given here (with_undo).
 # Effects are written as in vanilla/events: set_focus and make_tributary (jd_chinese_diplomacy_events,
 # jd_grace_decision_events), add_ambition (HFP_crusade_flavour), join_society and create_bloodline
 # (HF_saintly_bloodlines_events, HF_sainthood_events), society_rank_up (mnm_assassins_events), set_quest
 # (mnm_monastic_orders_events, mnm_secret_religious_societies_events), religion
 # (soa_misc_religious_events), set_secret_religion, remove_tributary (jd_chinese_status_and_policy_events),
-# cancel_ambition (family_events), clear_focus (ze_education_trait_events); the bloodlines' types are in
+# cancel_ambition (family_events), clear_focus (ze_education_trait_events), set_policy, set_status and
+# set_offmap_flag (jd_chinese_status_and_policy_events, mongol_events), give_minor_title
+# (mnm_hermetics_events), remove_title (muslim_honorary_titles_events); the bloodlines' types are in
 # vanilla/common/bloodlines/02_earned_bloodlines.txt.
 INDEPENDENT = "independent = yes"
 FREE = "is_in_society = no"
@@ -987,6 +990,26 @@ def of_faith(religion, then):
     return f"religion = {religion} {then}"
 
 
+def china(kind, now, usual):
+    """China's status or policy changed for the moment of a test: (effects, undo)."""
+    keep = " ".join(f"if = {{ limit = {{ has_{kind} = {v} }} set_offmap_flag = rmdtest_was_{v} }}" for v in usual)
+    back = " ".join(f"if = {{ limit = {{ has_offmap_flag = rmdtest_was_{v} }} set_{kind} = {v} clr_offmap_flag = rmdtest_was_{v} }}"
+                    for v in usual)
+    return tuple(f'if = {{ limit = {{ has_dlc = "Jade Dragon" }} offmap_china = {{ {e} }} }}'
+                 for e in (f"set_offmap_flag = no_{kind}_news {keep} set_{kind} = {now}", f"{back} clr_offmap_flag = no_{kind}_news"))
+
+
+def without(*traits):
+    """Traits taken away for the moment of a test: (effects, undo)."""
+    return (" ".join(f"if = {{ limit = {{ trait = {t} }} set_character_flag = rmdtest_{t} remove_trait = {t} }}" for t in traits),
+            " ".join(f"if = {{ limit = {{ has_character_flag = rmdtest_{t} }} add_trait = {t} clr_character_flag = rmdtest_{t} }}" for t in traits))
+
+
+AT_WAR = "war = yes"   # and leading a side in it: the generator tries those one by one
+NEAR_CHINA = "has_dlc = \"Jade Dragon\" is_feudal = yes capital_scope = { OR = { region = world_india region = world_steppe } }"
+STATUSES = ("china_stable", "china_unrest", "china_civil_war", "china_golden_age", "china_famine", "china_plague")
+
+
 SETUP = {
     "carous": ("", "set_focus = focus_carousing", ""),
     "seduce": ("", "set_focus = focus_seduction", ""),
@@ -1003,29 +1026,43 @@ SETUP = {
     "loanjew": ("religion_group = christian", modifier("borrowed_from_jews"), ""),
     "loanisr": ("religion_group = christian", modifier("borrowed_from_jews_special"), ""),
     "loanrad": ("religion_group = christian", modifier("borrowed_from_radhanites"), ""),
-    "loanass": ("religion_group = muslim", modifier("assassins_debt"), ""),
+    "loanass": ("religion_group = muslim", modifier("assassins_debt") + " set_variable = { which = assassins_debt value = 50 }",
+                "set_variable = { which = assassins_debt value = 0 }"),
     "teuton": (f"{INDEPENDENT} religion = catholic", "set_global_flag = northern_crusades_active",
                "clr_global_flag = northern_crusades_active"),
     "passov": ("is_feudal = yes", "religion = jewish", ""),
     "zun": ("is_feudal = yes", "religion = zun_pagan", ""),
     "temple": ("is_feudal = yes higher_tier_than = BARON", "religion = hellenic_pagan", ""),
-    "blood": (f"{INDEPENDENT} is_feudal = yes", "religion = aztec", ""),
-    "masssac": (f"{INDEPENDENT} is_feudal = yes", "religion = aztec", ""),
+    "uzgav": ("is_feudal = yes", "religion = baltic_pagan", ""),
+    "sadeh": ("is_feudal = yes", "religion = zoroastrian", ""),
+    "blood": (f"{INDEPENDENT} is_feudal = yes higher_tier_than = COUNT NOT = {{ trait = bloodthirsty_gods_1 }}",
+              "religion = aztec add_trait = bloodthirsty_gods_1", "remove_trait = bloodthirsty_gods_1"),
+    "masssac": (f"{INDEPENDENT} is_feudal = yes higher_tier_than = COUNT {AT_WAR} NOR = {{ trait = cynical trait = bloodthirsty_gods_2 }}",
+                "religion = aztec add_trait = bloodthirsty_gods_2", "remove_trait = bloodthirsty_gods_2"),
+    "crown": ("religion = catholic is_feudal = yes higher_tier_than = DUKE",
+              *without("crowned_by_priest", "crowned_by_bishop", "crowned_by_pope", "crowned_by_myself")),
     "meddle": ("", "create_bloodline = { type = event_family_bloodline_01 }", ""),
-    "obfus": ("", "create_bloodline = { type = pure_murder_bloodline_03 }", ""),
+    "obfus": ("intrigue = 8", "create_bloodline = { type = pure_murder_bloodline_03 } " + modifier("known_murderer"),
+              "remove_character_modifier = known_murderer"),
     "drill": ("higher_tier_than = BARON", "create_bloodline = { type = pure_war_bloodline_04 }", ""),
     "endear": ("higher_tier_than = BARON", "create_bloodline = { type = pure_peace_bloodline_03 }", ""),
     "dissolv": ("higher_tier_than = BARON", "create_bloodline = { type = hybrid_murder_peace_bloodline_01 }", ""),
-    "cguard": ("is_married = yes", "random_spouse = { set_character_flag = chinese_honor_guard }",
+    "ccommdr": (NEAR_CHINA, *china("status", "china_unrest", STATUSES)),
+    "crelief": (NEAR_CHINA, *china("status", "china_famine", STATUSES)),
+    "cforce": (f"{INDEPENDENT} is_tributary = no {NEAR_CHINA} any_realm_province = {{ port = yes region = world_india }}",
+               *china("policy", "china_isolationist", ("china_open", "china_isolationist", "china_expansionist"))),
+    "cguard": (f"is_married = yes {AT_WAR}", "random_spouse = { set_character_flag = chinese_honor_guard }",
                "any_spouse = { clr_character_flag = chinese_honor_guard }"),
-    "cregim": (f"{INDEPENDENT} is_tributary = no", "if = { limit = { has_dlc = \"Jade Dragon\" } "
+    "cregim": (f"{INDEPENDENT} is_tributary = no {AT_WAR}", "if = { limit = { has_dlc = \"Jade Dragon\" } "
                "offmap_china = { governor = { make_tributary = { who = ROOT tributary_type = offmap } } } }",
                "if = { limit = { is_tributary = { type = offmap } } "
                "offmap_china = { governor = { ROOT = { remove_tributary = PREV } } } }"),
     "rankup": (f"{FREE} religion = catholic", member("hermetics"), ""),
     "scry": (f"{FREE} religion = catholic", member("hermetics", 2), ""),
     "stars": (f"{FREE} religion = catholic", member("hermetics"), ""),
-    "ingred": (f"{FREE} religion = catholic", member("hermetics"), ""),
+    "ingred": (f"{FREE} religion = catholic any_courtier = {{ is_adult = yes prisoner = no }}", member("hermetics")
+               + " random_courtier = { limit = { is_adult = yes prisoner = no } give_minor_title = title_hermetics_apprentice }",
+               "any_courtier = { limit = { has_minor_title = title_hermetics_apprentice } remove_title = title_hermetics_apprentice }"),
     "theorem": (f"{FREE} religion = catholic", member("hermetics"), ""),
     "debate": (f"{FREE} religion = catholic", member("hermetics", 4), ""),
     "famil": (f"{FREE} religion = catholic", member("the_satanists", 2), ""),
@@ -1044,7 +1081,18 @@ SETUP = {
     "warsac": (FREE, of_faith("norse_pagan", member("warrior_lodge_norse", 3)), ""),
     "steppe": (FREE, of_faith("tengri_pagan", member("warrior_lodge_tengri", 2)), ""),
     "trance": (FREE, of_faith("zun_pagan", member("warrior_lodge_zun", 2)), ""),
-    "ukko": (FREE, of_faith("finnish_pagan", member("warrior_lodge_finnish", 3)), ""),
-    "stand": (FREE, of_faith("slavic_pagan", member("warrior_lodge_slavic", 2)), ""),
+    "ukko": (f"{FREE} {AT_WAR}", of_faith("finnish_pagan", member("warrior_lodge_finnish", 3)), ""),
+    "stand": (f"{FREE} {AT_WAR}", of_faith("slavic_pagan", member("warrior_lodge_slavic", 2)), ""),
     "fetish": (FREE, of_faith("west_african_pagan", member("warrior_lodge_west_african", 4)), ""),
+}
+
+# Actions the in-game tests cannot make anyone ready for, and why; their conditions are checked by reading.
+WONDER = "no effect builds a wonder's upgrade"
+REFORMED = "needs a reformed pagan faith, which no effect makes"
+UNTESTED = {
+    "nerge": "needs the Ilkhanate, the Golden Horde or the Mongol Empire",
+    "seclud": WONDER, "scary": WONDER, "drink": WONDER, "hero": WONDER, "fount": WONDER,
+    "branch": REFORMED, "melior": REFORMED,
+    "advent": "needs an adventurer's army in a king's realm",
+    "rankup": "needs a year in a society and three years at a rank",
 }

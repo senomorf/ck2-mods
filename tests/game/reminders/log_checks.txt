@@ -5,3 +5,4 @@ count ran rmd_check_all_effect >= 7                 # 40 days of weekly checks, 
 count ran rmd_check_all_effect <= 75                # started several times, still once a week
 count ran rmd_fst_off_effect == 1                   # the switches ran once each way
 count ran rmd_fst_on_effect == 1
+count line reminds when ready: sent to >= 15        # reminders sent to a ruler who could take the action: 21 without DLC, 87 with
