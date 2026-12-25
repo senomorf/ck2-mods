@@ -221,6 +221,11 @@ cleanup() { [ -z "$pid" ] || kill -9 "$pid" 2>/dev/null || true; kill "$xvfb" 2>
 trap cleanup EXIT
 sleep 2
 kill -0 "$xvfb" 2>/dev/null || { echo "campaign: Xvfb did not start on $DISPLAY" >&2; exit 2; }
+# picture: a hash of what the screen shows. Of the pixels only: xwd leaves a byte of each colour entry
+# undefined, so two dumps of one picture differ (seen 2026-12-25).
+picture() { xwd -root -display "$DISPLAY" 2>/dev/null | xwdtopnm 2>/dev/null | md5sum; }
+# Nothing draws yet. If two looks differ now, `drawn` below would never wait for the game.
+[ "$(picture)" = "$(picture)" ] || { echo "campaign: two looks at the same empty screen differ" >&2; exit 2; }
 rm -rf "$out"; mkdir -p "$out" "$ud/mod"
 saves="$ud/save games"
 
@@ -512,11 +517,11 @@ PARK=(1110 481)
 # too: its rivers and seas keep moving.
 drawn() {
   local t0=$SECONDS last now seen=0
-  last=$(xwd -root -display "$DISPLAY" 2>/dev/null | md5sum)
+  last=$(picture)
   while [ "$seen" -lt "$1" ]; do
     if [ $((SECONDS - t0)) -ge "$2" ]; then log "  the game drew $seen new screen(s) in ${2}s"; return 0; fi
     sleep 0.2
-    now=$(xwd -root -display "$DISPLAY" 2>/dev/null | md5sum)
+    now=$(picture)
     [ "$now" = "$last" ] || { seen=$((seen + 1)) last=$now; }
   done
 }
