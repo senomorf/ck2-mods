@@ -2,6 +2,23 @@
 
 Crusader Kings II mods, built with Claude Code in cloud sessions and tested on a real install.
 
+## The mods
+
+| Mod | What it does | Where to find it in the game |
+| --- | --- | --- |
+| [Allied Fleets](mods/allied_fleets/README.md) | Borrow, hire or hire out galleys | A ruler's diplomacy menu: *Ask for Ships*, *Hire Ships*, *Offer Ships for Hire*. Decisions: *Found a Galley Company*, *Recall Our Ships* |
+| [Allied Contingents](mods/allied_contingents/README.md) | Send part of your levy to an ally's war without raising or marching it | The diplomacy menu of a ruler on your side of a war: *Send a Contingent* |
+| [Carousing Invitations](mods/carousing_invites/README.md) | Invite every eligible guest with one click. Needs Way of Life | Decisions, with the Carousing focus: *Invite Everyone to a Carouse* |
+| [Character Search](mods/character_search/README.md) | Find characters who have any of several traits; three searches of your own | Decisions: *Find Characters by Traits*. The results show in Find Characters |
+| [Commissioned Books](mods/commissioned_books/README.md) | Order a new book from an author, or a copy of one | Decisions, or a scholar's or book owner's menu: *Commission a Book*, *Order a Copy of a Book* |
+| [Gold Loans](mods/gold_loans/README.md) | Lend and borrow gold for interest, with a pledge, and war for a debt refused | A ruler's diplomacy menu: *Offer a Loan*, *Ask for a Loan*. Decisions: *Repay Your Loan*, *Go Over Your Loans* |
+| [Reminders](mods/reminders/README.md) | A notice when an action with a waiting time can be taken again | It comes by itself. Decisions: *Reminder Settings* |
+| [Rival Corsairs](mods/rival_corsairs/README.md) | Corsairs come from a paying rival, not from every alliance; milder, and you can end the raid early | It comes by itself, as letters |
+
+They are made to be played together and are tested that way (#97). One zip will hold them all, `ck2-mods-bundle.zip` on the [releases](https://github.com/senomorf/ck2-mods/releases) page; it is not out yet.
+
+**To install it:** unpack the zip into the `mod` folder of the game's user folder (paths under "Test on your PC" below), so that the `.mod` files lie directly in `mod`, then tick the mods in the launcher. In multiplayer every player needs the same release and the same mods ticked: compare the version label at the bottom left of the main menu before you host.
+
 ## Design principles
 
 Historical immersion is the main reason these mods exist (owner, 2026-11-14). Every mod is designed in this order:
