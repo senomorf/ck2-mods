@@ -46,6 +46,23 @@ The exact conditions, with the vanilla file each comes from, are in `tools/gen/r
 - **Everything starts switched on.** A new game or heir may get several notices in the first week, one for each season, pilgrimage or tournament that is open to them. That doubles as an overview; the switches are there for what you don't care about.
 - **Weekly, not daily.** A notice comes up to a week late. More often would cost speed for little gain.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| A reminder comes when the action can be taken | `reminds when ready` | whether vanilla agrees: the check asks the mod's own copy of the conditions. 87 of the 113 found a ruler with every DLC (run 51747346317), 21 without |
+| It waits while the cooldown runs, and while something else is missing | `waits for its cooldown`, `keeps quiet while something is missing` | a condition left out of that copy |
+| It comes once for each wait | `the reminder comes once` | tried for carousing only (needs Way of Life) |
+| Seasonal reminders come in their season | `no word of the feast before November`, `the feast is announced in November`, `the summer fair is announced in May` | the other seasons |
+| Each reminder can be switched off | `stays quiet when off`, `the group switches turn reminders off`, `ui/settings` | |
+| Kin of one dynasty, so heirs too, share the switches | `a kinsman shares the switches` | |
+| Only players are checked, once a week | `the weekly check stops for a character nobody plays`, `count ran rmd_check_all_effect <= 75` | |
+| The notice shows without a pause | `ui/notice` | |
+| Script, texts and tests match the table they are made from | `tests/test_gen_reminders.py` | |
+| The mod changes nothing but its own flags | Nothing yet | |
+
 ## Caveats
 
 - **Where the notices show** follows your own message setting for *Notification Events*. The game's default is the high-priority message tab (`priority=2` in `vanilla/interface/messagetypes.txt`): a small window at the top right shows the text of the newest notice, without a pause, and the tab counts the rest (seen in a CI run, 2026-12-25). If you switched those messages off, you will not see the reminders.

@@ -61,6 +61,23 @@ After any end but the last, the ally likes you 15 better for five years.
 - **No nomads.** A horde's men aren't a levy, so the mod couldn't take them from it. Nomad allies can still receive a contingent.
 - **Players only.** AI rulers bring their own armies to a war, as in vanilla. They receive contingents and answer offers.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| The men come out of the sender's own levy: no more arrive than it lost | `no more men go than the levy lost`, `the levy misses about the men who went` | the first allows 50 too many, the second is content with one ruler of six |
+| Vassals' levies stay where they are | Nothing yet | no test reads a vassal's levy |
+| Nobody leaves while the sender's levies are raised | `nobody leaves once the sender has raised its levies` | |
+| Under the sender's own banner the men count as its part in the war | `men under our own banner earn a part in the war` | |
+| Only men the ally commanded bring a reward; a defeat or a recall brings no gold | `no reward for men under their own banner` | defeat and recall: their checks come so early that the reward would be 0 anyway |
+| The men go home at peace, when the two no longer share a war, and when they fight each other | `the men leave the ally at peace`, `no war in common ends the contingent`, `no men serve a ruler their lord is at war with` | |
+| At least half of the survivors are back in the levy after three months | `the survivors are back within three months` | content with one ruler of six |
+| After a death the contract follows the main title, and an heir who already had land keeps the men | `the heir takes the contingent over`, `the ally's heir takes the contingent over`, `alc: the succession lost the men` | |
+| A player can send men, call them home and answer an offer through the menus | `ui/send_contingent`, `ui/answer_offer` | |
+| AI rulers never send a contingent | Nothing yet | the decision asks for `ai = no` |
+
 ## Caveats
 
 - **Levies only, no retinue.** Script can make levies smaller and stand an army somewhere else, but it can't move a retinue or take men from one. A retinue is always in the field, so vanilla's Attach Army serves it once the ally has an army.

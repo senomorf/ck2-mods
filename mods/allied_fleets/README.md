@@ -37,6 +37,23 @@ So the mod has one kind of contract with two sets of terms: easy ones for allies
 - **AI rulers follow the same prices and contracts,** and ask rarely: at most five borrow at once in the whole world, each once a war, and no player is asked more than once a year. In the 20-year run they signed 17 charters; 12 ran their year and 5 ended on unpaid wages. They made no war loan in that time. Those figures are v0.2.1's, before the limit on distance below.
 - **Refusals have reasons.** Republics like to hire out; rulers of another faith, at war elsewhere or allied with your enemy mostly say no.
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| What the borrower gains the lender loses, to within 1% of its galleys | `the cut takes at least 50 galleys, and under 1% of the lender's more`, `each of the lender's own holdings with ships carries the cut` | they reckon the cut, and don't count the ships the lender can raise |
+| Vassals keep their ships | `the lender's vassals keep their ships` | |
+| A ruler with a fleet raised can't lend, hire out ships or found a company (owner, 2026-12-24) | `a ruler with a fleet raised may not lend or found`, `an offer signed while the lender has a fleet raised lapses`, `ui/fleet_raised` | |
+| One contract for each ruler at a time | `a ruler in a loan may neither borrow nor lend`, `a ruler in a contract may not found one` | |
+| Prices: a tenth of the wages for allies; a quarter, and two months on signing, for others; a quarter of a hired company's pay to its founder | `the margin for 50 galleys is 1.5 gold a month, on both`, `the terms for 50 galleys: 30 gold on signing, 3.75 a month, wages about 15, on both`, `a month's hire of 50 galleys pays the founder 11.25` | |
+| Two unpaid months send the ships home | `unpaid wages a second month send the ships home`, `a second unpaid month ends a charter` | |
+| A war loan ends at peace, a charter after a year; the lender's ships come back once the fleet is gone | `the monthly check ends a loan at peace`, `the twelfth month ends the term and sends the ships home`, `a contract that waited closes once its fleet is gone` | the last looks only at the borrower |
+| An AI ruler hires only within 800 map units (owner, 2026-12-24) | `Constantinople is near enough to hire from for Hungary`, `India is too far to hire from for Hungary` | the number itself: a limit of 900 would pass |
+| At most five AI rulers borrow at once, and a player is asked at most once a year | `the cap holds at 5 AI rulers who borrow or wait`, `a player at peace may be asked once a year` | they try the conditions, not that an AI's check asks for them; nor the length of the year |
+| The answer a player is shown is the one the AI gives | `tests/test_afl_score.py` | it compares the two lists of reasons; `score shown differs` in the log is read only where nobody takes the decision |
+
 ## Caveats
 
 - **Disband your own fleet before you lend.** The offer, the request and the founding of a company all wait until you have no fleet at sea. [Inference] A vassal whose ships sail in its liege's fleet has none of its own raised, so it can still lend them.

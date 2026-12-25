@@ -39,6 +39,23 @@ Why the Decisions list: an event window shows only four options, so picking amon
 - Searches only look; they don't change whether anyone would marry you or join your court. The window's *Join Court* filter is the game's own answer to who would accept an invitation now [Inference: from its name, not tested].
 - AI rulers never use the mod (its decisions are for players only).
 
+## What must hold
+
+What the design and the owner's decisions promise, the in-game check, menu test (`ui/`) or tool test that fails when a promise breaks, and what that check would not notice (found by reading the tests, 2026-12-25).
+
+| Rule | Check that goes red | What it misses |
+| --- | --- | --- |
+| A search marks everyone who fits, and nobody else | `spouse search marks its matches`, `commander search marks its matches`, `councillor search marks its matches`, `kin search marks its matches` | a wrong trait in the mod's own list, which the check uses too |
+| A saved search finds any of its traits, and can keep to the dynasty | `a saved search misses nobody who is a Genius, Shrewd or Brawny`, `ui/saved_search` | |
+| Nobody is marked without a search | `nobody gets a mark without a search`, `chstest: stray mark` | |
+| One player's search leaves another's marks alone | `a second search keeps the first searcher's marks` | content with one mark left |
+| Players don't see each other's marks | Nothing yet | takes two players (#97) |
+| Clear Search Marks removes the player's own marks and dead rulers', not other players' | `clearing removes every mark`, `clearing takes a dead searcher's marks`, `clearing keeps a living searcher's marks` | in the test the searcher only counts as dead |
+| Typing `sought` in Find Characters lists the marked | `ui/spouses`, `ui/saved_search` | |
+| A mark counts as no personality, lifestyle or health trait | `marks are no personality, lifestyle or health traits` | |
+| Searches don't disturb the other mods | `searching leaves the other mods' marks alone` | |
+| AI rulers never search | `count ran chs_run_spouse_effect == 3`, `count fired chs.5 == 16` | |
+
 ## Caveats
 
 - **Typing `sought` each time.** The mod cannot open Find Characters or fill its search box for you [Inference: no effect or GUI hook for either found in `.cwtools/` or `vanilla/interface/`]. The window's *Save Filters* does not help: a slot keeps the filters but not the text, and loading one leaves whatever is typed. The round reset button leaves the text too.
