@@ -412,8 +412,15 @@ def check(name, limit, detail=""):
 
 
 def with_undo(effects_on, undo):
-    """A SETUP row's effects and what puts the ruler back: its faith, its open faith, no society."""
+    """A SETUP row's effects and what puts the ruler back: its faith, and no society, focus, ambition or
+    modifier left. A bloodline stays, since it changes nothing for others."""
     back = [undo] if undo else []
+    if effects_on.startswith("set_focus"):
+        back.append(f"if = {{ limit = {{ has_focus = {effects_on.split()[-1]} }} clear_focus = yes }}")
+    if effects_on.startswith("add_ambition"):
+        back.append("cancel_ambition = yes")
+    if effects_on.startswith("add_character_modifier"):
+        back.append(f"remove_character_modifier = {re.search(r'name = (\w+)', effects_on)[1]}")
     if "join_society" in effects_on:
         back.append("if = { limit = { is_in_society = yes } leave_society = yes }")
     if "set_secret_religion" in effects_on:
@@ -434,9 +441,10 @@ namespace = rmdtest
 # tests call each action's check, the same effect the player's week calls. The rest is tested in
 # rmdtest_events.txt.
 
-# rmdtest.2, on every ruler no other mod's test has taken (flag ck2test_ruler, docs/test-pipeline.md):
-# the first ruler each action fits (rmd_<action>_relevant_trigger, which
-# reads ROOT) takes that action's test, rmdtest.<notice id>.
+# rmdtest.2, on every ruler no other mod's test has taken (flag ck2test_ruler, docs/test-pipeline.md),
+# vassals first: the first ruler each action fits (rmd_<action>_relevant_trigger, which reads ROOT)
+# takes that action's test, rmdtest.<notice id>. That test begins and ends inside this event and gives
+# back what it changed, so it marks nobody, and one ruler may stand several.
 character_event = {
 	id = rmdtest.2
 	hide_window = yes
@@ -446,7 +454,7 @@ character_event = {
 """]
     for a in ACTIONS:
         s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key} }} rmd_{a.key}_relevant_trigger = yes }}\n"
-                 f"\t\t\tset_global_flag = rmdtest_{a.key}\n\t\t\tset_character_flag = ck2test_ruler\n\t\t\tcharacter_event = {{ id = rmdtest.{a.id} }}\n\t\t}}\n")
+                 f"\t\t\tset_global_flag = rmdtest_{a.key}\n\t\t\tcharacter_event = {{ id = rmdtest.{a.id} }}\n\t\t}}\n")
     s.append("\t}\n}\n")
     for a in ACTIONS:
         flag = state(a)
@@ -492,11 +500,13 @@ character_event = {{
 		set_character_flag = {flag}
 		rmd_check_{a.key}_effect = yes
 """ + check(f"{a.key} stays quiet when off", f"NOT = {{ has_character_flag = {flag} }}", who)
-                 + f"\t\tclr_dynasty_flag = rmd_off_{a.key}\n\t}}\n}}\n")
+                 + f"\t\tclr_dynasty_flag = rmd_off_{a.key}\n"
+                 "\t\twealth = -6000\n\t\tprestige = -1000\n\t\tpiety = -1000\n\t}\n}\n")
     s.append("""
 # rmdtest.7, once, a day later: an action that fitted nobody is tried on a ruler made to fit it (SETUP in
-# the table), one ruler for each. Each gets its faith back and leaves its society at once: a Christian
-# count left heathen among Christians would draw wars into a game that other mods' tests share.
+# the table), one ruler for each, a vassal if it may be one. Each is put back at once and marked by no
+# flag: a Christian count left heathen among Christians would draw wars into a game that other mods' tests
+# share, and the independent rulers are few.
 character_event = {
 	id = rmdtest.7
 	hide_window = yes
@@ -507,8 +517,9 @@ character_event = {
     for a in ACTIONS:
         if a.key in SETUP:
             who_may = " ".join(["age = 18 prisoner = no NOT = { has_character_flag = ck2test_ruler }", SETUP[a.key][0]]).strip()
+            vassal = "" if "independent" in who_may else "\t\t\t\tpreferred_limit = { independent = no }\n"
             s.append(f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_global_flag = rmdtest_{a.key} }} }}\n\t\t\trandom_playable_ruler = {{\n"
-                     f"\t\t\t\tlimit = {{ {who_may} }}\n\t\t\t\tset_character_flag = ck2test_ruler\n"
+                     f"\t\t\t\tlimit = {{ {who_may} }}\n{vassal}"
                      f"\t\t\t\tcharacter_event = {{ id = rmdtest.{a.id + 200} }}\n\t\t\t}}\n\t\t}}\n")
     s.append("\t}\n}\n")
     for a in ACTIONS:

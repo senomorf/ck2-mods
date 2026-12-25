@@ -959,14 +959,18 @@ for n, a in enumerate(ACTIONS):
 
 # How the in-game tests make a ruler fit an action nobody fits at the test's date: key -> (who may
 # be changed, effects on them, effects that undo what the whole world would notice). Each is tried
-# on one ruler; without the DLC an action needs, it still fits nobody and is reported as not checked.
+# on one ruler, a vassal unless the action needs independence; without the DLC an action needs, it still
+# fits nobody and is reported as not checked. The generator also takes back a faith, a society, a
+# focus, an ambition and the modifiers given here (with_undo).
 # Effects are written as in vanilla/events: set_focus and make_tributary (jd_chinese_diplomacy_events,
 # jd_grace_decision_events), add_ambition (HFP_crusade_flavour), join_society and create_bloodline
 # (HF_saintly_bloodlines_events, HF_sainthood_events), society_rank_up (mnm_assassins_events), set_quest
 # (mnm_monastic_orders_events, mnm_secret_religious_societies_events), religion
-# (soa_misc_religious_events), set_secret_religion; the bloodlines' types are in
+# (soa_misc_religious_events), set_secret_religion, remove_tributary (jd_chinese_status_and_policy_events),
+# cancel_ambition (family_events), clear_focus (ze_education_trait_events); the bloodlines' types are in
 # vanilla/common/bloodlines/02_earned_bloodlines.txt.
-FREE = "independent = yes is_in_society = no"
+INDEPENDENT = "independent = yes"
+FREE = "is_in_society = no"
 VASSAL = "independent = no higher_tier_than = BARON is_nomadic = no liege = { is_nomadic = no }"
 
 
@@ -991,7 +995,7 @@ SETUP = {
     "duel": ("", "set_focus = focus_war", ""),
     "extort": ("is_feudal = yes higher_tier_than = BARON", "add_ambition = obj_build_a_war_chest", ""),
     "donate": (f"{VASSAL} liege = {{ NOT = {{ has_character_flag = ck2test_ruler }} }}",
-               "liege = { set_character_flag = ck2test_ruler add_ambition = obj_build_a_war_chest }", ""),
+               "liege = { add_ambition = obj_build_a_war_chest }", "liege = { cancel_ambition = yes }"),
     "askland": (VASSAL, "add_ambition = obj_land_for_son", ""),
     "asktitl": (VASSAL, "add_ambition = obj_gain_any_title", ""),
     "askseat": (VASSAL, "add_ambition = obj_become_council_member", ""),
@@ -1000,21 +1004,24 @@ SETUP = {
     "loanisr": ("religion_group = christian", modifier("borrowed_from_jews_special"), ""),
     "loanrad": ("religion_group = christian", modifier("borrowed_from_radhanites"), ""),
     "loanass": ("religion_group = muslim", modifier("assassins_debt"), ""),
-    "teuton": ("religion = catholic", "set_global_flag = northern_crusades_active",
+    "teuton": (f"{INDEPENDENT} religion = catholic", "set_global_flag = northern_crusades_active",
                "clr_global_flag = northern_crusades_active"),
     "passov": ("is_feudal = yes", "religion = jewish", ""),
     "zun": ("is_feudal = yes", "religion = zun_pagan", ""),
     "temple": ("is_feudal = yes higher_tier_than = BARON", "religion = hellenic_pagan", ""),
-    "blood": ("is_feudal = yes", "religion = aztec", ""),
-    "masssac": ("is_feudal = yes", "religion = aztec", ""),
+    "blood": (f"{INDEPENDENT} is_feudal = yes", "religion = aztec", ""),
+    "masssac": (f"{INDEPENDENT} is_feudal = yes", "religion = aztec", ""),
     "meddle": ("", "create_bloodline = { type = event_family_bloodline_01 }", ""),
     "obfus": ("", "create_bloodline = { type = pure_murder_bloodline_03 }", ""),
     "drill": ("higher_tier_than = BARON", "create_bloodline = { type = pure_war_bloodline_04 }", ""),
     "endear": ("higher_tier_than = BARON", "create_bloodline = { type = pure_peace_bloodline_03 }", ""),
     "dissolv": ("higher_tier_than = BARON", "create_bloodline = { type = hybrid_murder_peace_bloodline_01 }", ""),
-    "cguard": ("is_married = yes", "random_spouse = { set_character_flag = chinese_honor_guard }", ""),
-    "cregim": (FREE, "if = { limit = { has_dlc = \"Jade Dragon\" } "
-               "offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } } }", ""),
+    "cguard": ("is_married = yes", "random_spouse = { set_character_flag = chinese_honor_guard }",
+               "any_spouse = { clr_character_flag = chinese_honor_guard }"),
+    "cregim": (f"{INDEPENDENT} is_tributary = no", "if = { limit = { has_dlc = \"Jade Dragon\" } "
+               "offmap_china = { make_tributary = { who = ROOT tributary_type = offmap } } }",
+               "if = { limit = { is_tributary = { type = offmap } } "
+               "offmap_china = { governor = { ROOT = { remove_tributary = PREV } } } }"),
     "rankup": (f"{FREE} religion = catholic", member("hermetics"), ""),
     "scry": (f"{FREE} religion = catholic", member("hermetics", 2), ""),
     "stars": (f"{FREE} religion = catholic", member("hermetics"), ""),

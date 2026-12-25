@@ -18,8 +18,10 @@ namespace = rmdtest
 #   October  rmdtest.27   nothing of the feast before November
 #   November rmdtest.29   and hears of it in November
 
-# Every mod's tests can share one game, so a ruler a test uses gets the character flag ck2test_ruler, and
-# only rulers without it are taken (docs/test-pipeline.md).
+# Every mod's tests can share one game, so a ruler a test keeps for days gets the character flag
+# ck2test_ruler, and only rulers without it are taken (docs/test-pipeline.md). Here those are two vassals:
+# ROOT of rmdtest.1 for a week, and the one who stands in for a player for the year. The other mods' tests
+# need the independent rulers.
 
 # rmdtest.1: the first ruler on_startup reaches runs the tests, once.
 character_event = {
@@ -32,6 +34,7 @@ character_event = {
 		is_adult = yes
 		NOT = { age = 45 }
 		NOT = { dynasty = none }
+		independent = no
 		NOT = { has_global_flag = rmd_test_started }
 		NOT = { has_character_flag = ck2test_ruler }
 	}
@@ -48,7 +51,8 @@ character_event = {
 	}
 }
 
-# rmdtest.5: every ruler looks for the reminders that fit them.
+# rmdtest.5: every ruler looks for the reminders that fit them, the vassals first, so that an independent
+# ruler is used only for what no vassal can do.
 character_event = {
 	id = rmdtest.5
 	hide_window = yes
@@ -56,7 +60,11 @@ character_event = {
 
 	immediate = {
 		any_playable_ruler = {
-			limit = { NOT = { has_character_flag = ck2test_ruler } }
+			limit = { independent = no NOT = { has_character_flag = ck2test_ruler } }
+			character_event = { id = rmdtest.2 }
+		}
+		any_playable_ruler = {
+			limit = { independent = yes NOT = { has_character_flag = ck2test_ruler } }
 			character_event = { id = rmdtest.2 }
 		}
 	}
@@ -130,6 +138,7 @@ character_event = {
 			log = "CK2TEST pass choosing a focus starts its five years"
 		}
 		else = { log = "CK2TEST fail choosing a focus starts its five years: [Root.GetBestName] ([Root.GetID])" }
+		clr_character_flag = ck2test_ruler
 	}
 }
 
