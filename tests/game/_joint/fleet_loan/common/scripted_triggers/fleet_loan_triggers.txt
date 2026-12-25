@@ -16,6 +16,15 @@ fleet_loan_free = {
 	NOT = { afl_in_contract_trigger = yes }
 }
 
+# fleet_loan_spoiled: the lender or the borrower no longer holds the main title its contracts were signed for.
+# Scope: any; both titles saved.
+fleet_loan_spoiled = {
+	OR = {
+		event_target:fleet_loan_lender_title = { NOT = { holder_scope = { character = event_target:afl_lender } } }
+		event_target:fleet_loan_borrower_title = { NOT = { holder_scope = { character = event_target:afl_borrower } } }
+	}
+}
+
 # fleet_loan_ships_away: a holding of this ruler carries Allied Fleets' "Ships away". Scope: a character.
 fleet_loan_ships_away = {
 	any_demesne_title = {

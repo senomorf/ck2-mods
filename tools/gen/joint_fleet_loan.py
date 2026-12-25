@@ -30,6 +30,8 @@ def setup(first):
 	NOT = { check_variable = { which = afl_base value = 50 } }
 }
 set_character_flag = ck2test_ruler
+add_trait = immortal
+primary_title = { save_event_target_as = fleet_loan_lender_title }
 save_event_target_as = afl_lender""")+"\n"+on("random_independent_ruler", """limit = {
 	fleet_loan_free = yes
 	afl_can_charter_trigger = yes
@@ -40,7 +42,14 @@ save_event_target_as = afl_lender""")+"\n"+on("random_independent_ruler", """lim
 	NOT = { reverse_has_truce = event_target:afl_lender }
 }
 set_character_flag = ck2test_ruler
+add_trait = immortal
+primary_title = { save_event_target_as = fleet_loan_borrower_title }
 save_event_target_as = afl_borrower""")+"\n"+first
+
+def unless_spoiled(first, body):
+    """body, or the case from its start with other rulers."""
+    return ("if = {\n\tlimit = { fleet_loan_spoiled = yes }\n\tfleet_loan_again_effect = yes\n\tevent_target:fleet_loan_starter = { "+nxt(first, 1)
+            +" }\n}\nelse = {\n"+ind(body)+"\n}")
 
 def sign():
     return "\n".join([
@@ -66,6 +75,8 @@ E.append("""namespace = fleet_loan
 # fleet_loan.10 to .15: one ruler lends both the gold and the ships, and wins the war.
 # fleet_loan.20 to .25: the ruler who owes gold hires its ships out to the one it owes; it pays in the war.
 # In both, ROOT is the ruler who lent the gold, and the war must end the charter and leave the debt.
+# A contract stays with the title it was signed for, so a case whose lender or borrower loses its main title
+# before the war has ended the charter starts again with other rulers (fleet_loan_spoiled; run 51812582457).
 # A charter's monthly check (afl.20) and a loan's month (gln.20) come every 30 days, so the war starts on
 # day 52 and is checked on day 61. The mods' own effects run on the event targets they use in play:
 # gln_lender, gln_borrower, afl_lender, afl_borrower.
@@ -107,18 +118,18 @@ def case(n, doc, roles, gold, gold_name, months, after, last, last_name, done):
         chk({"both": "one ruler can lend another gold and ships", "cross": "a ruler who owes gold can hire out ships to its lender"}[roles], DEBT+" "+FLEET),
         chk(gold_name, gold),
         on(AB, "wealth = 300 # for the ships' monthly pay"), nxt(n+2, 35)])))
-    E.append(ev(n+2, "Day 35: a month has passed for both.", "\n".join([
+    E.append(ev(n+2, "Day 35: a month has passed for both.", unless_spoiled(n, "\n".join([
         chk("%s: both contracts count their months" % after, DEBT+" "+FLEET+" "+GB+" = { is_variable_equal = { which = gln_months value = 59 } } "+AB+" = { is_variable_equal = { which = afl_months value = 1 } }",
-            "[gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, "+WHO), nxt(n+3, 17)])))
-    E.append(ev(n+3, "Day 52: the debt is refused, and the lender goes to war for it. afl_ai_served keeps Allied Fleets' AI\nfrom hiring other ships for this war.", "\n".join([
+            "[gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, "+WHO), nxt(n+3, 17)]))))
+    E.append(ev(n+3, "Day 52: the debt is refused, and the lender goes to war for it. afl_ai_served keeps Allied Fleets' AI\nfrom hiring other ships for this war.", unless_spoiled(n, "\n".join([
         "gln_test_pick_a_effect = yes", on(AB, "set_character_flag = afl_ai_served"), on(GB, "gln_default_effect = yes"),
         chk("%s: a refused debt alone leaves the charter" % after, REFUSED+" "+FLEET),
-        "war = { target = event_target:gln_borrower casus_belli = gln_debt_collection }", nxt(n+4, 9)])))
-    E.append(ev(n+4, "Day 61: the charter's check has seen the war.", "\n".join([
+        "war = { target = event_target:gln_borrower casus_belli = gln_debt_collection }", nxt(n+4, 9)]))))
+    E.append(ev(n+4, "Day 61: the charter's check has seen the war.", unless_spoiled(n, "\n".join([
         chk("%s: the war over the debt is on" % after, AT_WAR),
         chk("%s: the war ends the charter and sends the ships home" % after, NO_FLEET),
         chk("%s: the debt outlives the charter" % after, REFUSED+" "+DEBT),
-        last, nxt(n+5, 1)])))
+        last, nxt(n+5, 1)]))))
     E.append(ev(n+5, "A day later.", "\n".join([chk(last_name, "NOT = { %s } %s %s" % (AT_WAR, NO_DEBT, NO_FLEET)),
         GL+" = { fleet_loan_release_effect = yes }\n"+GB+" = { fleet_loan_release_effect = yes }"]+(['event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }\nlog = "CK2TEST done"'] if done else []))))
 case(10, "One ruler lends both. The rulers: a lender with some ships, a borrower near enough, both free.", "both",
@@ -154,7 +165,26 @@ fleet_loan_zero_effect = {
 fleet_loan_release_effect = {
 	clr_character_flag = ck2test_ruler
 	clr_character_flag = afl_ai_served
+	remove_trait = immortal
 	gln_test_pick_none_effect = yes
+}
+
+# fleet_loan_again_effect: gives up a spoiled case: no war, no debt, both rulers free. The charter runs on with
+# the title's new holder. Scope: any; the four rulers saved.
+fleet_loan_again_effect = {
+	log = "fleet_loan: [gln_lender.GetBestName] ([gln_lender.GetID]) or [gln_borrower.GetBestName] ([gln_borrower.GetID]) lost a main title: again with others"
+	any_war = {
+		limit = { attacker = { character = event_target:gln_lender } defender = { character = event_target:gln_borrower } }
+		end_war = invalid
+	}
+	event_target:gln_borrower = {
+		if = {
+			limit = { has_character_flag = gln_in_debt }
+			gln_forgive_effect = yes
+		}
+	}
+	event_target:afl_lender = { fleet_loan_release_effect = yes }
+	event_target:afl_borrower = { fleet_loan_release_effect = yes }
 }
 """)
 w("common/scripted_triggers/fleet_loan_triggers.txt", """# fleet_loan_free: an AI ruler at peace that no test has taken and no contract of either mod binds.
@@ -173,6 +203,15 @@ fleet_loan_free = {
 	gln_can_borrow = yes
 	NOT = { has_character_modifier = gln_lending }
 	NOT = { afl_in_contract_trigger = yes }
+}
+
+# fleet_loan_spoiled: the lender or the borrower no longer holds the main title its contracts were signed for.
+# Scope: any; both titles saved.
+fleet_loan_spoiled = {
+	OR = {
+		event_target:fleet_loan_lender_title = { NOT = { holder_scope = { character = event_target:afl_lender } } }
+		event_target:fleet_loan_borrower_title = { NOT = { holder_scope = { character = event_target:afl_borrower } } }
+	}
 }
 
 # fleet_loan_ships_away: a holding of this ruler carries Allied Fleets' "Ships away". Scope: a character.
