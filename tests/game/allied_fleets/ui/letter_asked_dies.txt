@@ -46,7 +46,7 @@ wait 3
 type run ck2test_effects.txt   # the third run: what is left
 key Return
 wait 3
-until 10 uitest: Salamon is free and borrows nothing
+until 10 uitest: Salamon borrows nothing and may ask again
 key grave
 wait 3
 shot end

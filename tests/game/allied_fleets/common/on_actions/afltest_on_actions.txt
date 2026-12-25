@@ -6,9 +6,11 @@ on_startup = {
 	}
 }
 
-# A requester who dies before its ten-day check (afltest.5).
+# A requester who dies before its ten-day check (afltest.5), and a ruler marked for the lapse test
+# (afltest.123).
 on_death = {
 	events = {
 		afltest.5
+		afltest.123
 	}
 }

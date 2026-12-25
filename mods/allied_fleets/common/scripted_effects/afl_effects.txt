@@ -583,15 +583,42 @@ afl_decline_offer_effect = {
 	}
 }
 
-# The three "yes" answers check again that both rulers live and have no other contract
-# (afl_too_late_trigger), and that the lender has no fleet raised (afl_fleet_raised_trigger), since
-# all that may change while the window is open. If it has, the answer counts as a refusal, and the
-# option's tooltip says so beforehand. Pattern: if and else in an option,
-# vanilla/events/mnm_artifacts_events.txt (MNM.40000).
+# Every answer first checks that something can still come of it (afl_too_late_trigger), and a "yes"
+# checks again that the lender has no fleet raised (afl_fleet_raised_trigger), since both may change
+# while the window is open. An answer that comes too late does nothing (afl_too_late_effect); with a
+# fleet raised, a yes counts as a refusal. The option's tooltip says so beforehand. Pattern: if and
+# else in an option, vanilla/events/mnm_artifacts_events.txt (MNM.40000).
 
-# afl_too_late_log_effect: Scope: any.
-afl_too_late_log_effect = {
-	log = "afl: too late: [afl_borrower.GetBestName] ([afl_borrower.GetID]) or [afl_lender.GetBestName] ([afl_lender.GetID]) is dead or has another contract"
+# afl_too_late_effect: the answer changes nothing, and nobody is told. If one of the two is dead, the
+# other's marks come off, so that it may ask again at once; if both live, a mark that is still there
+# may belong to a newer request. Scope: any.
+afl_too_late_effect = {
+	log = "afl: too late: nothing comes of the answer between [afl_borrower.GetBestName] ([afl_borrower.GetID]) and [afl_lender.GetBestName] ([afl_lender.GetID])"
+	if = {
+		limit = { event_target:afl_borrower = { is_alive = no } }
+		event_target:afl_lender = { afl_clear_marks_effect = yes }
+	}
+	if = {
+		limit = { event_target:afl_lender = { is_alive = no } }
+		event_target:afl_borrower = { afl_clear_marks_effect = yes }
+	}
+}
+
+# afl_turn_down_request_effect, afl_turn_down_offer_effect: the "no" answers (afl.11 and afl.43;
+# afl.53). Scope: the ruler who answers.
+afl_turn_down_request_effect = {
+	if = {
+		limit = { afl_too_late_trigger = yes }
+		afl_too_late_effect = yes
+	}
+	else = { afl_refuse_war_loan_effect = yes }
+}
+afl_turn_down_offer_effect = {
+	if = {
+		limit = { afl_too_late_trigger = yes }
+		afl_too_late_effect = yes
+	}
+	else = { afl_decline_offer_effect = yes }
 }
 
 # afl_answer_war_loan_effect: the lender agrees to a war loan (afl.11). Scope: the lender.
@@ -599,10 +626,7 @@ afl_answer_war_loan_effect = {
 	if = {
 		limit = { afl_too_late_trigger = yes }
 		custom_tooltip = { text = afl_too_late_tt }
-		hidden_tooltip = {
-			afl_too_late_log_effect = yes
-			afl_refuse_war_loan_effect = yes
-		}
+		hidden_tooltip = { afl_too_late_effect = yes }
 	}
 	else_if = {
 		limit = { afl_fleet_raised_trigger = yes }
@@ -624,10 +648,7 @@ afl_answer_charter_effect = {
 	if = {
 		limit = { afl_too_late_trigger = yes }
 		custom_tooltip = { text = afl_too_late_tt }
-		hidden_tooltip = {
-			afl_too_late_log_effect = yes
-			afl_refuse_war_loan_effect = yes
-		}
+		hidden_tooltip = { afl_too_late_effect = yes }
 	}
 	else_if = {
 		limit = { afl_fleet_raised_trigger = yes }
@@ -652,10 +673,7 @@ afl_answer_offer_effect = {
 	if = {
 		limit = { afl_too_late_trigger = yes }
 		custom_tooltip = { text = afl_too_late_tt }
-		hidden_tooltip = {
-			afl_too_late_log_effect = yes
-			afl_decline_offer_effect = yes
-		}
+		hidden_tooltip = { afl_too_late_effect = yes }
 	}
 	else_if = {
 		limit = { event_target:afl_lender = { afl_fleet_raised_trigger = yes } }

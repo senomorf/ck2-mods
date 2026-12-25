@@ -163,7 +163,7 @@ character_event = {
 	}
 	option = {
 		name = EVTOPTA_afl_11 # lend
-		afl_answer_war_loan_effect = yes # refuses if a fleet is raised by now
+		afl_answer_war_loan_effect = yes # refuses if a fleet is raised by now; nothing if it is too late
 		# By the lender's score (afl_score, set in immediate; README.md, "The lender's score"):
 		# 20 or more always lends, 10 to 19 two times in three, 1 to 9 one in three, 0 or less never.
 		ai_chance = {
@@ -174,7 +174,7 @@ character_event = {
 	}
 	option = {
 		name = EVTOPTB_afl_11 # refuse
-		hidden_tooltip = { afl_refuse_war_loan_effect = yes }
+		hidden_tooltip = { afl_turn_down_request_effect = yes }
 		ai_chance = {
 			factor = 1
 			modifier = { factor = 0 check_variable = { which = afl_score value = 20 } }
@@ -528,7 +528,7 @@ character_event = {
 	option = {
 		name = EVTOPTA_afl_43 # sign
 		trigger = { event_target:afl_borrower = { afl_can_pay_lump_trigger = yes } }
-		afl_answer_charter_effect = yes # refuses if a fleet is raised by now
+		afl_answer_charter_effect = yes # refuses if a fleet is raised by now; nothing if it is too late
 		# By the lender's score (afl_score, set in immediate; README.md, "The lender's score"):
 		# 20 or more always signs, 10 to 19 two times in three, 1 to 9 one in three, 0 or less never.
 		ai_chance = {
@@ -539,7 +539,7 @@ character_event = {
 	}
 	option = {
 		name = EVTOPTB_afl_43 # refuse
-		hidden_tooltip = { afl_refuse_war_loan_effect = yes }
+		hidden_tooltip = { afl_turn_down_request_effect = yes }
 		ai_chance = {
 			factor = 1
 			modifier = {
@@ -751,12 +751,12 @@ character_event = {
 	option = {
 		name = EVTOPTA_afl_53 # sign
 		trigger = { afl_can_pay_lump_trigger = yes }
-		afl_answer_offer_effect = yes # declines if the lender has a fleet raised by now
+		afl_answer_offer_effect = yes # declines if the lender has a fleet raised by now; nothing if it is too late
 		ai_chance = { factor = 75 }
 	}
 	option = {
 		name = EVTOPTB_afl_53 # decline
-		hidden_tooltip = { afl_decline_offer_effect = yes }
+		hidden_tooltip = { afl_turn_down_offer_effect = yes }
 		ai_chance = { factor = 25 }
 	}
 }

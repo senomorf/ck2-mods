@@ -70,11 +70,12 @@ else_if = {
 		any_playable_ruler = {
 			character = 476
 			NOT = { afl_in_contract_trigger = yes }
+			afl_ai_may_ask_again_trigger = yes
 			NOT = { has_character_flag = afl_charter }
 			NOT = { has_earmarked_regiments = afl_charter }
 		}
 	}
-	log = "uitest: Salamon is free and borrows nothing"
+	log = "uitest: Salamon borrows nothing and may ask again"
 }
 else = {
 	log = "uitest: something is left on Salamon"
