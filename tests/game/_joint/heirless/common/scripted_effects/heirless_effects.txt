@@ -1,0 +1,124 @@
+# heirless_take_effect: marks a ruler the test takes, and gives it gold, and health, so that it seldom
+# dies of itself before its checks (as tests/game/allied_fleets/common/scripted_effects/). Scope: the ruler.
+heirless_take_effect = {
+	set_character_flag = ck2test_ruler
+	health = 5
+	wealth = 500 # for the loan, the men and their passage
+}
+
+# heirless_make_effect: makes heirless_l, an independent count without kin, for whom the game names no heir: a
+# county of heirless_e, a count at peace, goes to a new character. heirless_e has to be a count: three counts who
+# got their county from a duke or a king had him for their heir, and the one who got it from another count had
+# none (campaign runs 51773037269 and 51782062801). [Inference] Under a duke the new count is a vassal at first,
+# and a vassal without kin leaves his land to his liege. The rulers without an heir at the start of the year are
+# nearly all churchmen (same runs). The flag heirless_found tells whether anybody could spare a county. Pattern:
+# the grand masters in vanilla/events/religious_events.txt. Scope: any.
+heirless_make_effect = {
+	clr_global_flag = heirless_found
+	random_independent_ruler = {
+		limit = { heirless_can_spare = yes }
+		set_character_flag = ck2test_ruler
+		save_event_target_as = heirless_e
+		random_demesne_title = {
+			limit = {
+				can_be_given_away = yes
+				tier = count
+				location = { is_capital = no }
+			}
+			save_event_target_as = heirless_t
+		}
+		create_character = {
+			random_traits = no
+			dynasty = none
+			religion = event_target:heirless_e
+			culture = event_target:heirless_e
+			female = no
+			age = 30
+		}
+		new_character = {
+			save_event_target_as = heirless_l
+			heirless_take_effect = yes
+			event_target:heirless_t = { grant_title = event_target:heirless_l }
+			set_defacto_liege = THIS
+		}
+		set_global_flag = heirless_found
+		log = "heirless: [heirless_e.GetBestName] ([heirless_e.GetID]) gives a county to [heirless_l.GetBestName] ([heirless_l.GetID])"
+	}
+}
+
+# heirless_again_effect: cases 1 and 2 look for their rulers again days later, up to twenty times in all.
+# Scope: any.
+heirless_again_effect = {
+	event_target:heirless_starter = {
+		if = {
+			limit = { NOT = { check_variable = { which = global_heirless_tries value = 20 } } }
+			change_variable = { which = global_heirless_tries value = 1 }
+			character_event = { id = heirless.10 days = 5 }
+		}
+		else = { log = "heirless: no rulers were free for the next case, not checked" }
+	}
+}
+
+# heirless_join_effect: a ruler at peace joins the war, as heirless_a, unless one has. Scope: heirless_l.
+heirless_join_effect = {
+	if = {
+		limit = { NOT = { event_target:heirless_a = { heirless_joined = yes } } }
+		random_independent_ruler = {
+			limit = { heirless_can_help = yes }
+			heirless_take_effect = yes
+			save_event_target_as = heirless_a
+			join_attacker_wars = event_target:heirless_l
+		}
+	}
+}
+
+# heirless_send_effect: 400 men leave for alc_host: the steps of alc_open_effect without its question, since a
+# war leader has its levies raised (alctest.60). Scope: their lord, with a test hook set for alc.11: the first
+# option sends them under its own banner, the second under the ally's command.
+heirless_send_effect = {
+	save_event_target_as = alc_sender
+	event_target:alc_host = { alc_test_pick_b_effect = yes }
+	set_character_flag = alc_sending
+	alc_find_war_effect = yes
+	alc_find_place_effect = yes
+	alc_find_way_effect = yes
+	set_variable = { which = alc_m25 value = 400 }
+	set_variable = { which = alc_share value = 25 }
+	alc_choose_share_effect = yes
+}
+
+# heirless_loan_effect: gln_lender lends gln_borrower 100 gold for five years at 5%: 125 to repay.
+# Scope: any; both targets saved.
+heirless_loan_effect = {
+	event_target:gln_borrower = {
+		set_variable = { which = gln_d_lent value = 100 }
+		set_variable = { which = gln_d_years value = 5 }
+		set_variable = { which = gln_d_rate value = 5 }
+		set_variable = { which = gln_d_pledge value = 0 }
+		gln_total_effect = yes
+		gln_sign_effect = yes
+	}
+}
+
+# heirless_arrive_effect: the men on their way arrive, by a monthly check run by hand. Scope: their lord.
+heirless_arrive_effect = {
+	set_character_flag = alc_mustered # an AI ruler at war raises its levies, which would call the men back
+	set_variable = { which = alc_left value = 30 }
+	alc_month_effect = yes
+}
+
+# heirless_over_effect: the war of heirless_n ends, and it and its enemy are free for other tests. It keeps its
+# county. Scope: any.
+heirless_over_effect = {
+	event_target:heirless_n = {
+		any_war = {
+			limit = {
+				attacker = { character = event_target:heirless_n }
+				defender = { character = event_target:heirless_e }
+			}
+			end_war = whitepeace
+		}
+		clr_character_flag = ck2test_ruler
+	}
+	event_target:heirless_e = { clr_character_flag = ck2test_ruler }
+}
