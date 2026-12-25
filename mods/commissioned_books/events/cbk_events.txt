@@ -1,0 +1,546 @@
+namespace = cbk
+
+# Commissioned Books events.
+#   cbk.1-4    ordering a new work: the menu, the subject (two pages), the author
+#   cbk.6      ordering a copy: the book
+#   cbk.9-13   a new work on its way: the author's letter, the author's death, the delivery
+#   cbk.14-17  a copy: the letter to an owner who is a player, the answers, the delivery
+#   cbk.20     the patron's death
+# An event window shows four options at most (docs/ck2-notes.md), hence the pages. The menus open for
+# players only; the variables cbk_pick_N in ai_chance let the in-game tests, where every character is
+# AI, walk through them (tests/game/commissioned_books/). Patterns: `desc` and `name` with a trigger,
+# `new_artifact` and event targets as JD.10060 to JD.10070 (vanilla/events/jd_artifact_events.txt);
+# show_portrait and portrait as vanilla/events/HF_sainthood_events.txt.
+
+# cbk.1: what to order. ROOT: the patron, from the decision cbk_commission_book.
+character_event = {
+	id = cbk.1
+	title = EVTTITLE_cbk_1
+	desc = EVTDESC_cbk_1
+	picture = GFX_evt_library
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cbk_1
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_1 value = 1 } } } }
+		trigger = { cbk_can_pay_work_1_trigger = yes }
+		custom_tooltip = { text = cbk_new_work_tt }
+		hidden_tooltip = { character_event = { id = cbk.2 } }
+	}
+	option = {
+		name = EVTOPTB_cbk_1
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_1 value = 2 } } } }
+		trigger = { cbk_can_pay_copy_1_trigger = yes }
+		custom_tooltip = { text = cbk_copy_tt }
+		hidden_tooltip = { character_event = { id = cbk.6 } }
+	}
+	option = {
+		name = EVTOPTC_cbk_1
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_1 value = 3 } } } }
+		trigger = { any_artifact = { cbk_wanted_by_root_trigger = yes } }
+		custom_tooltip = { text = cbk_copy_own_tt }
+		hidden_tooltip = {
+			save_event_target_as = cbk_library
+			set_character_flag = cbk_one_library
+			character_event = { id = cbk.6 }
+		}
+	}
+	option = {
+		name = EVTOPTD_cbk_1
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_1 value = 4 } } } }
+		hidden_tooltip = { cbk_end_choice_effect = yes }
+	}
+}
+
+# cbk.2: the subject, first page. ROOT: the patron; with flag cbk_author_chosen,
+# event_target:cbk_author_1 is the author picked in person (cbk_commission_author).
+character_event = {
+	id = cbk.2
+	title = EVTTITLE_cbk_2
+	desc = {
+		text = EVTDESC_cbk_2
+		trigger = { NOT = { has_character_flag = cbk_author_chosen } }
+	}
+	desc = {
+		text = EVTDESC_cbk_2_chosen
+		trigger = { has_character_flag = cbk_author_chosen }
+	}
+	picture = GFX_evt_library
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cbk_2
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_2 value = 1 } } } }
+		trigger = { cbk_war_open_trigger = yes }
+		custom_tooltip = { text = cbk_war_tt }
+		hidden_tooltip = {
+			set_variable = { which = cbk_subject value = 1 }
+			character_event = { id = cbk.4 }
+		}
+	}
+	option = {
+		name = EVTOPTB_cbk_2
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_2 value = 2 } } } }
+		trigger = { cbk_court_open_trigger = yes }
+		custom_tooltip = { text = cbk_court_tt }
+		hidden_tooltip = {
+			set_variable = { which = cbk_subject value = 2 }
+			character_event = { id = cbk.4 }
+		}
+	}
+	option = {
+		name = EVTOPTC_cbk_2
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_2 value = 3 } } } }
+		trigger = { cbk_realm_open_trigger = yes }
+		custom_tooltip = { text = cbk_realm_tt }
+		hidden_tooltip = {
+			set_variable = { which = cbk_subject value = 3 }
+			character_event = { id = cbk.4 }
+		}
+	}
+	option = {
+		name = EVTOPTD_cbk_2
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_2 value = 4 } } } }
+		hidden_tooltip = { character_event = { id = cbk.3 } }
+	}
+}
+
+# cbk.3: the subject, second page. ROOT: the patron.
+character_event = {
+	id = cbk.3
+	title = EVTTITLE_cbk_2
+	desc = EVTDESC_cbk_3
+	picture = GFX_evt_library
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cbk_3
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_3 value = 1 } } } }
+		trigger = { cbk_faith_open_trigger = yes }
+		custom_tooltip = { text = cbk_faith_tt }
+		hidden_tooltip = {
+			set_variable = { which = cbk_subject value = 4 }
+			character_event = { id = cbk.4 }
+		}
+	}
+	option = {
+		name = EVTOPTB_cbk_3
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_3 value = 2 } } } }
+		trigger = { cbk_house_open_trigger = yes }
+		custom_tooltip = { text = cbk_house_tt }
+		hidden_tooltip = {
+			set_variable = { which = cbk_subject value = 5 }
+			character_event = { id = cbk.4 }
+		}
+	}
+	option = {
+		name = EVTOPTC_cbk_3
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_3 value = 3 } } } }
+		hidden_tooltip = { character_event = { id = cbk.2 } }
+	}
+	option = {
+		name = EVTOPTD_cbk_1
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_3 value = 4 } } } }
+		hidden_tooltip = { cbk_end_choice_effect = yes }
+	}
+}
+
+# cbk.4: the author. It looks for the best the patron can pay at court, in the realm and elsewhere, or
+# weighs the one picked in person. ROOT: the patron, with cbk_subject set.
+character_event = {
+	id = cbk.4
+	title = EVTTITLE_cbk_4
+	desc = {
+		text = EVTDESC_cbk_4_chosen
+		trigger = { has_character_flag = cbk_author_chosen has_character_flag = cbk_found_1 }
+	}
+	desc = {
+		text = EVTDESC_cbk_4
+		trigger = {
+			NOT = { has_character_flag = cbk_author_chosen }
+			OR = {
+				has_character_flag = cbk_found_1
+				has_character_flag = cbk_found_2
+				has_character_flag = cbk_found_3
+			}
+		}
+	}
+	desc = {
+		text = EVTDESC_cbk_4_none
+		trigger = {
+			NOR = {
+				has_character_flag = cbk_found_1
+				has_character_flag = cbk_found_2
+				has_character_flag = cbk_found_3
+			}
+		}
+	}
+	picture = GFX_evt_monk
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { has_character_flag = cbk_author_chosen }
+			cbk_weigh_author_effect = yes
+		}
+		if = {
+			limit = { NOT = { has_character_flag = cbk_author_chosen } }
+			cbk_find_authors_effect = yes
+		}
+	}
+
+	option = {
+		name = {
+			text = EVTOPTA_cbk_4
+			trigger = { NOT = { has_character_flag = cbk_author_chosen } }
+		}
+		name = {
+			text = EVTOPTA_cbk_4_chosen
+			trigger = { has_character_flag = cbk_author_chosen }
+		}
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_4 value = 1 } } } }
+		trigger = { has_character_flag = cbk_found_1 }
+		show_portrait = event_target:cbk_author_1
+		cbk_show_author_1_effect = yes
+		hidden_tooltip = {
+			cbk_hire_author_1_effect = yes
+			cbk_end_choice_effect = yes
+		}
+	}
+	option = {
+		name = EVTOPTB_cbk_4
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_4 value = 2 } } } }
+		trigger = { has_character_flag = cbk_found_2 }
+		show_portrait = event_target:cbk_author_2
+		cbk_show_author_2_effect = yes
+		hidden_tooltip = {
+			cbk_hire_author_2_effect = yes
+			cbk_end_choice_effect = yes
+		}
+	}
+	option = {
+		name = EVTOPTC_cbk_4
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_4 value = 3 } } } }
+		trigger = { has_character_flag = cbk_found_3 }
+		show_portrait = event_target:cbk_author_3
+		cbk_show_author_3_effect = yes
+		hidden_tooltip = {
+			cbk_hire_author_3_effect = yes
+			cbk_end_choice_effect = yes
+		}
+	}
+	option = {
+		name = EVTOPTD_cbk_1
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_4 value = 4 } } } }
+		hidden_tooltip = { cbk_end_choice_effect = yes }
+	}
+}
+
+# cbk.6: the book to copy, two to a page, best first: from one library (flag cbk_one_library and
+# event_target:cbk_library) or from all within reach. ROOT: the patron.
+character_event = {
+	id = cbk.6
+	title = EVTTITLE_cbk_6
+	desc = {
+		text = EVTDESC_cbk_6
+		trigger = { has_character_flag = cbk_book_found_1 }
+	}
+	desc = {
+		text = EVTDESC_cbk_6_none
+		trigger = { NOT = { has_character_flag = cbk_book_found_1 } }
+	}
+	picture = GFX_evt_library
+	is_triggered_only = yes
+
+	immediate = { cbk_find_books_effect = yes }
+
+	option = {
+		name = EVTOPTA_cbk_6
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_6 value = 1 } } } }
+		trigger = { has_character_flag = cbk_book_found_1 }
+		show_portrait = event_target:cbk_owner_1
+		cbk_show_book_1_effect = yes
+		hidden_tooltip = {
+			event_target:cbk_book_1 = { save_event_target_as = cbk_book }
+			event_target:cbk_owner_1 = { save_event_target_as = cbk_owner }
+			cbk_end_choice_effect = yes
+			cbk_order_copy_effect = yes
+		}
+	}
+	option = {
+		name = EVTOPTB_cbk_6
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_6 value = 2 } } } }
+		trigger = { has_character_flag = cbk_book_found_2 }
+		show_portrait = event_target:cbk_owner_2
+		cbk_show_book_2_effect = yes
+		hidden_tooltip = {
+			event_target:cbk_book_2 = { save_event_target_as = cbk_book }
+			event_target:cbk_owner_2 = { save_event_target_as = cbk_owner }
+			cbk_end_choice_effect = yes
+			cbk_order_copy_effect = yes
+		}
+	}
+	option = {
+		name = EVTOPTC_cbk_6
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_6 value = 3 } } } }
+		trigger = { has_character_flag = cbk_book_found_2 }
+		hidden_tooltip = { character_event = { id = cbk.6 } }
+	}
+	option = {
+		name = EVTOPTD_cbk_1
+		ai_chance = {
+			factor = 1
+			modifier = {
+				factor = 0
+				NOR = {
+					is_variable_equal = { which = cbk_pick_6 value = 4 }
+					# a test that pages on closes the menu after the last page
+					AND = { is_variable_equal = { which = cbk_pick_6 value = 3 } NOT = { has_character_flag = cbk_book_found_2 } }
+				}
+			}
+		}
+		hidden_tooltip = { cbk_end_choice_effect = yes }
+	}
+}
+
+# cbk.9: 8 to 16 months in, the author writes (cbk.10), or has died and a pupil takes over (cbk.12).
+# Either way the delivery is set here, so nothing waits for an answer. ROOT: the patron.
+character_event = {
+	id = cbk.9
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = cbk_new_work_ordered }
+
+	immediate = {
+		if = {
+			limit = { persistent_event_target:cbk_writer = { is_alive = yes } }
+			character_event = { id = cbk.10 }
+		}
+		if = {
+			limit = { persistent_event_target:cbk_writer = { is_alive = no } }
+			set_character_flag = cbk_pupil
+			character_event = { id = cbk.12 }
+		}
+		cbk_set_delivery_effect = yes
+	}
+}
+
+# cbk.10: the author asks for more money for a better book. ROOT: the patron.
+character_event = {
+	id = cbk.10
+	title = EVTTITLE_cbk_10
+	desc = EVTDESC_cbk_10
+	picture = GFX_evt_monk
+	portrait = event_target:cbk_author
+	is_triggered_only = yes
+
+	immediate = { cbk_recall_author_effect = yes }
+
+	option = {
+		name = EVTOPTA_cbk_10
+		ai_chance = { factor = 1 modifier = { factor = 0 is_variable_equal = { which = cbk_pick_10 value = 2 } } }
+		trigger = { cbk_can_pay_extra_trigger = yes }
+		cbk_pay_extra_effect = yes
+		custom_tooltip = { text = cbk_extra_tt }
+		hidden_tooltip = { change_variable = { which = cbk_grade value = 1 } }
+	}
+	option = {
+		name = EVTOPTB_cbk_10
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_10 value = 2 } } } }
+		custom_tooltip = { text = cbk_no_extra_tt }
+	}
+}
+
+# cbk.11: the work is delivered. cbk.13 has given it and closed the order; the option shows what it
+# earns. ROOT: the patron, with event_target:cbk_new_book and event_target:cbk_author.
+character_event = {
+	id = cbk.11
+	title = EVTTITLE_cbk_11
+	desc = {
+		text = EVTDESC_cbk_11
+		trigger = { NOR = { has_character_flag = cbk_pupil has_character_flag = cbk_inherited } }
+	}
+	desc = {
+		text = EVTDESC_cbk_11_pupil
+		trigger = { has_character_flag = cbk_pupil NOT = { has_character_flag = cbk_inherited } }
+	}
+	desc = {
+		text = EVTDESC_cbk_11_inherited
+		trigger = { has_character_flag = cbk_inherited }
+	}
+	picture = GFX_evt_library
+	portrait = event_target:cbk_author
+	is_triggered_only = yes
+
+	option = {
+		name = {
+			text = EVTOPTA_cbk_11_1
+			trigger = { is_variable_equal = { which = cbk_quality value = 1 } }
+		}
+		name = {
+			text = EVTOPTA_cbk_11_2
+			trigger = { is_variable_equal = { which = cbk_quality value = 2 } }
+		}
+		name = {
+			text = EVTOPTA_cbk_11_3
+			trigger = { is_variable_equal = { which = cbk_quality value = 3 } }
+		}
+		name = {
+			text = EVTOPTA_cbk_11_4
+			trigger = { is_variable_equal = { which = cbk_quality value = 4 } }
+		}
+		cbk_reward_work_effect = yes
+		hidden_tooltip = {
+			clr_character_flag = cbk_pupil
+			clr_character_flag = cbk_inherited
+		}
+	}
+}
+
+# cbk.12: the author has died, and a pupil finishes the book. ROOT: the patron.
+character_event = {
+	id = cbk.12
+	title = EVTTITLE_cbk_12
+	desc = EVTDESC_cbk_12
+	picture = GFX_evt_monk
+	portrait = event_target:cbk_author
+	is_triggered_only = yes
+
+	immediate = { cbk_recall_author_effect = yes }
+
+	option = {
+		name = EVTOPTA_cbk_12
+		custom_tooltip = { text = cbk_pupil_tt }
+	}
+}
+
+# cbk.13: the day of delivery. If the author has died since the first check, a pupil needs another half
+# a year first. ROOT: the patron.
+character_event = {
+	id = cbk.13
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = cbk_new_work_ordered }
+
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					has_character_flag = cbk_pupil
+					persistent_event_target:cbk_writer = { is_alive = yes }
+				}
+			}
+			cbk_deliver_work_effect = yes
+			character_event = { id = cbk.11 }
+		}
+		if = {
+			limit = { has_character_modifier = cbk_new_work_ordered }
+			set_character_flag = cbk_pupil
+			character_event = { id = cbk.12 }
+			character_event = { id = cbk.13 days = 180 random = 180 }
+		}
+	}
+}
+
+# cbk.14: a ruler asks to have a book copied; the owner, a player, answers. The patron's wait
+# (cbk_awaiting_answer) lapses after 60 days. ROOT: the owner, FROM: the patron.
+letter_event = {
+	id = cbk.14
+	desc = EVTDESC_cbk_14
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cbk_14
+		ai_chance = { factor = 1 modifier = { factor = 0 is_variable_equal = { which = cbk_pick_14 value = 2 } } }
+		trigger = {
+			FROM = { has_character_modifier = cbk_awaiting_answer }
+			event_target:cbk_book = { owner = { character = ROOT } }
+		}
+		cbk_show_share_effect = yes
+		hidden_tooltip = { FROM = { letter_event = { id = cbk.16 } } }
+	}
+	option = {
+		name = EVTOPTB_cbk_14
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_14 value = 2 } } } }
+		custom_tooltip = { text = cbk_refuse_tt }
+		hidden_tooltip = { FROM = { letter_event = { id = cbk.17 } } }
+	}
+}
+
+# cbk.15: the copy is delivered. ROOT: the patron.
+character_event = {
+	id = cbk.15
+	title = EVTTITLE_cbk_15
+	desc = {
+		text = EVTDESC_cbk_15
+		trigger = { NOT = { has_character_flag = cbk_inherited } }
+	}
+	desc = {
+		text = EVTDESC_cbk_15_inherited
+		trigger = { has_character_flag = cbk_inherited }
+	}
+	picture = GFX_evt_library
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = cbk_copy_ordered }
+
+	immediate = { cbk_deliver_copy_effect = yes }
+
+	option = {
+		name = EVTOPTA_cbk_15
+		hidden_tooltip = { clr_character_flag = cbk_inherited }
+	}
+}
+
+# cbk.16: the owner agrees: pay and start, or call it off. ROOT: the patron, FROM: the owner.
+letter_event = {
+	id = cbk.16
+	desc = EVTDESC_cbk_16
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cbk_16
+		ai_chance = { factor = 1 modifier = { factor = 0 is_variable_equal = { which = cbk_pick_16 value = 2 } } }
+		trigger = {
+			has_character_modifier = cbk_awaiting_answer
+			cbk_can_pay_book_trigger = yes
+		}
+		tooltip = { cbk_pay_copy_effect = yes }
+		hidden_tooltip = { cbk_begin_copy_effect = yes }
+	}
+	option = {
+		name = EVTOPTB_cbk_16
+		ai_chance = { factor = 1 modifier = { factor = 0 NOT = { is_variable_equal = { which = cbk_pick_16 value = 2 } } } }
+		hidden_tooltip = { remove_character_modifier = cbk_awaiting_answer }
+	}
+}
+
+# cbk.17: the owner refuses. ROOT: the patron, FROM: the owner.
+letter_event = {
+	id = cbk.17
+	desc = EVTDESC_cbk_17
+	is_triggered_only = yes
+
+	option = {
+		name = EVTOPTA_cbk_17
+		hidden_tooltip = { remove_character_modifier = cbk_awaiting_answer }
+	}
+}
+
+# cbk.20: a patron dies; the heir takes over the order. ROOT: the dying patron, from on_death.
+character_event = {
+	id = cbk.20
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		OR = {
+			has_character_modifier = cbk_new_work_ordered
+			has_character_modifier = cbk_copy_ordered
+		}
+	}
+
+	immediate = { cbk_pass_order_effect = yes }
+}

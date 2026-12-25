@@ -1,0 +1,16 @@
+# Checks on the campaign run's game.log for commissioned_books (tools/harness.py report; format there).
+# The counts are lower bounds: with every mod loaded, other tests order books too (tests/game/_joint/).
+count line cbk: new work for >= 4                    # three from the first patron, one from the third
+count line cbk: work delivered to >= 4               # and each arrived, one at the heir's
+count line cbk: copy for >= 5                        # four for the second patron, one for the fourth
+count line cbk: copy delivered to >= 5               # and each arrived, one at the heir's
+count line inherits the order of >= 2                # both dead patrons' orders passed on
+count fired cbk.10 >= 2                              # two authors lived to ask for more
+count fired cbk.12 >= 2                              # two died and left the book to a pupil
+count fired cbk.14 >= 3                              # three letters to an owner as if a player
+count chose cbk.14 EVTOPTA_cbk_14 == count fired cbk.16
+count chose cbk.14 EVTOPTB_cbk_14 == count fired cbk.17
+count ran cbk_give_work_effect >= 24                 # 20 in the table test, 4 delivered
+count took cbk_commission_book == 0                  # the decisions are for players only
+count took cbk_commission_author == 0
+count took cbk_copy_book == 0

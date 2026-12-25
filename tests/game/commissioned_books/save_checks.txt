@@ -1,0 +1,12 @@
+# Checks on the save the campaign test's commissioned_books run ends with (tools/ck2save.py check).
+present cbk_test_started                             # the tests ran
+absent cbk_new_work_ordered                          # every order ended, and nobody else placed one
+absent cbk_copy_ordered
+absent cbk_awaiting_answer
+absent cbk_pupil                                     # and left no marks
+absent cbk_inherited
+absent cbk_author_chosen
+absent cbk_one_library
+absent cbk_book_found_1
+absent cbk_found_1
+absent cbk_writer

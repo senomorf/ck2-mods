@@ -1,0 +1,8 @@
+# The icon beside "Commission a Book" in the decisions list: the base game's own for writing a book,
+# so the mod ships no image. The game looks for GFX_<decision>. Pattern: vanilla/interface/decision_icons.gfx.
+spriteTypes = {
+	spriteType = {
+		name = "GFX_cbk_commission_book"
+		texturefile = "gfx\\interface\\decision_icon_write_a_book.dds"
+	}
+}
