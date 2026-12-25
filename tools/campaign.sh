@@ -77,9 +77,10 @@
 #   clicktext SECONDS [+X+Y|@X] TEXT
 #                           the same, then left-click the middle of TEXT, or X,Y pixels from it (-X-Y
 #                           for left and up), or the place level with it X pixels from the screen's
-#                           left edge. TEXT in several places: the topmost. The pointer leaves the
-#                           windows after the click, as after rclick, and when the first look misses,
-#                           since its tooltip can cover TEXT
+#                           left edge, once that has lit up under the pointer (point). TEXT in
+#                           several places: the topmost. The pointer leaves the windows after the click,
+#                           as after rclick, and when the first look misses, since its tooltip can cover
+#                           TEXT
 #   movetext SECONDS [+X+Y|@X] TEXT
 #                           the same with no click, for a tooltip
 #   scrolltext SECONDS X Y TEXT
@@ -514,13 +515,14 @@ WHEEL=2
 # Where the pointer rests: the minimap's frame, above the minimap, which has no tooltip of its own
 # [Unverified]. On bare map (980,300) a province's tooltip covered the right side of the event window.
 PARK=(1110 481)
-# drawn N SECONDS: wait until the game has drawn N new screens, SECONDS at most. A paused game draws them
-# too: its rivers and seas keep moving.
+# drawn N SECONDS: wait until the screen has changed N times, SECONDS at most. In a paused game little
+# moves (a spot on the map, which a window can cover), and in the lobby nothing, so running out of time
+# can also mean a screen that stands still.
 drawn() {
   local t0=$SECONDS last now seen=0
   last=$(picture)
   while [ "$seen" -lt "$1" ]; do
-    if [ $((SECONDS - t0)) -ge "$2" ]; then log "  the game drew $seen new screen(s) in ${2}s"; return 0; fi
+    if [ $((SECONDS - t0)) -ge "$2" ]; then log "  $seen new screen(s) in ${2}s: a slow game, or a still screen"; return 0; fi
     sleep 0.2
     now=$(picture)
     [ "$now" = "$last" ] || { seen=$((seen + 1)) last=$now; }
@@ -533,6 +535,19 @@ drawn() {
 tap() {
   xdotool mousemove "$2" "$3" sleep 2; drawn 2 6
   xdotool click "$1" sleep 1; drawn 2 6
+}
+# point X Y: move the pointer there and wait until the pixels under it change, 6 s at most: a button or a
+# menu entry lights up once the game has seen the pointer on it. In #133's probes before this wait no
+# click on a lit one was lost (27 tries), and 6 of 15 on an unlit one were, after two new screens or not.
+point() {
+  local was now t0=$SECONDS
+  [[ $(xdotool getmouselocation 2>/dev/null) != "x:$1 y:$2 "* ]] || return 0   # it rests there: lit already
+  was=$(region $(($1 - 20)) $(($2 - 5)) 40 10) || was=
+  xdotool mousemove "$1" "$2"
+  while now=$(region $(($1 - 20)) $(($2 - 5)) 40 10) || now=; [ -z "$now" ] || [ "$now" = "$was" ]; do
+    if [ $((SECONDS - t0)) -ge 6 ]; then log "  nothing lit up under the pointer in 6s"; return 0; fi
+    sleep 0.2
+  done
 }
 # press BUTTON X Y: tap, then take the pointer off the windows (PARK).
 press() { tap "$@"; xdotool mousemove "${PARK[@]}"; }
@@ -592,7 +607,7 @@ run_steps() {
         [ -z "$rx" ] || tx=$rx
         # After a click the pointer leaves: resting there, it raises tooltips over the next window.
         case $cmd in
-          clicktext) press 1 $((tx + x)) $((ty + y)) ;;
+          clicktext) point $((tx + x)) $((ty + y)); press 1 $((tx + x)) $((ty + y)) ;;
           movetext) xdotool mousemove $((tx + x)) $((ty + y)) ;;
         esac
         ;;
@@ -659,7 +674,7 @@ run_steps() {
           if [ $((SECONDS - t0)) -ge "$secs" ] || ! kill -0 "$pid" 2>/dev/null; then
             log "  no match in ${secs}s ($tries clicks)"; fail "timed out at step $n"; return 1
           fi
-          xdotool mousemove "$x" "$y" sleep 2 click 1; tries=$((tries + 1))
+          tap 1 "$x" "$y"; tries=$((tries + 1))
           for _ in 1 2 3; do sleep 1; [ "$(matches "$re")" -le "$c0" ] || break; done
         done
         log "  matched after $((SECONDS - t0))s ($tries clicks)"
