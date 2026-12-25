@@ -66,9 +66,9 @@
 #
 # Steps files, one step per line ('#' starts a comment):
 #   shot NAME               screenshot to <report>/NN-NAME.png
-#   click X Y               move the pointer to X,Y, wait 2 s, left-click
-#   rclick X Y              right-click there, then the pointer leaves the windows (PARK), each once the
-#                           game has drawn two new screens (press)
+#   click X Y               move the pointer to X,Y, left-click, and go on, each once the game has drawn
+#                           two new screens (tap)
+#   rclick X Y              right-click there the same way, then the pointer leaves the windows (PARK)
 #   hold X Y                the same as click, with the button held for 1 s: Find Characters' search
 #                           box takes focus only this way (docs/ck2-notes.md)
 #   move X Y                move the pointer to X,Y
@@ -87,8 +87,9 @@
 #                           box: when it is not in sight, the mouse wheel over X,Y takes the list to its
 #                           top, then down a little between looks, past SECONDS too as long as the list
 #                           still moves; fails the run
-#   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space). After `key grave` it
-#                           waits until the console has opened or closed on the screen (console_key)
+#   key KEYSYM...           xdotool key (X keysyms: Escape, Return, grave, space), then wait as after
+#                           click. After `key grave` it waits until the console has opened or closed on
+#                           the screen (console_key)
 #   type TEXT               type TEXT
 #   wait SECONDS            sleep
 #   focus                   give the game's window the X input focus
@@ -525,14 +526,16 @@ drawn() {
     [ "$now" = "$last" ] || { seen=$((seen + 1)) last=$now; }
   done
 }
-# press BUTTON X Y: click there, then take the pointer off the windows (PARK). The game takes in the
-# pointer and the clicks once per screen it draws, so each move waits for two: on dunkirk's runner the
-# game once stood still for more than the second between the two, and the click was lost (run 51677576449).
-press() {
+# tap BUTTON X Y: click there. The game takes in the pointer, the clicks and the keys once per screen it
+# draws, so each waits for two. Frozen on purpose (run 51836548680), it took a click that came with the
+# move at the pointer's old place, and after a click and an F6 in one screen the click's window was on
+# top, as when found_company failed on dunkirk (run 51826367690).
+tap() {
   xdotool mousemove "$2" "$3" sleep 2; drawn 2 6
   xdotool click "$1" sleep 1; drawn 2 6
-  xdotool mousemove "${PARK[@]}"
 }
+# press BUTTON X Y: tap, then take the pointer off the windows (PARK).
+press() { tap "$@"; xdotool mousemove "${PARK[@]}"; }
 # console_shown: whether the console is on the screen, `yes` or `no`: six pixels of its entry line's top
 # and bottom borders, the same on every screenshot of it so far, from both runners.
 console_shown() {
@@ -571,9 +574,9 @@ run_steps() {
     log "step $n: $cmd $rest"
     case $cmd in
       shot) shot "$rest" ;;
-      click) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 click 1 ;;
+      click) read -r x y <<< "$rest"; tap 1 "$x" "$y" ;;
       rclick) read -r x y <<< "$rest"; press 3 "$x" "$y" ;;
-      hold) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2 mousedown 1 sleep 1 mouseup 1 ;;
+      hold) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" sleep 2; drawn 2 6; xdotool mousedown 1 sleep 1 mouseup 1; drawn 2 6 ;;
       move) read -r x y <<< "$rest"; xdotool mousemove "$x" "$y" ;;
       seetext | clicktext | movetext)
         read -r secs re <<< "$rest"; x=0 y=0 rx='' file=''
@@ -612,7 +615,7 @@ run_steps() {
         done
         ;;
       key)
-        if [ "$rest" = grave ]; then console_key; else read -ra keys <<< "$rest"; xdotool key --delay 150 "${keys[@]}"; fi ;;
+        if [ "$rest" = grave ]; then console_key; else read -ra keys <<< "$rest"; xdotool key --delay 150 "${keys[@]}"; drawn 2 6; fi ;;
       type) xdotool type --delay 100 "$rest" ;;
       wait) sleep "$rest" ;;
       focus)
