@@ -40,3 +40,16 @@ cbktest_make_cleric_effect = {
 	}
 	new_character = { save_event_target_as = cbktest_scholar set_character_flag = cbktest_scholar }
 }
+# Older and of middling gifts, the kind of courtier the game clears away.
+cbktest_make_writer_effect = {
+	create_character = {
+		random_traits = no
+		dynasty = none
+		religion = ROOT
+		culture = ROOT
+		female = no
+		age = 45
+		attributes = { martial = 5 diplomacy = 5 stewardship = 12 intrigue = 5 learning = 12 }
+	}
+	new_character = { save_event_target_as = cbktest_writer }
+}

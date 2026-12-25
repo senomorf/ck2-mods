@@ -13,6 +13,7 @@ namespace = cbktest
 #   cbktest.55-57   the same for a copy
 #   cbktest.60-62   the conditions of the two targeted decisions, where the patron is FROM
 #   cbktest.70-73   every price, copy, work and the odds (cbktest_gen_effects.txt), and which works count
+#   cbktest.80-83   whether the game clears an author away, at a court or with a dead patron
 #   cbktest.90      the end
 # Constructs: random_independent_ruler with save_event_target_as (allied_fleets' tests), death
 # (vanilla/events/jd_CB_events.txt). The bad opinions given here stay: one can't be given and taken back
@@ -69,14 +70,29 @@ character_event = {
 			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_lender_2
 		}
+		# The third patron's heir rules already, if there is such a pair: then the dead patron's court ends
+		# with them (campaign run 51747346317).
 		random_independent_ruler = {
 			limit = {
 				is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
-				higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
+				higher_tier_than = COUNT current_heir = { is_ruler = yes ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
 			}
 			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p3
 			current_heir = { set_character_flag = ck2test_ruler }
+			ROOT = { set_character_flag = cbktest_ruling_heir }
+		}
+		if = {
+			limit = { NOT = { has_character_flag = cbktest_ruling_heir } }
+			random_independent_ruler = {
+				limit = {
+					is_adult = yes ai = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 }
+					higher_tier_than = COUNT current_heir = { ai = yes prisoner = no NOT = { trait = incapable } NOT = { has_character_flag = ck2test_ruler } NOT = { age = 60 } }
+				}
+				set_character_flag = ck2test_ruler
+				save_event_target_as = cbktest_p3
+				current_heir = { set_character_flag = ck2test_ruler }
+			}
 		}
 		random_independent_ruler = {
 			limit = {
@@ -100,6 +116,14 @@ character_event = {
 		event_target:cbktest_p2 = { character_event = { id = cbktest.30 } }
 		event_target:cbktest_p3 = { character_event = { id = cbktest.50 } }
 		event_target:cbktest_p4 = { character_event = { id = cbktest.55 } }
+		while = {
+			count = 10
+			random_independent_ruler = {
+				limit = { ai = yes is_adult = yes NOR = { has_character_flag = ck2test_ruler has_character_flag = cbktest_host } any_courtier = { count = 15 } }
+				set_character_flag = cbktest_host
+				character_event = { id = cbktest.80 }
+			}
+		}
 	}
 }
 
@@ -652,6 +676,13 @@ character_event = {
 	immediate = {
 		log = "cbktest: patron with an heir, a work [Root.GetBestName] ([Root.GetID])"
 		wealth = 5000
+		# three more like the author, without an order, to see who is still there after the patron's death
+		cbktest_make_steward_effect = yes
+		event_target:cbktest_scholar = { character_event = { id = cbktest.83 days = 4 } }
+		cbktest_make_steward_effect = yes
+		event_target:cbktest_scholar = { character_event = { id = cbktest.83 days = 4 } }
+		cbktest_make_steward_effect = yes
+		event_target:cbktest_scholar = { character_event = { id = cbktest.83 days = 4 } }
 		cbktest_make_steward_effect = yes
 		event_target:cbktest_scholar = {
 			save_event_target_as = cbk_author_1
@@ -691,6 +722,8 @@ character_event = {
 	immediate = {
 		if = { limit = { has_character_modifier = cbk_new_work_ordered has_character_flag = cbk_inherited is_variable_equal = { which = cbk_subject value = 3 } is_variable_equal = { which = cbk_grade value = 3 } persistent_event_target:cbk_writer = { character = event_target:cbktest_scholar } } log = "CK2TEST pass the heir takes over a new work" }
 		if = { limit = { NAND = { has_character_modifier = cbk_new_work_ordered has_character_flag = cbk_inherited is_variable_equal = { which = cbk_subject value = 3 } is_variable_equal = { which = cbk_grade value = 3 } persistent_event_target:cbk_writer = { character = event_target:cbktest_scholar } } } log = "CK2TEST fail the heir takes over a new work: subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue], [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { persistent_event_target:cbk_writer = { is_alive = yes } } log = "CK2TEST pass an author outlives the patron's court" }
+		if = { limit = { NAND = { persistent_event_target:cbk_writer = { is_alive = yes } } } log = "CK2TEST fail an author outlives the patron's court: heir [Root.GetBestName] ([Root.GetID])" }
 		character_event = { id = cbk.13 }
 		# The scholar may have died since the order (campaign run 51747346317): the first cbk.13 then leaves
 		# the work to a pupil, who delivers it at the second.
@@ -770,6 +803,49 @@ character_event = {
 		if = { limit = { has_artifact = cbk_copy_war_4 cbk_free_to_order_trigger = yes } log = "CK2TEST pass the heir gets the copy" }
 		if = { limit = { NAND = { has_artifact = cbk_copy_war_4 cbk_free_to_order_trigger = yes } } log = "CK2TEST fail the heir gets the copy: [Root.GetBestName] ([Root.GetID])" }
 	}
+}
+
+# cbktest.80: who is still at a large AI court after 330 days: an author with an order, and another scholar
+# without one. ROOT: an AI ruler with 15 courtiers or more; the game thins out courts of more than ten
+# (COURT_PRUNE_SIZE, vanilla/common/defines.lua). log_checks.txt counts the answers.
+character_event = {
+	id = cbktest.80
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		cbktest_make_writer_effect = yes
+		event_target:cbktest_writer = { character_event = { id = cbktest.82 days = 330 } }
+		cbktest_make_writer_effect = yes
+		event_target:cbktest_writer = {
+			cbk_protect_author_effect = yes
+			character_event = { id = cbktest.81 days = 330 }
+		}
+		log = "cbktest: two scholars at the court of [Root.GetBestName] ([Root.GetID])"
+	}
+}
+
+# cbktest.81 to 83: still alive. ROOT: an author, a scholar without an order, a scholar of the dead patron.
+character_event = {
+	id = cbktest.81
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = { log = "cbktest: an author is alive after 330 days" }
+}
+character_event = {
+	id = cbktest.82
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = { log = "cbktest: a scholar without an order is alive after 330 days" }
+}
+character_event = {
+	id = cbktest.83
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = { log = "cbktest: a scholar without an order outlives the patron's court" }
 }
 
 # cbktest.60: the conditions of cbk_copy_book. ROOT: the lender, FROM: the second patron.
