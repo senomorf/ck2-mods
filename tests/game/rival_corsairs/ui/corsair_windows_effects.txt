@@ -1,0 +1,64 @@
+# Setup for the corsair_windows UI test (corsair_windows.txt), run by the console's `run`, once per
+# stage; the global flags uit_crs_1 to uit_crs_3 count the runs. The ids are characters of the 1066
+# start: the player is King Svend II of Denmark (101515), the other ruler King Stenkil of Sweden
+# (100522). Run by a player, the file's scope is the player (docs/ck2-notes.md), so Svend is found
+# as the scope and Stenkil by random_independent_ruler.
+# crs_test_pick_*_effect makes Stenkil's answers certain (mods/rival_corsairs/common/scripted_effects/
+# crs_effects.txt). Syntax as in crstest_events.txt and allied_fleets' ui/ai_asks_player_effects.txt.
+if = {
+	limit = { NOT = { character = 101515 } }
+	log = "uitest: the console's scope is not the player"
+}
+if = {
+	# Stage 1: a captain offers Svend corsairs against Stenkil (crs.1).
+	limit = { character = 101515 NOT = { has_global_flag = uit_crs_1 } }
+	set_global_flag = uit_crs_1
+	wealth = 200
+	random_independent_ruler = {
+		limit = { character = 100522 }
+		save_event_target_as = crs_victim
+		wealth = 200
+		crs_test_pick_d_effect = yes
+	}
+	crs_offer_corsairs_effect = yes
+	log = "uitest: stage 1"
+}
+else_if = {
+	# Stage 2: corsairs raid Svend's coast, backed by Stenkil (crs.2).
+	limit = { character = 101515 NOT = { has_global_flag = uit_crs_2 } }
+	set_global_flag = uit_crs_2
+	save_event_target_as = crs_victim
+	random_independent_ruler = {
+		limit = { character = 100522 }
+		save_event_target_as = crs_backer
+		crs_test_pick_a_effect = yes
+	}
+	character_event = { id = crs.2 }
+	log = "uitest: stage 2"
+}
+else_if = {
+	# Stage 3: Svend's spymaster names Stenkil (crs.4).
+	limit = { character = 101515 NOT = { has_global_flag = uit_crs_3 } }
+	set_global_flag = uit_crs_3
+	save_event_target_as = crs_victim
+	random_independent_ruler = {
+		limit = { character = 100522 }
+		save_event_target_as = crs_backer
+	}
+	character_event = { id = crs.4 }
+	log = "uitest: stage 3"
+}
+else_if = {
+	# Stage 4: Svend is the backer. Stenkil's spymaster names him (crs.4), Stenkil demands, and the letter
+	# (crs.6) arrives in ten days. Sent by crs.4 as in play, since the letter's sender is FROM: a crs.6
+	# fired from this file came signed by Svend himself (run 51681027873).
+	limit = { character = 101515 }
+	save_event_target_as = crs_backer
+	random_independent_ruler = {
+		limit = { character = 100522 }
+		save_event_target_as = crs_victim
+		crs_test_pick_a_effect = yes
+		character_event = { id = crs.4 }
+	}
+	log = "uitest: stage 4"
+}

@@ -1,0 +1,116 @@
+# UI test: the windows a player sees when corsairs are hired, raid, are traced and are demanded back,
+# with every option's tooltip. As King Svend II of Denmark: the captain's offer (crs.1), the raid
+# (crs.2), the spymaster's finding (crs.4) and the raided ruler's letter (crs.6), one stage for each
+# run of corsair_windows_effects.txt. Each click must reach its option, which the harness logs. It
+# starts from vanilla's first day, 1066.9.15, and stays paused until the letter has to travel, ten days
+# (docs/test-pipeline.md, "UI tests").
+# By hand, on the box:
+#   tools/box-run.sh env CAMPAIGN_CACHE=/tmp/ck2-cache tools/campaign.sh --ui rival_corsairs corsair_windows
+launch -startgame -start_save=%SAVE%
+effects corsair_windows_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (allied_fleets, 2026-11-15)
+focus
+key grave               # the console
+wait 3
+type play 101515        # play Svend
+key Return
+wait 3
+
+# Stage 1, the offer: its tooltip must show the price, a tenth of a year's income (shot offer_a). Pay.
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: stage 1
+key grave
+seetext 15 Here is your gold. Sail.
+shot offer
+movetext 5 Here is your gold. Sail.
+seetext 10 For a year every coastal
+shot offer_a
+movetext 5 Get out of my hall.
+wait 3
+shot offer_b
+clicktext 5 Here is your gold. Sail.
+until 20 CK2TEST chose crs.1 EVTOPTA_crs_1 root=101515
+wait 3
+
+# Stage 2, the raid: four answers. Set the spymaster on it.
+focus
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: stage 2
+key grave
+seetext 15 Fit out ships and hunt them down.
+shot raid
+movetext 5 Fit out ships and hunt them down.
+seetext 10 In 30 days the corsairs
+shot raid_a
+movetext 5 Find out who pays them.
+seetext 10 The spymaster looks for
+shot raid_b
+movetext 5 Let the steward guard the harbours.
+seetext 10 The steward arms the
+shot raid_c
+movetext 5 They will tire of it.
+seetext 10 Coastal provinces yield
+shot raid_d
+clicktext 5 Find out who pays them.
+until 20 CK2TEST chose crs.2 EVTOPTB_crs_2 root=101515
+wait 3
+
+# Stage 3, the backer named: three answers. Denounce.
+focus
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: stage 3
+key grave
+seetext 15 Demand that he call them off
+shot named
+movetext 5 Demand that he call them off
+seetext 10 paymaster.    # one word, since the ruler's name before it decides where the line breaks
+shot named_a
+movetext 5 Let every court know what he has done.
+seetext 10 prestige.
+shot named_b
+movetext 5 Say nothing, and remember.
+wait 3
+shot named_c
+clicktext 5 Let every court know what he has done.
+until 20 CK2TEST chose crs.4 EVTOPTB_crs_4 root=101515
+wait 3
+
+# Stage 4, King Stenkil's demand reaches Svend as the backer, ten days after it was sent. Stenkil must
+# have signed it, and the damages shown must equal the offer's price (shot demand_a). Pay.
+focus
+key grave
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: stage 4
+type game_paused false # an event window pauses the game again (seen in allied_fleets' ai_asks_player)
+key Return
+wait 2
+key grave
+until 20 CK2TEST chose crs.4 EVTOPTA_crs_4 root=100522
+until 120 CK2TEST fired crs.6 root=101515
+seetext 15 Pay, and recall them.
+seetext 5 King Stenkil of Sweden     # the signature
+shot demand
+movetext 5 Pay, and recall them.
+seetext 10 The corsairs leave his coast.
+shot demand_a
+movetext 5 I know nothing of any corsairs.
+seetext 10 opinion,
+shot demand_b
+clicktext 5 Pay, and recall them.
+until 20 CK2TEST chose crs.6 EVTOPTA_crs_6 root=101515
+wait 3
+shot after
