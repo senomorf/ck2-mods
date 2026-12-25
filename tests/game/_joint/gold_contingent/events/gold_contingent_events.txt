@@ -470,6 +470,11 @@ character_event = {
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
 			primary_title = { save_event_target_as = gold_contingent_t }
+			if = {
+				limit = { current_heir = { is_landed = yes } }
+				log = "gold_contingent: case 2: the heir of [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) holds land"
+			}
+			else = { log = "gold_contingent: case 2: the heir of [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) holds no land" }
 			character_event = { id = gold_contingent.23 days = 1 }
 		}
 		else = {
@@ -502,6 +507,14 @@ character_event = {
 		event_target:gold_contingent_t = { holder_scope = { save_event_target_as = gold_contingent_s } }
 		if = {
 			limit = { OR = { has_global_flag = gold_contingent_again_2 event_target:gold_contingent_s = { any_war = { any_attacker = { character = event_target:gold_contingent_s } any_attacker = { character = event_target:gold_contingent_h } } } } }
+			if = { limit = { event_target:gold_contingent_s = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } } log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) owes the gold" }
+			else = { log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) owes no gold" }
+			if = { limit = { event_target:gold_contingent_h = { has_character_modifier = gln_lending } } log = "gold_contingent: case 2, after the death: [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) is owed the gold" }
+			else = { log = "gold_contingent: case 2, after the death: [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]) is owed no gold" }
+			if = { limit = { event_target:gold_contingent_s = { has_character_flag = alc_month } } log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) has the men's contract" }
+			else = { log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) has no contract for men" }
+			if = { limit = { event_target:gold_contingent_s = { has_earmarked_regiments = alc_own } } log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) has the men" }
+			else = { log = "gold_contingent: case 2, after the death: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) has none of the men" }
 			if = { limit = { event_target:gold_contingent_s = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } has_character_flag = alc_month has_earmarked_regiments = alc_own } has_character_modifier = gln_lending } log = "CK2TEST pass an heir takes over both the debt and the men sent" }
 			else = { log = "CK2TEST fail an heir takes over both the debt and the men sent: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
 			event_target:gold_contingent_s = {
