@@ -13,6 +13,9 @@
 # there are two hops: one outside, from a socket this job owns to steam.sock, and one inside, from
 # the port to the job's socket.
 #
+# CK2_DLC=off keeps a run off Steam on that runner too. The workflows set it unless a run asks for the DLC
+# (input dlc), so an ordinary run plays the same game on either runner (docs/dlc-testing.md).
+#
 #   steam_start NAME    set $steam to on or off, and $in_net to the command that runs the game in its
 #                       own network namespace, with Steam's port when on. Returns 1, with a
 #                       message that starts with NAME, when the runner should have Steam and it
@@ -36,7 +39,7 @@ steam_private() { LC_ALL=C sed -uE "$steam_account"; }
 steam_start() {
   local ipc=${CK2_STEAM_IPC:-} t sock=$HOME/.steam/ck2-bridge.sock
   steam=off in_net=(setsid unshare -rn)
-  [ -n "$ipc" ] || return 0
+  [ -n "$ipc" ] && [ "${CK2_DLC:-on}" != off ] || return 0
   if [ ! -S "$ipc/steam.sock" ] || [ ! -f "$ipc/steamclient.so" ]; then
     echo "$1: this runner's Steam is not running: no steam.sock or steamclient.so in $ipc" >&2
     return 1
