@@ -157,9 +157,9 @@ character_event = {
 			limit = {
 				event_target:debt_war_h = { any_current_enemy = { character = event_target:debt_war_e } }
 			}
-			log = "CK2TEST pass S lends gold and men: a refused debt brings the war"
+			log = "CK2TEST pass S lends gold and men, a refused debt brings the war"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: a refused debt brings the war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, a refused debt brings the war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				event_target:debt_war_h = {
@@ -169,9 +169,9 @@ character_event = {
 					}
 				}
 			}
-			log = "CK2TEST pass S lends gold and men: a third ruler joins it"
+			log = "CK2TEST pass S lends gold and men, a third ruler joins it"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: a third ruler joins it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, a third ruler joins it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		event_target:debt_war_s = {
 			save_event_target_as = gln_lender
 			debt_war_zero_effect = yes
@@ -211,9 +211,9 @@ character_event = {
 				}
 				event_target:debt_war_s = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S lends gold and men: one ally can lend another both"
+			log = "CK2TEST pass S lends gold and men, one ally can lend another both"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: one ally can lend another both: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, one ally can lend another both: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		character_event = { id = debt_war.14 days = 2 }
 	}
 }
@@ -241,9 +241,9 @@ character_event = {
 				}
 				event_target:debt_war_s = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S lends gold and men: the men serve the ruler who owes their lord"
+			log = "CK2TEST pass S lends gold and men, the men serve the ruler who owes their lord"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: the men serve the ruler who owes their lord: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, the men serve the ruler who owes their lord: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		set_variable = { which = alc_spent value = 40 } # as if S had paid for them some months
 		character_event = { id = debt_war.15 days = 1 }
 	}
@@ -280,9 +280,9 @@ character_event = {
 				NOT = { event_target:debt_war_h = { any_current_enemy = { character = event_target:debt_war_e } } }
 				event_target:debt_war_e = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }
 			}
-			log = "CK2TEST pass S lends gold and men: the debt paid ends the war over it"
+			log = "CK2TEST pass S lends gold and men, the debt paid ends the war over it"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: the debt paid ends the war over it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, the debt paid ends the war over it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = { has_character_flag = alc_month }
 			log = "debt_war: the war is over, and the men wait for the monthly check"
@@ -306,17 +306,17 @@ character_event = {
 				is_variable_equal = { which = alc_result value = 2 }
 				event_target:debt_war_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } }
 			}
-			log = "CK2TEST pass S lends gold and men: the men go home when the debt is paid"
+			log = "CK2TEST pass S lends gold and men, the men go home when the debt is paid"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: the men go home when the debt is paid: result [This.alc_result.GetValue], [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, the men go home when the debt is paid: result [This.alc_result.GetValue], [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				check_variable = { which = alc_gold value = 20 }
 				NOT = { check_variable = { which = alc_gold value = 24 } }
 			}
-			log = "CK2TEST pass S lends gold and men: the ally gives back half of what the men cost"
+			log = "CK2TEST pass S lends gold and men, the ally gives back half of what the men cost"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: the ally gives back half of what the men cost: [This.alc_gold.GetValue] gold, [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, the ally gives back half of what the men cost: [This.alc_gold.GetValue] gold, [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				event_target:debt_war_h = {
@@ -327,9 +327,9 @@ character_event = {
 				}
 				event_target:debt_war_s = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S lends gold and men: that is no payment on the loan"
+			log = "CK2TEST pass S lends gold and men, that is no payment on the loan"
 		}
-		else = { log = "CK2TEST fail S lends gold and men: that is no payment on the loan: [debt_war_h.gln_due.GetValue] owed, [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S lends gold and men, that is no payment on the loan: [debt_war_h.gln_due.GetValue] owed, [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		event_target:debt_war_h = {
 			gln_forgive_effect = yes
 		}
@@ -469,9 +469,9 @@ character_event = {
 			limit = {
 				event_target:debt_war_h = { any_current_enemy = { character = event_target:debt_war_e } }
 			}
-			log = "CK2TEST pass S owes gold and sends men: a refused debt brings the war"
+			log = "CK2TEST pass S owes gold and sends men, a refused debt brings the war"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: a refused debt brings the war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, a refused debt brings the war: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				event_target:debt_war_h = {
@@ -481,9 +481,9 @@ character_event = {
 					}
 				}
 			}
-			log = "CK2TEST pass S owes gold and sends men: a third ruler joins it"
+			log = "CK2TEST pass S owes gold and sends men, a third ruler joins it"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: a third ruler joins it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, a third ruler joins it: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		event_target:debt_war_h = {
 			save_event_target_as = gln_lender
 			debt_war_zero_effect = yes
@@ -530,9 +530,9 @@ character_event = {
 				}
 				event_target:debt_war_h = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S owes gold and sends men: a lender can have two borrowers, one of them its ally"
+			log = "CK2TEST pass S owes gold and sends men, a lender can have two borrowers, one of them its ally"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: a lender can have two borrowers, one of them its ally: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, a lender can have two borrowers, one of them its ally: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		character_event = { id = debt_war.24 days = 2 }
 	}
 }
@@ -559,9 +559,9 @@ character_event = {
 				}
 				event_target:debt_war_h = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S owes gold and sends men: the men serve under their own banner"
+			log = "CK2TEST pass S owes gold and sends men, the men serve under their own banner"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: the men serve under their own banner: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, the men serve under their own banner: [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		event_target:debt_war_h = {
 			character_event = { id = debt_war.25 days = 1 }
 		}
@@ -610,16 +610,16 @@ character_event = {
 				}
 				event_target:debt_war_h2 = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S owes gold and sends men: the lender's heir takes over both claims"
+			log = "CK2TEST pass S owes gold and sends men, the lender's heir takes over both claims"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: the lender's heir takes over both claims: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, the lender's heir takes over both claims: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				event_target:debt_war_h2 = { any_current_enemy = { character = event_target:debt_war_e } }
 			}
-			log = "CK2TEST pass S owes gold and sends men: the war over the debt goes on under the heir"
+			log = "CK2TEST pass S owes gold and sends men, the war over the debt goes on under the heir"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: the war over the debt goes on under the heir: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, the war over the debt goes on under the heir: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		alc_month_effect = yes
 		if = {
 			limit = {
@@ -627,9 +627,9 @@ character_event = {
 				has_earmarked_regiments = alc_own
 				persistent_event_target:alc_host_ruler = { character = event_target:debt_war_h2 }
 			}
-			log = "CK2TEST pass S owes gold and sends men: the men stay with the heir"
+			log = "CK2TEST pass S owes gold and sends men, the men stay with the heir"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: the men stay with the heir: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, the men stay with the heir: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		event_target:debt_war_h2 = {
 			character_event = { id = debt_war.28 days = 4 }
 		}
@@ -674,9 +674,9 @@ character_event = {
 				}
 				ROOT = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S owes gold and sends men: the heir of borrower and sender owes the debt"
+			log = "CK2TEST pass S owes gold and sends men, the heir of borrower and sender owes the debt"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: the heir of borrower and sender owes the debt: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, the heir of borrower and sender owes the debt: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				event_target:debt_war_s2 = {
@@ -686,9 +686,9 @@ character_event = {
 					NOT = { debt_war_men_away = yes }
 				}
 			}
-			log = "CK2TEST pass S owes gold and sends men: and the men go home"
+			log = "CK2TEST pass S owes gold and sends men, and the men go home"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: and the men go home: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, and the men go home: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		any_war = {
 			limit = {
 				attacker = { character = ROOT }
@@ -712,9 +712,9 @@ character_event = {
 				NOT = { any_current_enemy = { character = event_target:debt_war_e } }
 				event_target:debt_war_e = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_defaulter } }
 			}
-			log = "CK2TEST pass S owes gold and sends men: the heir wins the war over the debt"
+			log = "CK2TEST pass S owes gold and sends men, the heir wins the war over the debt"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: the heir wins the war over the debt: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, the heir wins the war over the debt: heir [debt_war_h2.GetBestName] ([debt_war_h2.GetID]), [debt_war_h.GetBestName] ([debt_war_h.GetID]) against [debt_war_e.GetBestName] ([debt_war_e.GetID]), with [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		if = {
 			limit = {
 				event_target:debt_war_s2 = {
@@ -725,9 +725,9 @@ character_event = {
 				}
 				ROOT = { has_character_modifier = gln_lending }
 			}
-			log = "CK2TEST pass S owes gold and sends men: which settles nothing else"
+			log = "CK2TEST pass S owes gold and sends men, which settles nothing else"
 		}
-		else = { log = "CK2TEST fail S owes gold and sends men: which settles nothing else: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
+		else = { log = "CK2TEST fail S owes gold and sends men, which settles nothing else: heir [debt_war_s2.GetBestName] ([debt_war_s2.GetID]) of [debt_war_s.GetBestName] ([debt_war_s.GetID])" }
 		event_target:debt_war_s2 = {
 			if = {
 				limit = { has_character_flag = gln_in_debt }

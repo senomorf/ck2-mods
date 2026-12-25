@@ -124,8 +124,8 @@ character_event = {
 		}
 		if = { limit = { event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } } log = "CK2TEST pass one ruler can lend another gold and ships" }
 		else = { log = "CK2TEST fail one ruler can lend another gold and ships: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
-		if = { limit = { wealth = 930 NOT = { wealth = 931 } event_target:gln_borrower = { wealth = 70 NOT = { wealth = 71 } } } log = "CK2TEST pass one ruler lends both: 100 gold comes, 30 goes for the ships" }
-		else = { log = "CK2TEST fail one ruler lends both: 100 gold comes, 30 goes for the ships: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		if = { limit = { wealth = 930 NOT = { wealth = 931 } event_target:gln_borrower = { wealth = 70 NOT = { wealth = 71 } } } log = "CK2TEST pass one ruler lends both, 100 gold comes, 30 goes for the ships" }
+		else = { log = "CK2TEST fail one ruler lends both, 100 gold comes, 30 goes for the ships: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 		event_target:afl_borrower = {
 			wealth = 300 # for the ships' monthly pay
 		}
@@ -146,8 +146,8 @@ character_event = {
 			event_target:fleet_loan_starter = { character_event = { id = fleet_loan.10 days = 1 } }
 		}
 		else = {
-			if = { limit = { event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } event_target:gln_borrower = { is_variable_equal = { which = gln_months value = 59 } } event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 1 } } } log = "CK2TEST pass one ruler lends both: both contracts count their months" }
-			else = { log = "CK2TEST fail one ruler lends both: both contracts count their months: [gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } event_target:gln_borrower = { is_variable_equal = { which = gln_months value = 59 } } event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 1 } } } log = "CK2TEST pass one ruler lends both, both contracts count their months" }
+			else = { log = "CK2TEST fail one ruler lends both, both contracts count their months: [gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			character_event = { id = fleet_loan.13 days = 17 }
 		}
 	}
@@ -174,8 +174,8 @@ character_event = {
 			event_target:gln_borrower = {
 				gln_default_effect = yes
 			}
-			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } } log = "CK2TEST pass one ruler lends both: a refused debt alone leaves the charter" }
-			else = { log = "CK2TEST fail one ruler lends both: a refused debt alone leaves the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } } log = "CK2TEST pass one ruler lends both, a refused debt alone leaves the charter" }
+			else = { log = "CK2TEST fail one ruler lends both, a refused debt alone leaves the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			war = { target = event_target:gln_borrower casus_belli = gln_debt_collection }
 			character_event = { id = fleet_loan.14 days = 9 }
 		}
@@ -195,12 +195,12 @@ character_event = {
 			event_target:fleet_loan_starter = { character_event = { id = fleet_loan.10 days = 1 } }
 		}
 		else = {
-			if = { limit = { any_current_enemy = { character = event_target:gln_borrower } } log = "CK2TEST pass one ruler lends both: the war over the debt is on" }
-			else = { log = "CK2TEST fail one ruler lends both: the war over the debt is on: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
-			if = { limit = { event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass one ruler lends both: the war ends the charter and sends the ships home" }
-			else = { log = "CK2TEST fail one ruler lends both: the war ends the charter and sends the ships home: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
-			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } } log = "CK2TEST pass one ruler lends both: the debt outlives the charter" }
-			else = { log = "CK2TEST fail one ruler lends both: the debt outlives the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { any_current_enemy = { character = event_target:gln_borrower } } log = "CK2TEST pass one ruler lends both, the war over the debt is on" }
+			else = { log = "CK2TEST fail one ruler lends both, the war over the debt is on: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass one ruler lends both, the war ends the charter and sends the ships home" }
+			else = { log = "CK2TEST fail one ruler lends both, the war ends the charter and sends the ships home: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } } log = "CK2TEST pass one ruler lends both, the debt outlives the charter" }
+			else = { log = "CK2TEST fail one ruler lends both, the debt outlives the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			fleet_loan_zero_effect = yes
 			event_target:gln_borrower = {
 				fleet_loan_zero_effect = yes
@@ -209,8 +209,8 @@ character_event = {
 				limit = { attacker = { character = event_target:gln_lender } defender = { character = event_target:gln_borrower } }
 				end_war = success
 			}
-			if = { limit = { wealth = 156 event_target:gln_borrower = { NOT = { wealth = -156 } } } log = "CK2TEST pass one ruler lends both: the war won brings the debt and a quarter" }
-			else = { log = "CK2TEST fail one ruler lends both: the war won brings the debt and a quarter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { wealth = 156 event_target:gln_borrower = { NOT = { wealth = -156 } } } log = "CK2TEST pass one ruler lends both, the war won brings the debt and a quarter" }
+			else = { log = "CK2TEST fail one ruler lends both, the war won brings the debt and a quarter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			character_event = { id = fleet_loan.15 days = 1 }
 		}
 	}
@@ -223,8 +223,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass one ruler lends both: the war won leaves nothing of either contract" }
-		else = { log = "CK2TEST fail one ruler lends both: the war won leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass one ruler lends both, the war won leaves nothing of either contract" }
+		else = { log = "CK2TEST fail one ruler lends both, the war won leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 		event_target:gln_lender = { fleet_loan_release_effect = yes }
 		event_target:gln_borrower = { fleet_loan_release_effect = yes }
 	}
@@ -316,8 +316,8 @@ character_event = {
 		}
 		if = { limit = { event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } } log = "CK2TEST pass a ruler who owes gold can hire out ships to its lender" }
 		else = { log = "CK2TEST fail a ruler who owes gold can hire out ships to its lender: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
-		if = { limit = { wealth = 870 NOT = { wealth = 871 } event_target:gln_borrower = { wealth = 130 NOT = { wealth = 131 } } } log = "CK2TEST pass gold and ships cross: the borrower gets the loan and the ships' price" }
-		else = { log = "CK2TEST fail gold and ships cross: the borrower gets the loan and the ships' price: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		if = { limit = { wealth = 870 NOT = { wealth = 871 } event_target:gln_borrower = { wealth = 130 NOT = { wealth = 131 } } } log = "CK2TEST pass gold and ships cross, the borrower gets the loan and the ships' price" }
+		else = { log = "CK2TEST fail gold and ships cross, the borrower gets the loan and the ships' price: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 		event_target:afl_borrower = {
 			wealth = 300 # for the ships' monthly pay
 		}
@@ -338,8 +338,8 @@ character_event = {
 			event_target:fleet_loan_starter = { character_event = { id = fleet_loan.20 days = 1 } }
 		}
 		else = {
-			if = { limit = { event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } event_target:gln_borrower = { is_variable_equal = { which = gln_months value = 59 } } event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 1 } } } log = "CK2TEST pass gold and ships cross: both contracts count their months" }
-			else = { log = "CK2TEST fail gold and ships cross: both contracts count their months: [gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } event_target:gln_borrower = { is_variable_equal = { which = gln_months value = 59 } } event_target:afl_borrower = { is_variable_equal = { which = afl_months value = 1 } } } log = "CK2TEST pass gold and ships cross, both contracts count their months" }
+			else = { log = "CK2TEST fail gold and ships cross, both contracts count their months: [gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			character_event = { id = fleet_loan.23 days = 17 }
 		}
 	}
@@ -366,8 +366,8 @@ character_event = {
 			event_target:gln_borrower = {
 				gln_default_effect = yes
 			}
-			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } } log = "CK2TEST pass gold and ships cross: a refused debt alone leaves the charter" }
-			else = { log = "CK2TEST fail gold and ships cross: a refused debt alone leaves the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:afl_borrower = { has_character_flag = afl_borrowing has_earmarked_regiments = afl_charter } event_target:afl_lender = { has_character_flag = afl_lending fleet_loan_ships_away = yes } } log = "CK2TEST pass gold and ships cross, a refused debt alone leaves the charter" }
+			else = { log = "CK2TEST fail gold and ships cross, a refused debt alone leaves the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			war = { target = event_target:gln_borrower casus_belli = gln_debt_collection }
 			character_event = { id = fleet_loan.24 days = 9 }
 		}
@@ -387,12 +387,12 @@ character_event = {
 			event_target:fleet_loan_starter = { character_event = { id = fleet_loan.20 days = 1 } }
 		}
 		else = {
-			if = { limit = { any_current_enemy = { character = event_target:gln_borrower } } log = "CK2TEST pass gold and ships cross: the war over the debt is on" }
-			else = { log = "CK2TEST fail gold and ships cross: the war over the debt is on: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
-			if = { limit = { event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass gold and ships cross: the war ends the charter and sends the ships home" }
-			else = { log = "CK2TEST fail gold and ships cross: the war ends the charter and sends the ships home: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
-			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } } log = "CK2TEST pass gold and ships cross: the debt outlives the charter" }
-			else = { log = "CK2TEST fail gold and ships cross: the debt outlives the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { any_current_enemy = { character = event_target:gln_borrower } } log = "CK2TEST pass gold and ships cross, the war over the debt is on" }
+			else = { log = "CK2TEST fail gold and ships cross, the war over the debt is on: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass gold and ships cross, the war ends the charter and sends the ships home" }
+			else = { log = "CK2TEST fail gold and ships cross, the war ends the charter and sends the ships home: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+			if = { limit = { event_target:gln_borrower = { gln_defaulted_on_root = yes } event_target:gln_borrower = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor } event_target:gln_lender = { has_character_modifier = gln_lending } } log = "CK2TEST pass gold and ships cross, the debt outlives the charter" }
+			else = { log = "CK2TEST fail gold and ships cross, the debt outlives the charter: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 			event_target:gln_borrower = {
 				wealth = 500
 				gln_repay_effect = yes
@@ -409,8 +409,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass gold and ships cross: paying in the war ends it and leaves nothing of either contract" }
-		else = { log = "CK2TEST fail gold and ships cross: paying in the war ends it and leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
+		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } event_target:afl_borrower = { NOT = { has_character_flag = afl_borrowing } NOT = { has_earmarked_regiments = afl_charter } } event_target:afl_lender = { NOT = { has_character_flag = afl_lending } NOT = { fleet_loan_ships_away = yes } } } log = "CK2TEST pass gold and ships cross, paying in the war ends it and leaves nothing of either contract" }
+		else = { log = "CK2TEST fail gold and ships cross, paying in the war ends it and leaves nothing of either contract: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])" }
 		event_target:gln_lender = { fleet_loan_release_effect = yes }
 		event_target:gln_borrower = { fleet_loan_release_effect = yes }
 		event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }

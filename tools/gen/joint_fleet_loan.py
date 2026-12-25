@@ -119,28 +119,28 @@ def case(n, doc, roles, gold, gold_name, months, after, last, last_name, done):
         chk(gold_name, gold),
         on(AB, "wealth = 300 # for the ships' monthly pay"), nxt(n+2, 35)])))
     E.append(ev(n+2, "Day 35: a month has passed for both.", unless_spoiled(n, "\n".join([
-        chk("%s: both contracts count their months" % after, DEBT+" "+FLEET+" "+GB+" = { is_variable_equal = { which = gln_months value = 59 } } "+AB+" = { is_variable_equal = { which = afl_months value = 1 } }",
+        chk("%s, both contracts count their months" % after, DEBT+" "+FLEET+" "+GB+" = { is_variable_equal = { which = gln_months value = 59 } } "+AB+" = { is_variable_equal = { which = afl_months value = 1 } }",
             "[gln_borrower.gln_months.GetValue] months left of the loan, [afl_borrower.afl_months.GetValue] of the charter gone, "+WHO), nxt(n+3, 17)]))))
     E.append(ev(n+3, "Day 52: the debt is refused, and the lender goes to war for it. afl_ai_served keeps Allied Fleets' AI\nfrom hiring other ships for this war.", unless_spoiled(n, "\n".join([
         "gln_test_pick_a_effect = yes", on(AB, "set_character_flag = afl_ai_served"), on(GB, "gln_default_effect = yes"),
-        chk("%s: a refused debt alone leaves the charter" % after, REFUSED+" "+FLEET),
+        chk("%s, a refused debt alone leaves the charter" % after, REFUSED+" "+FLEET),
         "war = { target = event_target:gln_borrower casus_belli = gln_debt_collection }", nxt(n+4, 9)]))))
     E.append(ev(n+4, "Day 61: the charter's check has seen the war.", unless_spoiled(n, "\n".join([
-        chk("%s: the war over the debt is on" % after, AT_WAR),
-        chk("%s: the war ends the charter and sends the ships home" % after, NO_FLEET),
-        chk("%s: the debt outlives the charter" % after, REFUSED+" "+DEBT),
+        chk("%s, the war over the debt is on" % after, AT_WAR),
+        chk("%s, the war ends the charter and sends the ships home" % after, NO_FLEET),
+        chk("%s, the debt outlives the charter" % after, REFUSED+" "+DEBT),
         last, nxt(n+5, 1)]))))
     E.append(ev(n+5, "A day later.", "\n".join([chk(last_name, "NOT = { %s } %s %s" % (AT_WAR, NO_DEBT, NO_FLEET)),
         GL+" = { fleet_loan_release_effect = yes }\n"+GB+" = { fleet_loan_release_effect = yes }"]+(['event_target:fleet_loan_starter = { fleet_loan_release_effect = yes }\nlog = "CK2TEST done"'] if done else []))))
 case(10, "One ruler lends both. The rulers: a lender with some ships, a borrower near enough, both free.", "both",
-    "wealth = 930 NOT = { wealth = 931 } "+GB+" = { wealth = 70 NOT = { wealth = 71 } }", "one ruler lends both: 100 gold comes, 30 goes for the ships", None, "one ruler lends both",
+    "wealth = 930 NOT = { wealth = 931 } "+GB+" = { wealth = 70 NOT = { wealth = 71 } }", "one ruler lends both, 100 gold comes, 30 goes for the ships", None, "one ruler lends both",
     "fleet_loan_zero_effect = yes\n"+on(GB, "fleet_loan_zero_effect = yes")+"\n"+on("any_war", "limit = { attacker = { character = event_target:gln_lender } defender = { character = event_target:gln_borrower } }\nend_war = success")
-    +"\n"+chk("one ruler lends both: the war won brings the debt and a quarter", "wealth = 156 "+GB+" = { NOT = { wealth = -156 } }"),
-    "one ruler lends both: the war won leaves nothing of either contract", False)
+    +"\n"+chk("one ruler lends both, the war won brings the debt and a quarter", "wealth = 156 "+GB+" = { NOT = { wealth = -156 } }"),
+    "one ruler lends both, the war won leaves nothing of either contract", False)
 case(20, "The gold and the ships go opposite ways. The rulers as in fleet_loan.10.", "cross",
-    "wealth = 870 NOT = { wealth = 871 } "+GB+" = { wealth = 130 NOT = { wealth = 131 } }", "gold and ships cross: the borrower gets the loan and the ships' price", None, "gold and ships cross",
+    "wealth = 870 NOT = { wealth = 871 } "+GB+" = { wealth = 130 NOT = { wealth = 131 } }", "gold and ships cross, the borrower gets the loan and the ships' price", None, "gold and ships cross",
     on(GB, "wealth = 500\ngln_repay_effect = yes"),
-    "gold and ships cross: paying in the war ends it and leaves nothing of either contract", True)
+    "gold and ships cross, paying in the war ends it and leaves nothing of either contract", True)
 
 def w(p, t):
     p = os.path.join(D, p); os.makedirs(os.path.dirname(p), exist_ok=True)
