@@ -1,7 +1,7 @@
 #CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;;x
 # The modifiers
-gln_debtor;Owes [This.gln_due.GetValue]¤ to [gln_creditor.GetTitledName];;;;;;;;;;;;;x
-gln_debtor_desc;A loan of gold is owed. Repay it with the decision Repay Your Loan.;;;;;;;;;;;;;x
+gln_debtor;Owes Gold to [Root.gln_creditor.GetTitledName];;;;;;;;;;;;;x
+gln_debtor_desc;The decision Repay Your Loan shows the sum and pays it back.;;;;;;;;;;;;;x
 gln_lending;Gold Lent Out;;;;;;;;;;;;;x
 gln_lending_desc;At least one ruler owes gold here. The decision Go Over Your Loans lists them.;;;;;;;;;;;;;x
 gln_defaulter;Broke a Promise to Repay;;;;;;;;;;;;;x
@@ -42,6 +42,7 @@ gln_hear_requests_desc;You told your steward to turn away rulers who write for a
 gln_hear_requests_tt;Rulers short of gold may write to you for a loan again, at most once a year.;;;;;;;;;;;;;x
 # The reason for war
 CB_NAME_GLN_DEBT_COLLECTION;Collect a Debt;;;;;;;;;;;;;x
+gln_debt_collection_desc;The borrower refused to repay a loan.;;;;;;;;;;;;;x
 WAR_NAME_GLN_DEBT_COLLECTION;$ORDER$$FIRST_ADJ$-$SECOND_ADJ$ War over a Debt;;;;;;;;;;;;;x
 gln_tt_war_won_pledge;The lender takes what was pledged, and the debt is settled.\n;;;;;;;;;;;;;x
 gln_tt_war_won_gold;The borrower pays the whole debt and a quarter more, even if that leaves the treasury empty.\n;;;;;;;;;;;;;x
@@ -117,7 +118,7 @@ EVTDESC_gln_30_final;§Y[gln_lender.GetTitledName]§! will wait no longer. §Y[Root
 EVTOPTA_gln_30;Pay what we owe.;;;;;;;;;;;;;x
 EVTOPTB_gln_30;Give up what we pledged.;;;;;;;;;;;;;x
 EVTOPTC_gln_30;Ask for more time.;;;;;;;;;;;;;x
-EVTOPTD_gln_30;Tell him we will not pay.;;;;;;;;;;;;;x
+EVTOPTD_gln_30;We will not pay.;;;;;;;;;;;;;x
 gln_tt_repay;You pay §Y[Root.gln_due.GetValue]§!¤ to §Y[gln_lender.GetTitledName]§!. The loan is over, and §Y[gln_lender.GetTitledName]§! thinks better of you for five years.\n;;;;;;;;;;;;;x
 gln_tt_hand_over;§Y[gln_lender.GetTitledName]§! takes the pledge, and the debt is settled. Your good name is kept.\n;;;;;;;;;;;;;x
 gln_tt_ask_time;§Y[gln_lender.GetTitledName]§! may give you two more years for a tenth more, refuse, or forgive the debt.\n;;;;;;;;;;;;;x
@@ -127,8 +128,8 @@ EVTOPTA_gln_31;Two more years, for a tenth more.;;;;;;;;;;;;;x
 EVTOPTB_gln_31;No. I want my gold now.;;;;;;;;;;;;;x
 EVTOPTC_gln_31;Forget the debt. Let us stay friends.;;;;;;;;;;;;;x
 gln_tt_grant_time;The debt grows by a tenth and is due in two years.\n;;;;;;;;;;;;;x
-gln_tt_refuse_time;§Y[gln_borrower.GetTitledName]§! must pay, give up the pledge if there is one, or break its word.\n;;;;;;;;;;;;;x
-gln_tt_forgive;§Y[gln_borrower.GetTitledName]§! owes you nothing more, any pledge is lifted, and it thinks better of you for ten years.\n;;;;;;;;;;;;;x
+gln_tt_refuse_time;§Y[gln_borrower.GetTitledName]§! must pay, give up the pledge if there is one, or break their word.\n;;;;;;;;;;;;;x
+gln_tt_forgive;§Y[gln_borrower.GetTitledName]§! owes you nothing more, any pledge is lifted, and they think better of you for ten years.\n;;;;;;;;;;;;;x
 EVTDESC_gln_32;§Y[gln_lender.GetTitledName]§! gives you two more years. You now owe §Y[Root.gln_due.GetValue]§!¤.;;;;;;;;;;;;;x
 EVTOPTA_gln_32;We shall find it by then.;;;;;;;;;;;;;x
 EVTDESC_gln_34;§Y[gln_borrower.GetTitledName]§! repaid the loan in full: §Y[Root.gln_x.GetValue]§!¤ is back in your treasury.;;;;;;;;;;;;;x

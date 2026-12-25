@@ -1,5 +1,6 @@
 # Gold Loans tests: picking rulers and drafting a loan (tests/game/gold_loans/events/glntest_events.txt).
-# ck2test_ruler marks every ruler a case has taken; other mods' tests share it (docs/test-pipeline.md).
+# ck2test_ruler marks every ruler a case has taken; other mods' tests share it (docs/test-pipeline.md), so
+# a case that is over takes the flag off again (glntest_over_effect).
 
 # glntest_lender_effect and glntest_borrower_effect: any free ruler, a count or higher.
 glntest_lender_effect = {
@@ -13,7 +14,7 @@ glntest_borrower_effect = {
 	random_playable_ruler = {
 		limit = { glntest_free_ruler = yes current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
 		set_character_flag = ck2test_ruler
-		current_heir = { set_character_flag = ck2test_ruler }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = glntest_borrower_heir }
 		save_event_target_as = gln_borrower
 	}
 }
@@ -23,11 +24,23 @@ glntest_pair_effect = {
 	random_playable_ruler = {
 		limit = { glntest_free_ruler = yes current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
 		set_character_flag = ck2test_ruler
-		current_heir = { set_character_flag = ck2test_ruler }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = glntest_lender_heir }
 		save_event_target_as = gln_lender
 	}
 	glntest_borrower_effect = yes
 	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID])"
+}
+
+# glntest_church_effect: a ruler of a church realm, saved as glntest_clerk, with its main title and named heir.
+glntest_church_effect = {
+	random_playable_ruler = {
+		limit = { glntest_churchman = yes }
+		set_character_flag = ck2test_ruler
+		save_event_target_as = glntest_clerk
+		primary_title = { save_event_target_as = glntest_title }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = glntest_church_heir }
+	}
+	log = "glntest: churchman [glntest_clerk.GetBestName] ([glntest_clerk.GetID]), named heir [glntest_church_heir.GetBestName] ([glntest_church_heir.GetID])"
 }
 
 # glntest_land_pair_effect: the borrower is independent and has a county to pledge and one to spare.
@@ -35,14 +48,51 @@ glntest_land_pair_effect = {
 	random_independent_ruler = {
 		limit = { glntest_free_ruler = yes num_of_count_titles = 3 any_demesne_province = { gln_pledgeable_province = yes } current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
 		set_character_flag = ck2test_ruler
-		current_heir = { set_character_flag = ck2test_ruler }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = glntest_borrower_heir }
 		save_event_target_as = gln_borrower
 	}
 	glntest_lender_effect = yes
 	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID]), with counties to pledge"
 }
 
-# glntest_big_land_pair_effect: the same, with three counties to pledge.
+# glntest_late_land_pair_effect: a borrower with a county to pledge, for a loan that only has to last. Free
+# rulers with counties are few with every mod's tests in one game (campaign run 51695789742 found none on
+# 1067.5.21), so this one takes a ruler at war, an old one, or one whose own case is over, when nobody
+# better is free.
+glntest_late_land_pair_effect = {
+	random_independent_ruler = {
+		limit = { glntest_free_ruler = yes num_of_count_titles = 2 any_demesne_province = { gln_pledgeable_province = yes } }
+		set_character_flag = ck2test_ruler
+		set_global_flag = glntest_late_borrower
+		save_event_target_as = gln_borrower
+	}
+	if = {
+		limit = { NOT = { has_global_flag = glntest_late_borrower } }
+		random_independent_ruler = {
+			limit = { glntest_late_ruler = yes war = no num_of_count_titles = 2 any_demesne_province = { gln_pledgeable_province = yes } }
+			set_character_flag = ck2test_ruler
+			set_global_flag = glntest_late_borrower
+			save_event_target_as = gln_borrower
+		}
+	}
+	if = {
+		limit = { NOT = { has_global_flag = glntest_late_borrower } }
+		random_independent_ruler = {
+			limit = { glntest_late_ruler = yes num_of_count_titles = 2 any_demesne_province = { gln_pledgeable_province = yes } }
+			set_character_flag = ck2test_ruler
+			set_global_flag = glntest_late_borrower
+			save_event_target_as = gln_borrower
+		}
+	}
+	random_playable_ruler = {
+		limit = { glntest_late_ruler = yes }
+		set_character_flag = ck2test_ruler
+		save_event_target_as = gln_lender
+	}
+	log = "glntest: [gln_lender.GetBestName] ([gln_lender.GetID]) and [gln_borrower.GetBestName] ([gln_borrower.GetID]), with a county to pledge, for the last save"
+}
+
+# glntest_big_land_pair_effect: as glntest_land_pair_effect, with three counties to pledge.
 glntest_big_land_pair_effect = {
 	random_independent_ruler = {
 		limit = { glntest_free_ruler = yes num_of_count_titles = 4 }
@@ -58,7 +108,7 @@ glntest_war_pair_effect = {
 	random_independent_ruler = {
 		limit = { glntest_free_ruler = yes is_tributary = no num_of_count_titles = 2 any_demesne_province = { gln_pledgeable_province = yes } current_heir = { is_alive = yes NOT = { has_character_flag = gln_in_debt } NOT = { has_character_flag = ck2test_ruler } } }
 		set_character_flag = ck2test_ruler
-		current_heir = { set_character_flag = ck2test_ruler }
+		current_heir = { set_character_flag = ck2test_ruler save_event_target_as = glntest_borrower_heir }
 		save_event_target_as = gln_borrower
 	}
 	random_independent_ruler = {
@@ -110,6 +160,28 @@ glntest_strong_pair_effect = {
 			}
 		}
 	}
+}
+
+# glntest_release_effect: this ruler's case is over: other tests may take it, and so may the last case here
+# (glntest_late_ruler), but no other of this mod's, since what the case left (opinions, a truce) could
+# change its result. Scope: a character.
+glntest_release_effect = {
+	if = {
+		limit = { is_alive = yes }
+		clr_character_flag = ck2test_ruler
+		set_character_flag = glntest_used
+		gln_test_pick_none_effect = yes
+	}
+}
+
+# glntest_over_effect: a case is over, so its rulers and the heirs it marked are free again. A case without
+# one of them skips it: an event target nobody saved does nothing.
+glntest_over_effect = {
+	event_target:gln_lender = { glntest_release_effect = yes }
+	event_target:gln_borrower = { glntest_release_effect = yes }
+	event_target:glntest_lender_heir = { glntest_release_effect = yes }
+	event_target:glntest_borrower_heir = { glntest_release_effect = yes }
+	event_target:glntest_church_heir = { glntest_release_effect = yes }
 }
 
 # glntest_zero_effect: no gold and no debt (clear_wealth seemed to leave a debt standing). Scope: a character.

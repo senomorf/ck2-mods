@@ -1,0 +1,35 @@
+# UI test: King Harold II of England owes King Svend II of Denmark gold, and the day comes (gln.30). He asks
+# for more time, is refused (the effects file steers Svend), is asked again without that choice, and
+# refuses to pay.
+# Texts are the mod's own (mods/gold_loans/localisation/gln_localisation.csv). It starts from vanilla's
+# first day, 1066.9.15 (docs/test-pipeline.md, "UI tests"). By hand, on the box:
+#   tools/box-run.sh tools/campaign.sh --ui gold_loans debt_due
+launch -startgame -start_save=%SAVE%
+effects debt_due_effects.txt
+until 300 Launching SINGLEPLAYER-game
+wait 25                 # at 10 s, a freshly started box lost the console key (docs/ck2-notes.md)
+focus
+key grave               # the console
+wait 3
+type run ck2test_effects.txt
+key Return
+wait 3
+until 10 uitest: ready
+type play 122           # play Harold
+key Return
+wait 3
+type game_paused false  # the console answers "Toggled paused state to false" (docs/ck2-notes.md)
+key Return
+wait 2
+key grave
+until 60 CK2TEST fired gln.30 root=122
+seetext 15 Ask for more time.
+movetext 5 We will not pay.
+wait 3
+shot due                # gln.30: pay, the pledge, more time, refuse; the tooltip says what refusing costs
+clicktext 5 Ask for more time.
+until 60 gln: no more time for .*\(122\)
+seetext 15 Give up what we pledged.
+shot final              # no "Ask for more time." now
+clicktext 5 We will not pay.
+until 20 gln: defaulted: .*\(122\) refuses 125

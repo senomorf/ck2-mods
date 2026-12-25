@@ -1,0 +1,39 @@
+# Setup for the collect_debt UI test: Svend owes Boleslaw 125 gold, due tomorrow, and will refuse
+# (gln_test_pick_d_effect). Boleslaw offers him the loan by the mod's own letter (gln.10), and Svend agrees
+# at once (gln_test_pick_a_effect): events sent straight from the console have no FROM, which the game
+# reports against the file that sends them.
+# The ids are characters of the 1066 start: King Boleslaw II of Poland (762), at peace, since a ruler with
+# raised levies can't declare war, and King Svend II of Denmark (101515). Syntax: request_ships_effects.txt
+# (tests/game/allied_fleets/ui/) and the mod's own effects (mods/gold_loans/common/scripted_effects/).
+log = "uitest: start"
+random_independent_ruler = {
+	limit = { character = 762 }
+	save_event_target_as = uit_boleslaw
+}
+random_independent_ruler = {
+	limit = { character = 101515 }
+	save_event_target_as = uit_svend
+}
+event_target:uit_boleslaw = {
+	save_event_target_as = gln_lender
+	wealth = 500
+	set_variable = { which = gln_d_lent value = 100 }
+}
+event_target:uit_svend = {
+	save_event_target_as = gln_borrower
+	save_event_target_as = gln_other
+	gln_test_pick_a_effect = yes
+	set_variable = { which = gln_d_lent value = 100 }
+	set_variable = { which = gln_d_years value = 5 }
+	set_variable = { which = gln_d_rate value = 5 }
+	gln_total_effect = yes
+	letter_event = { id = gln.10 }
+	gln_test_pick_d_effect = yes
+	clear_wealth = yes
+	set_variable = { which = gln_months value = 1 }
+	character_event = { id = gln.20 days = 1 }
+	if = {
+		limit = { has_character_flag = gln_in_debt }
+		log = "uitest: ready"
+	}
+}

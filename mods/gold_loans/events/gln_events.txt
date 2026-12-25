@@ -6,6 +6,9 @@ namespace = gln
 # Options run their effects in hidden_tooltip, with a custom_tooltip saying what happens, as
 # allied_fleets and rival_corsairs do (vanilla/events/HFP_crusade_events.txt).
 # An event window shows at most four options (docs/ck2-notes.md), so the terms take a page each.
+# portrait: the other ruler, where the event may come from its own ruler's hidden event (gln.20, gln.45, gln.50) or
+# page, which would show that ruler alone. As HF.10514 (vanilla/events/HF_warrior_lodge_mission_events.txt)
+# does in a letter.
 #
 # AI chances: gln.1 to gln.6 are only ever seen by players, so theirs serve the in-game tests alone. The
 # tests steer every answer with the flags gln_test_option_a to _d, set only by the test hooks
@@ -30,6 +33,7 @@ character_event = {
 	}
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -78,6 +82,7 @@ character_event = {
 	desc = EVTDESC_gln_2
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -118,6 +123,7 @@ character_event = {
 	desc = EVTDESC_gln_3
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -168,6 +174,7 @@ character_event = {
 	}
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -217,6 +224,7 @@ character_event = {
 	}
 	picture = GFX_evt_council_agreement
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -269,6 +277,7 @@ character_event = {
 	desc = EVTDESC_gln_6
 	picture = GFX_evt_council_agreement
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_other
 	is_triggered_only = yes
 
 	option = {
@@ -321,6 +330,7 @@ letter_event = {
 	id = gln.10
 	desc = EVTDESC_gln_10
 	border = GFX_event_letter_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	option = {
@@ -363,6 +373,7 @@ letter_event = {
 	id = gln.11
 	desc = EVTDESC_gln_11
 	border = GFX_event_letter_frame_economy
+	portrait = event_target:gln_borrower
 	is_triggered_only = yes
 
 	option = {
@@ -489,6 +500,7 @@ character_event = {
 	desc = EVTDESC_gln_21
 	picture = GFX_evt_council
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	option = {
@@ -510,6 +522,7 @@ character_event = {
 	}
 	picture = GFX_evt_treasure_chamber
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	trigger = { gln_debt_is_due = yes }
@@ -782,7 +795,7 @@ letter_event = {
 }
 
 ##########################################################################
-# Deaths: gln.40 to gln.44
+# Deaths: gln.40 to gln.46
 ##########################################################################
 
 # gln.40: a borrower dies (on_death, common/on_actions/gln_on_actions.txt). Hidden. ROOT = the dead ruler.
@@ -807,12 +820,13 @@ character_event = {
 	immediate = { gln_lender_died_effect = yes }
 }
 
-# gln.42: the heir learns of the debt it takes over. ROOT = the heir.
+# gln.42: the new ruler learns of the debt it takes over (gln.45). ROOT = the new ruler.
 character_event = {
 	id = gln.42
 	desc = EVTDESC_gln_42
 	picture = GFX_evt_council
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_lender
 	is_triggered_only = yes
 
 	trigger = { has_character_flag = gln_in_debt }
@@ -822,13 +836,14 @@ character_event = {
 	}
 }
 
-# gln.43: the heir learns that others owe it gold. ROOT = the heir. Not sent if every borrower was the heir
-# itself.
+# gln.43: the new ruler learns that others owe it gold (gln.46), with the portrait of one of them. ROOT = the
+# new ruler. Not sent if every borrower was the heir itself.
 character_event = {
 	id = gln.43
 	desc = EVTDESC_gln_43
 	picture = GFX_evt_council
 	border = GFX_event_normal_frame_economy
+	portrait = event_target:gln_borrower
 	is_triggered_only = yes
 
 	trigger = { has_character_modifier = gln_lending }
@@ -850,6 +865,28 @@ character_event = {
 	option = {
 		name = EVTOPTA_gln_44
 	}
+}
+
+# gln.45: the day after a borrower's death: the debt goes to whoever got the title. Hidden. ROOT = the heir.
+character_event = {
+	id = gln.45
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_flag = gln_in_debt }
+
+	immediate = { gln_debt_follows_title_effect = yes }
+}
+
+# gln.46: the day after a lender's death: the claims go to whoever got the title. Hidden. ROOT = the heir.
+character_event = {
+	id = gln.46
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = { has_character_modifier = gln_lending }
+
+	immediate = { gln_claims_follow_title_effect = yes }
 }
 
 ##########################################################################
