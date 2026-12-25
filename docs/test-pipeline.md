@@ -10,9 +10,6 @@ senomorf/homelab#2321 (Windows runner on Polaris: closed, none planned), senomor
 
 ## Layers
 
-What comes next, from runtime checks to save loading, is planned in #13.
-
-
 | Layer | Where | What it catches | Status |
 | --- | --- | --- | --- |
 | Lint (`tools/lint.py`) | CI on GitHub-hosted runners, cloud sessions | encoding, braces, duplicate ids, localisation format | working |
@@ -20,7 +17,7 @@ What comes next, from runtime checks to save loading, is planned in #13.
 | CWTools (`lint.py --cwtools`) | cloud sessions (needs `cwtools` and `vanilla/`) | unknown effects, triggers, scopes, traits | working; warnings only, noisy on vanilla |
 | Static with the game's files (`linux static` job) | the fleet runner, against its game copy at `/game` | the same lint and cross-references, with all of vanilla's names; CWTools in CI | working: lint, cross-references and CWTools `--strict` (red run on #14: `CW262` for an unknown effect) |
 | Linux smoke (`tools/smoke.sh`) | the homelab fleet's runner, `linux smoke` job | anything the game itself logs at boot: parse errors, unknown keys, broken references | working: green and red runs on same-repo PRs (#10); see [Linux runner](#linux-runner) |
-| Linux campaign (`tools/campaign.sh`) | the fleet runner, `linux campaign` job (`campaign.yml`) | errors the game logs while it plays a year with the mod, and loading a save made without it. Not runtime script faults: dividing by a zero variable and an unsaved event target logged nothing ([red run](https://github.com/senomorf/ck2-mods/actions/runs/43486984204/job/132097929990) on #17); in-game tests catch what those break | working: [green run](https://github.com/senomorf/ck2-mods/actions/runs/43468936925/job/132035403675) on #15 with `allied_fleets` (red run pending); see [Campaign test](#campaign-test) |
+| Linux campaign (`tools/campaign.sh`) | the fleet runner, `linux campaign` job (`campaign.yml`) | errors the game logs while it plays a year with the mod, and loading a save made without it. Not runtime script faults: dividing by a zero variable and an unsaved event target logged nothing ([red run](https://github.com/senomorf/ck2-mods/actions/runs/43486984204/job/132097929990) on #17); in-game tests catch what those break | working: [green run](https://github.com/senomorf/ck2-mods/actions/runs/43468936925/job/132035403675) on #15 with `allied_fleets`, and red for a broken check on #17; see [Campaign test](#campaign-test) |
 | All mods together (`--together` in `tools/campaign.sh` and `tools/smoke.sh`) | the fleet runner, a step of the `linux campaign` and `linux smoke` jobs | mods that work alone but break each other: every mod loaded in one game, each with its in-game tests | see [All mods together](#all-mods-together) (#84) |
 | Windows smoke (`tools/smoke.ps1`) | the owner's PC (Polaris), by hand | same, on the Windows build | script written; launch arguments unverified; no runner planned |
 | In-game tests (`tools/harness.py`, `tests/game/<mod>/`) | the `linux campaign` job, in each mod's run | events that never fire, effects that don't do what they should: test events check the mod's state and log pass or fail | working: first [run](https://github.com/senomorf/ck2-mods/actions/runs/43475355959) (#18) fired all 3 `allied_fleets` events (afl.1 20 times, afl.2 15, afl.3 5) and passed 35 checks; the [red run](https://github.com/senomorf/ck2-mods/actions/runs/43486984204/job/132097929990) on #17 failed on a deliberately broken check, 20 times |
@@ -73,7 +70,7 @@ same release. It warns rather than fails, since most gameplay mods change it.
 | Baseline | `smoke.ps1 -Baseline` after every game update and on first setup; it is stored in `%LOCALAPPDATA%\ck2-mods\smoke\_baseline\` |
 | Tools | Windows PowerShell 5.1, git. No Python needed |
 
-To verify on the first run, then record in `docs/ck2-notes.md`:
+To verify on the first run, then record in `docs/ck2-notes/tests.md`:
 
 1. Does `CK2game.exe -skiplauncher` boot straight to the main menu?
 2. Does `-mod=mod/<folder>.mod` load the mod? Check the in-game mod list, or a deliberate error in the mod showing in `error.log`.
@@ -86,7 +83,7 @@ The homelab fleet runs it (senomorf/homelab#2322); what it provides, per #10:
 
 | Need | Detail |
 | --- | --- |
-| Runner | Two repository runners for `senomorf/ck2-mods` on two hosts since 2026-11-14 (senomorf/homelab#2524), ephemeral (a fresh container per job). A job goes to whichever is free, so a campaign job and a smoke job can run at once. Their names end in a random suffix: nothing here should match a runner name. One can be off, and a job that lands on it fails: re-run the job, don't change the workflow |
+| Runner | Three repository runners for `senomorf/ck2-mods` on two hosts (a second one on the faster host since 2026-12-25; senomorf/homelab#2524), ephemeral (a fresh container per job). A job goes to whichever is free, so a campaign job and a smoke job can run at once. Their names end in a random suffix: nothing here should match a runner name. One can be off, and a job that lands on it fails: re-run the job, don't change the workflow |
 | Labels | `ck2` on both, plus the defaults `self-hosted`, `Linux`, `X64`; the jobs ask for `[self-hosted, linux, ck2]` |
 | Game | CK2 3.3.5.1, native Linux build, read-only at `/game` (`CK2_GAME_DIR` defaults to it) |
 | User dir | env `CK2_USER_DIR`, set by the runner |
@@ -126,7 +123,7 @@ lines, a copy with an unknown effect 4. In the job, 2026-11-13: [green](https://
 
 ## When the game runs start
 
-Two machines serve every pull request and the live test box, so the game runs (`linux smoke`,
+Three runners on two machines serve every pull request and the live test box, so the game runs (`linux smoke`,
 `linux static`, `linux campaign`) wait until a change is complete (#97):
 
 - **Draft pull request:** GitHub's own runners lint it. The game does not run.
@@ -134,7 +131,7 @@ Two machines serve every pull request and the live test box, so the game runs (`
 - **By hand:** `gh api -X POST repos/senomorf/ck2-mods/actions/workflows/campaign.yml/dispatches
   -f ref=<branch> -f 'inputs[mods]=<folder>'` (or `smoke.yml`) runs the mods named on any branch, for a
   draft that needs the game. With no `mods` it runs all of them together. `-F 'inputs[dlc]=true'` waits
-  for the runner that has the DLC (`docs/dlc-testing.md`).
+  for a runner that has the DLC (`docs/dlc-testing.md`).
 - **Several changes at once:** when many pull requests wait, put their commits on one branch and run
   that (owner, 2026-12-24: joint testing first). One run tests them all, each thread gets its mod's
   failures, and one merge brings them in.
@@ -204,7 +201,7 @@ slows down. Then it starts the game from the save it ended with and plays one mo
   repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
   Nothing starts it by itself: it holds a runner for an hour or more [Inference: from the year times in
   #40], and vanilla's same years come first on a host that has not played them yet.
-- **With DLC:** the input `dlc` (`-F 'inputs[dlc]=true'`) waits for the runner that has them.
+- **With DLC:** the input `dlc` (`-F 'inputs[dlc]=true'`) waits for a runner that has them.
 - **Another start date:** the input `from` (`-f 'inputs[from]=1337.1.1'`), or `CAMPAIGN_FROM` for the
   script. Rulers, titles and wars differ from 1066's, and the vanilla side is played and cached per date.
   1337.1.1 is the last bookmark, and like 1066 it needs no DLC [Inference: only the Charlemagne and Old Gods
@@ -239,7 +236,7 @@ its steps files or `tools/install.sh`, and by hand. It picks mods the way the sm
    When the push or pull request changes a mod that its base commit already has, the base's
    version of the mod plays that year first, and this version loads the save it made and plays the
    next year (to 1069.1.1). So a save holding the old version's flags, modifiers and characters
-   must load with the new one (CLAUDE.md: keep existing saves loading). The base version's run is
+   must load with the new one (`.claude/rules/mod-script.md`). The base version's run is
    in `<mod>.base/` in the artifact; if it fails, this version loads vanilla's save instead. It adds
    about 12 minutes per such mod. Manual runs have no base, so they skip it.
 3. New `error.log` lines against the vanilla run are split by whether they name the mod (its
@@ -365,12 +362,12 @@ mods start this way (`tools/new_mod.py` copies `mods/_template/` and `tests/game
   days after peace). The run plays one year.
 - **What the run can't show:** a decision's button and tooltips, since the run has no player
   (a UI test can: "UI tests" below), and multiplayer. Those stay in
-  the owner's `test-round` checklist. DLC content runs only when the job lands on the runner with
-  Steam, so a check on it needs a "not checked" branch for the other (`docs/dlc-testing.md`).
+  the owner's `test-round` checklist. DLC content runs only in a run started with `dlc`, so a check
+  on it needs a "not checked" branch for the others (`docs/dlc-testing.md`).
 
 ### Trying effects by hand
 
-The console's `run FILE` runs a file of effects (`docs/ck2-notes.md`). With the live test box a
+The console's `run FILE` runs a file of effects (`docs/ck2-notes/tests.md`). With the live test box (`docs/test-box.md`) a
 session can load a save, fire a mod's event or run its effects, and read the result in about a
 minute, instead of a campaign run:
 
@@ -514,7 +511,7 @@ screenshot is not a change. Each look's hash and red count go to `steps.log`. Th
 box (2026-11-13) a new game was running at full speed 123 s after launch, against 381 s on #15's
 run through the menus. The artifact
 `campaign-linux` holds them with `steps.log`, the logs and `report.txt` per run. What the steps
-rely on, measured on PR #15's probe runs, is in `docs/ck2-notes.md`: clicks need the pointer moved
+rely on, measured on PR #15's probe runs, is in `docs/ck2-notes/tests.md`: clicks need the pointer moved
 about 2 s before, and keys need the window focused. On the [green run](https://github.com/senomorf/ck2-mods/actions/runs/43468936925/job/132035403675) (#15, 2026-11-13) the menus
 took 7.5 minutes, vanilla reached 1067.1.1 at 10 minutes and 1068.1.1 at 18, and `allied_fleets`
 took 12.3 minutes from boot to 1068.1.1: 30 minutes for one mod, plus about 12 for each further mod.
