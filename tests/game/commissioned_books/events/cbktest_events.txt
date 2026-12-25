@@ -6,8 +6,9 @@ namespace = cbktest
 # decisions fire. The variables cbk_pick_N choose an event's option (events/cbk_events.txt), and the
 # waits of months are cut short by firing the check or the delivery by hand.
 #   cbktest.1       picks the characters, once
-#   cbktest.10-23   one patron orders three new works: from the court, from a vassal's court (the
+#   cbktest.10-22   one patron orders three new works: from the court, from a vassal's court (the
 #                   author dies early) and from another court (the author dies late)
+#   cbktest.23-26   that patron has a book copied that another ruler wrote through vanilla's own event
 #   cbktest.30-41   one patron has books copied: a ruler's, any ruler's, its own, a player's
 #   cbktest.50-54   a patron dies with a new work on order, and the heir gets it; the author lives on
 #   cbktest.55-57   the same for a copy
@@ -489,7 +490,7 @@ character_event = {
 	}
 }
 
-# cbktest.23: the end of the first patron's story.
+# cbktest.23: no order. Then a ruler writes a book.
 character_event = {
 	id = cbktest.23
 	hide_window = yes
@@ -498,6 +499,81 @@ character_event = {
 	immediate = {
 		if = { limit = { cbk_free_to_order_trigger = yes NOR = { has_character_flag = cbk_found_1 has_character_flag = cbk_found_2 has_character_flag = cbk_found_3 has_character_flag = cbk_book_found_1 has_character_flag = cbk_book_found_2 has_character_flag = cbk_author_chosen has_character_flag = cbk_one_library } } log = "CK2TEST pass closing the second page orders nothing" }
 		if = { limit = { NAND = { cbk_free_to_order_trigger = yes NOR = { has_character_flag = cbk_found_1 has_character_flag = cbk_found_2 has_character_flag = cbk_found_3 has_character_flag = cbk_book_found_1 has_character_flag = cbk_book_found_2 has_character_flag = cbk_author_chosen has_character_flag = cbk_one_library } } } log = "CK2TEST fail closing the second page orders nothing: subject [Root.cbk_subject.GetValue], grade [Root.cbk_grade.GetValue], [Root.GetBestName] ([Root.GetID])" }
+		# Another ruler finishes a book of their own: vanilla's event for that, which needs no DLC, as the
+		# decision write_a_book leaves it 3 to 16 years later (JD.10061 to JD.10064, then up to 11 years more).
+		random_playable_ruler = {
+			limit = {
+				is_adult = yes ai = yes independent = no is_landed = yes war = no prisoner = no NOT = { trait = incapable } is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler }
+				is_within_diplo_range = ROOT opinion = { who = ROOT value = 0 } NOT = { is_rival = ROOT } NOT = { has_character_flag = currently_working_on_a_book } NOT = { any_artifact = { has_artifact_flag = book } }
+			}
+			set_character_flag = ck2test_ruler
+			save_event_target_as = cbktest_bookman
+			set_character_flag = currently_working_on_a_book
+			set_character_flag = writing_about_religion
+			set_character_flag = decent_book_potential
+			character_event = { id = JD.10070 }
+			ROOT = { set_character_flag = cbktest_book_written }
+		}
+		if = {
+			limit = { has_character_flag = cbktest_book_written }
+			character_event = { id = cbktest.24 days = 1 }
+		}
+		if = {
+			limit = { NOT = { has_character_flag = cbktest_book_written } }
+			log = "cbktest: not checked: a book a ruler wrote is in the menu of books to copy; no friendly ruler in range is without books"
+			cbktest_free_ruler_effect = yes
+			character_event = { id = cbktest.90 days = 10 }
+		}
+	}
+}
+
+# cbktest.24: the first patron looks through that ruler's library, where the book is the only one.
+character_event = {
+	id = cbktest.24
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		log = "cbktest: [cbktest_bookman.GetBestName] ([cbktest_bookman.GetID]) wrote a book of their own"
+		if = { limit = { event_target:cbktest_bookman = { any_artifact = { has_artifact_flag = book NOT = { has_artifact_flag = cbk_work } original_owner = { character = event_target:cbktest_bookman } } } } log = "CK2TEST pass the base game gives a ruler the book they wrote" }
+		if = { limit = { NAND = { event_target:cbktest_bookman = { any_artifact = { has_artifact_flag = book NOT = { has_artifact_flag = cbk_work } original_owner = { character = event_target:cbktest_bookman } } } } } log = "CK2TEST fail the base game gives a ruler the book they wrote: [cbktest_bookman.GetBestName] ([cbktest_bookman.GetID])" }
+		event_target:cbktest_bookman = { save_event_target_as = cbk_library }
+		set_character_flag = cbk_one_library
+		set_variable = { which = cbk_pick_6 value = 1 }
+		character_event = { id = cbk.6 }
+		character_event = { id = cbktest.25 days = 1 }
+	}
+}
+
+# cbktest.25: ordered (vanilla's books have the numbers from 101 on); the delivery comes early.
+character_event = {
+	id = cbktest.25
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { has_character_modifier = cbk_copy_ordered check_variable = { which = cbk_copy value = 101 } } log = "CK2TEST pass a book a ruler wrote is in the menu of books to copy" }
+		if = { limit = { NAND = { has_character_modifier = cbk_copy_ordered check_variable = { which = cbk_copy value = 101 } } } log = "CK2TEST fail a book a ruler wrote is in the menu of books to copy: copy number [Root.cbk_copy.GetValue], [cbktest_bookman.GetBestName] ([cbktest_bookman.GetID])" }
+		character_event = { id = cbk.15 }
+		character_event = { id = cbktest.26 days = 1 }
+	}
+}
+
+# cbktest.26: delivered; the end of the first patron's story, and of the ruler's who wrote.
+character_event = {
+	id = cbktest.26
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = { limit = { any_artifact = { has_artifact_flag = cbk_copy original_owner = { character = event_target:cbktest_bookman } } cbk_free_to_order_trigger = yes } log = "CK2TEST pass the copy names the ruler who wrote the book" }
+		if = { limit = { NAND = { any_artifact = { has_artifact_flag = cbk_copy original_owner = { character = event_target:cbktest_bookman } } cbk_free_to_order_trigger = yes } } log = "CK2TEST fail the copy names the ruler who wrote the book: [cbktest_bookman.GetBestName] ([cbktest_bookman.GetID])" }
+		event_target:cbktest_bookman = {
+			remove_character_modifier = uninspired # 20 years without another book
+			clr_character_flag = wrote_about_religion
+			cbktest_free_ruler_effect = yes
+		}
+		clr_character_flag = cbktest_book_written
 		cbktest_free_ruler_effect = yes
 		character_event = { id = cbktest.90 days = 10 }
 	}
@@ -527,7 +603,8 @@ character_event = {
 			opinion = { modifier = opinion_grateful who = ROOT }
 			add_artifact = cbk_war_4
 			add_artifact = cbk_realm_2
-			new_artifact = { save_event_target_as = cbktest_book }
+			# Another ruler wrote this one, as with a book that was inherited or given away (cbktest.39).
+			new_artifact = { set_original_owner = event_target:cbktest_lender_2 save_event_target_as = cbktest_book }
 			add_artifact = how_to_write_a_letter
 		}
 		if = { limit = { event_target:cbktest_lender = { cbk_lends_to_root_trigger = yes } } log = "CK2TEST pass a ruler who thinks well of the patron lends" }
@@ -690,6 +767,8 @@ character_event = {
 	immediate = {
 		if = { limit = { has_artifact = cbk_copy_realm_2 cbk_free_to_order_trigger = yes } log = "CK2TEST pass the asked-for copy is delivered" }
 		if = { limit = { NAND = { has_artifact = cbk_copy_realm_2 cbk_free_to_order_trigger = yes } } log = "CK2TEST fail the asked-for copy is delivered: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { any_artifact = { artifact_type = cbk_copy_realm_2 original_owner = { character = event_target:cbktest_lender_2 } } } log = "CK2TEST pass a copy names who wrote the book, not who owns it" }
+		if = { limit = { NAND = { any_artifact = { artifact_type = cbk_copy_realm_2 original_owner = { character = event_target:cbktest_lender_2 } } } } log = "CK2TEST fail a copy names who wrote the book, not who owns it: writer [cbktest_lender_2.GetBestName] ([cbktest_lender_2.GetID]), owner [cbktest_lender.GetBestName] ([cbktest_lender.GetID])" }
 		event_target:cbktest_book = { save_event_target_as = cbk_book }
 		event_target:cbktest_lender = { save_event_target_as = cbk_owner }
 		add_character_modifier = { name = cbk_awaiting_answer duration = 60 }
