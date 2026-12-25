@@ -477,6 +477,15 @@ class HarnessTest(unittest.TestCase):
             r = report(*done)
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("zzh_d: 0", r.stdout)
+            # A check that could not run is no pass, and says why; another ruler's pass or fail counts.
+            why = "CK2TEST pass b: not checked, no doge is free"
+            r = report(*done, why)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("not checked: b (no doge is free)", r.stdout)
+            self.assertNotIn("pass: b", r.stdout)
+            self.assertIn("result: ok (1 check(s) not checked)", r.stdout)
+            self.assertIn("pass: b", report(*done, why, "CK2TEST pass b").stdout)
+            self.assertEqual(report(*done, "CK2TEST fail b", why).returncode, 1)
             r = report(*done, "CK2TEST fail b")
             self.assertEqual(r.returncode, 1, r.stdout)
             # A check is named by the text before ': '; the rest is shown with the failure.

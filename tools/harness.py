@@ -31,6 +31,9 @@ The `log` effect writes to game.log when the game runs with -debugscripts or -sc
 Test events write their own lines:
   CK2TEST pass <name>[: <details>]            one check; the name is the text before the first
   CK2TEST fail <name>[: <details>]            ': ', so details (values, ids) can follow it
+  CK2TEST pass <name>: not checked, <why>      no pass: the check could not run (its DLC is off, no
+                                               ruler fits). The report lists it as not checked, with
+                                               the reason, and it does not fail the run
   CK2TEST done                                 the tests finished
   CK2TEST dlc <name> on|off                    which DLC the game counts as active, logged once
                                                per load by a probe every install adds
@@ -373,6 +376,7 @@ def install(mod: str, dest: Path, with_tests: bool = True) -> int:
 
 
 LINE = re.compile(r"(?:EVENT \[([0-9.]+)\]:)?" + re.escape(MARK) + r"(?::(\w+))? (fired|chose|took|ran|pass|fail|done|dlc)\b ?(.*)")
+NOT_CHECKED = "not checked"
 DLC_LINE = re.compile(r"(.+) (on|off)$")
 
 
@@ -463,6 +467,7 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
     roots: dict[str, set[str]] = {}
     first: dict[str, str] = {}
     fail_details: dict[str, list[str]] = {}
+    unchecked: dict[str, str] = {}  # check -> why it could not run
     done = False
     dlc: dict[str, str] = {}
     for line in lines:
@@ -482,6 +487,9 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
             continue
         if kind in ("pass", "fail"):
             name, details = check_name(rest)
+            if kind == "pass" and details.startswith(NOT_CHECKED):
+                unchecked[name] = details[len(NOT_CHECKED):].lstrip(", ") or "no reason given"
+                continue
             scopes: dict[str, str] = {}
             if kind == "fail" and details and details not in fail_details.setdefault(name, []):
                 fail_details[name].append(details)
@@ -536,9 +544,14 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
         details = fail_details.get(name, [])
         more = f" (+{len(details) - 3} more)" if len(details) > 3 else ""
         print(f"FAIL: {name}" + (f" (x{n})" if n > 1 else "") + (": " + " | ".join(details[:3]) + more if details else ""))
+    # A check that one ruler could take and another could not has reported.
+    unchecked = {n: why for n, why in unchecked.items() if n not in seen["pass"] and n not in seen["fail"]}
+    for name, why in sorted(unchecked.items()):
+        print(f"not checked: {name} ({why})")
     declared = declared_checks(tests) if has_tests else set()
     dynamic = sorted(d for d in declared if "[" in d)
-    unreported = sorted(d for d in declared - set(dynamic) if d not in seen["pass"] and d not in seen["fail"])
+    unreported = sorted(d for d in declared - set(dynamic) if d not in seen["pass"] and d not in seen["fail"]
+                        and d not in unchecked)
     for d in unreported:
         print(f"NOT RUN: {d}")
     for d in dynamic:
@@ -563,7 +576,8 @@ def report(mod: str, log: Path, with_tests: bool = True) -> int:
         problems.append("never chosen: " + ", ".join(unchosen))
     if has_tests and unrun:
         problems.append("never ran: " + ", ".join(unrun))
-    print("result: " + ("; ".join(problems) if problems else "ok"))
+    print("result: " + ("; ".join(problems) if problems else "ok")
+          + (f" ({len(unchecked)} check(s) not checked)" if unchecked else ""))
     return 1 if problems else 0
 
 
