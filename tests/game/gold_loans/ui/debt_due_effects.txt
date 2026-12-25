@@ -1,0 +1,46 @@
+# Setup for the debt_due UI test: Harold owes Svend 125 gold against a county, due tomorrow, and has the gold.
+# He asks Svend by the mod's own letter (gln.11), and Svend agrees at once (gln_test_pick_a_effect): events
+# sent straight from the console have no FROM, which the game reports against the file that sends them.
+# Afterwards Svend's answer to a plea for time is no (gln_test_pick_b_effect).
+# The ids are characters of the 1066 start: King Harold II of England (122) and King Svend II of
+# Denmark (101515). Syntax: request_ships_effects.txt (tests/game/allied_fleets/ui/) and the mod's own
+# effects (mods/gold_loans/common/scripted_effects/).
+log = "uitest: start"
+random_independent_ruler = {
+	limit = { character = 122 }
+	save_event_target_as = uit_harold
+}
+random_independent_ruler = {
+	limit = { character = 101515 }
+	save_event_target_as = uit_svend
+}
+event_target:uit_harold = {
+	save_event_target_as = gln_borrower
+	clear_wealth = yes
+	random_demesne_province = {
+		limit = { gln_pledgeable_province = yes }
+		save_event_target_as = gln_county
+	}
+}
+event_target:uit_svend = {
+	save_event_target_as = gln_lender
+	save_event_target_as = gln_other
+	wealth = 500
+	gln_test_pick_a_effect = yes
+	set_variable = { which = gln_d_lent value = 100 }
+	set_variable = { which = gln_d_years value = 5 }
+	set_variable = { which = gln_d_rate value = 5 }
+	gln_total_effect = yes
+	set_variable = { which = gln_d_pledge value = 1 }
+	letter_event = { id = gln.11 }
+	gln_test_pick_b_effect = yes
+}
+event_target:uit_harold = {
+	wealth = 200
+	set_variable = { which = gln_months value = 1 }
+	character_event = { id = gln.20 days = 1 }
+	if = {
+		limit = { has_character_flag = gln_in_debt }
+		log = "uitest: ready"
+	}
+}

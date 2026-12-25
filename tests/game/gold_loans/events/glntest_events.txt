@@ -9,7 +9,7 @@ namespace = glntest
 #   glntest.10 to .29    each step of a loan, called and checked at once
 #   glntest.30 to .49    the day the debt is due: every answer, through the mod's own events
 #   glntest.50 to .69    war for the debt, and every way it ends
-#   glntest.70 to .89    deaths
+#   glntest.70 to .89    deaths (and .155 to .160, in church realms)
 #   glntest.100 to .129  settling the terms, page by page, and an AI ruler's request
 #   glntest.130 to .139  how the AI scores an offer or a request; the lender's ledger; a loan left for the save
 # Constructs: export_to_variable value = wealth, piety and prestige (vanilla/events/jd_chinese_diplomacy_events.txt),
@@ -73,6 +73,8 @@ character_event = {
 		character_event = { id = glntest.138 days = 140 }
 		character_event = { id = glntest.150 days = 19 }
 		character_event = { id = glntest.153 days = 20 }
+		character_event = { id = glntest.155 days = 25 }
+		character_event = { id = glntest.158 days = 26 }
 	}
 }
 
@@ -242,6 +244,8 @@ character_event = {
 		}
 		if = { limit = { wealth = 900 NOT = { wealth = 901 } event_target:gln_borrower = { wealth = 100 NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } NOT = { gln_defaulted_on_root = yes } } } log = "CK2TEST pass a war lost strikes the debt out and moves no gold" }
 		else = { log = "CK2TEST fail a war lost strikes the debt out and moves no gold: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		event_target:glntest_second = { glntest_release_effect = yes }
+		glntest_over_effect = yes
 	}
 }
 
@@ -316,6 +320,7 @@ character_event = {
 			}
 			else = { log = "glntest: probe: opinion given twice, taken once: gone" }
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -371,6 +376,7 @@ character_event = {
 		else = { log = "CK2TEST fail the baronies come with the county: [gln_county.GetName] of [gln_borrower.GetBestName]" }
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } event_target:gln_county = { NOT = { has_province_modifier = gln_pledged_land } } } log = "CK2TEST pass a county given up settles the debt" }
 		else = { log = "CK2TEST fail a county given up settles the debt: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -442,6 +448,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_county = { county = { holder_scope = { character = ROOT } } } } log = "CK2TEST pass a war won takes the pledged county from the vassal" }
 		else = { log = "CK2TEST fail a war won takes the pledged county from the vassal: [gln_county.GetName] of [gln_borrower.GetBestName], given to [glntest_vassal.GetBestName]" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -498,6 +505,7 @@ character_event = {
 	immediate = {
 		if = { limit = { any_artifact = { has_artifact_flag = glntest_axe NOT = { has_artifact_flag = gln_pledged } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass an artifact given up belongs to the lender and settles the debt" }
 		else = { log = "CK2TEST fail an artifact given up belongs to the lender and settles the debt: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -548,6 +556,7 @@ character_event = {
 		event_target:gln_borrower = {
 			wealth = 200
 			gln_repay_effect = yes
+			glntest_release_effect = yes
 		}
 		random_courtier = {
 			limit = { is_landed = no is_adult = yes }
@@ -560,6 +569,7 @@ character_event = {
 		}
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } NOT = { has_character_modifier = gln_lending } } log = "CK2TEST pass the debt of a ruler without land lapses" }
 		else = { log = "CK2TEST fail the debt of a ruler without land lapses: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -597,6 +607,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } has_opinion_modifier = { who = event_target:gln_borrower modifier = gln_opinion_kept_word } } log = "CK2TEST pass on the day a borrower can pay" }
 		else = { log = "CK2TEST fail on the day a borrower can pay: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -635,6 +646,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } event_target:gln_county = { county = { holder_scope = { character = ROOT } } } } log = "CK2TEST pass on the day a borrower can give up the pledge" }
 		else = { log = "CK2TEST fail on the day a borrower can give up the pledge: [gln_county.GetName] of [gln_borrower.GetBestName]" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -674,6 +686,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -718,6 +731,7 @@ character_event = {
 		}
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_modifier = gln_defaulter } } } log = "CK2TEST pass paying mends the broken promise" }
 		else = { log = "CK2TEST fail paying mends the broken promise: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -754,6 +768,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } has_opinion_modifier = { who = ROOT modifier = gln_opinion_forgave_debt } } } log = "CK2TEST pass on the day a lender can forgive the debt" }
 		else = { log = "CK2TEST fail on the day a lender can forgive the debt: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -792,6 +807,7 @@ character_event = {
 		else = { log = "CK2TEST fail a lender who is refused can forgive: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
 		if = { limit = { NOT = { has_opinion_modifier = { who = event_target:gln_borrower modifier = gln_opinion_unpaid_debt } } } log = "CK2TEST pass a lender who forgives a refused debt is no longer angry" }
 		else = { log = "CK2TEST fail a lender who forgives a refused debt is no longer angry: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -846,6 +862,7 @@ character_event = {
 		else = { log = "CK2TEST fail the borrower's good opinion of the lender ends with the loan: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
 		if = { limit = { NOT = { has_opinion_modifier = { who = event_target:gln_borrower modifier = gln_opinion_unpaid_debt } } } log = "CK2TEST pass the lender's anger ends with the debt" }
 		else = { log = "CK2TEST fail the lender's anger ends with the debt: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -897,6 +914,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -962,6 +980,7 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass a war won is over, and so is the debt" }
 		else = { log = "CK2TEST fail a war won is over, and so is the debt: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1025,6 +1044,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_county = { county = { holder_scope = { character = ROOT } } } } log = "CK2TEST pass a war won takes the pledged county" }
 		else = { log = "CK2TEST fail a war won takes the pledged county: [gln_county.GetName] of [gln_borrower.GetBestName]" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1087,6 +1107,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -1146,6 +1167,7 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass a war lost strikes the debt out" }
 		else = { log = "CK2TEST fail a war lost strikes the debt out: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1207,6 +1229,7 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } } log = "CK2TEST pass paying during the war ends it" }
 		else = { log = "CK2TEST fail paying during the war ends it: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1286,6 +1309,7 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { any_current_enemy = { character = event_target:gln_borrower } } event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass the war against the heir can be won" }
 		else = { log = "CK2TEST fail the war against the heir can be won: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1352,6 +1376,7 @@ character_event = {
 				gln_forgive_effect = yes
 			}
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -1406,6 +1431,7 @@ character_event = {
 		gln_repay_effect = yes
 		if = { limit = { event_target:gln_lender = { wealth = 125 NOT = { wealth = 126 } } NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } log = "CK2TEST pass the lender's heir is repaid" }
 		else = { log = "CK2TEST fail the lender's heir is repaid: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1469,6 +1495,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -1501,6 +1528,7 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } NOT = { has_character_modifier = gln_lending } } log = "CK2TEST pass a debt to one's own heir ends with the borrower" }
 		else = { log = "CK2TEST fail a debt to one's own heir ends with the borrower: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1513,10 +1541,10 @@ character_event = {
 
 	immediate = {
 		random_independent_ruler = {
-			limit = { glntest_free_ruler = yes num_of_count_titles = 3 current_heir = { is_alive = yes is_landed = no } }
+			limit = { glntest_free_ruler = yes num_of_count_titles = 3 current_heir = { is_alive = yes is_landed = no NOT = { has_character_flag = ck2test_ruler } } }
 			set_character_flag = ck2test_ruler
 			save_event_target_as = gln_lender
-			current_heir = { save_event_target_as = gln_borrower }
+			current_heir = { set_character_flag = ck2test_ruler save_event_target_as = gln_borrower }
 			random_demesne_province = {
 				limit = { is_capital = no }
 				county = { grant_title = event_target:gln_borrower }
@@ -1554,6 +1582,7 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } NOT = { has_character_modifier = gln_lending } } log = "CK2TEST pass a borrower who inherits from the lender owes nothing" }
 		else = { log = "CK2TEST fail a borrower who inherits from the lender owes nothing: [Root.GetBestName] ([Root.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1590,6 +1619,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -1626,6 +1656,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -1665,6 +1696,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -1946,6 +1978,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } NOT = { has_character_flag = gln_answering } } NOT = { has_character_modifier = gln_lending } } log = "CK2TEST pass an offer the borrower refuses changes nothing" }
 		else = { log = "CK2TEST fail an offer the borrower refuses changes nothing: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -1982,6 +2015,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -2018,6 +2052,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -2051,6 +2086,7 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } NOT = { has_character_flag = gln_answering } } log = "CK2TEST pass a request the lender refuses changes nothing" }
 		else = { log = "CK2TEST fail a request the lender refuses changes nothing: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
@@ -2085,6 +2121,7 @@ character_event = {
 		if = { limit = { has_character_flag = gln_no_requests event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass a lender can stop hearing requests" }
 		else = { log = "CK2TEST fail a lender can stop hearing requests: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
 		clr_character_flag = gln_no_requests
+		glntest_over_effect = yes
 	}
 }
 
@@ -2132,6 +2169,8 @@ character_event = {
 		if = { limit = { check_variable = { which = gln_d_lent value = 40 } is_variable_equal = { which = gln_d_years value = 5 } is_variable_equal = { which = gln_d_rate value = 5 } NOT = { has_character_flag = gln_answering } } log = "CK2TEST pass an AI ruler short of gold asks a player for a loan" }
 		else = { log = "CK2TEST fail an AI ruler short of gold asks a player for a loan: [Root.GetBestName] ([Root.GetID]) was asked for [Root.gln_d_lent.GetValue]" }
 		clr_character_flag = gln_test_player
+		event_target:glntest_player = { glntest_release_effect = yes }
+		glntest_over_effect = yes
 	}
 }
 
@@ -2443,6 +2482,7 @@ character_event = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass an AI lender refuses a loan it scores below 0" }
 		else = { log = "CK2TEST fail an AI lender refuses a loan it scores below 0: [gln_borrower.gln_due.GetValue] in [gln_borrower.gln_months.GetValue] months, owed by [gln_borrower.GetBestName] ([gln_borrower.GetID]) to [gln_lender.GetBestName] ([gln_lender.GetID])" }
 		remove_opinion = { who = event_target:gln_borrower modifier = glntest_friendly }
+		glntest_over_effect = yes
 	}
 }
 
@@ -2502,45 +2542,59 @@ character_event = {
 	immediate = {
 		if = { limit = { event_target:gln_borrower = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } } } log = "CK2TEST pass a debt can be forgiven in the ledger" }
 		else = { log = "CK2TEST fail a debt can be forgiven in the ledger: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_over_effect = yes
 	}
 }
 
-# Three loans left running for the year's last save (save_checks.txt), one of them against a county.
+# Three loans left running for the year's last save (save_checks.txt), one of them against a county. Their
+# rulers keep ck2test_ruler. Every other case is over, so the starter, ROOT, is free again.
 character_event = {
 	id = glntest.138
 	hide_window = yes
 	is_triggered_only = yes
 
 	immediate = {
-		glntest_land_pair_effect = yes
-		event_target:gln_lender = {
-			wealth = 500
+		glntest_late_land_pair_effect = yes
+		if = {
+			limit = { event_target:gln_borrower = { gln_can_borrow = yes } event_target:gln_lender = { is_alive = yes } }
+			event_target:gln_lender = {
+				wealth = 500
+			}
+			event_target:gln_borrower = {
+				random_demesne_province = { limit = { gln_pledgeable_province = yes } save_event_target_as = gln_county }
+				glntest_draft_effect = yes
+				set_variable = { which = gln_d_pledge value = 1 }
+				gln_sign_effect = yes
+				set_variable = { which = gln_months value = 120 }
+			}
 		}
-		event_target:gln_borrower = {
-			random_demesne_province = { limit = { gln_pledgeable_province = yes } save_event_target_as = gln_county }
-			glntest_draft_effect = yes
-			set_variable = { which = gln_d_pledge value = 1 }
-			gln_sign_effect = yes
-			set_variable = { which = gln_months value = 120 }
+		if = { limit = { event_target:gln_borrower = { has_character_flag = gln_county_pledge } } log = "CK2TEST pass a loan against a county is left for the year's last save" }
+		else = { log = "CK2TEST fail a loan against a county is left for the year's last save: no ruler with a county to pledge is free, or no lender; borrower [gln_borrower.GetBestName] ([gln_borrower.GetID]), lender [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		glntest_pair_effect = yes
+		if = {
+			limit = { event_target:gln_borrower = { gln_can_borrow = yes } event_target:gln_lender = { is_alive = yes } }
+			event_target:gln_lender = {
+				wealth = 500
+			}
+			event_target:gln_borrower = {
+				glntest_draft_effect = yes
+				gln_sign_effect = yes
+				set_variable = { which = gln_months value = 120 }
+			}
 		}
 		glntest_pair_effect = yes
-		event_target:gln_lender = {
-			wealth = 500
+		if = {
+			limit = { event_target:gln_borrower = { gln_can_borrow = yes } event_target:gln_lender = { is_alive = yes } }
+			event_target:gln_lender = {
+				wealth = 500
+			}
+			event_target:gln_borrower = {
+				glntest_draft_effect = yes
+				gln_sign_effect = yes
+				set_variable = { which = gln_months value = 120 }
+			}
 		}
-		event_target:gln_borrower = {
-			glntest_draft_effect = yes
-			gln_sign_effect = yes
-			set_variable = { which = gln_months value = 120 }
-		}
-		glntest_pair_effect = yes
-		event_target:gln_lender = {
-			wealth = 500
-		}
-		event_target:gln_borrower = {
-			glntest_draft_effect = yes
-			gln_sign_effect = yes
-			set_variable = { which = gln_months value = 120 }
-		}
+		clr_character_flag = ck2test_ruler
 		log = "CK2TEST done"
 	}
 }
@@ -2602,6 +2656,7 @@ character_event = {
 		event_target:gln_borrower = {
 			gln_forgive_effect = yes
 		}
+		glntest_over_effect = yes
 	}
 }
 
@@ -2651,5 +2706,119 @@ character_event = {
 				gln_forgive_effect = yes
 			}
 		}
+		glntest_over_effect = yes
+	}
+}
+
+# A borrower dies who rules a church realm: the debt goes to whoever gets the title, not always the heir
+# named at the death (campaign run 51700068141).
+character_event = {
+	id = glntest.155
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		glntest_church_effect = yes
+		glntest_lender_effect = yes
+		event_target:glntest_clerk = { save_event_target_as = gln_borrower }
+		event_target:gln_lender = { character_event = { id = glntest.156 } }
+	}
+}
+
+# ROOT = the lender.
+character_event = {
+	id = glntest.156
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		wealth = 500
+		event_target:gln_borrower = {
+			glntest_draft_effect = yes
+			gln_sign_effect = yes
+			death = { death_reason = death_accident_drowning }
+		}
+		character_event = { id = glntest.157 days = 3 }
+	}
+}
+
+# Three days later. ROOT = the lender.
+character_event = {
+	id = glntest.157
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:glntest_title = { holder_scope = { save_event_target_as = gln_borrower } }
+		log = "glntest: the title of [glntest_clerk.GetBestName] ([glntest_clerk.GetID]) went to [gln_borrower.GetBestName] ([gln_borrower.GetID]); the named heir was [glntest_church_heir.GetBestName] ([glntest_church_heir.GetID])"
+		if = { limit = { event_target:gln_borrower = { is_alive = yes gln_owes_root = yes is_variable_equal = { which = gln_due value = 125 } has_character_modifier = gln_debtor } } log = "CK2TEST pass a churchman's debt goes to whoever gets his title" }
+		else = { log = "CK2TEST fail a churchman's debt goes to whoever gets his title: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		event_target:gln_borrower = {
+			if = {
+				limit = { has_character_flag = gln_in_debt }
+				gln_forgive_effect = yes
+			}
+		}
+		glntest_over_effect = yes
+	}
+}
+
+# A lender dies who rules a church realm: the claim goes to whoever gets the title.
+character_event = {
+	id = glntest.158
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		glntest_church_effect = yes
+		glntest_borrower_effect = yes
+		event_target:glntest_clerk = { save_event_target_as = gln_lender }
+		event_target:gln_borrower = { character_event = { id = glntest.159 } }
+	}
+}
+
+# ROOT = the borrower.
+character_event = {
+	id = glntest.159
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:gln_lender = {
+			wealth = 500
+		}
+		glntest_draft_effect = yes
+		gln_sign_effect = yes
+		event_target:gln_lender = {
+			death = { death_reason = death_accident_drowning }
+		}
+		character_event = { id = glntest.160 days = 3 }
+	}
+}
+
+# Three days later. ROOT = the borrower.
+character_event = {
+	id = glntest.160
+	hide_window = yes
+	is_triggered_only = yes
+
+	immediate = {
+		event_target:glntest_title = { holder_scope = { save_event_target_as = gln_lender } }
+		log = "glntest: the title of [glntest_clerk.GetBestName] ([glntest_clerk.GetID]) went to [gln_lender.GetBestName] ([gln_lender.GetID]); the named heir was [glntest_church_heir.GetBestName] ([glntest_church_heir.GetID])"
+		if = { limit = { has_character_flag = gln_in_debt persistent_event_target:gln_creditor = { character = event_target:gln_lender } event_target:gln_lender = { is_alive = yes has_character_modifier = gln_lending } } log = "CK2TEST pass a churchman's claim goes to whoever gets his title" }
+		else = { log = "CK2TEST fail a churchman's claim goes to whoever gets his title: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		# as if the borrower itself had got the dead lender's title
+		primary_title = { save_event_target_as = gln_own_title }
+		set_character_flag = gln_claim_passed
+		event_target:gln_lender = {
+			gln_claims_follow_title_effect = yes
+		}
+		if = { limit = { NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { check_variable = { which = gln_due value = 1 } } event_target:gln_lender = { NOT = { has_character_modifier = gln_lending } } } log = "CK2TEST pass a borrower who gets the dead lender's title owes nothing" }
+		else = { log = "CK2TEST fail a borrower who gets the dead lender's title owes nothing: [gln_borrower.GetBestName] ([gln_borrower.GetID]) and [gln_lender.GetBestName] ([gln_lender.GetID])" }
+		if = {
+			limit = { has_character_flag = gln_in_debt }
+			gln_forgive_effect = yes
+		}
+		glntest_over_effect = yes
 	}
 }
