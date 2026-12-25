@@ -34,6 +34,7 @@ seetext 10 Acceptance Score:   # its tooltip: the lender's score and reasons
 shot acceptance
 clicktext 5 Do it!
 until 20 CK2TEST took afl_hire_ships root=101515 from=122
+until 5 afl: score shown is the score computed: -?[0-9]   # the answer shown is the one the AI gives (#119)
 movetext 15 50 galleys, for   # Harold's choice of count (afl.40)
 shot counts
 clicktext 5 50 galleys, for

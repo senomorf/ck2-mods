@@ -68,7 +68,7 @@ count fired afl.67 >= 6                                       # most page cases'
 count ran afl_war_loan_score_effect >= count fired afl.11        # every war loan answer scores the request
 count ran afl_charter_score_effect >= count fired afl.43         # and every charter answer
 count line afl: war loan score >= count fired afl.11
-count line afl: score shown differs == 0                         # only a decision taken logs it (UI tests)
+count line afl: score shown differs == 0                         # only a player's decision logs it, so a year can't fail this: the UI tests request_ships and hire_ships wait for the line that says they match (#119)
 count chose afl.43 EVTOPTA_afl_43 >= 1                           # an AI lender signed a charter at least once
 count chose afl.43 EVTOPTB_afl_43 >= 1                           # and refused one
 # AI borrowers (v0.2, step 2; afltest_ai_events.txt).
