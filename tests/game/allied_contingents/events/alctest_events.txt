@@ -1721,7 +1721,7 @@ character_event = {
 }
 
 # alctest.13 (day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men
-# and its gold are set by hand, so that the reward does not hang on how large and rich a ruler H is.
+# and its gold are set by hand (served).
 character_event = {
 	id = alctest.13
 	hide_window = yes
@@ -1734,6 +1734,7 @@ character_event = {
 			if = { limit = { NAND = { check_variable = { which = alc_months value = 1 } check_variable = { which = alc_spent value = 0.1 } } } log = "CK2TEST fail a month of service is counted and paid: [Root.GetBestName] ([Root.GetID])" }
 			log = "alctest: [This.alc_months.GetValue] months, [This.alc_spent.GetValue] gold spent"
 			set_variable = { which = alc_months value = 6 }
+			set_variable = { which = alc_spent value = 20 }
 			set_variable = { which = alc_host_men value = 5000 }
 			event_target:alctest_h1 = { wealth = 500 }
 			event_target:alctest_h1 = {
@@ -1904,7 +1905,7 @@ character_event = {
 	}
 }
 
-# alctest.31 (day 3): arrived, a month of service; then the attacker wins.
+# alctest.31 (day 3): arrived; half a year of service (served); then the attacker wins.
 character_event = {
 	id = alctest.31
 	hide_window = yes
@@ -1919,6 +1920,10 @@ character_event = {
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
 			alc_month_effect = yes
+			set_variable = { which = alc_months value = 6 }
+			set_variable = { which = alc_spent value = 20 }
+			set_variable = { which = alc_host_men value = 5000 }
+			event_target:alctest_h3 = { wealth = 500 }
 			persistent_event_target:alc_foe = { save_event_target_as = alctest_e3 }
 			event_target:alctest_e3 = {
 				any_war = {
@@ -1948,8 +1953,8 @@ character_event = {
 	immediate = {
 		if = { limit = { is_variable_equal = { which = alc_result value = 3 } NOT = { has_character_flag = alc_month } } log = "CK2TEST pass a defender's defeat ends the contingent as beaten" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 3 } NOT = { has_character_flag = alc_month } } } log = "CK2TEST fail a defender's defeat ends the contingent as beaten: [Root.GetBestName] ([Root.GetID])" }
-		if = { limit = { is_variable_equal = { which = alc_gold value = 0 } } log = "CK2TEST pass a defeat brings no gold" }
-		if = { limit = { NAND = { is_variable_equal = { which = alc_gold value = 0 } } } log = "CK2TEST fail a defeat brings no gold: [Root.GetBestName] ([Root.GetID])" }
+		if = { limit = { is_variable_equal = { which = alc_gold value = 0 } check_variable = { which = alc_prize value = 1 } } log = "CK2TEST pass a defeat brings no gold" }
+		if = { limit = { NAND = { is_variable_equal = { which = alc_gold value = 0 } check_variable = { which = alc_prize value = 1 } } } log = "CK2TEST fail a defeat brings no gold: [Root.GetBestName] ([Root.GetID])" }
 	}
 }
 
@@ -1968,7 +1973,7 @@ character_event = {
 	}
 }
 
-# alctest.41 (day 3): arrived, then called home.
+# alctest.41 (day 3): arrived; called home after half a year of service (served).
 character_event = {
 	id = alctest.41
 	hide_window = yes
@@ -1999,7 +2004,20 @@ character_event = {
 			alc_new_host_effect = yes
 			if = { limit = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h4 } event_target:alctest_h4 = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } event_target:alctest_c4 = { NOT = { has_character_flag = alc_hosting } } } log = "CK2TEST pass the command follows the title, not the heir who missed it" }
 			if = { limit = { NAND = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h4 } event_target:alctest_h4 = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } event_target:alctest_c4 = { NOT = { has_character_flag = alc_hosting } } } } log = "CK2TEST fail the command follows the title, not the heir who missed it: [Root.GetBestName] ([Root.GetID])" }
+			set_variable = { which = alc_months value = 6 }
+			set_variable = { which = alc_spent value = 20 }
+			set_variable = { which = alc_host_men value = 5000 }
+			event_target:alctest_h4 = { wealth = 500 }
+			export_to_variable = { which = alctest_gold value = wealth }
+			export_to_variable = { which = alctest_fame value = prestige }
 			alc_recall_effect = yes
+			export_to_variable = { which = alctest_gold1 value = wealth }
+			export_to_variable = { which = alctest_fame1 value = prestige }
+			subtract_variable = { which = alctest_gold1 which = alctest_gold }
+			subtract_variable = { which = alctest_fame1 which = alctest_fame }
+			log = "alctest: called home, [This.GetBestName] ([This.GetID]) got [This.alctest_gold1.GetValue] gold and [This.alctest_fame1.GetValue] prestige"
+			if = { limit = { NOT = { check_variable = { which = alctest_gold1 value = 0.5 } } NOT = { check_variable = { which = alctest_fame1 value = 0.5 } } } log = "CK2TEST pass men called home bring no reward" }
+			if = { limit = { NAND = { NOT = { check_variable = { which = alctest_gold1 value = 0.5 } } NOT = { check_variable = { which = alctest_fame1 value = 0.5 } } } } log = "CK2TEST fail men called home bring no reward: [Root.GetBestName] ([Root.GetID])" }
 			character_event = { id = alctest.42 days = 1 }
 		}
 		else = {
@@ -2019,8 +2037,6 @@ character_event = {
 	immediate = {
 		if = { limit = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } event_target:alctest_h4 = { NOT = { has_earmarked_regiments = alc_lent } NOT = { has_character_flag = alc_hosting } } } log = "CK2TEST pass men called home leave the ally" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } event_target:alctest_h4 = { NOT = { has_earmarked_regiments = alc_lent } NOT = { has_character_flag = alc_hosting } } } } log = "CK2TEST fail men called home leave the ally: [Root.GetBestName] ([Root.GetID])" }
-		if = { limit = { is_variable_equal = { which = alc_prize value = 0 } is_variable_equal = { which = alc_gold value = 0 } } log = "CK2TEST pass men called home bring no reward" }
-		if = { limit = { NAND = { is_variable_equal = { which = alc_prize value = 0 } is_variable_equal = { which = alc_gold value = 0 } } } log = "CK2TEST fail men called home bring no reward: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { event_target:alctest_h4 = { has_opinion_modifier = { who = event_target:alctest_s4 modifier = alc_opinion_called_men_home } } } log = "CK2TEST pass the ally minds that they left" }
 		if = { limit = { NAND = { event_target:alctest_h4 = { has_opinion_modifier = { who = event_target:alctest_s4 modifier = alc_opinion_called_men_home } } } } log = "CK2TEST fail the ally minds that they left: [Root.GetBestName] ([Root.GetID])" }
 		# As if a hundred men had been at sea and had not disbanded (alc_dismiss_own_effect).
@@ -2672,6 +2688,14 @@ character_event = {
 		log = "alctest: case 10, [This.GetBestName] ([This.GetID]): own levy [This.alc_total.GetValue] of [This.alc_max.GetValue], half [This.alc_m50.GetValue], step [This.alc_step.GetValue]"
 		if = { limit = { check_variable = { which = alc_total value = 200 } check_variable = { which = alc_m50 value = 100 } check_variable = { which = alc_max which = alc_total } } log = "CK2TEST pass the men of the own lands are counted" }
 		else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: the men of the own lands are counted" }
+		# A vassal, whose full levy event 102 counts again.
+		random_vassal = {
+			limit = { is_landed = yes war = no alc_levies_home_trigger = yes }
+			save_event_target_as = alctest_v
+			save_event_target_as = alc_sender
+			alc_count_levy_effect = yes
+			set_variable = { which = alctest_levy0 which = alc_max }
+		}
 		character_event = { id = alctest.101 days = 33 }
 	}
 }
@@ -2703,7 +2727,8 @@ character_event = {
 }
 
 # alctest.102 (day 70): the corrected reduction takes the men who went from the full levy, give or take 30
-# percent, since it comes in tenths. Then they come home, less a third.
+# percent, since it comes in tenths. A vassal's levy is as large as it was. Then the men come home, less a
+# third.
 character_event = {
 	id = alctest.102
 	hide_window = yes
@@ -2712,6 +2737,15 @@ character_event = {
 	immediate = {
 		if = {
 			limit = { alc_levies_home_trigger = yes }
+			event_target:alctest_v = {
+				save_event_target_as = alc_sender
+				alc_count_levy_effect = yes
+				set_variable = { which = alctest_low which = alctest_levy0 }
+				multiply_variable = { which = alctest_low value = 0.9 }
+				log = "alctest: case 10, a vassal of [Root.GetBestName] ([Root.GetID]) had a full levy of [This.alctest_levy0.GetValue], and has [This.alc_max.GetValue]"
+			}
+			if = { limit = { event_target:alctest_v = { check_variable = { which = alctest_levy0 value = 100 } check_variable = { which = alc_max which = alctest_low } } } log = "CK2TEST pass a vassal's levy is not cut for the men its lord sent" }
+			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a vassal's levy is not cut for the men its lord sent" }
 			save_event_target_as = alc_sender
 			alc_count_levy_effect = yes
 			set_variable = { which = alctest_gone which = alc_most }

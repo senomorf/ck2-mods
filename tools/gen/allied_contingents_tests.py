@@ -254,6 +254,15 @@ def arrive() -> None:
     month()
 
 
+def served(case: int) -> None:
+    """Half a year of service that cost 20 gold, for an ally with 5,000 men and gold: set by hand, so that the
+    reward does not hang on how large and rich a ruler H is. An ally pays no more than it has."""
+    t.w(f"""set_variable = {{ which = alc_months value = 6 }}
+set_variable = {{ which = alc_spent value = 20 }}
+set_variable = {{ which = alc_host_men value = 5000 }}
+{host(case, "wealth = 500")}""")
+
+
 def end_war(case: int, how: str, side="attacker") -> None:
     h = target(f"h{case}")
     t.w(f"""{h} = {{
@@ -526,7 +535,7 @@ def _():
 
 @event(
     13,
-    "(day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men\nand its gold are set by hand, so that the reward does not hang on how large and rich a ruler H is.",
+    "(day 69): S paid H for a month; then H wins the war. Six months, an ally of 5,000 men\nand its gold are set by hand (served).",
 )
 def _():
     def body():
@@ -535,8 +544,7 @@ def _():
             "check_variable = { which = alc_months value = 1 } check_variable = { which = alc_spent value = 0.1 }",
         )
         t.w('log = "alctest: [This.alc_months.GetValue] months, [This.alc_spent.GetValue] gold spent"')
-        t.w("set_variable = { which = alc_months value = 6 }\nset_variable = { which = alc_host_men value = 5000 }")
-        t.w(host(1, "wealth = 500"))  # an ally pays no more than it has, and Harald Hardrada had nothing left
+        served(1)
         end_war(1, "success")
         t.next(14, 2)
 
@@ -657,7 +665,7 @@ def _():
     t.next(31, 2)
 
 
-@event(31, "(day 3): arrived, a month of service; then the attacker wins.", while_on=3, side="defender")
+@event(31, "(day 3): arrived; half a year of service (served); then the attacker wins.", while_on=3, side="defender")
 def _():
     check(
         "a contingent can serve a defender",
@@ -665,6 +673,7 @@ def _():
     )
     arrive()
     month()
+    served(3)
     t.w("""persistent_event_target:alc_foe = { save_event_target_as = alctest_e3 }
 event_target:alctest_e3 = {
 	any_war = {
@@ -681,7 +690,10 @@ event_target:alctest_e3 = {
 @event(32, "(day 4): the defeat.")
 def _():
     check("a defender's defeat ends the contingent as beaten", result(3) + " NOT = { has_character_flag = alc_month }")
-    check("a defeat brings no gold", "is_variable_equal = { which = alc_gold value = 0 }")
+    check(
+        "a defeat brings no gold",
+        "is_variable_equal = { which = alc_gold value = 0 } check_variable = { which = alc_prize value = 1 }",
+    )
 
 
 # --- Case 4 ------------------------------------------------------------------------------------------
@@ -712,7 +724,7 @@ def _():
     t.next(41, 2)
 
 
-@event(41, "(day 3): arrived, then called home.", while_on=4)
+@event(41, "(day 3): arrived; called home after half a year of service (served).", while_on=4)
 def _():
     arrive()
     check("the men are there before they are called home", host(4, "has_earmarked_regiments = alc_lent"))
@@ -737,7 +749,21 @@ alc_new_host_effect = yes""")
         + host(4, "has_character_flag = alc_hosting has_earmarked_regiments = alc_lent")
         + " event_target:alctest_c4 = { NOT = { has_character_flag = alc_hosting } }",
     )
-    t.w("alc_recall_effect = yes")
+    served(4)
+    t.w(
+        """export_to_variable = { which = alctest_gold value = wealth }
+export_to_variable = { which = alctest_fame value = prestige }
+alc_recall_effect = yes
+export_to_variable = { which = alctest_gold1 value = wealth }
+export_to_variable = { which = alctest_fame1 value = prestige }
+subtract_variable = { which = alctest_gold1 which = alctest_gold }
+subtract_variable = { which = alctest_fame1 which = alctest_fame }
+log = "alctest: called home, [This.GetBestName] ([This.GetID]) got [This.alctest_gold1.GetValue] gold and [This.alctest_fame1.GetValue] prestige\""""
+    )
+    check(
+        "men called home bring no reward",
+        "NOT = { check_variable = { which = alctest_gold1 value = 0.5 } } NOT = { check_variable = { which = alctest_fame1 value = 0.5 } }",
+    )
     t.next(42, 1)
 
 
@@ -748,10 +774,6 @@ def _():
         result(5)
         + " NOT = { has_character_flag = alc_month } "
         + host(4, "NOT = { has_earmarked_regiments = alc_lent } NOT = { has_character_flag = alc_hosting }"),
-    )
-    check(
-        "men called home bring no reward",
-        "is_variable_equal = { which = alc_prize value = 0 } is_variable_equal = { which = alc_gold value = 0 }",
     )
     check(
         "the ally minds that they left",
@@ -1103,6 +1125,14 @@ log = "alctest: case 10, [This.GetBestName] ([This.GetID]): own levy [This.alc_t
         "the men of the own lands are counted",
         "check_variable = { which = alc_total value = 200 } check_variable = { which = alc_m50 value = 100 } check_variable = { which = alc_max which = alc_total }",
     )
+    t.w("""# A vassal, whose full levy event 102 counts again.
+random_vassal = {
+	limit = { is_landed = yes war = no alc_levies_home_trigger = yes }
+	save_event_target_as = alctest_v
+	save_event_target_as = alc_sender
+	alc_count_levy_effect = yes
+	set_variable = { which = alctest_levy0 which = alc_max }
+}""")
     t.next(101, 33)
 
 
@@ -1131,10 +1161,21 @@ change_variable = { which = alctest_gone value = 50 }""")
 
 @event(
     102,
-    "(day 70): the corrected reduction takes the men who went from the full levy, give or take 30\npercent, since it comes in tenths. Then they come home, less a third.",
+    "(day 70): the corrected reduction takes the men who went from the full levy, give or take 30\npercent, since it comes in tenths. A vassal's levy is as large as it was. Then the men come home, less a\nthird.",
 )
 def _():
     def body():
+        t.w("""event_target:alctest_v = {
+	save_event_target_as = alc_sender
+	alc_count_levy_effect = yes
+	set_variable = { which = alctest_low which = alctest_levy0 }
+	multiply_variable = { which = alctest_low value = 0.9 }
+	log = "alctest: case 10, a vassal of [Root.GetBestName] ([Root.GetID]) had a full levy of [This.alctest_levy0.GetValue], and has [This.alc_max.GetValue]"
+}""")
+        check_any(
+            "a vassal's levy is not cut for the men its lord sent",
+            f"{target('v')} = {{ check_variable = {{ which = alctest_levy0 value = 100 }} check_variable = {{ which = alc_max which = alctest_low }} }}",
+        )
         t.w("""save_event_target_as = alc_sender
 alc_count_levy_effect = yes
 set_variable = { which = alctest_gone which = alc_most }
