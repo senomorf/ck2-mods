@@ -2,6 +2,8 @@
 glntest_friendly = {
 	opinion = 200
 }
+# enough to outweigh the 200 above, the thanks for a loan forgiven and whatever the two thought before: with
+# -300 one borrower was still above -50 (run 51826872439)
 glntest_hostile = {
-	opinion = -300
+	opinion = -500
 }

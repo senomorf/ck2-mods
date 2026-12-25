@@ -858,8 +858,10 @@ ops = """# Gold Loans tests: opinions the score checks give (pattern: vanilla/co
 glntest_friendly = {
 	opinion = 200
 }
+# enough to outweigh the 200 above, the thanks for a loan forgiven and whatever the two thought before: with
+# -300 one borrower was still above -50 (run 51826872439)
 glntest_hostile = {
-	opinion = -300
+	opinion = -500
 }
 """
 for rel, txt in (("common/scripted_effects/glntest_effects.txt", eff), ("common/scripted_triggers/glntest_triggers.txt", trig), ("common/opinion_modifiers/glntest_opinion_modifiers.txt", ops)):
