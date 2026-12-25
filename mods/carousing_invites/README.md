@@ -2,7 +2,7 @@
 
 One decision invites every eligible guest to your carouse. Needs the Way of Life DLC. Design and vanilla findings: issue #71.
 
-**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played by a person. The tests in `tests/game/carousing_invites/` play it in the game for a year with AI hosts, with every DLC and without: the invitations, the usual letter and its answer, the party with exactly the guests who accepted, its end, and the guests set free. The summary window was checked as the Byzantine emperor. A test that clicks the decision itself is written and has not passed yet.
+**Status:** v0.1, built 2026-11-28 from the design agreed in #71. Not yet played by a person. The tests in `tests/game/carousing_invites/` play it in the game for a year with AI hosts, with every DLC and without: the invitations, the usual letter and its answer, the party with exactly the guests who accepted, its end, and the guests set free. The summary window was checked as the Byzantine emperor. A test that clicks the decision itself passed with every DLC ([run 51747346317](https://github.com/senomorf/ck2-mods/actions/runs/51747346317)).
 
 ## What it does
 
