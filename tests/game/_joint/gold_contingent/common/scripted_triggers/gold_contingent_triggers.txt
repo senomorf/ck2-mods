@@ -1,3 +1,4 @@
+# Written by tools/gen/joint_gold_contingent.py: change it there, then run it.
 # gold_contingent_free: an AI ruler that no test has taken and no contract of either mod binds. It has an
 # heir: both mods end the contracts of a ruler who dies without one. A pope in January 1067 may have none.
 # Scope: a character.
