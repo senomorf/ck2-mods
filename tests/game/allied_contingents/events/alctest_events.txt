@@ -1860,6 +1860,9 @@ character_event = {
 		if = { limit = { NAND = { has_character_modifier = alc_men_return NOT = { alctest_men_away_trigger = yes } } } log = "CK2TEST fail the survivors come home to the levy: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { event_target:alctest_h1 = { has_opinion_modifier = { who = event_target:alctest_s1 modifier = alc_opinion_sent_men } } } log = "CK2TEST pass the ally is grateful for men it commanded" }
 		if = { limit = { NAND = { event_target:alctest_h1 = { has_opinion_modifier = { who = event_target:alctest_s1 modifier = alc_opinion_sent_men } } } } log = "CK2TEST fail the ally is grateful for men it commanded: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_s1 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_h1 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e1 = { clr_character_flag = ck2test_ruler }
 	}
 }
 
@@ -2013,6 +2016,9 @@ character_event = {
 		if = { limit = { NAND = { is_variable_equal = { which = alc_prize value = 0 } is_variable_equal = { which = alc_gold value = 0 } } } log = "CK2TEST fail no reward for men under their own banner: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass the sender's contingent is disbanded at peace" }
 		if = { limit = { NAND = { NOT = { has_earmarked_regiments = alc_own } } } log = "CK2TEST fail the sender's contingent is disbanded at peace: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_s2 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_h2 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e2 = { clr_character_flag = ck2test_ruler }
 	}
 }
 
@@ -2107,6 +2113,9 @@ character_event = {
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 3 } NOT = { has_character_flag = alc_month } } } log = "CK2TEST fail a defender's defeat ends the contingent as beaten: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { is_variable_equal = { which = alc_gold value = 0 } check_variable = { which = alc_prize value = 1 } } log = "CK2TEST pass a defeat brings no gold" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_gold value = 0 } check_variable = { which = alc_prize value = 1 } } } log = "CK2TEST fail a defeat brings no gold: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_s3 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_h3 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e3 = { clr_character_flag = ck2test_ruler }
 	}
 }
 
@@ -2243,6 +2252,9 @@ character_event = {
 	immediate = {
 		if = { limit = { NOT = { has_earmarked_regiments = alc_own } NOT = { has_character_flag = alc_own_late } alc_free_to_send_trigger = yes } log = "CK2TEST pass men who did not disband are sent home later" }
 		if = { limit = { NAND = { NOT = { has_earmarked_regiments = alc_own } NOT = { has_character_flag = alc_own_late } alc_free_to_send_trigger = yes } } log = "CK2TEST fail men who did not disband are sent home later: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_s4 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_h4 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e4 = { clr_character_flag = ck2test_ruler }
 	}
 }
 
@@ -2349,6 +2361,9 @@ character_event = {
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 6 } NOT = { has_character_flag = alc_month } } } log = "CK2TEST fail men whose war ends turn back: [Root.GetBestName] ([Root.GetID])" }
 		if = { limit = { has_character_modifier = alc_men_return NOT = { alctest_men_away_trigger = yes } } log = "CK2TEST pass men who turn back are in the levy again" }
 		if = { limit = { NAND = { has_character_modifier = alc_men_return NOT = { alctest_men_away_trigger = yes } } } log = "CK2TEST fail men who turn back are in the levy again: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_s5 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_h5 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e5 = { clr_character_flag = ck2test_ruler }
 	}
 }
 
@@ -2608,6 +2623,9 @@ character_event = {
 		alc_month_effect = yes
 		if = { limit = { is_variable_equal = { which = alc_result value = 4 } NOT = { has_character_flag = alc_month } NOT = { has_character_modifier = alc_men_return } } log = "CK2TEST pass a contingent with nobody left is lost" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 4 } NOT = { has_character_flag = alc_month } NOT = { has_character_modifier = alc_men_return } } } log = "CK2TEST fail a contingent with nobody left is lost: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_h6 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e6 = { clr_character_flag = ck2test_ruler }
+		clr_character_flag = ck2test_ruler
 	}
 }
 
@@ -2831,6 +2849,9 @@ character_event = {
 		}
 		if = { limit = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass no men serve a ruler their lord is at war with" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { alctest_men_away_trigger = yes } NOT = { has_earmarked_regiments = alc_own } } } log = "CK2TEST fail no men serve a ruler their lord is at war with: [Root.GetBestName] ([Root.GetID])" }
+		event_target:alctest_s7 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_e7 = { clr_character_flag = ck2test_ruler }
+		event_target:alctest_h7b = { clr_character_flag = ck2test_ruler }
 	}
 }
 
@@ -3115,6 +3136,7 @@ character_event = {
 			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: the survivors are back within three months" }
 		}
 		else = { log = "alctest: case 10, its ruler has raised levies, not checked" }
+		clr_character_flag = ck2test_ruler
 	}
 }
 
@@ -3419,6 +3441,17 @@ character_event = {
 			log = "alctest: case 9, S had [This.alctest_low.GetValue] men, event armies counted, and has a part in the war after [This.alctest_tries.GetValue] months"
 			if = { limit = { has_raised_levies = THIS } log = "alctest: case 9, it has raised levies of its own too" }
 			log = "CK2TEST pass men under our own banner earn a part in the war"
+			event_target:alctest_h9 = {
+				any_war = {
+					limit = {
+						attacker = { character = event_target:alctest_h9 }
+						any_attacker = { character = event_target:alctest_s9 }
+					}
+					end_war = whitepeace
+				}
+			}
+			event_target:alctest_h9 = { clr_character_flag = ck2test_ruler }
+			event_target:alctest_e9 = { clr_character_flag = ck2test_ruler }
 		}
 		else_if = {
 			limit = {
