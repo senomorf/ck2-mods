@@ -129,14 +129,14 @@ def _():
         t.arrive()
         t.w("alc_month_effect = yes # a month of service, which S pays")
         t.check(
-            "gold and men lent: the men's pay is not counted against the debt",
+            "gold and men lent, the men's pay is not counted against the debt",
             t.at("h", f"has_earmarked_regiments = alc_lent {OWES}")
             + " check_variable = { which = alc_spent value = 0.1 }",
         )
         t.w(f"""gln_test_pick_a_effect = yes # the lender means to collect
 {t.at('h', 'gln_default_effect = yes')}""")
         t.check(
-            "gold and men lent: a refused debt alone leaves the men with the ally",
+            "gold and men lent, a refused debt alone leaves the men with the ally",
             t.at("h", "has_character_flag = gln_defaulted has_earmarked_regiments = alc_lent") + f" {t.sent}",
         )
         t.w(f"war = {{ target = {t.target('h')} casus_belli = gln_debt_collection }}")
@@ -156,11 +156,11 @@ def _():
 else = {{ log = "{N}: the game allowed no war between [{N}_s.GetBestName] ([{N}_s.GetID]) and [{N}_h.GetBestName] ([{N}_h.GetID]), who fight side by side" }}"""
     )
     t.check(
-        "gold and men lent: no men serve an ally their lord is at war with",
+        "gold and men lent, no men serve an ally their lord is at war with",
         f"OR = {{ NOT = {{ {enemy} }} AND = {{ {result(5)} {t.home} {t.at('h', HOSTS_NOT)} }} }}",
     )
     t.check(
-        "gold and men lent: the debt outlives the war's first day",
+        "gold and men lent, the debt outlives the war's first day",
         t.at("h", f"{OWES} has_character_flag = gln_defaulted") + f" {IS_OWED}",
     )
     t.w(f"""if = {{
@@ -181,7 +181,7 @@ any_war = {{
 @t.event(14, "A day later.")
 def _():
     t.check(
-        "gold and men lent: nothing is left of either contract",
+        "gold and men lent, nothing is left of either contract",
         f"{t.home} {IS_OWED_NOT} {t.at('h', f'{HOSTS_NOT} {OWES_NOT}')}",
     )
 

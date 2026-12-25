@@ -287,12 +287,12 @@ character_event = {
 			set_variable = { which = alc_left value = 30 }
 			alc_month_effect = yes
 			alc_month_effect = yes # a month of service, which S pays
-			if = { limit = { event_target:gold_contingent_h = { has_earmarked_regiments = alc_lent has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } } check_variable = { which = alc_spent value = 0.1 } } log = "CK2TEST pass gold and men lent: the men's pay is not counted against the debt" }
-			else = { log = "CK2TEST fail gold and men lent: the men's pay is not counted against the debt: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+			if = { limit = { event_target:gold_contingent_h = { has_earmarked_regiments = alc_lent has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } } check_variable = { which = alc_spent value = 0.1 } } log = "CK2TEST pass gold and men lent, the men's pay is not counted against the debt" }
+			else = { log = "CK2TEST fail gold and men lent, the men's pay is not counted against the debt: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
 			gln_test_pick_a_effect = yes # the lender means to collect
 			event_target:gold_contingent_h = { gln_default_effect = yes }
-			if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_defaulted has_earmarked_regiments = alc_lent } has_character_flag = alc_month gold_contingent_men_away = yes } log = "CK2TEST pass gold and men lent: a refused debt alone leaves the men with the ally" }
-			else = { log = "CK2TEST fail gold and men lent: a refused debt alone leaves the men with the ally: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+			if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_defaulted has_earmarked_regiments = alc_lent } has_character_flag = alc_month gold_contingent_men_away = yes } log = "CK2TEST pass gold and men lent, a refused debt alone leaves the men with the ally" }
+			else = { log = "CK2TEST fail gold and men lent, a refused debt alone leaves the men with the ally: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
 			war = { target = event_target:gold_contingent_h casus_belli = gln_debt_collection }
 			character_event = { id = gold_contingent.13 days = 1 }
 		}
@@ -322,10 +322,10 @@ character_event = {
 			log = "gold_contingent: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) is at war with [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]), beside whom it fought"
 		}
 		else = { log = "gold_contingent: the game allowed no war between [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID]), who fight side by side" }
-		if = { limit = { OR = { NOT = { any_current_enemy = { character = event_target:gold_contingent_h } } AND = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } } } log = "CK2TEST pass gold and men lent: no men serve an ally their lord is at war with" }
-		else = { log = "CK2TEST fail gold and men lent: no men serve an ally their lord is at war with: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
-		if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } has_character_flag = gln_defaulted } has_character_modifier = gln_lending } log = "CK2TEST pass gold and men lent: the debt outlives the war's first day" }
-		else = { log = "CK2TEST fail gold and men lent: the debt outlives the war's first day: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		if = { limit = { OR = { NOT = { any_current_enemy = { character = event_target:gold_contingent_h } } AND = { is_variable_equal = { which = alc_result value = 5 } NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } } } } } log = "CK2TEST pass gold and men lent, no men serve an ally their lord is at war with" }
+		else = { log = "CK2TEST fail gold and men lent, no men serve an ally their lord is at war with: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		if = { limit = { event_target:gold_contingent_h = { has_character_flag = gln_in_debt has_character_modifier = gln_debtor is_variable_equal = { which = gln_due value = 125 } has_character_flag = gln_defaulted } has_character_modifier = gln_lending } log = "CK2TEST pass gold and men lent, the debt outlives the war's first day" }
+		else = { log = "CK2TEST fail gold and men lent, the debt outlives the war's first day: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
 		if = {
 			limit = { has_character_flag = alc_month }
 			alc_recall_effect = yes
@@ -349,8 +349,8 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		if = { limit = { NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } NOT = { has_character_modifier = gln_lending } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } } log = "CK2TEST pass gold and men lent: nothing is left of either contract" }
-		else = { log = "CK2TEST fail gold and men lent: nothing is left of either contract: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
+		if = { limit = { NOT = { has_character_flag = alc_month } NOT = { has_character_flag = alc_sending } NOT = { gold_contingent_men_away = yes } NOT = { has_character_modifier = gln_lending } event_target:gold_contingent_h = { NOT = { has_character_flag = alc_hosting } NOT = { has_earmarked_regiments = alc_lent } NOT = { has_character_flag = gln_in_debt } NOT = { has_character_modifier = gln_debtor } NOT = { has_character_modifier = gln_defaulter } } } log = "CK2TEST pass gold and men lent, nothing is left of either contract" }
+		else = { log = "CK2TEST fail gold and men lent, nothing is left of either contract: [gold_contingent_s.GetBestName] ([gold_contingent_s.GetID]) and [gold_contingent_h.GetBestName] ([gold_contingent_h.GetID])" }
 	}
 }
 
