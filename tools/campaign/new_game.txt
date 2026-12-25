@@ -14,10 +14,10 @@ until 300 After first history execution
 # primary local" once it does (box). Clicks before the lobby is up land on a loading screen.
 clickuntil 995 686 300 set as primary local
 shot lobby
-wait 3
-click 1163 654      # "Play" (run 7): the Game Rules window was up 2 s later (box)
-wait 5
-clickuntil 937 601 120 Launching SINGLEPLAYER-game   # Game Rules: "Start Game" (run 8)
+# "Play", then "Start Game", in rounds. The line above can come from a click on the map while the lobby's panels
+# are still sliding in; "Play" then hits the map too and picks the ruler there. Two games from 1337 stopped that
+# way (soak runs 51771304583 and 51780649899, both with the Bahri sultan, under whose land "Play" lies).
+repeat 180 Launching SINGLEPLAYER-game new_game_play.txt
 # The game loads under the Game Rules window, then starts paused under the "Welcome to Crusader
 # Kings II!" splash (common/hints.txt splash_screen, then splash_screen_2), even with hints=no in
 # settings.txt (run 10); box: the splash came about 27 s after the Launching line. new_game_observe.txt
