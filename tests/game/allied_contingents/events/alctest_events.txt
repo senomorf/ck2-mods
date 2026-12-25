@@ -2055,6 +2055,8 @@ character_event = {
 		event_target:alctest_t7 = { holder_scope = { save_event_target_as = alctest_h7b } }
 		if = {
 			limit = { OR = { has_global_flag = alctest_again_7 event_target:alctest_h7b = { any_war = { any_attacker = { character = event_target:alctest_h7b } any_attacker = { character = event_target:alctest_s7 } } } } }
+			if = { limit = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h7b } } log = "CK2TEST pass a dead ally's heir is the ally at once" }
+			if = { limit = { NAND = { persistent_event_target:alc_host_ruler = { character = event_target:alctest_h7b } } } log = "CK2TEST fail a dead ally's heir is the ally at once: [Root.GetBestName] ([Root.GetID])" }
 			alc_month_effect = yes
 			if = { limit = { has_character_flag = alc_month event_target:alctest_h7b = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } } log = "CK2TEST pass the ally's heir takes the contingent over" }
 			if = { limit = { NAND = { has_character_flag = alc_month event_target:alctest_h7b = { has_character_flag = alc_hosting has_earmarked_regiments = alc_lent } } } log = "CK2TEST fail the ally's heir takes the contingent over: [Root.GetBestName] ([Root.GetID])" }

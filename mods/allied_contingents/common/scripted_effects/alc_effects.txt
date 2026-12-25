@@ -1124,6 +1124,25 @@ alc_inherit_effect = {
 	alc_forget_effect = yes
 }
 
+# alc_ally_dies_effect: the ally who commands the men dies (alc.37). The game gives its armies to its heir,
+# so the heir is the sender's ally from now on, whoever gets the main title. Scope: the dying ally.
+alc_ally_dies_effect = {
+	save_event_target_as = alc_host
+	current_heir = {
+		save_event_target_as = alc_host_heir
+		set_character_flag = alc_hosting
+	}
+	any_playable_ruler = {
+		limit = {
+			has_character_flag = alc_month
+			is_variable_equal = { which = alc_kind value = 2 }
+			persistent_event_target:alc_host_ruler = { character = event_target:alc_host }
+		}
+		save_persistent_event_target = { name = alc_host_ruler scope = event_target:alc_host_heir }
+		log = "alc: [alc_host.GetBestName] ([alc_host.GetID]) is dead; the men of [This.GetBestName] ([This.GetID]) serve the heir, [alc_host_heir.GetBestName] ([alc_host_heir.GetID])"
+	}
+}
+
 # alc_take_over_effect: the day after the old sender's death. The heir carries the contract on if it
 # rules and fights on the ally's side; otherwise the men go home. Scope: the heir.
 alc_take_over_effect = {

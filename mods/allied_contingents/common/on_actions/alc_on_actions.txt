@@ -31,10 +31,11 @@ on_war_started = {
 	}
 }
 
-# A dead sender's heir takes the contingent over. on_death fires before the succession, while the
-# dying character still has flags and titles (.cwtools/on_actions.cwt).
+# A dead sender's heir takes the contingent over, and a dead ally's heir the command. on_death fires
+# before the succession, while the dying character still has flags and titles (.cwtools/on_actions.cwt).
 on_death = {
 	events = {
 		alc.35
+		alc.37
 	}
 }
