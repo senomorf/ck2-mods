@@ -40,6 +40,7 @@ clicktext 5 @470 Invite Everyone to a Carouse   # its button
 until 20 CK2TEST took cinv_invite_everyone root=762
 until 20 CK2TEST fired cinv.1
 seetext 15 Let the wine flow!
+seetext 5 The refusals cost us
 shot summary
 clicktext 5 Let the wine flow!
 until 20 CK2TEST chose cinv.1 EVTOPTA_cinv_1 root=762
