@@ -87,7 +87,9 @@ until 20 CK2TEST chose crs.4 EVTOPTB_crs_4 root=101515
 wait 3
 
 # Stage 4, King Stenkil's demand reaches Svend as the backer, ten days after it was sent. Stenkil must
-# have signed it, and the damages shown must equal the offer's price (shot demand_a). Pay.
+# have signed it. The damages (shot demand_a) come out lower than the offer's price here, 7.2 against 15.4
+# gold in run 51741517420: the game puts Svend's yearly income far lower in a new game's first weeks
+# (docs/ck2-notes.md). crstest.14 checks the two sums on one day. Pay.
 focus
 key grave
 wait 3

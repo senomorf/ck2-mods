@@ -1,2 +1,3 @@
 # Checks on the save the campaign test's rival_corsairs run ends with (tools/ck2save.py check).
 present crs_test_started                            # the tests ran
+absent marauding_pirates                            # no realm has vanilla's -20% penalty: ZE.9100 gave none all year, and the one the tests plant is lifted
