@@ -2325,6 +2325,11 @@ character_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		set_character_flag = alc_men_due # as on the day after an ally's death, before alc.38 has run
+		alc_month_effect = yes
+		if = { limit = { has_character_flag = alc_month NOT = { has_earmarked_regiments = alc_own } } log = "CK2TEST pass men due back after a succession are not taken for lost" }
+		if = { limit = { NAND = { has_character_flag = alc_month NOT = { has_earmarked_regiments = alc_own } } } log = "CK2TEST fail men due back after a succession are not taken for lost: [Root.GetBestName] ([Root.GetID])" }
+		clr_character_flag = alc_men_due
 		alc_month_effect = yes
 		if = { limit = { is_variable_equal = { which = alc_result value = 4 } NOT = { has_character_flag = alc_month } NOT = { has_character_modifier = alc_men_return } } log = "CK2TEST pass a contingent with nobody left is lost" }
 		if = { limit = { NAND = { is_variable_equal = { which = alc_result value = 4 } NOT = { has_character_flag = alc_month } NOT = { has_character_modifier = alc_men_return } } } log = "CK2TEST fail a contingent with nobody left is lost: [Root.GetBestName] ([Root.GetID])" }
