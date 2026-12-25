@@ -5,10 +5,7 @@
 launch -startgame -start_date=1066.9.15
 until 300 After first history execution
 clickuntil 995 686 300 set as primary local
-wait 3
-click 1163 654      # "Play"
-wait 5
-clickuntil 937 601 120 Launching SINGLEPLAYER-game   # Game Rules: "Start Game"
+repeat 180 Launching SINGLEPLAYER-game new_game_play.txt
 wait 15
 repeat 300 unset as primary local new_game_observe.txt
 focus

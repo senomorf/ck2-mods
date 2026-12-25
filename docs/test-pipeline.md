@@ -200,13 +200,14 @@ slows down. Then it starts the game from the save it ended with and plays one mo
 
 - **Start it** from the `soak` workflow (`gh api -X POST
   repos/senomorf/ck2-mods/actions/workflows/soak.yml/dispatches -f ref=main -f 'inputs[years]=20'`).
-  Nothing starts it by itself: it holds a runner for most of an hour on nyx and far longer on dunkirk, and
-  vanilla's same years come first on a host that has not played them yet.
+  Nothing starts it by itself: it holds a runner for most of an hour on nyx, longer on dunkirk
+  [Inference: from its year times], and vanilla's same years come first on a host that has not played them yet.
 - **With DLC:** the input `dlc` (`-F 'inputs[dlc]=true'`) waits for a runner that has them.
 - **Another start date:** the input `from` (`-f 'inputs[from]=1337.1.1'`), or `CAMPAIGN_FROM` for the
   script. Rulers, titles and wars differ from 1066's, and the vanilla side is played and cached per date.
-  1337.1.1 is the last bookmark. Start a late date with `dlc` on: the lobby's dice picks any ruler, and without
-  the DLC for his faith or realm Play stays grey, so the run stops there (a Bahri sultan, run 51771304583).
+  1337.1.1 is the last bookmark. The first two runs from there stopped in the lobby (51771304583 without DLC,
+  51780649899 with it): the lobby's panels were still sliding in, so the click on "Play" fell on the map. The steps
+  now go through "Play" and "Start Game" in rounds, each with another ruler.
 - **It fails** when the game stops short, when an `error.log` line names a mod, or when the last save
   does not load and play on.
 - **Read by hand:** milliseconds per game day in each year next to vanilla's; how often each event,
@@ -498,8 +499,8 @@ a mod fails, and a change to the script or its steps files starts a new one.
 The steps files are xdotool clicks, keys and waits, with a screenshot at each `shot`; a `launch`
 line in a steps file adds launch options. The game writes few `game.log` lines, but enough to wait
 on instead of timers: `clickuntil` clicks until a line appears (the lobby's random-character button
-until "set as primary local", Game Rules' Start Game until "Launching SINGLEPLAYER-game"), and
-`repeat` follows a short steps file until one does (closing the start splash and typing `observe`
+until "set as primary local"), and `repeat` follows a short steps file until one does (Play and Start
+Game until "Launching SINGLEPLAYER-game"; closing the start splash and typing `observe`
 until "unset as primary local"). Unpausing has no log line, so `clickchange` clicks the date until
 its pixels change between two screenshots 5 s apart, and again over the next 5 s: a click while the
 loaded map was still drawing was lost on PR #27's

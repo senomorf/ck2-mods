@@ -1,0 +1,11 @@
+# tools/campaign/new_game.txt repeats these steps until game.log shows that the game is starting. Coordinates:
+# see there. "Start Game" is the last click of a round: the line comes 3 to 10 s after it, and a click before that
+# would fall on the lobby.
+click 995 686       # the dice picks another ruler
+wait 3
+shot picked
+click 1163 654      # "Play" (run 7): the Game Rules window was up 2 s later (box)
+wait 5
+shot rules
+click 937 601       # Game Rules: "Start Game" (run 8)
+wait 3
