@@ -8,11 +8,11 @@ Finds every character who has any of several traits, such as Genius, Quick or At
 
 - **Searches by several traits at once.** A search finds characters with *any* of its traits. Vanilla's Find Characters matches one trait name at a time.
 - **Ready searches:**
-  - *Spouses:* unmarried, not betrothed and free to marry (so no monks, nor bishops of a faith whose priests stay single), with a trait children can inherit (Genius, Quick, Attractive, Strong). Children count too, since they can be betrothed; the window's *Adult* filter leaves them out.
+  - *Spouses:* unmarried, not betrothed and free to marry (so no monks, nor bishops of a faith whose priests stay single), with a trait children can inherit (Genius, Quick, Attractive, Strong). Shrewd and Brawny are not among them, since children don't inherit those (`vanilla/common/traits/02_traits.txt`); a saved search finds them. Children count too, since they can be betrothed; the window's *Adult* filter leaves them out.
   - *Commanders:* any leadership trait (Inspiring Leader, Organizer, Defender, and so on), the top two tiers of a martial education, or the Strategist lifestyle.
   - *Councillors:* the top two tiers of any education.
   - *Kin abroad:* members of your dynasty outside your realm, to marry off or invite.
-- **Three saved searches of your own.** Pick their traits from about forty, in six groups (inherited, education, leadership, virtues, personality, lifestyle), and limit them to your dynasty if you want. They stay in your save.
+- **Three saved searches of your own.** Pick their traits from nearly fifty choices, in six groups: mind and body (Genius, Quick, Shrewd, Strong, Brawny, Attractive), education, leadership, virtues, personality and lifestyle. Limit a search to your dynasty if you want. They stay in your save.
 - **Keeps the vanilla window's tools.** Its scope buttons (Search All, Realm, Vassals, Court), its filters (gender, married, adult, diplomatic range, would join your court, religion, culture) and its sort buttons all work on the results.
 
 ## Why
@@ -30,7 +30,7 @@ There is no historical model to follow here: this is a convenience mod, and it c
 
 To set up a saved search: in the menu, choose *My saved searches*, a search, then *Choose traits in the Decisions list*. While you choose, your Decisions list shows an *Add* decision for each trait that search does not look for yet and a *Remove* decision for each one it does. Take *Finish Choosing Traits* to go back to the search and run it.
 
-Why the Decisions list: an event window shows only four options, so picking among forty traits there would take a dozen pages. The Decisions list shows them all at once, each taken with a click.
+Why the Decisions list: an event window shows only four options, so picking among fifty choices there would take a dozen pages. The Decisions list shows them all at once, each taken with a click.
 
 ## Balance
 
