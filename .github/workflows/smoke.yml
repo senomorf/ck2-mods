@@ -47,7 +47,7 @@ jobs:
           $all = Get-ChildItem mods -Directory | Where-Object { $_.Name -notlike '_*' } | ForEach-Object Name
           $mods = $all
           if ($env:EVENT -ne 'workflow_dispatch' -and $env:BASE_SHA -and $env:BASE_SHA -notmatch '^0+$') {
-            $changed = git diff --name-only "$env:BASE_SHA" HEAD -- mods
+            $changed = git diff --name-only "$env:BASE_SHA" HEAD -- mods ':(exclude,glob)mods/*/README.md'
             $mods = $all | Where-Object { $m = $_; $changed | Where-Object { $_ -like "mods/$m/*" -or $_ -eq "mods/$m.mod" } }
           }
           if (-not $mods) { Write-Host 'no mod changed'; exit 0 }
@@ -133,12 +133,13 @@ jobs:
           MODS: ${{ inputs.mods }}
         run: |
           # Every mod on a manual run, when the smoke itself changed, or when git cannot say what
-          # changed; otherwise only the changed ones, and nothing when no mod changed.
+          # changed; otherwise only the changed ones (a README aside, which the game never
+          # reads), and nothing when no mod changed.
           mods=()
           if [ -n "$MODS" ]; then
             read -ra mods <<<"$MODS"
           elif [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
-             changed=$(git diff --name-only "$BASE_SHA" HEAD) &&
+             changed=$(git diff --name-only "$BASE_SHA" HEAD -- . ':(exclude,glob)mods/*/README.md') &&
              ! grep -qxE 'tools/(smoke|install|steam-bridge)\.sh|\.github/workflows/smoke\.yml' <<<"$changed"; then
             for d in mods/*/; do
               d=${d%/}; d=${d#mods/}

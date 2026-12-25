@@ -24,7 +24,7 @@ Reference: `docs/test-pipeline.md` (the jobs and scripts), `docs/test-box.md` (a
 
 ## Defaults
 
-- **Batch pushes to a ready pull request.** Each one starts a full run on machines that every thread shares. To test a draft, start the `campaign` workflow by hand with `mods` or `ui`, which is short.
+- **Batch pushes to a ready pull request.** Each one that touches a mod (its README aside), `tests/game/` or the test tools starts a full run on machines that every thread shares. To test a draft, start the `campaign` workflow by hand with `mods` or `ui`, which is short.
 - **Many pull requests waiting: test them on one joint branch** (owner, 2026-12-24).
 - **When a runner stops, write down** the run, the job and the time in UTC on the homelab issue before you start it again. GitHub keeps neither its log nor its reports.
 - **CI goes before the box.** The box pauses (exit 75) while a job runs on its host. Stop it when you are done: `ssh ck2box box-stop`.
