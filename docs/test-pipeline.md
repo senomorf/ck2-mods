@@ -47,7 +47,7 @@ So a Renovate update to an action in `smoke.yml` first runs on the fleet runner 
 Watch that run, and revert the update if it fails there.
 
 Each job smokes every mod the push or pull request changed, and every mod on a manual run. The
-Linux job also smokes every mod when `tools/smoke.sh`, `tools/install.sh` or the workflow changed,
+Linux job also smokes every mod when `tools/smoke.sh`, what it uses (`install.sh`, `package.py`, `steam-bridge.sh`) or the workflow changed,
 or when git can't tell what changed, and skips the boot when no mod changed. A mod's `README.md` does
 not count as a change, here or in the campaign test: the game never reads it. Each job uploads its
 reports as an artifact (`smoke-linux`, `smoke-windows`) and fails on any new `error.log` line.
@@ -157,8 +157,9 @@ Each mod is released on its own, but they are meant to be played together (owner
 whenever a job runs any mod it also runs all of them at once (#84), except in a run by hand that names
 its mods:
 
-- `tools/smoke.sh --together` boots the game with every mod and fails on any new `error.log` line.
-  Its version label (`smoke-linux` artifact, `all-mods/_together/version.png`) is the one that
+- `tools/smoke.sh --together` builds the bundle's zip (`tools/package.py --bundle`), unpacks it into
+  the user folder as a player does, boots the game with every mod in it, and fails on a missing mod
+  or any new `error.log` line. Its version label (`smoke-linux` artifact, `all-mods/_together/version.png`) is the one that
   multiplayer players see with the bundle installed.
 - `tools/campaign.sh --together` loads vanilla's save with every mod and plays the same year. All
   the mods' in-game tests run in that one game, so they also meet each other's events, wars and

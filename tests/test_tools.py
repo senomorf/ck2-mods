@@ -213,8 +213,9 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for mod in (p.name for p in (ROOT / "mods").iterdir() if p.is_dir() and not p.name.startswith("_")):
             self.assertIn(f"{mod}.mod", names)
-        self.assertIn("zz_selftest/events/zzt_events.txt", names)
-        self.assertFalse([n for n in names if n.startswith("_") or n.endswith(("/PREFIX", ".gitkeep"))])
+        # Every file of every mod, but for the two kinds that only the repository needs.
+        files = {p.relative_to(ROOT / "mods").as_posix() for p in (ROOT / "mods").rglob("*") if p.is_file()}
+        self.assertEqual(set(names), {f for f in files if not f.startswith("_") and Path(f).name not in ("PREFIX", ".gitkeep")})
 
     def test_same_file_in_two_mods(self) -> None:
         other = ROOT / "mods" / "zz_selftest2"

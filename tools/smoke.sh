@@ -4,11 +4,14 @@
 # tools/smoke.ps1, for the `linux smoke` job (docs/test-pipeline.md).
 #
 # Usage: tools/smoke.sh [mod...]      no mod named: every mod under mods/ but _template
-#        tools/smoke.sh --together [mod...]  the same mods, all loaded in one boot (_together/):
-#                                     its version label is the one players of the bundle compare
+#        tools/smoke.sh --together [mod...]  the same mods, all loaded in one boot (_together/).
+#                                     With no mod named they come out of the bundle's zip, as a
+#                                     player unpacks it, and the version label is the one players
+#                                     of the bundle compare
 #
 # Env: CK2_GAME_DIR   game folder (default /game, the runner's read-only mount)
-#      CK2_USER_DIR   CK2 user folder (default ~/.paradoxinteractive/Crusader Kings II)
+#      CK2_USER_DIR   CK2 user folder (default ~/.paradoxinteractive/Crusader Kings II); what its mod/
+#                     holds under the names of the mods tested is replaced, then removed
 #      SMOKE_OUT      reports (default smoke-reports/ in the repo): <name>/report.txt and the logs
 #      SMOKE_TIMEOUT  seconds a boot may take (default 300)
 #      SMOKE_SETTLE   seconds to keep running after the menu is up (default 15)
@@ -44,8 +47,8 @@ limit=${SMOKE_TIMEOUT:-300} settle=${SMOKE_SETTLE:-15}
 
 [ -x "$game/ck2" ] || { echo "smoke: no executable ck2 in $game (set CK2_GAME_DIR)" >&2; exit 2; }
 command -v Xvfb >/dev/null || { echo "smoke: Xvfb is not installed" >&2; exit 2; }
-together=
-if [ "${1:-}" = --together ]; then together=1; shift; fi
+together='' bundle=''
+if [ "${1:-}" = --together ]; then together=1; shift; [ "$#" -gt 0 ] || bundle=$repo/dist/ck2-mods-bundle.zip; fi
 if [ "$#" -gt 0 ]; then
   mods=("$@")
 else
@@ -69,7 +72,10 @@ export DISPLAY=:${SMOKE_DISPLAY:-99} SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-dummy} L
 Xvfb "$DISPLAY" -screen 0 1280x720x24 -nolisten tcp -noreset >/dev/null 2>&1 &
 xvfb=$!
 pid=
-cleanup() { [ -z "$pid" ] || kill -9 "$pid" 2>/dev/null || true; kill "$xvfb" 2>/dev/null || true; }
+# uninstall: take the mods tested out of the user folder: links, or folders from the bundle's zip. Before a
+# boot too, since a link or folder left by another run would hide a fault in the zip, or be played instead.
+uninstall() { local x; for x in "${mods[@]}"; do rm -rf "${ud:?}/mod/${x:?}"; rm -f "$ud/mod/$x.mod"; done; }
+cleanup() { [ -z "$pid" ] || kill -9 "$pid" 2>/dev/null || true; kill "$xvfb" 2>/dev/null || true; uninstall; }
 trap cleanup EXIT
 sleep 2
 kill -0 "$xvfb" 2>/dev/null || { echo "smoke: Xvfb did not start on $DISPLAY" >&2; exit 2; }
@@ -168,7 +174,19 @@ failed=()
 for m in "${runs[@]}"; do
   loads=() with=("$m")
   if [ -n "$together" ]; then with=("${mods[@]}"); fi
-  for x in "${with[@]}"; do "$repo/tools/install.sh" "$x" "$ud" >/dev/null; loads+=("-mod=mod/$x.mod"); done
+  uninstall
+  if [ -n "$bundle" ]; then
+    python3 "$repo/tools/package.py" --bundle >/dev/null
+    python3 -m zipfile -e "$bundle" "$ud/mod"
+  fi
+  for x in "${with[@]}"; do
+    if [ -n "$bundle" ]; then
+      [ -d "$ud/mod/$x" ] && [ -f "$ud/mod/$x.mod" ] || { echo "smoke: $x is not in ${bundle##*/}" >&2; exit 1; }
+    else
+      "$repo/tools/install.sh" "$x" "$ud" >/dev/null
+    fi
+    loads+=("-mod=mod/$x.mod")
+  done
   boot "$m" "${loads[@]}"
   if [ -z "$vanilla_code" ] || [ -z "$code" ]; then
     mp="not read (no version label in vanilla's or this boot)"
@@ -178,7 +196,6 @@ for m in "${runs[@]}"; do
     mp="$code, differs from vanilla's $vanilla_code: players need the same version of ${with[*]}; label the pull request mp-checksum"
     [ -n "$together" ] || echo "::warning title=multiplayer checksum::$m changes the multiplayer checksum (main menu label)"
   fi
-  for x in "${with[@]}"; do rm -f "$ud/mod/$x" "$ud/mod/$x.mod"; done
   dest="$out/$m"
   norm "$dest/error.log" 2>/dev/null | grep -vxF -f "$out/_baseline/error.norm" | sort | uniq -c | sort -rn > "$dest/new-errors.txt" || true
   n=$(grep -c . "$dest/new-errors.txt" || true)
@@ -187,7 +204,7 @@ for m in "${runs[@]}"; do
   seen=true
   for x in "${with[@]}"; do grep -aqsF "mod/$x" "$dest/system.log" || seen="false ($x)"; done
   {
-    echo "CK2 smoke test: ${with[*]}"
+    echo "CK2 smoke test: ${with[*]}${bundle:+ (unpacked from ${bundle##*/})}"
     echo "result: $status after ${secs}s; args: -skiplauncher -debugscripts ${loads[*]}"
     echo "mod named in logs: $seen"
     echo "new error.log lines vs baseline: $n"

@@ -140,7 +140,7 @@ jobs:
             read -ra mods <<<"$MODS"
           elif [ "$EVENT" != workflow_dispatch ] && [[ $BASE_SHA =~ ^[0-9a-f]{40}$ && ! $BASE_SHA =~ ^0+$ ]] &&
              changed=$(git diff --name-only "$BASE_SHA" HEAD -- . ':(exclude,glob)mods/*/README.md') &&
-             ! grep -qxE 'tools/(smoke|install|steam-bridge)\.sh|\.github/workflows/smoke\.yml' <<<"$changed"; then
+             ! grep -qxE 'tools/(smoke|install|steam-bridge)\.sh|tools/package\.py|\.github/workflows/smoke\.yml' <<<"$changed"; then
             for d in mods/*/; do
               d=${d%/}; d=${d#mods/}
               if [[ $d != _* ]] && grep -qE "^mods/$d(/|\.mod$)" <<<"$changed"; then mods+=("$d"); fi
@@ -149,7 +149,8 @@ jobs:
           fi
           echo ran=true >> "$GITHUB_OUTPUT"
           tools/smoke.sh "${mods[@]}"
-      # The version label in all-mods/_together/version.png is the one players of the bundle compare.
+      # From the bundle's zip, so the version label in all-mods/_together/version.png is the one its
+      # players compare.
       - name: Boot with every mod at once
         if: ${{ !cancelled() && steps.smoke.outputs.ran == 'true' && !inputs.mods }}
         run: SMOKE_OUT=$PWD/smoke-reports/all-mods tools/smoke.sh --together
