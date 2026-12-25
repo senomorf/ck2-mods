@@ -50,9 +50,9 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | Prices: a tenth of the wages for allies; a quarter, and two months on signing, for others; a quarter of a hired company's pay to its founder | `the margin for 50 galleys is 1.5 gold a month, on both`, `the terms for 50 galleys: 30 gold on signing, 3.75 a month, wages about 15, on both`, `a month's hire of 50 galleys pays the founder 11.25` | |
 | Two unpaid months send the ships home | `unpaid wages a second month send the ships home`, `a second unpaid month ends a charter` | |
 | A war loan ends at peace, a charter after a year; the lender's ships come back once the fleet is gone | `the monthly check ends a loan at peace`, `the twelfth month ends the term and sends the ships home`, `a contract that waited closes once its fleet is gone` | the last looks only at the borrower |
-| An AI ruler hires only within 800 map units (owner, 2026-12-24) | `Constantinople is near enough to hire from for Hungary`, `India is too far to hire from for Hungary` | the number itself: a limit of 900 would pass |
+| An AI ruler hires only within 800 map units (owner, 2026-12-24) | `a lender 700 to 790 away is near enough to hire from`, `a lender 810 to 900 away is too far to hire from` | a limit between 790 and 810 |
 | At most five AI rulers borrow at once, and a player is asked at most once a year | `the cap holds at 5 AI rulers who borrow or wait`, `a player at peace may be asked once a year` | they try the conditions, not that an AI's check asks for them; nor the length of the year |
-| The answer a player is shown is the one the AI gives | `tests/test_afl_score.py` | it compares the two lists of reasons; `score shown differs` in the log is read only where nobody takes the decision |
+| The answer a player is shown is the one the AI gives | `ui/request_ships`, `ui/hire_ships`, `tests/test_afl_score.py` | the menu tests compare the score of one pair of rulers each; the last compares the two lists of reasons |
 
 ## Caveats
 
