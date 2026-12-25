@@ -2,7 +2,7 @@
 
 Tells you when something you can only do now and then becomes possible again: a feast in season, another round of carousing, a new focus, the next book, a favor from China. It watches 113 actions, sends one small notice for each when its time comes, and lets you switch every one on or off. Design and vanilla findings: issue #79.
 
-**Status:** v0.1, built 2026-12-24. In-game tests (`tests/game/reminders/`) try every reminder on a ruler it fits, or on one made to fit it, and play a year with one ruler standing in for a player. With every DLC 87 of the 113 reminders found such a ruler and came ([run 51747346317](https://github.com/senomorf/ck2-mods/actions/runs/51747346317)), without DLC 21; the others have been checked for script errors only. No player has tried it. Later results: #97.
+**Status:** v0.1, built 2026-12-24. In-game tests (`tests/game/reminders/`) try every reminder on a ruler it fits, or on one made to fit it, and play a year with one ruler standing in for a player. With every DLC 103 of the 113 reminders found such a ruler and came (runs [51747346317](https://github.com/senomorf/ck2-mods/actions/runs/51747346317) and [51763787120](https://github.com/senomorf/ck2-mods/actions/runs/51763787120)), without DLC 21. Since then the conditions have been compared with vanilla's own files and about twenty of them corrected (#119); no game has been played with the corrections yet. Eleven reminders no test can stage, and they have been checked for script errors only. No player has tried it. Later results: #97.
 
 ## What it does
 
@@ -52,8 +52,8 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 
 | Rule | Check that goes red | What it misses |
 | --- | --- | --- |
-| A reminder comes when the action can be taken | `reminds when ready` | whether vanilla agrees: the check asks the mod's own copy of the conditions. 87 of the 113 found a ruler with every DLC (run 51747346317), 21 without |
-| It waits while the cooldown runs, and while something else is missing | `waits for its cooldown`, `keeps quiet while something is missing` | a condition left out of that copy |
+| A reminder comes when the action can be taken, by vanilla's own conditions | `reminds when ready` and, with every DLC, `found its ruler`; `tests/test_reminders_vanilla.py` compares the copied conditions of 110 of the 113 with vanilla's | a wrong reason in `tools/gen/reminders_differences.py`; what vanilla asks of a target; how long a cooldown lasts and what the notice says of it; a need listed as a wait, or the other way round. Three rows stand for several decisions and are compared only in what these share: holy orders, boons, seeking grace after a raid. In the game no test can stage eleven of the 113 (`UNTESTED` in the table) |
+| It waits while the cooldown runs, and while something else is missing | `waits for its cooldown`, `keeps quiet while something is missing` | |
 | It comes once for each wait | `the reminder comes once` | tried for carousing only (needs Way of Life) |
 | Seasonal reminders come in their season | `no word of the feast before November`, `the feast is announced in November`, `the summer fair is announced in May` | the other seasons |
 | Each reminder can be switched off | `stays quiet when off`, `the group switches turn reminders off`, `ui/settings` | |
@@ -69,9 +69,9 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 - **A notice is about you, not your target.** Whether a certain guest, liege, rival or courtier can be chosen depends on them: someone who refused your party, or was lately asked for land, may still be blocked. The notice says you can act again, not that everyone will do.
 - **What it can't see.** Some waits are inside the game's engine, and no script condition reads them: a law the council turned down, the ten years of reign some laws ask, a realm peace just ended, a new ambition within three years, a non-aggression pact, usurping titles [Inference: no trigger found in `vanilla/` or `.cwtools/`]. They have no reminder.
 - **Left out on purpose:** waits that belong to one target or place, such as sacrilege in one province, pillaging one holding or swaying one person.
-- **Conditions are copied by hand** from vanilla's decisions into the mod's own script. If another mod changes those decisions, a reminder may come early or late. Actions other mods add are not known to it. The Carousing Invitations mod's invite-everyone decision follows the same waits as vanilla's invitations, so the carousing reminder covers both.
+- **Conditions are copied by hand** from vanilla's decisions into the mod's own script, and a test compares the two. Where they differ on purpose, `tools/gen/reminders_differences.py` says why: for example, a notice waits until you are free to act even where vanilla doesn't ask for it. If another mod changes those decisions, a reminder may come early or late. Actions other mods add are not known to it. The Carousing Invitations mod's invite-everyone decision follows the same waits as vanilla's invitations, so the carousing reminder covers both.
 - **A focus chosen before the mod was added** has no date, so its first change is not announced.
-- **Small differences.** The *Search for a Smith* reminder does not check whether you already own every piece a smith can make. *Faction Demands* waits for the last of your faction timers when you have several. *Dedicate Temple* does not check that you still have a temple without a god.
+- **Small differences.** *Negotiate with an Adventurer* does not check that you have a county to offer them. *Request a Boon* waits for 500 grace, the price of an artifact; a doctor or a peace deal costs 250, but not everyone can ask for one. *Faction Demands* waits for the last of your faction timers when you have several. *Dedicate Temple* does not check that you still have a temple without a god.
 - **DLC:** actions from a DLC you don't have are never mentioned. Most of the 113 need one.
 
 ## Save and multiplayer
@@ -92,4 +92,4 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 | `decisions/rmd_decisions.txt` | Reminder Settings and its switches (generated) |
 | `localisation/rmd_localisation.csv` | All texts (generated) |
 
-The generated files come from `tools/gen/reminders.py`, which reads the table in `tools/gen/reminders_table.py`. To add or correct an action, change its row and run the script; it also writes the action's in-game test.
+The generated files come from `tools/gen/reminders.py`, which reads the table in `tools/gen/reminders_table.py`. To add or correct an action, change its row and run the script; it also writes the action's in-game test. Then run `tools/gen/reminders_vanilla.py`, which needs `vanilla/`: it prints every condition that differs from vanilla's and is not explained in `tools/gen/reminders_differences.py`.
