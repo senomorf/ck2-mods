@@ -23,39 +23,39 @@ key grave
 wait 4
 key F7                 # Intrigue: the Decisions list
 wait 4
-scrolltext 60 250 200 Reminder Settings
+scrolltext 180 250 200 Reminder Settings
 movetext 5 @470 Reminder Settings   # its button's tooltip
 wait 3
 shot list
 clicktext 5 @470 Reminder Settings
 until 20 CK2TEST took rmd_settings root=101515
-scrolltext 60 250 200 Reminders: Feasts and Festivals
-scrolltext 60 250 200 Reminders: Realm and Faith
+scrolltext 180 250 200 Reminders: Feasts and Festivals
+scrolltext 180 250 200 Reminders: Realm and Faith
 shot groups
-scrolltext 60 250 200 Reminders: Feasts and Festivals
+scrolltext 180 250 200 Reminders: Feasts and Festivals
 clicktext 5 @470 Reminders: Feasts and Festivals
 until 20 CK2TEST took rmd_open_fst root=101515
-scrolltext 60 250 200 Turn Off: Hold a Summer Fair
+scrolltext 180 250 200 Turn Off: Hold a Summer Fair
 shot switches
-scrolltext 60 250 200 Turn Off: Hold a Feast
+scrolltext 180 250 200 Turn Off: Hold a Feast
 clicktext 5 @470 Turn Off: Hold a Feast
 until 20 CK2TEST took rmd_off_feast root=101515
-scrolltext 60 250 200 Turn On: Hold a Feast   # the switch turned round
+scrolltext 180 250 200 Turn On: Hold a Feast   # the switch turned round
 shot switched
 clicktext 5 @470 Turn On: Hold a Feast
 until 20 CK2TEST took rmd_on_feast root=101515
-scrolltext 60 250 200 Turn Off: Hold a Feast
-scrolltext 60 250 200 Back to the Reminder Groups
+scrolltext 180 250 200 Turn Off: Hold a Feast
+scrolltext 180 250 200 Back to the Reminder Groups
 clicktext 5 @470 Back to the Reminder Groups
 until 20 CK2TEST took rmd_settings_back root=101515
-scrolltext 60 250 200 Turn Off All Reminders
+scrolltext 180 250 200 Turn Off All Reminders
 clicktext 5 @470 Turn Off All Reminders
 until 20 CK2TEST took rmd_all_off root=101515
-scrolltext 60 250 200 Turn On All Reminders
+scrolltext 180 250 200 Turn On All Reminders
 clicktext 5 @470 Turn On All Reminders
 until 20 CK2TEST took rmd_all_on root=101515
-scrolltext 60 250 200 Finish Reminder Settings
+scrolltext 180 250 200 Finish Reminder Settings
 clicktext 5 @470 Finish Reminder Settings
 until 20 CK2TEST took rmd_settings_close root=101515
-scrolltext 60 250 200 Reminder Settings
+scrolltext 180 250 200 Reminder Settings
 shot closed
