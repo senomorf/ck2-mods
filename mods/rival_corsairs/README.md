@@ -2,7 +2,7 @@
 
 Replaces vanilla's "Pirates!" alliance event. Corsairs no longer strike because you have an ally; they come when a rival, or a ruler who dislikes you, pays them to raid your coast. The damage is small and short, and you can end it early.
 
-**Status:** v0.1, built from issue #74. No player has tried it yet. The campaign test's in-game tests run every corsair step on AI rulers and pass; the owner's game is the only place the old event can be confirmed gone (the test runner has no DLC). Every behaviour claim below is unverified until then.
+**Status:** v0.1, built from issue #74. No player has tried it yet. The campaign test's in-game tests run every corsair step on AI rulers and pass, and a year with every DLC showed the old event gone (campaign run 51724866538, 2026-12-25). What a person sees and feels in play is unverified until the owner has played it.
 
 ## What it does
 
@@ -55,8 +55,8 @@ So the mod keeps the backer an enemy or rival, makes it pay, and offers the reme
 
 ## Caveats
 
-- **The file replacement works on the test runner:** the game's load log lists `events/ze_alliance_events_2.txt` once, with this mod's event count, and a test event placed in it ran. But none of the mod's events in the ZE group (vanilla's Conclave events) ran there when fired, in this file or in another, with no error. [Inference: the runner has no DLC, and the ZE group needs Conclave.] So ZE.9000, ZE.9001 and the stubs are untested; in the owner's game, with Conclave, they should behave as described. If they did not run there either, ZE.9000 (allies leaving idle allies) would simply never happen, and nothing else in this mod depends on them.
-- **DLC:** none needed for the corsairs. Only the owner's game, with Conclave, can show that vanilla's "Pirates!" no longer happens.
+- **The file replacement works on the test runner:** the game's load log lists `events/ze_alliance_events_2.txt` once, with this mod's event count, and a test event placed in it ran. Without DLC none of the events in the ZE group (vanilla's Conclave events) run when fired, in this file or in another, with no error. With every DLC active they do (run 51724866538): the yearly pulse reached ZE.9100 for 738 rulers and it did nothing, as meant, and ZE.9001 and the retired letters ran when the tests fired them. ZE.9000 is still untested: it needs an ally who sits out a war for four years.
+- **DLC:** none needed for the corsairs. Without Conclave vanilla's "Pirates!" never happens anyway.
 - **Old saves** should load [Inference]: the mod adds events and modifiers and keeps every event id vanilla's file had. On load, vanilla's "Marauding Pirates" is removed from every independent realm that has it (crs.100). Accusation letters in flight are dropped silently.
 - **Multiplayer:** every player needs the same version; it changes the checksum.
 - **Corsairs follow the realm, not the coast:** the penalty is on the coastal provinces in your realm when the raid starts, your vassals' included, as vanilla's was.
