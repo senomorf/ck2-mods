@@ -3087,15 +3087,19 @@ character_event = {
 	immediate = {
 		if = {
 			limit = { alc_levies_home_trigger = yes }
-			event_target:alctest_v = {
-				save_event_target_as = alc_sender
-				alc_count_levy_effect = yes
-				set_variable = { which = alctest_low which = alctest_levy0 }
-				multiply_variable = { which = alctest_low value = 0.9 }
-				log = "alctest: case 10, a vassal of [Root.GetBestName] ([Root.GetID]) had a full levy of [This.alctest_levy0.GetValue], and has [This.alc_max.GetValue]"
+			if = {
+				limit = { event_target:alctest_v = { is_alive = yes } }
+				event_target:alctest_v = {
+					save_event_target_as = alc_sender
+					alc_count_levy_effect = yes
+					set_variable = { which = alctest_low which = alctest_levy0 }
+					multiply_variable = { which = alctest_low value = 0.9 }
+					log = "alctest: case 10, [This.GetBestName] ([This.GetID]), a vassal of [Root.GetBestName] ([Root.GetID]), had a full levy of [This.alctest_levy0.GetValue], and has [This.alc_max.GetValue]"
+				}
+				if = { limit = { event_target:alctest_v = { check_variable = { which = alctest_levy0 value = 100 } check_variable = { which = alc_max which = alctest_low } } } log = "CK2TEST pass a vassal's levy is not cut for the men its lord sent" }
+				else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a vassal's levy is not cut for the men its lord sent" }
 			}
-			if = { limit = { event_target:alctest_v = { check_variable = { which = alctest_levy0 value = 100 } check_variable = { which = alc_max which = alctest_low } } } log = "CK2TEST pass a vassal's levy is not cut for the men its lord sent" }
-			else = { log = "alctest: [Root.GetBestName] ([Root.GetID]), not so: a vassal's levy is not cut for the men its lord sent" }
+			else = { log = "alctest: case 10, no vassal was fit or the vassal died, not checked" }
 			save_event_target_as = alc_sender
 			alc_count_levy_effect = yes
 			set_variable = { which = alctest_gone which = alc_most }

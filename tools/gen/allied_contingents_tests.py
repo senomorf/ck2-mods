@@ -1206,17 +1206,21 @@ change_variable = { which = alctest_gone value = 50 }""")
 )
 def _():
     def body():
-        t.w("""event_target:alctest_v = {
+        def vassal():
+            t.w("""event_target:alctest_v = {
 	save_event_target_as = alc_sender
 	alc_count_levy_effect = yes
 	set_variable = { which = alctest_low which = alctest_levy0 }
 	multiply_variable = { which = alctest_low value = 0.9 }
-	log = "alctest: case 10, a vassal of [Root.GetBestName] ([Root.GetID]) had a full levy of [This.alctest_levy0.GetValue], and has [This.alc_max.GetValue]"
+	log = "alctest: case 10, [This.GetBestName] ([This.GetID]), a vassal of [Root.GetBestName] ([Root.GetID]), had a full levy of [This.alctest_levy0.GetValue], and has [This.alc_max.GetValue]"
 }""")
-        check_any(
-            "a vassal's levy is not cut for the men its lord sent",
-            f"{target('v')} = {{ check_variable = {{ which = alctest_levy0 value = 100 }} check_variable = {{ which = alc_max which = alctest_low }} }}",
-        )
+            check_any(
+                "a vassal's levy is not cut for the men its lord sent",
+                f"{target('v')} = {{ check_variable = {{ which = alctest_levy0 value = 100 }} check_variable = {{ which = alc_max which = alctest_low }} }}",
+            )
+
+        # A vassal who died in the two months has no variables, and the game logs errors for them (#137).
+        guard(f"{target('v')} = {{ is_alive = yes }}", vassal, "case 10, no vassal was fit or the vassal died")
         t.w("""save_event_target_as = alc_sender
 alc_count_levy_effect = yes
 set_variable = { which = alctest_gone which = alc_most }
