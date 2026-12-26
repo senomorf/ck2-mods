@@ -3,14 +3,18 @@
 # The ids are characters of the 1066 start: King Harold II of England (122) and King Svend II of
 # Denmark (101515). Syntax: request_ships_effects.txt (tests/game/allied_fleets/ui/) and the mod's own
 # effects (mods/gold_loans/common/scripted_effects/).
+# Both get the trait immortal, so that no death of age or illness ends the test (war_loan in run 51844791921);
+# source: vanilla/events/rip_eternal_life_events.txt.
 log = "uitest: start"
 random_independent_ruler = {
 	limit = { character = 122 }
 	save_event_target_as = uit_harold
+	add_trait = immortal
 }
 random_independent_ruler = {
 	limit = { character = 101515 }
 	save_event_target_as = uit_svend
+	add_trait = immortal
 }
 event_target:uit_svend = {
 	clear_wealth = yes
