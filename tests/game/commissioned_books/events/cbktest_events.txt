@@ -150,9 +150,10 @@ character_event = {
 			set_character_flag = ck2test_ruler
 			save_event_target_as = cbktest_p5
 		}
-		# a poor ruler pays the least price; only gold changes, so any ruler will do
+		# a poor ruler pays the least price; only gold changes, so any ruler with land will do: at a landless
+		# captain's court the author's share goes back to the captain (docs/ck2-notes/, runs 51892708983 and 51898453531)
 		random_playable_ruler = {
-			limit = { ai = yes is_adult = yes higher_tier_than = BARON is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { yearly_income = 45 } }
+			limit = { ai = yes is_landed = yes is_adult = yes higher_tier_than = BARON is_inaccessible_trigger = no NOT = { has_character_flag = ck2test_ruler } NOT = { yearly_income = 45 } }
 			character_event = { id = cbktest.74 }
 		}
 		event_target:cbktest_p1 = { character_event = { id = cbktest.70 } }
