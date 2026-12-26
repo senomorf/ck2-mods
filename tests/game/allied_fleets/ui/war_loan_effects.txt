@@ -1,7 +1,9 @@
 # Setup and checks for the war_loan UI test (war_loan.txt), run by the console's `run`. First run (in
 # observe mode): King Svend II of Denmark (101515) becomes the ally of King Harald IV of Norway
 # (102531), who attacks England, and thinks so well of him that he lends (score 20 or more); Harald
-# gets 300 gold. Every later run says what the loan has left on the two.
+# gets 300 gold. Both get the trait immortal: Harald, 51, once died a natural death nine days in, and the
+# loan with him (run 51844791921). War and murder stay possible. Every later run says what the loan has
+# left on the two.
 if = {
 	limit = { NOT = { has_global_flag = uit_war_loan_started } }
 	set_global_flag = uit_war_loan_started
@@ -10,8 +12,10 @@ if = {
 		limit = { character = 102531 war = yes }
 		save_event_target_as = uit_requester
 		wealth = 300
+		add_trait = immortal # vanilla/events/rip_eternal_life_events.txt
 		random_independent_ruler = {
 			limit = { character = 101515 }
+			add_trait = immortal
 			add_alliance = { who = event_target:uit_requester years = 10 }
 			opinion = { modifier = opinion_friend who = event_target:uit_requester years = 10 }
 			log = "uitest: ready"
