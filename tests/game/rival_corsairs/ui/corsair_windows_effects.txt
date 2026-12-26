@@ -5,6 +5,8 @@
 # as the scope and Stenkil by random_independent_ruler.
 # crs_test_pick_*_effect makes Stenkil's answers certain (mods/rival_corsairs/common/scripted_effects/
 # crs_effects.txt). Syntax as in crstest_events.txt and allied_fleets' ui/ai_asks_player_effects.txt.
+# Both kings get the trait immortal, so that no death of age or illness ends the test (war_loan in run 51844791921);
+# source: vanilla/events/rip_eternal_life_events.txt.
 if = {
 	limit = { NOT = { character = 101515 } }
 	log = "uitest: the console's scope is not the player"
@@ -14,10 +16,12 @@ if = {
 	limit = { character = 101515 NOT = { has_global_flag = uit_crs_1 } }
 	set_global_flag = uit_crs_1
 	wealth = 200
+	add_trait = immortal
 	random_independent_ruler = {
 		limit = { character = 100522 }
 		save_event_target_as = crs_victim
 		wealth = 200
+		add_trait = immortal
 		crs_test_pick_d_effect = yes
 	}
 	crs_offer_corsairs_effect = yes
