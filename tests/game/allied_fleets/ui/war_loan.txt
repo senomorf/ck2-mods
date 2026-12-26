@@ -59,14 +59,7 @@ key Return
 wait 3
 key grave
 wait 4
-key F7                 # Intrigue: the decisions list
-wait 4
-scrolltext 60 250 200 Recall Our Ships   # below the fold when the other mods add decisions
-movetext 5 @470 Recall Our Ships   # its button, at the row's right end; its tooltip
-wait 3
-shot recall
-clicktext 5 @470 Recall Our Ships
-until 20 recalls the ships
+repeat 240 recalls the ships war_loan_recall.steps
 wait 2
 repeat 600 afl: war loan ended war_loan_clock.steps   # by the next monthly check, or once Harald's army is off the sea (afl.25)
 until 2 afl: war loan over: the lender recalled the ships
