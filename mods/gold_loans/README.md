@@ -42,6 +42,7 @@ The Wikipedia pages were read as summaries, not checked against their sources.
    - **asks for more time**. The lender gives two more years for a tenth more, or refuses and the borrower must choose again, or forgives the debt (the borrower thinks 25 better of it for ten years);
    - **refuses**. It loses 100 prestige and carries a broken promise for ten years or until it pays: −5 with every ruler, a little less prestige each month, and no AI ruler lends to it. The debt stands.
 5. **Collecting.** A lender who is refused can go to war (Collect a Debt), offer more time, or forgive.
+   - The game doesn't let a lender with less than 0 gold, or with levies already raised, declare this war (seen with AI lenders, 2026-12-26). The reason for war stays as long as the debt does, so they can do it later.
    - **Win:** the lender takes the pledge. Without one, or if the borrower no longer has it, the borrower pays the debt and a quarter more, into debt if need be.
    - **White peace:** the debt stands. **Lose:** it is struck out.
    - If the borrower pays during the war, the war ends.
