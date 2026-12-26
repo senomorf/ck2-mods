@@ -1,0 +1,21 @@
+# One round of war_loan.txt's recall, for its `repeat` step: close what covers the decisions list, open it
+# and click Recall Our Ships. What came up in the last days as Harald stays on the screen when Svend is
+# played: in run 51825166571 the report of a siege Harald had won lay over the button, with an event over
+# the report, and the click went to the report. Not a test of its own, hence the ending.
+click 746 525          # a siege report's Ok, or an event's answer, the first of two; with no window, the map
+wait 1
+click 746 525          # the other one, under the first
+wait 1
+click 828 526          # a message's Ok
+wait 1
+click 746 499          # a battle report's Ok
+wait 1
+click 746 499          # a second one's, or the map, which also closes the list of an earlier round
+wait 1
+key F7                 # Intrigue: the decisions list
+wait 4
+scrolltext 60 250 200 Recall Our Ships   # below the fold when the other mods add decisions
+movetext 5 @470 Recall Our Ships   # its button, at the row's right end; its tooltip
+wait 3
+shot recall
+clicktext 5 @470 Recall Our Ships
