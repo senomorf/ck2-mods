@@ -52,8 +52,10 @@ if = {
 			}
 			set_character_flag = afl_request_incoming
 		}
+		event_target:uit_lender = { add_trait = immortal } # no death of age or illness while the clock runs, as in war_loan_effects.txt
 		event_target:uit_asker = {
 			wealth = 500
+			add_trait = immortal
 			unsafe_war = {
 				target = event_target:uit_target
 				casus_belli = duchy_adventure

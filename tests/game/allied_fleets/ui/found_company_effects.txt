@@ -1,9 +1,10 @@
 # Setup and pay log for the found_company UI test (found_company.txt), run by the console's `run`. The
 # ids are characters of the 1066 start: King Svend II of Denmark (101515), whose own ports spare about
 # 58 galleys (hire_ships.txt), founds the company; King Harold II of England (122) gets 300 gold to
-# hire it and to pay it for six weeks. If either is missing, the "ready" line the steps wait for never
-# comes. Every later run, with Harold played, logs the gold and monthly income of the two and of the
-# company's captain, and says when the company has been hired for 45 days.
+# hire it and to pay it for six weeks. Both get the trait immortal, so that neither dies of age or
+# illness meanwhile, as a king did in war_loan (run 51844791921). If either is missing, the "ready" line
+# the steps wait for never comes. Every later run, with Harold played, logs the gold and monthly income
+# of the two and of the company's captain, and says when the company has been hired for 45 days.
 # Syntax: `character = <id>` (vanilla/events/misc_old_gods_events.txt), wealth (afltest_events.txt),
 # export_to_variable with wealth and monthly_income (vanilla/events/HFP_crusade_events.txt),
 # any_mercenary_band and band_creator (common/scripted_effects/afl_effects.txt).
@@ -14,8 +15,10 @@ if = {
 	random_independent_ruler = {
 		limit = { character = 122 }
 		wealth = 300
+		add_trait = immortal # vanilla/events/rip_eternal_life_events.txt
 		random_independent_ruler = {
 			limit = { character = 101515 afl_can_found_trigger = yes }
+			add_trait = immortal
 			log = "uitest: ready: [This.GetBestName] ([This.GetID]) may found a company; Harold has 300 gold more"
 		}
 	}
