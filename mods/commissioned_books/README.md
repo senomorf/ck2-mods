@@ -102,8 +102,8 @@ What the design and the owner's decisions promise, the in-game check, menu test 
 
 ## Caveats
 
-- **DLC.** No script here asks for a DLC, and a test game with none active ordered, delivered and inherited books and copies. The base game's own book writing needs Jade Dragon, and without it other rulers write no books, so there is less to copy. The treasury in the character window shows your books without a DLC too.
-- A payment to an author or owner is a share of the payer's income, whatever the receiver earns (tested in game).
+- **DLC.** No script here asks for a DLC, and a test game with none active ordered, delivered and inherited books and copies. The base game's own book writing needs Jade Dragon, and without it other rulers write no books, so there is less to copy. With it they do: two were at work on one at the end of a 20-year test game ([run](https://github.com/senomorf/ck2-mods/actions/runs/51849670110), 2026-12-26). The treasury in the character window shows your books without a DLC too.
+- A payment to an author or owner is a share of the payer's income, whatever the receiver earns (tested in game). [Inference] An author hired from the court of a mercenary captain without land doesn't keep theirs: in a test, gold given to a courtier there went back to the captain (#140). You pay the same.
 - Copies keep the conditions of their book: a copy that works only for a religion or culture does nothing for others.
 - A few titles in the base game are made from the reader's name or government, and so are their copies'.
 - If an author changes court after taking the order, nothing changes: the book still comes.
